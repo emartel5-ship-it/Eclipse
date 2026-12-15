@@ -168,6 +168,8 @@ let activeAction = null;
 let trimmedJumpAction = null;
 let modelReady = false;
 let verticalVelocity = 0;
+let fallStartY = 0;
+const highFallLandingDistance = 2.0;
 const horizontalVelocity = new THREE.Vector3();
 let grounded = true;
 let landingStarted = false;
@@ -291,6 +293,7 @@ addEventListener("keydown", e => {
   if (e.code === "Space" && grounded && modelReady) {
     // Normal jumps use responsive game physics, not the authored Jump clip.
     verticalVelocity = 7.2;
+    fallStartY = player.position.y;
     grounded = false;
     landingStarted = false;
     landingClip = null;
@@ -449,6 +452,7 @@ function updatePlayer(dt) {
   // Walking off a raised rock starts a normal fall instead of hovering.
   if (grounded && player.position.y > 0.001 && surfaceAt(player.position.x, player.position.z) < player.position.y - 0.08) {
     grounded = false;
+    fallStartY = player.position.y;
     verticalVelocity = 0;
   }
 
@@ -481,10 +485,21 @@ function updatePlayer(dt) {
       verticalVelocity = 0;
       grounded = true;
 
-      // Land on the rock top or the ground, then resume locomotion immediately.
-      landingStarted = false;
-      landingClip = null;
-      playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
+      // Use the authored landing animation only after a substantial fall.
+      // Small drops and ordinary jumps keep their responsive locomotion transition.
+      const fallDistance = Math.max(0, fallStartY - platformY);
+      const highFallAction = fallDistance >= highFallLandingDistance ? landAction() : null;
+      if (highFallAction) {
+        landingClip = highFallAction;
+        landingClip.setLoop(THREE.LoopOnce, 1);
+        landingClip.clampWhenFinished = true;
+        landingStarted = true;
+        playAction(landingClip, 0.12);
+      } else {
+        landingStarted = false;
+        landingClip = null;
+        playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
+      }
     }
   } else {
     playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
