@@ -109,11 +109,10 @@ let activeAction = null;
 let modelReady = false;
 let verticalVelocity = 0;
 let grounded = true;
-// True only for a jump explicitly started by the player. Keeps the complete
-// Jump clip playing through descent and landing instead of switching to Fall.
+// The imported Jump clip already animates the character's full vertical arc.
+// Keep the player root on the ground during that clip to avoid double movement.
 let jumpStarted = false;
 let jumpClip = null;
-let jumpClipFinished = false;
 const keys = new Set();
 const clock = new THREE.Clock();
 let cameraYaw = 0;
@@ -208,15 +207,13 @@ addEventListener("resize", resize);
 addEventListener("keydown", e => {
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   keys.add(e.code);
-  if (e.code === "Space" && grounded && modelReady) {
-    verticalVelocity = 7.2;
-    grounded = false;
-    jumpStarted = true;
+  if (e.code === "Space" && grounded && !jumpStarted && modelReady) {
+    // The authored clip already contains the full jump and landing motion.
+    // Do not add a second vertical physics arc on the player root.
     const jump = jumpAction();
-    jumpClip = jump;
-    jumpClipFinished = !jump;
     if (jump) {
-      // This clip contains the full jump, including its landing portion.
+      jumpStarted = true;
+      jumpClip = jump;
       jump.setLoop(THREE.LoopOnce, 1);
       jump.clampWhenFinished = true;
       playAction(jump);
@@ -262,6 +259,20 @@ function updatePlayer(dt) {
     player.position.z += dz * speed * dt;
     player.rotation.y = Math.atan2(dx, dz);
   }
+
+  // The authored Jump clip supplies the whole vertical arc. Keep the root
+  // stationary vertically so animation and physics do not make two jumps.
+  if (jumpStarted) {
+    if (mixer) mixer.update(dt);
+    if (jumpClip && jumpClip.time >= jumpClip.getClip().duration - 0.02) {
+      jumpStarted = false;
+      jumpClip = null;
+      playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
+    }
+    return;
+  }
+
+  // Separate physics path for falling after future ledge detection.
   verticalVelocity -= 19 * dt;
   player.position.y += verticalVelocity * dt;
   if (player.position.y <= 0) {
@@ -269,32 +280,16 @@ function updatePlayer(dt) {
     verticalVelocity = 0;
     if (!grounded) {
       grounded = true;
-      if (jumpStarted) {
-        // The Jump clip owns its landing; let it finish before locomotion resumes.
-        jumpStarted = false;
-      }
-      if (jumpClipFinished || !jumpClip) {
-        playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
-      }
+      playAction(landAction() || (moving ? (running ? runAction() : walkAction()) : idleAction()));
     }
   }
-  // Fall is reserved for leaving an edge without having initiated a jump.
-  // (The current prototype has a continuous ground plane; ledge support can
-  // later set grounded=false without setting jumpStarted.)
-  if (!grounded && !jumpStarted && verticalVelocity < -1.5) {
+  if (!grounded && verticalVelocity < -1.5) {
     playAction(fallAction());
-  } else if (grounded && (!jumpClip || jumpClipFinished)) {
+  } else if (grounded) {
     playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
   }
   if (mixer) mixer.update(dt);
-  if (jumpClip && !jumpClipFinished && jumpClip.time >= jumpClip.getClip().duration - 0.02) {
-    jumpClipFinished = true;
-    if (grounded) {
-      playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
-    }
-  }
 }
-
 function updateCamera(dt) {
   cameraTarget.set(player.position.x, player.position.y + 1.15, player.position.z);
   const distance = 6.8;
