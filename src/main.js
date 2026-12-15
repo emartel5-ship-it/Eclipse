@@ -117,6 +117,9 @@ const keys = new Set();
 const clock = new THREE.Clock();
 let cameraYaw = 0;
 let cameraPitch = 0.22;
+let cameraDistance = 6.8;
+const minCameraDistance = 3.2;
+const maxCameraDistance = 10.5;
 let dragging = false;
 let lastPointer = { x: 0, y: 0 };
 
@@ -263,8 +266,22 @@ renderer.domElement.addEventListener("pointermove", e => {
 renderer.domElement.addEventListener("pointerup", () => dragging = false);
 renderer.domElement.addEventListener("pointercancel", () => dragging = false);
 
+// Mouse wheel smoothly changes the third-person camera distance.
+renderer.domElement.addEventListener("wheel", e => {
+  e.preventDefault();
+  cameraDistance = THREE.MathUtils.clamp(
+    cameraDistance + Math.sign(e.deltaY) * 0.65,
+    minCameraDistance,
+    maxCameraDistance
+  );
+}, { passive: false });
+
 const cameraTarget = new THREE.Vector3();
 const desiredCamera = new THREE.Vector3();
+const cameraDirection = new THREE.Vector3();
+const cameraRaycaster = new THREE.Raycaster();
+const cameraBlockers = [];
+
 function updatePlayer(dt) {
   if (!modelReady) return;
   const forwardInput = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
@@ -341,13 +358,30 @@ function updatePlayer(dt) {
 }
 function updateCamera(dt) {
   cameraTarget.set(player.position.x, player.position.y + 1.15, player.position.z);
-  const distance = 6.8;
-  const horizontal = Math.cos(cameraPitch) * distance;
+  const horizontal = Math.cos(cameraPitch) * cameraDistance;
   desiredCamera.set(
     cameraTarget.x + Math.sin(cameraYaw) * horizontal,
-    cameraTarget.y + 1.2 + Math.sin(cameraPitch) * distance,
+    cameraTarget.y + 1.2 + Math.sin(cameraPitch) * cameraDistance,
     cameraTarget.z + Math.cos(cameraYaw) * horizontal
   );
+
+  // Pull the camera forward when scenery blocks the view, preventing it
+  // from passing through trees, rocks, or the terrain.
+  cameraDirection.copy(desiredCamera).sub(cameraTarget);
+  const desiredLength = cameraDirection.length();
+  cameraDirection.normalize();
+  cameraRaycaster.set(cameraTarget, cameraDirection);
+  cameraRaycaster.far = desiredLength;
+  cameraBlockers.length = 0;
+  for (const object of scene.children) {
+    if (object !== player && (object.isMesh || object.isGroup)) cameraBlockers.push(object);
+  }
+  const hits = cameraRaycaster.intersectObjects(cameraBlockers, true);
+  if (hits.length > 0) {
+    const safeDistance = Math.max(1.15, hits[0].distance - 0.3);
+    desiredCamera.copy(cameraTarget).addScaledVector(cameraDirection, safeDistance);
+  }
+
   camera.position.lerp(desiredCamera, 1 - Math.pow(.001, dt));
   camera.lookAt(cameraTarget);
 }
