@@ -338,7 +338,7 @@ const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
 const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
 const hitReactionClip = () => chooseAction([/hit.?reaction|damage|hurt|hit.?react/i]);
 const gatheringClip = () => chooseAction([/gather|harvest|collect|pickup|pick.?up/i]);
-const climbingClip = () => chooseAction([/climb/i]);
+const climbingClip = () => chooseAction([/^climbing$/i, /climbing/i, /climb/i]);
 const deathClip = () => chooseAction([/death|die|dead/i]);
 
 function findClimbableSurface() {
@@ -769,11 +769,7 @@ addEventListener("keydown", e => {
     stopClimbing(true);
     return;
   }
-  // Always try to grab a marked wall first, even if the player is briefly airborne.
-  // Only the ordinary jump remains restricted to grounded players.
-  if (e.code === "Space" && modelReady && !climbingActive && beginClimbing()) {
-    return;
-  }
+  // Space is reserved for ordinary jumping (or letting go while climbing).
   if (e.code === "Space" && grounded && modelReady) {
     combatAction = null;
     combatActionActive = false;
@@ -997,6 +993,9 @@ const cameraBlockers = [];
 
 function updatePlayer(dt) {
   if (!modelReady) return;
+  // Holding W automatically attaches to a marked climbable wall as soon as
+  // the player reaches it; no separate jump/interaction key is required.
+  if (!climbingActive && keys.has("KeyW")) beginClimbing();
   // Lock directional movement during Attack, Roll and Triple Combo so
   // player input cannot rotate or slide the character out of the authored pose.
   if (climbingActive && climbingSurface) {
