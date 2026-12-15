@@ -700,7 +700,7 @@ function updatePlayer(dt) {
       }
     }
   } else {
-    if (!combatActionActive && !blockHeld) {
+    if (!combatActionActive) {
       playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
     }
   }
