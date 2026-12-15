@@ -224,6 +224,9 @@ const horizontalVelocity = new THREE.Vector3();
 let grounded = true;
 let landingStarted = false;
 let landingClip = null;
+let combatAction = null;
+let combatActionActive = false;
+let blockHeld = false;
 const keys = new Set();
 const clock = new THREE.Clock();
 let cameraYaw = 0;
@@ -255,6 +258,30 @@ const runAction = () => chooseAction([/run/i, /jog/i]);
 const jumpAction = () => chooseAction([/jump/i, /take.?off/i]);
 const fallAction = () => chooseAction([/fall/i]);
 const landAction = () => chooseAction([/land/i]);
+const blockAction = () => chooseAction([/block|guard/i]);
+const rollAction = () => chooseAction([/roll|dodge/i]);
+const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
+const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
+
+function startCombatAction(action, loop = THREE.LoopOnce) {
+  if (!modelReady || !grounded || landingStarted || !action) return false;
+  combatAction = action;
+  combatActionActive = true;
+  action.setLoop(loop, loop === THREE.LoopOnce ? 1 : Infinity);
+  action.clampWhenFinished = loop === THREE.LoopOnce;
+  action.reset().fadeIn(0.12).play();
+  if (activeAction && activeAction !== action) activeAction.fadeOut(0.12);
+  activeAction = action;
+  return true;
+}
+function stopBlockAction() {
+  if (!blockHeld) return;
+  blockHeld = false;
+  if (combatAction === blockAction()) {
+    combatAction = null;
+    combatActionActive = false;
+  }
+}
 
 const loader = new GLTFLoader();
 loader.load(
@@ -281,6 +308,12 @@ loader.load(
     player.add(model);
     if (gltf.animations?.length) {
       mixer = new THREE.AnimationMixer(model);
+      mixer.addEventListener("finished", event => {
+        if (event.action === combatAction && !blockHeld) {
+          combatAction = null;
+          combatActionActive = false;
+        }
+      });
       for (const clip of gltf.animations) {
         actions[clip.name] = mixer.clipAction(clip);
         if (!trimmedJumpAction && /jump|take.?off/i.test(clip.name) && clip.duration > 0.5) {
@@ -309,7 +342,7 @@ loader.load(
     loading.classList.add("hidden");
     hud.classList.remove("hidden");
     status.textContent = gltf.animations?.length
-      ? `Character ready · ${gltf.animations.length} animations`
+      ? `Ready · ${gltf.animations.length} animations · Q block / C roll / F attack / G combo`
       : "Character ready · no animation clips found";
   },
   progress => {
@@ -340,7 +373,24 @@ addEventListener("resize", resize);
 addEventListener("keydown", e => {
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   keys.add(e.code);
+  if (e.repeat) return;
+  if (e.code === "KeyQ" && grounded && modelReady) {
+    const action = blockAction();
+    if (action && startCombatAction(action, THREE.LoopRepeat)) blockHeld = true;
+  } else if (e.code === "KeyC") {
+    stopBlockAction();
+    startCombatAction(rollAction());
+  } else if (e.code === "KeyF") {
+    stopBlockAction();
+    startCombatAction(attackAction());
+  } else if (e.code === "KeyG") {
+    stopBlockAction();
+    startCombatAction(tripleComboAction());
+  }
   if (e.code === "Space" && grounded && modelReady) {
+    stopBlockAction();
+    combatAction = null;
+    combatActionActive = false;
     // Normal jumps use responsive game physics, not the authored Jump clip.
     verticalVelocity = 7.2;
     fallStartY = player.position.y;
@@ -357,7 +407,10 @@ addEventListener("keydown", e => {
     }
   }
 });
-addEventListener("keyup", e => keys.delete(e.code));
+addEventListener("keyup", e => {
+  keys.delete(e.code);
+  if (e.code === "KeyQ") stopBlockAction();
+});
 addEventListener("blur", () => keys.clear());
 
 renderer.domElement.addEventListener("pointerdown", e => {
@@ -625,7 +678,9 @@ function updatePlayer(dt) {
       }
     }
   } else {
-    playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
+    if (!combatActionActive && !blockHeld) {
+      playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
+    }
   }
 
   if (mixer) mixer.update(dt);
