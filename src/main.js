@@ -98,8 +98,12 @@ function addRock(x, z, scale = 1) {
     type: "rock",
     x,
     z,
-    radius: 0.9 * scale,
-    top: 1.0 * scale
+    // A tighter trunk-like footprint avoids the oversized invisible wall
+    // that could trap the player against the edge of a rock.
+    radius: 0.62 * scale,
+    top: 1.0 * scale,
+    rayTop: 2.8 * scale + 0.5,
+    mesh: rock
   });
 }
 for (let i = 0; i < 34; i++) {
@@ -345,9 +349,13 @@ function canOccupyPosition(x, z, feetY = player.position.y) {
     const dz = z - obstacle.z;
     if (dx * dx + dz * dz >= minDistance * minDistance) continue;
 
-    // Rock sides block the player only below their top. This lets a jump
-    // carry the character onto the rock instead of treating it like a wall.
-    if (obstacle.type === "rock" && feetY >= obstacle.top - 0.08) continue;
+    // While rising, let a jump pass the rock's side so the player can
+    // reach its top. Once descending, the top surface handles the landing.
+    if (obstacle.type === "rock") {
+      if (!grounded && verticalVelocity > 0.15) continue;
+      const rockTopHere = rockSurfaceAt(obstacle, x, z);
+      if (rockTopHere !== null && feetY >= rockTopHere - 0.1) continue;
+    }
     return false;
   }
   return true;
@@ -361,16 +369,31 @@ function isOnStaircase(x, z) {
   );
 }
 
+const rockSurfaceRaycaster = new THREE.Raycaster();
+const rockSurfaceOrigin = new THREE.Vector3();
+const rockSurfaceDown = new THREE.Vector3(0, -1, 0);
+
+function rockSurfaceAt(obstacle, x, z) {
+  const dx = x - obstacle.x;
+  const dz = z - obstacle.z;
+  const reach = obstacle.radius + 0.38;
+  if (dx * dx + dz * dz > reach * reach) return null;
+
+  // Sample the actual rotated rock mesh, not a flat imaginary platform.
+  // This places the player's feet on the visible slope of the rock.
+  rockSurfaceOrigin.set(x, obstacle.rayTop, z);
+  rockSurfaceRaycaster.set(rockSurfaceOrigin, rockSurfaceDown);
+  rockSurfaceRaycaster.far = obstacle.rayTop + 1;
+  const hit = rockSurfaceRaycaster.intersectObject(obstacle.mesh, false)[0];
+  return hit ? hit.point.y : null;
+}
+
 function surfaceAt(x, z) {
   let surface = 0;
   for (const obstacle of environmentColliders) {
     if (obstacle.type !== "rock") continue;
-    const dx = x - obstacle.x;
-    const dz = z - obstacle.z;
-    const supportRadius = Math.max(0.12, obstacle.radius - playerCollisionRadius * 0.25);
-    if (dx * dx + dz * dz <= supportRadius * supportRadius) {
-      surface = Math.max(surface, obstacle.top);
-    }
+    const rockTopHere = rockSurfaceAt(obstacle, x, z);
+    if (rockTopHere !== null) surface = Math.max(surface, rockTopHere);
   }
 
   // Treat each stair tread and the top landing as walkable surfaces.
