@@ -111,10 +111,6 @@ let verticalVelocity = 0;
 let grounded = true;
 let landingStarted = false;
 let landingClip = null;
-let takeoffTime = -1;
-const takeoffBones = { thighs: [], knees: [] };
-const takeoffEuler = new THREE.Euler();
-const takeoffQuaternion = new THREE.Quaternion();
 const keys = new Set();
 const clock = new THREE.Clock();
 let cameraYaw = 0;
@@ -167,18 +163,6 @@ loader.load(
       }
     });
     player.add(model);
-    // Only pose clearly identified leg joints during takeoff. Avoid torso
-    // rotations so the head and upper body do not bob instead of the legs.
-    model.traverse(obj => {
-      if (!obj.isBone) return;
-      const name = obj.name.toLowerCase().replace(/[^a-z0-9]/g, "");
-      if (/(upleg|upperleg|thigh|femur)/.test(name)) takeoffBones.thighs.push(obj);
-      else if (/(lowerleg|calf|shin|leftleg|rightleg)/.test(name)) takeoffBones.knees.push(obj);
-    });
-    console.info("ECLIPSE takeoff leg bones:", [
-      ...takeoffBones.thighs.map(b => b.name),
-      ...takeoffBones.knees.map(b => b.name)
-    ]);
     if (gltf.animations?.length) {
       mixer = new THREE.AnimationMixer(model);
       for (const clip of gltf.animations) {
@@ -227,7 +211,6 @@ addEventListener("keydown", e => {
     grounded = false;
     landingStarted = false;
     landingClip = null;
-    takeoffTime = 0;
     if (activeAction) {
       activeAction.fadeOut(0.08);
       activeAction = null;
@@ -316,31 +299,7 @@ function updatePlayer(dt) {
   }
 
   if (mixer) mixer.update(dt);
-  applyTakeoffPose(dt);
 }
-
-function applyTakeoffPose(dt) {
-  if (takeoffTime < 0) return;
-  takeoffTime += dt;
-  const crouchPhase = THREE.MathUtils.smoothstep(takeoffTime, 0, 0.075);
-  const releasePhase = THREE.MathUtils.smoothstep(takeoffTime, 0.075, 0.20);
-  const crouch = crouchPhase * (1 - releasePhase);
-  const push = releasePhase * (1 - THREE.MathUtils.smoothstep(takeoffTime, 0.20, 0.24));
-
-  const rotate = (bones, angle) => {
-    if (Math.abs(angle) < 0.0001) return;
-    takeoffEuler.set(angle, 0, 0);
-    takeoffQuaternion.setFromEuler(takeoffEuler);
-    for (const bone of bones) bone.quaternion.multiply(takeoffQuaternion);
-  };
-
-  // Visible leg-only crouch and extension. No head, spine, or arm rotation.
-  rotate(takeoffBones.thighs, -0.32 * crouch + 0.10 * push);
-  rotate(takeoffBones.knees, 0.62 * crouch - 0.16 * push);
-
-  if (takeoffTime >= 0.24) takeoffTime = -1;
-}
-
 function updateCamera(dt) {
   cameraTarget.set(player.position.x, player.position.y + 1.15, player.position.z);
   const distance = 6.8;
