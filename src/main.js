@@ -769,8 +769,12 @@ addEventListener("keydown", e => {
     stopClimbing(true);
     return;
   }
+  // Always try to grab a marked wall first, even if the player is briefly airborne.
+  // Only the ordinary jump remains restricted to grounded players.
+  if (e.code === "Space" && modelReady && !climbingActive && beginClimbing()) {
+    return;
+  }
   if (e.code === "Space" && grounded && modelReady) {
-    if (beginClimbing()) return;
     combatAction = null;
     combatActionActive = false;
     combatActionFinishedThisFrame = false;
