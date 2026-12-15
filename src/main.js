@@ -411,6 +411,8 @@ function movePlayerWithCollisions(dx, dz) {
 }
 
 const cameraTarget = new THREE.Vector3();
+const rawCameraTarget = new THREE.Vector3();
+let cameraTargetInitialized = false;
 const desiredCamera = new THREE.Vector3();
 const cameraDirection = new THREE.Vector3();
 const cameraRaycaster = new THREE.Raycaster();
@@ -508,7 +510,16 @@ function updatePlayer(dt) {
   if (mixer) mixer.update(dt);
 }
 function updateCamera(dt) {
-  cameraTarget.set(player.position.x, player.position.y + 1.15, player.position.z);
+  // Smooth the camera's look-at point separately from the player. This filters
+  // the tiny vertical jumps between stair treads so the view glides uphill.
+  rawCameraTarget.set(player.position.x, player.position.y + 1.15, player.position.z);
+  if (!cameraTargetInitialized) {
+    cameraTarget.copy(rawCameraTarget);
+    cameraTargetInitialized = true;
+  } else {
+    const followSmoothness = 1 - Math.exp(-8.5 * dt);
+    cameraTarget.lerp(rawCameraTarget, followSmoothness);
+  }
   const horizontal = Math.cos(cameraPitch) * cameraDistance;
   desiredCamera.set(
     cameraTarget.x + Math.sin(cameraYaw) * horizontal,
