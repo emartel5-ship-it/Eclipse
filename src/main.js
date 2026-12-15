@@ -113,6 +113,52 @@ for (let i = 0; i < 20; i++) {
   addRock(Math.cos(a) * r, Math.sin(a) * r, .5 + (i % 3) * .25);
 }
 
+  
+// A long prototype stone staircase for testing walking, climbing, and falling.
+const staircases = [];
+function addStaircase(x, startZ, stepCount = 32, stepDepth = 0.58, stepRise = 0.22) {
+  const width = 3.6;
+  const stairMat = new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.96 });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: 0x555b58, roughness: 1 });
+  for (let i = 0; i < stepCount; i++) {
+    const step = new THREE.Mesh(
+      new THREE.BoxGeometry(width, stepRise, stepDepth + 0.025),
+      stairMat
+    );
+    step.position.set(
+      x,
+      (i + 0.5) * stepRise,
+      startZ - (i + 0.5) * stepDepth
+    );
+    step.castShadow = true;
+    step.receiveShadow = true;
+    scene.add(step);
+  }
+  const totalHeight = stepCount * stepRise;
+  const endZ = startZ - stepCount * stepDepth;
+  const landing = new THREE.Mesh(
+    new THREE.BoxGeometry(width, 0.45, 3.4),
+    edgeMat
+  );
+  landing.position.set(x, totalHeight - 0.225, endZ - 1.7);
+  landing.castShadow = true;
+  landing.receiveShadow = true;
+  scene.add(landing);
+  // Dark side blocks make the staircase easier to read from a distance.
+  for (const side of [-1, 1]) {
+    const sideWall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, totalHeight, stepCount * stepDepth + 0.2),
+      edgeMat
+    );
+    sideWall.position.set(x + side * (width / 2 + 0.11), totalHeight / 2, startZ - stepCount * stepDepth / 2);
+    sideWall.castShadow = true;
+    scene.add(sideWall);
+  }
+  staircases.push({ x, startZ, endZ, stepCount, stepDepth, stepRise, width, totalHeight });
+}
+// Starts close to the clearing and climbs roughly seven metres.
+addStaircase(-8, -7.5);
+
 // The player root stays separate from the imported model so movement is controlled by game physics.
 const player = new THREE.Group();
 scene.add(player);
@@ -304,7 +350,7 @@ function canOccupyPosition(x, z, feetY = player.position.y) {
   return true;
 }
 
-function rockSurfaceAt(x, z) {
+function surfaceAt(x, z) {
   let surface = 0;
   for (const obstacle of environmentColliders) {
     if (obstacle.type !== "rock") continue;
@@ -315,18 +361,49 @@ function rockSurfaceAt(x, z) {
       surface = Math.max(surface, obstacle.top);
     }
   }
+
+  // Treat each stair tread and the top landing as walkable surfaces.
+  for (const stairs of staircases) {
+    if (Math.abs(x - stairs.x) > stairs.width / 2 - playerCollisionRadius * 0.25) continue;
+    if (z <= stairs.startZ && z > stairs.endZ) {
+      const index = Math.min(
+        stairs.stepCount - 1,
+        Math.floor((stairs.startZ - z) / stairs.stepDepth)
+      );
+      surface = Math.max(surface, (index + 1) * stairs.stepRise);
+    } else if (z <= stairs.endZ && z >= stairs.endZ - 3.4) {
+      surface = Math.max(surface, stairs.totalHeight);
+    }
+  }
   return surface;
 }
 
 function movePlayerWithCollisions(dx, dz) {
   // Resolve each axis separately so the player can slide along obstacles.
+  // A grounded character can step up or down a small stair riser without jumping.
+  const maxStepUp = 0.26;
   const nextX = player.position.x + dx;
-  if (canOccupyPosition(nextX, player.position.z)) {
+  const xSurface = surfaceAt(nextX, player.position.z);
+  if (
+    canOccupyPosition(nextX, player.position.z, xSurface) &&
+    (!grounded || xSurface <= player.position.y + maxStepUp)
+  ) {
     player.position.x = nextX;
+    if (grounded && Math.abs(xSurface - player.position.y) <= maxStepUp) {
+      player.position.y = xSurface;
+    }
   }
+
   const nextZ = player.position.z + dz;
-  if (canOccupyPosition(player.position.x, nextZ)) {
+  const zSurface = surfaceAt(player.position.x, nextZ);
+  if (
+    canOccupyPosition(player.position.x, nextZ, zSurface) &&
+    (!grounded || zSurface <= player.position.y + maxStepUp)
+  ) {
     player.position.z = nextZ;
+    if (grounded && Math.abs(zSurface - player.position.y) <= maxStepUp) {
+      player.position.y = zSurface;
+    }
   }
 }
 
@@ -370,7 +447,7 @@ function updatePlayer(dt) {
   movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt);
 
   // Walking off a raised rock starts a normal fall instead of hovering.
-  if (grounded && player.position.y > 0.001 && rockSurfaceAt(player.position.x, player.position.z) < player.position.y - 0.08) {
+  if (grounded && player.position.y > 0.001 && surfaceAt(player.position.x, player.position.z) < player.position.y - 0.08) {
     grounded = false;
     verticalVelocity = 0;
   }
@@ -398,7 +475,7 @@ function updatePlayer(dt) {
       playAction(fallAction(), 0.46);
     }
 
-    const platformY = rockSurfaceAt(player.position.x, player.position.z);
+    const platformY = surfaceAt(player.position.x, player.position.z);
     if (verticalVelocity <= 0 && player.position.y <= platformY && player.position.y - verticalVelocity * dt >= platformY) {
       player.position.y = platformY;
       verticalVelocity = 0;
