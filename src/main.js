@@ -416,7 +416,15 @@ function movePlayerWithCollisions(dx, dz, dt) {
   if (grounded) {
     const targetSurface = surfaceAt(player.position.x, player.position.z);
     if (Math.abs(targetSurface - player.position.y) <= maxStepUp) {
-      player.position.y = THREE.MathUtils.damp(player.position.y, targetSurface, 15, dt);
+      // Follow descending treads faster than ascending ones. At sprint speed,
+      // a slow downward blend makes the character appear to run above the steps.
+      const heightFollowSpeed = targetSurface < player.position.y ? 36 : 15;
+      player.position.y = THREE.MathUtils.damp(
+        player.position.y,
+        targetSurface,
+        heightFollowSpeed,
+        dt
+      );
       if (Math.abs(targetSurface - player.position.y) < 0.003) {
         player.position.y = targetSurface;
       }
