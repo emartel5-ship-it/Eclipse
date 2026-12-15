@@ -184,6 +184,8 @@ loader.load(
           trimmedJumpAction = mixer.clipAction(airborneClip);
           trimmedJumpAction.setLoop(THREE.LoopOnce, 1);
           trimmedJumpAction.clampWhenFinished = true;
+          // Keep the takeoff/airborne pose brief for responsive combat movement.
+          trimmedJumpAction.timeScale = airborneClip.duration / 0.24;
         }
       }
     }
@@ -305,16 +307,11 @@ function updatePlayer(dt) {
       verticalVelocity = 0;
       grounded = true;
 
-      const landing = landAction();
-      if (landing) {
-        landingStarted = true;
-        landingClip = landing;
-        landing.setLoop(THREE.LoopOnce, 1);
-        landing.clampWhenFinished = true;
-        playAction(landing);
-      } else {
-        playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
-      }
+      // Snap to the grounded locomotion pose immediately. Avoid a long landing
+      // clip that can hold the feet above the floor and delay the next action.
+      landingStarted = false;
+      landingClip = null;
+      playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
     }
   } else {
     playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
