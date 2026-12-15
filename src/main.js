@@ -353,6 +353,14 @@ function canOccupyPosition(x, z, feetY = player.position.y) {
   return true;
 }
 
+function isOnStaircase(x, z) {
+  return staircases.some(stairs =>
+    Math.abs(x - stairs.x) <= stairs.width / 2 + playerCollisionRadius &&
+    z <= stairs.startZ + stairs.stepDepth &&
+    z >= stairs.endZ - 3.4 - playerCollisionRadius
+  );
+}
+
 function surfaceAt(x, z) {
   let surface = 0;
   for (const obstacle of environmentColliders) {
@@ -458,7 +466,12 @@ function updatePlayer(dt) {
   movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt, dt);
 
   // Walking off a raised rock starts a normal fall instead of hovering.
-  if (grounded && player.position.y > 0.001 && surfaceAt(player.position.x, player.position.z) < player.position.y - 0.08) {
+  if (
+    grounded &&
+    !isOnStaircase(player.position.x, player.position.z) &&
+    player.position.y > 0.001 &&
+    surfaceAt(player.position.x, player.position.z) < player.position.y - 0.08
+  ) {
     grounded = false;
     fallStartY = player.position.y;
     verticalVelocity = 0;
