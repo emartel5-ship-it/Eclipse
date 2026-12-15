@@ -109,6 +109,9 @@ let activeAction = null;
 let modelReady = false;
 let verticalVelocity = 0;
 let grounded = true;
+// True only for a jump explicitly started by the player. Keeps the complete
+// Jump clip playing through descent and landing instead of switching to Fall.
+let jumpStarted = false;
 const keys = new Set();
 const clock = new THREE.Clock();
 let cameraYaw = 0;
@@ -206,7 +209,14 @@ addEventListener("keydown", e => {
   if (e.code === "Space" && grounded && modelReady) {
     verticalVelocity = 7.2;
     grounded = false;
-    playAction(jumpAction());
+    jumpStarted = true;
+    const jump = jumpAction();
+    if (jump) {
+      // This clip contains the full jump, including its landing portion.
+      jump.setLoop(THREE.LoopOnce, 1);
+      jump.clampWhenFinished = true;
+      playAction(jump);
+    }
   }
 });
 addEventListener("keyup", e => keys.delete(e.code));
@@ -255,11 +265,21 @@ function updatePlayer(dt) {
     verticalVelocity = 0;
     if (!grounded) {
       grounded = true;
-      playAction(landAction() || (moving ? (running ? runAction() : walkAction()) : idleAction()));
+      if (jumpStarted) {
+        // The Jump clip owns its landing; do not replace it with Fall or Land.
+        jumpStarted = false;
+      }
+      playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
     }
   }
-  if (!grounded && verticalVelocity < -1.5) playAction(fallAction() || jumpAction());
-  else if (grounded) playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
+  // Fall is reserved for leaving an edge without having initiated a jump.
+  // (The current prototype has a continuous ground plane; ledge support can
+  // later set grounded=false without setting jumpStarted.)
+  if (!grounded && !jumpStarted && verticalVelocity < -1.5) {
+    playAction(fallAction());
+  } else if (grounded) {
+    playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
+  }
   if (mixer) mixer.update(dt);
 }
 
