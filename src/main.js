@@ -226,7 +226,10 @@ let landingStarted = false;
 let landingClip = null;
 let combatAction = null;
 let combatActionActive = false;
-let blockHeld = false;
+let combatActionFinishedThisFrame = false;
+let rootMotionNode = null;
+const rootMotionLast = new THREE.Vector3();
+const rootMotionBase = new THREE.Vector3();
 const keys = new Set();
 const clock = new THREE.Clock();
 let cameraYaw = 0;
@@ -258,28 +261,42 @@ const runAction = () => chooseAction([/run/i, /jog/i]);
 const jumpAction = () => chooseAction([/jump/i, /take.?off/i]);
 const fallAction = () => chooseAction([/fall/i]);
 const landAction = () => chooseAction([/land/i]);
-const blockAction = () => chooseAction([/block|guard/i]);
 const rollAction = () => chooseAction([/roll|dodge/i]);
 const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
 const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
 
-function startCombatAction(action, loop = THREE.LoopOnce) {
+function startCombatAction(action) {
   if (!modelReady || !grounded || landingStarted || !action) return false;
   combatAction = action;
   combatActionActive = true;
-  action.setLoop(loop, loop === THREE.LoopOnce ? 1 : Infinity);
-  action.clampWhenFinished = loop === THREE.LoopOnce;
+  combatActionFinishedThisFrame = false;
+  if (rootMotionNode) rootMotionLast.copy(rootMotionNode.position);
+  action.setLoop(THREE.LoopOnce, 1);
+  action.clampWhenFinished = true;
   action.reset().fadeIn(0.12).play();
   if (activeAction && activeAction !== action) activeAction.fadeOut(0.12);
   activeAction = action;
   return true;
 }
-function stopBlockAction() {
-  if (!blockHeld) return;
-  blockHeld = false;
-  if (combatAction === blockAction()) {
-    combatAction = null;
+function applyCombatRootMotion() {
+  if (!rootMotionNode || (!combatActionActive && !combatActionFinishedThisFrame)) return;
+  const current = rootMotionNode.position;
+  const deltaX = current.x - rootMotionLast.x;
+  const deltaZ = current.z - rootMotionLast.z;
+  rootMotionLast.copy(current);
+  const worldDelta = new THREE.Vector3(deltaX, 0, deltaZ).applyAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    player.rotation.y
+  );
+  player.position.add(worldDelta);
+  // Keep the animated rig centered on the gameplay root. The extracted
+  // horizontal movement is transferred to the player group instead.
+  rootMotionNode.position.x = rootMotionBase.x;
+  rootMotionNode.position.z = rootMotionBase.z;
+  if (combatActionFinishedThisFrame) {
+    combatActionFinishedThisFrame = false;
     combatActionActive = false;
+    combatAction = null;
   }
 }
 
@@ -308,11 +325,17 @@ loader.load(
     player.add(model);
     if (gltf.animations?.length) {
       mixer = new THREE.AnimationMixer(model);
-      mixer.addEventListener("finished", event => {
-        if (event.action === combatAction && !blockHeld) {
-          combatAction = null;
-          combatActionActive = false;
+      model.traverse(obj => {
+        if (!rootMotionNode && obj.isBone && /root|hips|pelvis/i.test(obj.name)) {
+          rootMotionNode = obj;
         }
+      });
+      if (rootMotionNode) {
+        rootMotionBase.copy(rootMotionNode.position);
+        rootMotionLast.copy(rootMotionNode.position);
+      }
+      mixer.addEventListener("finished", event => {
+        if (event.action === combatAction) combatActionFinishedThisFrame = true;
       });
       for (const clip of gltf.animations) {
         actions[clip.name] = mixer.clipAction(clip);
@@ -342,7 +365,7 @@ loader.load(
     loading.classList.add("hidden");
     hud.classList.remove("hidden");
     status.textContent = gltf.animations?.length
-      ? `Ready · ${gltf.animations.length} animations · Q block / C roll / F attack / G combo`
+      ? `Ready · ${gltf.animations.length} animations · C roll / F attack / G combo`
       : "Character ready · no animation clips found";
   },
   progress => {
@@ -374,23 +397,17 @@ addEventListener("keydown", e => {
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   keys.add(e.code);
   if (e.repeat) return;
-  if (e.code === "KeyQ" && grounded && modelReady) {
-    const action = blockAction();
-    if (action && startCombatAction(action, THREE.LoopRepeat)) blockHeld = true;
-  } else if (e.code === "KeyC") {
-    stopBlockAction();
+  if (e.code === "KeyC") {
     startCombatAction(rollAction());
   } else if (e.code === "KeyF") {
-    stopBlockAction();
     startCombatAction(attackAction());
   } else if (e.code === "KeyG") {
-    stopBlockAction();
     startCombatAction(tripleComboAction());
   }
   if (e.code === "Space" && grounded && modelReady) {
-    stopBlockAction();
     combatAction = null;
     combatActionActive = false;
+    combatActionFinishedThisFrame = false;
     // Normal jumps use responsive game physics, not the authored Jump clip.
     verticalVelocity = 7.2;
     fallStartY = player.position.y;
@@ -407,10 +424,7 @@ addEventListener("keydown", e => {
     }
   }
 });
-addEventListener("keyup", e => {
-  keys.delete(e.code);
-  if (e.code === "KeyQ") stopBlockAction();
-});
+addEventListener("keyup", e => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 
 renderer.domElement.addEventListener("pointerdown", e => {
@@ -684,6 +698,7 @@ function updatePlayer(dt) {
   }
 
   if (mixer) mixer.update(dt);
+  applyCombatRootMotion();
 }
 function updateCamera(dt) {
   // Smooth the camera's look-at point separately from the player. This filters
