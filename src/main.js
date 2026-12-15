@@ -363,11 +363,11 @@ loader.load(
       for (const clip of gltf.animations) {
         actions[clip.name] = mixer.clipAction(clip);
         if (!trimmedRollAction && /roll|dodge/i.test(clip.name) && clip.duration > 0.2) {
-          // Skip the opening wind-up, which may contain the backward movement,
-          // then keep the next 38% as the main rolling section.
+          // Preserve the original beginning of the Roll and trim only its
+          // ending before the return-to-start loop/recovery section.
           const fps = 30;
-          const firstFrame = Math.floor(clip.duration * 0.25 * fps);
-          const endFrame = Math.max(firstFrame + 2, Math.floor(clip.duration * 0.63 * fps));
+          const firstFrame = 0;
+          const endFrame = Math.max(2, Math.floor(clip.duration * 0.63 * fps));
           const rollClip = THREE.AnimationUtils.subclip(
             clip,
             `${clip.name}_main_roll_only`,
