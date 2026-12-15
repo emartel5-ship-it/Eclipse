@@ -1043,18 +1043,25 @@ function updateCamera(dt) {
     cameraTarget.lerp(rawCameraTarget, followSmoothness);
   }
   const horizontal = Math.cos(cameraPitch) * cameraDistance;
+  // Over-the-shoulder view: offset the camera to the character's right
+  // and look slightly ahead, keeping the character away from the center reticle.
+  const cameraRight = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
+  const cameraForward = new THREE.Vector3(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
+  const shoulderOffset = 0.9;
+  const lookAhead = 1.55;
+  const cameraLookTarget = cameraTarget.clone().addScaledVector(cameraForward, lookAhead);
   desiredCamera.set(
-    cameraTarget.x + Math.sin(cameraYaw) * horizontal,
+    cameraTarget.x + Math.sin(cameraYaw) * horizontal + cameraRight.x * shoulderOffset,
     cameraTarget.y + 1.2 + Math.sin(cameraPitch) * cameraDistance,
-    cameraTarget.z + Math.cos(cameraYaw) * horizontal
+    cameraTarget.z + Math.cos(cameraYaw) * horizontal + cameraRight.z * shoulderOffset
   );
 
   // Pull the camera forward when scenery blocks the view, preventing it
   // from passing through trees, rocks, or the terrain.
-  cameraDirection.copy(desiredCamera).sub(cameraTarget);
+  cameraDirection.copy(desiredCamera).sub(cameraLookTarget);
   const desiredLength = cameraDirection.length();
   cameraDirection.normalize();
-  cameraRaycaster.set(cameraTarget, cameraDirection);
+  cameraRaycaster.set(cameraLookTarget, cameraDirection);
   cameraRaycaster.far = desiredLength;
   cameraBlockers.length = 0;
   for (const object of scene.children) {
@@ -1063,11 +1070,11 @@ function updateCamera(dt) {
   const hits = cameraRaycaster.intersectObjects(cameraBlockers, true);
   if (hits.length > 0) {
     const safeDistance = Math.max(1.15, hits[0].distance - 0.3);
-    desiredCamera.copy(cameraTarget).addScaledVector(cameraDirection, safeDistance);
+    desiredCamera.copy(cameraLookTarget).addScaledVector(cameraDirection, safeDistance);
   }
 
   camera.position.lerp(desiredCamera, 1 - Math.pow(.001, dt));
-  camera.lookAt(cameraTarget);
+  camera.lookAt(cameraLookTarget);
 }
 
 function animate() {
