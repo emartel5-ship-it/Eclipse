@@ -209,6 +209,35 @@ function addStaircase(x, startZ, stepCount = 32, stepDepth = 0.58, stepRise = 0.
 // Starts close to the clearing and climbs roughly seven metres.
 addStaircase(-8, -7.5);
 
+// A clearly visible test resource placed near the starting clearing.
+function createGatheringNode() {
+  const node = new THREE.Group();
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x3c7848, roughness: 0.8 });
+  const crystalMat = new THREE.MeshStandardMaterial({
+    color: 0x73e6b0,
+    emissive: 0x1b8e61,
+    emissiveIntensity: 1.2,
+    roughness: 0.28,
+    metalness: 0.12
+  });
+  for (let i = 0; i < 3; i++) {
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.65, 6), stemMat);
+    stem.position.set((i - 1) * 0.22, 0.32, 0);
+    stem.rotation.z = (i - 1) * -0.22;
+    node.add(stem);
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.2 + (i % 2) * 0.05, 0), crystalMat);
+    crystal.position.set((i - 1) * 0.22, 0.72 + (i % 2) * 0.12, 0);
+    crystal.rotation.z = (i - 1) * 0.25;
+    crystal.castShadow = true;
+    node.add(crystal);
+  }
+  node.position.set(2.2, 0, -1.8);
+  node.traverse(obj => { if (obj.isMesh) obj.castShadow = true; });
+  scene.add(node);
+  return node;
+}
+gatheringNode = createGatheringNode();
+
 // The player root stays separate from the imported model so movement is controlled by game physics.
 const player = new THREE.Group();
 scene.add(player);
@@ -232,6 +261,11 @@ let combatIdleBlendPending = false;
 let hitReactionActive = false;
 let hitReactionAction = null;
 let hitReactionCooldown = 0;
+let gatheringActive = false;
+let gatheringAction = null;
+let gatheringTimer = 0;
+let gatheredCount = 0;
+let gatheringNode = null;
 const trainingShots = [];
 let rootMotionNode = null;
 const rootMotionLast = new THREE.Vector3();
@@ -276,6 +310,47 @@ const rollAction = () => trimmedRollAction || chooseAction([/roll|dodge/i]);
 const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
 const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
 const hitReactionClip = () => chooseAction([/hit.?reaction|damage|hurt|hit.?react/i]);
+const gatheringClip = () => chooseAction([/gather|harvest|collect|pickup|pick.?up/i]);
+
+function startGathering() {
+  if (!modelReady || !grounded || gatheringActive || !gatheringNode || !gatheringNode.visible) return;
+  const distance = Math.hypot(
+    player.position.x - gatheringNode.position.x,
+    player.position.z - gatheringNode.position.z
+  );
+  if (distance > 2.35) {
+    status.textContent = "Move closer to the glowing resource to gather it.";
+    return;
+  }
+  gatheringAction = gatheringClip();
+  gatheringActive = true;
+  gatheringTimer = gatheringAction ? Math.max(0.9, gatheringAction.getClip().duration) : 1.6;
+  combatActionActive = false;
+  combatAction = null;
+  hitReactionActive = false;
+  horizontalVelocity.set(0, 0, 0);
+  if (gatheringAction) {
+    gatheringAction.setLoop(THREE.LoopOnce, 1);
+    gatheringAction.clampWhenFinished = true;
+    gatheringAction.reset().fadeIn(0.12).play();
+    if (activeAction && activeAction !== gatheringAction) activeAction.fadeOut(0.12);
+    activeAction = gatheringAction;
+  }
+  status.textContent = "Gathering resource…";
+}
+
+function finishGathering() {
+  gatheringActive = false;
+  if (gatheringAction) gatheringAction.stop();
+  gatheringAction = null;
+  if (gatheringNode) {
+    scene.remove(gatheringNode);
+    gatheringNode = null;
+  }
+  gatheredCount++;
+  status.textContent = `Gathered ${gatheredCount} resource${gatheredCount === 1 ? "" : "s"}!`;
+  combatIdleBlendPending = true;
+}
 
 function startHitReaction(knockbackX, knockbackZ) {
   if (!modelReady || !hitReactionAction || hitReactionCooldown > 0) return;
@@ -494,7 +569,7 @@ loader.load(
     loading.classList.add("hidden");
     hud.classList.remove("hidden");
     status.textContent = gltf.animations?.length
-      ? `Ready · ${gltf.animations.length} animations · C roll / F attack / G combo / T hit-test`
+      ? `Ready · ${gltf.animations.length} animations · E gather / T hit-test`
       : "Character ready · no animation clips found";
   },
   progress => {
@@ -534,6 +609,8 @@ addEventListener("keydown", e => {
     startCombatAction(tripleComboAction());
   } else if (e.code === "KeyT") {
     fireTrainingShot();
+  } else if (e.code === "KeyE") {
+    startGathering();
   }
   if (e.code === "Space" && grounded && modelReady) {
     combatAction = null;
@@ -736,7 +813,7 @@ function updatePlayer(dt) {
   if (!modelReady) return;
   // Lock directional movement during Attack, Roll and Triple Combo so
   // player input cannot rotate or slide the character out of the authored pose.
-  const combatMovementLocked = combatActionActive || hitReactionActive;
+  const combatMovementLocked = combatActionActive || hitReactionActive || gatheringActive;
   const forwardInput = combatMovementLocked ? 0 :
     (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
   const sideInput = combatMovementLocked ? 0 :
@@ -788,6 +865,13 @@ function updatePlayer(dt) {
   }
 
   // A short landing clip can finish naturally before locomotion resumes.
+  if (gatheringActive) {
+    gatheringTimer -= dt;
+    if (mixer) mixer.update(dt);
+    if (gatheringTimer <= 0) finishGathering();
+    return;
+  }
+
   if (landingStarted) {
     if (mixer) mixer.update(dt);
     if (landingClip && landingClip.time >= landingClip.getClip().duration - 0.02) {
