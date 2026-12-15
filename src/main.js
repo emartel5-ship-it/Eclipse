@@ -275,11 +275,22 @@ function updatePlayer(dt) {
   const desiredVelocity = new THREE.Vector3();
   if (moving) {
     const input = new THREE.Vector2(sideInput, forwardInput).normalize();
-    const angle = cameraYaw;
-    const dx = input.x * Math.cos(angle) + input.y * Math.sin(angle);
-    const dz = input.x * Math.sin(angle) - input.y * Math.cos(angle);
+    const sinYaw = Math.sin(cameraYaw);
+    const cosYaw = Math.cos(cameraYaw);
+
+    // Camera-forward points away from the camera. Camera-right stays perpendicular
+    // to it, so W always travels toward the center of the screen at any camera angle.
+    const dx = input.x * cosYaw - input.y * sinYaw;
+    const dz = -input.x * sinYaw - input.y * cosYaw;
     desiredVelocity.set(dx * speed, 0, dz * speed);
-    player.rotation.y = Math.atan2(dx, dz);
+
+    // Turn smoothly toward the direction of travel instead of snapping instantly.
+    const targetRotation = Math.atan2(dx, dz);
+    const angleDifference = Math.atan2(
+      Math.sin(targetRotation - player.rotation.y),
+      Math.cos(targetRotation - player.rotation.y)
+    );
+    player.rotation.y += angleDifference * (1 - Math.exp(-16 * dt));
   }
 
   // Smoothly build speed and slow down on release, while keeping controls responsive.
