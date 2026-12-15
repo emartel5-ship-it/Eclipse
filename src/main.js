@@ -216,6 +216,7 @@ let mixer = null;
 let actions = {};
 let activeAction = null;
 let trimmedJumpAction = null;
+let trimmedRollAction = null;
 let modelReady = false;
 let verticalVelocity = 0;
 let fallStartY = 0;
@@ -261,7 +262,7 @@ const runAction = () => chooseAction([/run/i, /jog/i]);
 const jumpAction = () => chooseAction([/jump/i, /take.?off/i]);
 const fallAction = () => chooseAction([/fall/i]);
 const landAction = () => chooseAction([/land/i]);
-const rollAction = () => chooseAction([/roll|dodge/i]);
+const rollAction = () => trimmedRollAction || chooseAction([/roll|dodge/i]);
 const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
 const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
 
@@ -347,6 +348,22 @@ loader.load(
       });
       for (const clip of gltf.animations) {
         actions[clip.name] = mixer.clipAction(clip);
+        if (!trimmedRollAction && /roll|dodge/i.test(clip.name) && clip.duration > 0.2) {
+          // Stop before the authored recovery section pulls the character back
+          // toward the starting pose. Keep the forward part of the roll only.
+          const fps = 30;
+          const endFrame = Math.max(2, Math.floor(clip.duration * 0.80 * fps));
+          const rollClip = THREE.AnimationUtils.subclip(
+            clip,
+            `${clip.name}_forward_only`,
+            0,
+            endFrame,
+            fps
+          );
+          trimmedRollAction = mixer.clipAction(rollClip);
+          trimmedRollAction.setLoop(THREE.LoopOnce, 1);
+          trimmedRollAction.clampWhenFinished = true;
+        }
         if (!trimmedJumpAction && /jump|take.?off/i.test(clip.name) && clip.duration > 0.5) {
           // Keep the airborne middle of the authored jump, trimming its takeoff
           // and landing portions. Physics still controls the character's height.
