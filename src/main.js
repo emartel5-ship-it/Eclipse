@@ -283,6 +283,7 @@ function applyCombatRootMotion() {
   if (!combatActionActive && !combatActionFinishedThisFrame) return;
   if (!rootMotionNode) {
     if (combatActionFinishedThisFrame) {
+      if (combatAction) combatAction.stop();
       combatActionFinishedThisFrame = false;
       combatActionActive = false;
       combatAction = null;
@@ -303,6 +304,12 @@ function applyCombatRootMotion() {
   rootMotionNode.position.x = rootMotionBase.x;
   rootMotionNode.position.z = rootMotionBase.z;
   if (combatActionFinishedThisFrame) {
+    // The clip is clamped at its last frame. Stop it after transferring the
+    // final root-motion delta, so the next mixer update cannot restore the
+    // animated root's old position and visually snap the character backward.
+    if (combatAction) combatAction.stop();
+    rootMotionNode.position.x = rootMotionBase.x;
+    rootMotionNode.position.z = rootMotionBase.z;
     combatActionFinishedThisFrame = false;
     combatActionActive = false;
     combatAction = null;
