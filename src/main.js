@@ -290,8 +290,8 @@ function updatePlayer(dt) {
     return;
   }
 
-  // Responsive jump/fall physics. The authored Jump clip is deliberately not
-  // played; the Fall and Land clips remain available for airborne transitions.
+  // Physics controls vertical movement. The trimmed authored Jump clip supplies
+  // the airborne pose; Fall takes over during descent and Land on ground contact.
   if (!grounded) {
     verticalVelocity -= 19 * dt;
     player.position.y += verticalVelocity * dt;
