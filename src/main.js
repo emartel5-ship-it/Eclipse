@@ -229,6 +229,10 @@ let combatAction = null;
 let combatActionActive = false;
 let combatActionFinishedThisFrame = false;
 let combatIdleBlendPending = false;
+let hitReactionActive = false;
+let hitReactionAction = null;
+let hitReactionCooldown = 0;
+const trainingShots = [];
 let rootMotionNode = null;
 const rootMotionLast = new THREE.Vector3();
 const rootMotionBase = new THREE.Vector3();
@@ -271,6 +275,78 @@ const landAction = () => chooseAction([/land/i]);
 const rollAction = () => trimmedRollAction || chooseAction([/roll|dodge/i]);
 const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
 const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
+const hitReactionClip = () => chooseAction([/hit.?reaction|damage|hurt|hit.?react/i]);
+
+function startHitReaction(knockbackX, knockbackZ) {
+  if (!modelReady || !hitReactionAction || hitReactionCooldown > 0) return;
+  if (combatAction) combatAction.stop();
+  combatAction = null;
+  combatActionActive = false;
+  combatActionFinishedThisFrame = false;
+  hitReactionActive = true;
+  hitReactionCooldown = 1.1;
+  horizontalVelocity.set(knockbackX, 0, knockbackZ);
+  if (grounded) {
+    verticalVelocity = 2.0;
+    grounded = false;
+    fallStartY = player.position.y;
+  }
+  hitReactionAction.setLoop(THREE.LoopOnce, 1);
+  hitReactionAction.clampWhenFinished = true;
+  hitReactionAction.reset().fadeIn(0.08).play();
+  if (activeAction && activeAction !== hitReactionAction) activeAction.fadeOut(0.08);
+  activeAction = hitReactionAction;
+}
+
+function fireTrainingShot() {
+  if (!modelReady) return;
+  const forward = new THREE.Vector3(
+    Math.sin(player.rotation.y),
+    0,
+    Math.cos(player.rotation.y)
+  );
+  const origin = player.position.clone().addScaledVector(forward, 8);
+  origin.y += 1.0;
+  const target = player.position.clone();
+  target.y += 0.9;
+  const direction = target.sub(origin).normalize();
+  const shot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 12, 10),
+    new THREE.MeshStandardMaterial({
+      color: 0xff7838,
+      emissive: 0xff3b12,
+      emissiveIntensity: 1.8,
+      roughness: 0.35
+    })
+  );
+  shot.position.copy(origin);
+  shot.castShadow = true;
+  scene.add(shot);
+  trainingShots.push({ mesh: shot, velocity: direction.multiplyScalar(13), life: 2.5 });
+}
+
+function updateTrainingShots(dt) {
+  hitReactionCooldown = Math.max(0, hitReactionCooldown - dt);
+  for (let i = trainingShots.length - 1; i >= 0; i--) {
+    const shot = trainingShots[i];
+    shot.life -= dt;
+    shot.mesh.position.addScaledVector(shot.velocity, dt);
+    const dx = shot.mesh.position.x - player.position.x;
+    const dy = shot.mesh.position.y - (player.position.y + 0.9);
+    const dz = shot.mesh.position.z - player.position.z;
+    if (dx * dx + dy * dy + dz * dz < 0.72 * 0.72) {
+      const away = new THREE.Vector3(-shot.velocity.x, 0, -shot.velocity.z).normalize();
+      startHitReaction(away.x * 3.0, away.z * 3.0);
+      shot.life = 0;
+    }
+    if (shot.life <= 0) {
+      scene.remove(shot.mesh);
+      shot.mesh.geometry.dispose();
+      shot.mesh.material.dispose();
+      trainingShots.splice(i, 1);
+    }
+  }
+}
 
 function startCombatAction(action) {
   if (!modelReady || !grounded || landingStarted || !action) return false;
@@ -369,6 +445,11 @@ loader.load(
       }
       mixer.addEventListener("finished", event => {
         if (event.action === combatAction) combatActionFinishedThisFrame = true;
+        if (event.action === hitReactionAction) {
+          hitReactionActive = false;
+          if (hitReactionAction) hitReactionAction.stop();
+          combatIdleBlendPending = true;
+        }
       });
       for (const clip of gltf.animations) {
         actions[clip.name] = mixer.clipAction(clip);
@@ -410,12 +491,13 @@ loader.load(
         }
       }
     }
+    hitReactionAction = hitReactionClip();
     modelReady = true;
     playAction(idleAction());
     loading.classList.add("hidden");
     hud.classList.remove("hidden");
     status.textContent = gltf.animations?.length
-      ? `Ready · ${gltf.animations.length} animations · C roll / F attack / G combo`
+      ? `Ready · ${gltf.animations.length} animations · C roll / F attack / G combo / T hit-test`
       : "Character ready · no animation clips found";
   },
   progress => {
@@ -453,6 +535,8 @@ addEventListener("keydown", e => {
     startCombatAction(attackAction());
   } else if (e.code === "KeyG") {
     startCombatAction(tripleComboAction());
+  } else if (e.code === "KeyT") {
+    fireTrainingShot();
   }
   if (e.code === "Space" && grounded && modelReady) {
     combatAction = null;
@@ -655,7 +739,7 @@ function updatePlayer(dt) {
   if (!modelReady) return;
   // Lock directional movement during Attack, Roll and Triple Combo so
   // player input cannot rotate or slide the character out of the authored pose.
-  const combatMovementLocked = combatActionActive;
+  const combatMovementLocked = combatActionActive || hitReactionActive;
   const forwardInput = combatMovementLocked ? 0 :
     (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
   const sideInput = combatMovementLocked ? 0 :
@@ -752,7 +836,7 @@ function updatePlayer(dt) {
       }
     }
   } else {
-    if (!combatActionActive) {
+    if (!combatActionActive && !hitReactionActive) {
       playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
     }
   }
@@ -802,6 +886,7 @@ function updateCamera(dt) {
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), .04);
+  updateTrainingShots(dt);
   updatePlayer(dt);
   updateCamera(dt);
   renderer.render(scene, camera);
