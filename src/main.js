@@ -185,7 +185,7 @@ loader.load(
           trimmedJumpAction.setLoop(THREE.LoopOnce, 1);
           trimmedJumpAction.clampWhenFinished = true;
           // Keep the takeoff/airborne pose brief for responsive combat movement.
-          trimmedJumpAction.timeScale = airborneClip.duration / 0.42;
+          trimmedJumpAction.timeScale = airborneClip.duration / 0.65;
         }
       }
     }
@@ -236,7 +236,7 @@ addEventListener("keydown", e => {
       activeAction = null;
     }
     if (trimmedJumpAction) {
-      trimmedJumpAction.reset().fadeIn(0.08).play();
+      trimmedJumpAction.reset().fadeIn(0.16).play();
       activeAction = trimmedJumpAction;
     }
   }
@@ -301,7 +301,7 @@ function updatePlayer(dt) {
     // Blend into the Fall clip close to the jump apex instead of waiting
     // until the character is already dropping quickly.
     if (verticalVelocity < 0.8) {
-      playAction(fallAction(), 0.38);
+      playAction(fallAction(), 0.46);
     }
 
     if (player.position.y <= 0) {
