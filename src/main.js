@@ -349,10 +349,10 @@ loader.load(
       for (const clip of gltf.animations) {
         actions[clip.name] = mixer.clipAction(clip);
         if (!trimmedRollAction && /roll|dodge/i.test(clip.name) && clip.duration > 0.2) {
-          // Stop before the authored recovery section pulls the character back
-          // toward the starting pose. Keep the forward part of the roll only.
+          // Keep only the opening 38% of the authored roll. This is a much
+          // harder cut intended to remove the backward recovery entirely.
           const fps = 30;
-          const endFrame = Math.max(2, Math.floor(clip.duration * 0.60 * fps));
+          const endFrame = Math.max(2, Math.floor(clip.duration * 0.38 * fps));
           const rollClip = THREE.AnimationUtils.subclip(
             clip,
             `${clip.name}_forward_only`,
