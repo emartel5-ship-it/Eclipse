@@ -86,6 +86,53 @@ function addTree(x, z, scale = 1) {
   // Collision is based on the trunk, not the wide decorative canopy.
   environmentColliders.push({ type: "tree", x, z, radius: 0.38 * scale });
 }
+function buildRockFootprint(mesh) {
+  const position = mesh.geometry.attributes.position;
+  const points = [];
+  const vertex = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    vertex.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+    points.push({ x: vertex.x, z: vertex.z });
+  }
+  points.sort((a, b) => a.x - b.x || a.z - b.z);
+  const cross = (o, a, b) => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x);
+  const lower = [];
+  for (const p of points) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = points.length - 1; i >= 0; i--) {
+    const p = points[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
+}
+
+function rockFootprintDistance(obstacle, x, z) {
+  const polygon = obstacle.footprint;
+  let inside = false;
+  let minDistance = Infinity;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[j];
+    const b = polygon[i];
+    const edgeX = b.x - a.x;
+    const edgeZ = b.z - a.z;
+    const lengthSq = edgeX * edgeX + edgeZ * edgeZ;
+    const t = lengthSq > 0
+      ? THREE.MathUtils.clamp(((x - a.x) * edgeX + (z - a.z) * edgeZ) / lengthSq, 0, 1)
+      : 0;
+    const nearX = a.x + edgeX * t;
+    const nearZ = a.z + edgeZ * t;
+    minDistance = Math.min(minDistance, Math.hypot(x - nearX, z - nearZ));
+    if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) inside = !inside;
+  }
+  return inside ? -minDistance : minDistance;
+}
+
 function addRock(x, z, scale = 1) {
   const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), rockMat);
   rock.position.set(x, .35 * scale, z);
@@ -94,16 +141,15 @@ function addRock(x, z, scale = 1) {
   rock.castShadow = true;
   rock.receiveShadow = true;
   scene.add(rock);
+  rock.updateMatrixWorld(true);
   environmentColliders.push({
     type: "rock",
     x,
     z,
-    // A tighter trunk-like footprint avoids the oversized invisible wall
-    // that could trap the player against the edge of a rock.
-    radius: 0.62 * scale,
     top: 1.0 * scale,
     rayTop: 2.8 * scale + 0.5,
-    mesh: rock
+    mesh: rock,
+    footprint: buildRockFootprint(rock)
   });
 }
 for (let i = 0; i < 34; i++) {
@@ -344,23 +390,30 @@ renderer.domElement.addEventListener("wheel", e => {
 
 function canOccupyPosition(x, z, feetY = player.position.y) {
   for (const obstacle of environmentColliders) {
-    const minDistance = obstacle.radius + playerCollisionRadius;
-    const dx = x - obstacle.x;
-    const dz = z - obstacle.z;
-    if (dx * dx + dz * dz >= minDistance * minDistance) continue;
-
-    // While rising, let a jump pass the rock's side so the player can
-    // reach its top. Once descending, the top surface handles the landing.
     if (obstacle.type === "rock") {
+      const nextDistance = rockFootprintDistance(obstacle, x, z);
+      const currentDistance = rockFootprintDistance(obstacle, player.position.x, player.position.z);
+      if (nextDistance >= playerCollisionRadius) continue;
+
+      // If already overlapping, permit movement that reduces the overlap.
+      const escaping = currentDistance < playerCollisionRadius &&
+        nextDistance > currentDistance + 0.0005;
+      if (escaping) continue;
+
+      // Rising jumps can pass the side; landing is checked against the mesh.
       if (!grounded && verticalVelocity > 0.15) continue;
       const rockTopHere = rockSurfaceAt(obstacle, x, z);
       if (rockTopHere !== null && feetY >= rockTopHere - 0.1) continue;
+      return false;
     }
-    return false;
+
+    const minDistance = obstacle.radius + playerCollisionRadius;
+    const dx = x - obstacle.x;
+    const dz = z - obstacle.z;
+    if (dx * dx + dz * dz < minDistance * minDistance) return false;
   }
   return true;
 }
-
 function isOnStaircase(x, z) {
   return staircases.some(stairs =>
     Math.abs(x - stairs.x) <= stairs.width / 2 + playerCollisionRadius &&
@@ -374,20 +427,14 @@ const rockSurfaceOrigin = new THREE.Vector3();
 const rockSurfaceDown = new THREE.Vector3(0, -1, 0);
 
 function rockSurfaceAt(obstacle, x, z) {
-  const dx = x - obstacle.x;
-  const dz = z - obstacle.z;
-  const reach = obstacle.radius + 0.38;
-  if (dx * dx + dz * dz > reach * reach) return null;
-
-  // Sample the actual rotated rock mesh, not a flat imaginary platform.
-  // This places the player's feet on the visible slope of the rock.
+  // Raycast only near the actual outline, with a small edge margin.
+  if (rockFootprintDistance(obstacle, x, z) > playerCollisionRadius + 0.12) return null;
   rockSurfaceOrigin.set(x, obstacle.rayTop, z);
   rockSurfaceRaycaster.set(rockSurfaceOrigin, rockSurfaceDown);
   rockSurfaceRaycaster.far = obstacle.rayTop + 1;
   const hit = rockSurfaceRaycaster.intersectObject(obstacle.mesh, false)[0];
   return hit ? hit.point.y : null;
 }
-
 function surfaceAt(x, z) {
   let surface = 0;
   for (const obstacle of environmentColliders) {
