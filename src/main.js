@@ -285,12 +285,9 @@ function startHitReaction(knockbackX, knockbackZ) {
   combatActionFinishedThisFrame = false;
   hitReactionActive = true;
   hitReactionCooldown = 1.1;
-  horizontalVelocity.set(knockbackX, 0, knockbackZ);
-  if (grounded) {
-    verticalVelocity = 2.0;
-    grounded = false;
-    fallStartY = player.position.y;
-  }
+  // Apply a small collision-checked recoil without forcing a fall, so the
+  // Hit Reaction clip remains visible for its full duration.
+  movePlayerWithCollisions(knockbackX * 0.09, knockbackZ * 0.09, 0.09);
   hitReactionAction.setLoop(THREE.LoopOnce, 1);
   hitReactionAction.clampWhenFinished = true;
   hitReactionAction.reset().fadeIn(0.08).play();
