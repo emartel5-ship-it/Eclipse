@@ -344,7 +344,10 @@ const deathClip = () => chooseAction([/death|die|dead/i]);
 function findClimbableSurface() {
   for (const surface of climbableSurfaces) {
     const withinWidth = Math.abs(player.position.x - surface.x) <= surface.width / 2 - 0.2;
-    const nearFront = Math.abs(player.position.z - (surface.frontZ + surface.depth / 2)) <= 0.95;
+    const wallFaceZ = surface.frontZ + surface.depth / 2;
+    // The player approaches this wall from its positive-Z side.
+    const nearFront = player.position.z >= wallFaceZ - 0.2 &&
+      player.position.z <= wallFaceZ + 1.6;
     const inHeight = player.position.y <= surface.topY - 0.25;
     if (withinWidth && nearFront && inHeight) return surface;
   }
@@ -352,7 +355,7 @@ function findClimbableSurface() {
 }
 
 function beginClimbing() {
-  if (!modelReady || climbingActive || !grounded || combatActionActive || gatheringActive || deathActive) return false;
+  if (!modelReady || climbingActive || combatActionActive || gatheringActive || deathActive) return false;
   const surface = findClimbableSurface();
   if (!surface) return false;
   climbingSurface = surface;
@@ -1164,8 +1167,9 @@ function updateCamera(dt) {
   const cameraRight = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
   const cameraForward = new THREE.Vector3(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
   const shoulderOffset = 0.9;
-  const lookAhead = 1.55;
-  const cameraLookTarget = cameraTarget.clone().addScaledVector(cameraForward, lookAhead);
+  // Keep the camera pivot on the player side of walls. Looking ahead from a
+  // point beyond the character can place the camera through a climbable wall.
+  const cameraLookTarget = cameraTarget.clone();
   desiredCamera.set(
     cameraTarget.x + Math.sin(cameraYaw) * horizontal + cameraRight.x * shoulderOffset,
     cameraTarget.y + 1.2 + Math.sin(cameraPitch) * cameraDistance,
@@ -1177,7 +1181,7 @@ function updateCamera(dt) {
   cameraDirection.copy(desiredCamera).sub(cameraLookTarget);
   const desiredLength = cameraDirection.length();
   cameraDirection.normalize();
-  cameraRaycaster.set(cameraLookTarget, cameraDirection);
+  cameraRaycaster.set(cameraTarget, cameraDirection);
   cameraRaycaster.far = desiredLength;
   cameraBlockers.length = 0;
   for (const object of scene.children) {
