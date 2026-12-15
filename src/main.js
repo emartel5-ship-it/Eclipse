@@ -285,7 +285,7 @@ function startCombatAction(action) {
   activeAction = action;
   return true;
 }
-function applyCombatRootMotion() {
+function applyCombatRootMotion(dt) {
   if (!combatActionActive && !combatActionFinishedThisFrame) return;
   if (!rootMotionNode) {
     if (combatActionFinishedThisFrame) {
@@ -304,7 +304,17 @@ function applyCombatRootMotion() {
     new THREE.Vector3(0, 1, 0),
     player.rotation.y
   );
-  player.position.add(worldDelta);
+  // Move root-motion in short collision-checked steps. This prevents attacks
+  // and the Triple Combo from carrying the player through rocks or trees.
+  const distance = Math.hypot(worldDelta.x, worldDelta.z);
+  const steps = Math.max(1, Math.ceil(distance / 0.08));
+  for (let i = 0; i < steps; i++) {
+    movePlayerWithCollisions(
+      worldDelta.x / steps,
+      worldDelta.z / steps,
+      dt / steps
+    );
+  }
   // Keep the animated rig centered on the gameplay root. The extracted
   // horizontal movement is transferred to the player group instead.
   rootMotionNode.position.x = rootMotionBase.x;
@@ -748,7 +758,7 @@ function updatePlayer(dt) {
   }
 
   if (mixer) mixer.update(dt);
-  applyCombatRootMotion();
+  applyCombatRootMotion(dt);
 }
 function updateCamera(dt) {
   // Smooth the camera's look-at point separately from the player. This filters
