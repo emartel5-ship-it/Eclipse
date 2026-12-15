@@ -63,6 +63,10 @@ for (let i = 0; i < 16; i++) {
 const trunkMat = new THREE.MeshStandardMaterial({ color: 0x574333, roughness: 1 });
 const leafMats = [0x385b43, 0x46694b, 0x55754e].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
 const rockMat = new THREE.MeshStandardMaterial({ color: 0x777b70, roughness: 1 });
+// Lightweight temporary circular colliders for the prototype trees and rocks.
+const environmentColliders = [];
+const playerCollisionRadius = 0.42;
+
 function addTree(x, z, scale = 1) {
   const tree = new THREE.Group();
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.22, .34, 2.7, 7), trunkMat);
@@ -79,6 +83,8 @@ function addTree(x, z, scale = 1) {
   tree.position.set(x, 0, z);
   tree.scale.setScalar(scale);
   scene.add(tree);
+  // Collision is based on the trunk, not the wide decorative canopy.
+  environmentColliders.push({ x, z, radius: 0.38 * scale });
 }
 function addRock(x, z, scale = 1) {
   const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), rockMat);
@@ -88,6 +94,7 @@ function addRock(x, z, scale = 1) {
   rock.castShadow = true;
   rock.receiveShadow = true;
   scene.add(rock);
+  environmentColliders.push({ x, z, radius: 0.9 * scale });
 }
 for (let i = 0; i < 34; i++) {
   const a = i * 2.399;
@@ -276,6 +283,28 @@ renderer.domElement.addEventListener("wheel", e => {
   );
 }, { passive: false });
 
+function canOccupyPosition(x, z) {
+  for (const obstacle of environmentColliders) {
+    const minDistance = obstacle.radius + playerCollisionRadius;
+    const dx = x - obstacle.x;
+    const dz = z - obstacle.z;
+    if (dx * dx + dz * dz < minDistance * minDistance) return false;
+  }
+  return true;
+}
+
+function movePlayerWithCollisions(dx, dz) {
+  // Resolve each axis separately so the player can slide along obstacles.
+  const nextX = player.position.x + dx;
+  if (canOccupyPosition(nextX, player.position.z)) {
+    player.position.x = nextX;
+  }
+  const nextZ = player.position.z + dz;
+  if (canOccupyPosition(player.position.x, nextZ)) {
+    player.position.z = nextZ;
+  }
+}
+
 const cameraTarget = new THREE.Vector3();
 const desiredCamera = new THREE.Vector3();
 const cameraDirection = new THREE.Vector3();
@@ -313,8 +342,7 @@ function updatePlayer(dt) {
   // Smoothly build speed and slow down on release, while keeping controls responsive.
   const response = moving ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-20 * dt);
   horizontalVelocity.lerp(desiredVelocity, response);
-  player.position.x += horizontalVelocity.x * dt;
-  player.position.z += horizontalVelocity.z * dt;
+  movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt);
 
   // A short landing clip can finish naturally before locomotion resumes.
   if (landingStarted) {
