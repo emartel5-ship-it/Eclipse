@@ -261,11 +261,14 @@ let combatIdleBlendPending = false;
 let hitReactionActive = false;
 let hitReactionAction = null;
 let hitReactionCooldown = 0;
+let gatheringNode = null;
+let deathActive = false;
+let deathAction = null;
+let deathTimer = 0;
 let gatheringActive = false;
 let gatheringAction = null;
 let gatheringTimer = 0;
 let gatheredCount = 0;
-let gatheringNode = null;
 const trainingShots = [];
 let rootMotionNode = null;
 const rootMotionLast = new THREE.Vector3();
@@ -311,6 +314,7 @@ const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
 const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
 const hitReactionClip = () => chooseAction([/hit.?reaction|damage|hurt|hit.?react/i]);
 const gatheringClip = () => chooseAction([/gather|harvest|collect|pickup|pick.?up/i]);
+const deathClip = () => chooseAction([/death|die|dead/i]);
 
 function startGathering() {
   if (!modelReady || !grounded || gatheringActive || !gatheringNode || !gatheringNode.visible) return;
@@ -350,6 +354,54 @@ function finishGathering() {
   gatheredCount++;
   status.textContent = `Gathered ${gatheredCount} resource${gatheredCount === 1 ? "" : "s"}!`;
   combatIdleBlendPending = true;
+}
+
+function startDeathTest() {
+  if (!modelReady || deathActive) return;
+  deathAction = deathClip();
+  deathActive = true;
+  deathTimer = deathAction ? Math.max(2.2, deathAction.getClip().duration) + 0.5 : 2.5;
+  gatheringActive = false;
+  hitReactionActive = false;
+  combatActionActive = false;
+  combatAction = null;
+  horizontalVelocity.set(0, 0, 0);
+  if (gatheringAction) gatheringAction.stop();
+  gatheringAction = null;
+  if (deathAction) {
+    deathAction.setLoop(THREE.LoopOnce, 1);
+    deathAction.clampWhenFinished = true;
+    deathAction.reset().fadeIn(0.08).play();
+    if (activeAction && activeAction !== deathAction) activeAction.fadeOut(0.08);
+    activeAction = deathAction;
+  }
+  status.textContent = deathAction ? "Death animation test…" : "No Death animation clip found.";
+}
+
+function fireDeathTestProjectile() {
+  if (!modelReady || deathActive) return;
+  const forward = new THREE.Vector3(
+    Math.sin(player.rotation.y),
+    0,
+    Math.cos(player.rotation.y)
+  );
+  const origin = player.position.clone().addScaledVector(forward, 8);
+  origin.y += 1.0;
+  const target = player.position.clone();
+  target.y += 0.85;
+  const direction = target.sub(origin).normalize();
+  const orb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.34, 12, 10),
+    new THREE.MeshStandardMaterial({
+      color: 0x9b6cff,
+      emissive: 0x6330ff,
+      emissiveIntensity: 2.0,
+      roughness: 0.3
+    })
+  );
+  orb.position.copy(origin);
+  scene.add(orb);
+  trainingShots.push({ mesh: orb, velocity: direction.multiplyScalar(10), life: 2.5, kind: "death" });
 }
 
 function startHitReaction(knockbackX, knockbackZ) {
@@ -407,8 +459,12 @@ function updateTrainingShots(dt) {
     const dy = shot.mesh.position.y - (player.position.y + 0.9);
     const dz = shot.mesh.position.z - player.position.z;
     if (dx * dx + dy * dy + dz * dz < 0.72 * 0.72) {
-      const away = new THREE.Vector3(-shot.velocity.x, 0, -shot.velocity.z).normalize();
-      startHitReaction(away.x * 3.0, away.z * 3.0);
+      if (shot.kind === "death") {
+        startDeathTest();
+      } else {
+        const away = new THREE.Vector3(-shot.velocity.x, 0, -shot.velocity.z).normalize();
+        startHitReaction(away.x * 3.0, away.z * 3.0);
+      }
       shot.life = 0;
     }
     if (shot.life <= 0) {
@@ -569,7 +625,7 @@ loader.load(
     loading.classList.add("hidden");
     hud.classList.remove("hidden");
     status.textContent = gltf.animations?.length
-      ? `Ready · ${gltf.animations.length} animations · E gather / T hit-test`
+      ? `Ready · ${gltf.animations.length} animations · E gather / T hit-test / Y death-test`
       : "Character ready · no animation clips found";
   },
   progress => {
@@ -609,6 +665,8 @@ addEventListener("keydown", e => {
     startCombatAction(tripleComboAction());
   } else if (e.code === "KeyT") {
     fireTrainingShot();
+  } else if (e.code === "KeyY") {
+    fireDeathTestProjectile();
   } else if (e.code === "KeyE") {
     startGathering();
   }
@@ -813,7 +871,7 @@ function updatePlayer(dt) {
   if (!modelReady) return;
   // Lock directional movement during Attack, Roll and Triple Combo so
   // player input cannot rotate or slide the character out of the authored pose.
-  const combatMovementLocked = combatActionActive || hitReactionActive || gatheringActive;
+  const combatMovementLocked = combatActionActive || hitReactionActive || gatheringActive || deathActive;
   const forwardInput = combatMovementLocked ? 0 :
     (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
   const sideInput = combatMovementLocked ? 0 :
@@ -865,6 +923,23 @@ function updatePlayer(dt) {
   }
 
   // A short landing clip can finish naturally before locomotion resumes.
+  if (deathActive) {
+    deathTimer -= dt;
+    if (mixer) mixer.update(dt);
+    if (deathTimer <= 0) {
+      deathActive = false;
+      if (deathAction) deathAction.stop();
+      deathAction = null;
+      player.position.set(0, 0, 0);
+      verticalVelocity = 0;
+      grounded = true;
+      horizontalVelocity.set(0, 0, 0);
+      playAction(idleAction(), 0.2);
+      status.textContent = "Respawned · Death animation test complete";
+    }
+    return;
+  }
+
   if (gatheringActive) {
     gatheringTimer -= dt;
     if (mixer) mixer.update(dt);
