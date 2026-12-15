@@ -295,6 +295,8 @@ let gatheredCount = 0;
 let climbingActive = false;
 let climbingAction = null;
 let climbingSurface = null;
+let climbingLastAnimatedY = 0;
+let climbingCycleHeight = 0;
 const trainingShots = [];
 let rootMotionNode = null;
 const rootMotionLast = new THREE.Vector3();
@@ -367,7 +369,25 @@ function beginClimbing() {
   player.position.y = Math.max(surface.bottomY, player.position.y);
   player.rotation.y = Math.PI;
   climbingAction = climbingClip();
+  climbingCycleHeight = 0;
   if (climbingAction) {
+    // Extract vertical root motion from the Meshy climb clip. This lets the
+    // authored animation move the gameplay character upward without snapping
+    // the rig back down when the animation loops.
+    if (rootMotionNode) {
+      const rootTrack = climbingAction.getClip().tracks.find(track =>
+        track.name.includes(rootMotionNode.name) &&
+        track.name.toLowerCase().endsWith(".position") &&
+        track.values.length >= 6
+      );
+      if (rootTrack) {
+        const values = rootTrack.values;
+        const firstY = values[1];
+        const lastY = values[values.length - 2];
+        climbingCycleHeight = Math.max(0, lastY - firstY);
+      }
+      climbingLastAnimatedY = rootMotionNode.position.y;
+    }
     climbingAction.setLoop(THREE.LoopRepeat, Infinity);
     climbingAction.clampWhenFinished = false;
     climbingAction.reset().fadeIn(0.16).play();
@@ -1000,15 +1020,8 @@ function updatePlayer(dt) {
   // player input cannot rotate or slide the character out of the authored pose.
   if (climbingActive && climbingSurface) {
     const surface = climbingSurface;
-    const verticalInput = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
-      (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
     const horizontalInput = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
       (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
-    player.position.y = THREE.MathUtils.clamp(
-      player.position.y + verticalInput * 2.25 * dt,
-      surface.bottomY,
-      surface.topY - 0.2
-    );
     player.position.x = THREE.MathUtils.clamp(
       player.position.x + horizontalInput * 2.0 * dt,
       surface.x - surface.width / 2 + 0.35,
@@ -1016,11 +1029,27 @@ function updatePlayer(dt) {
     );
     player.position.z = surface.frontZ + surface.depth / 2 + 0.48;
     player.rotation.y = Math.PI;
+    if (mixer) mixer.update(dt);
+    // Transfer the animation's vertical root movement to the player group.
+    // When the clip loops, add its full climb-cycle height instead of moving
+    // the player backward to the wall's starting height.
+    if (climbingAction && rootMotionNode) {
+      const animatedY = rootMotionNode.position.y;
+      let climbDeltaY = animatedY - climbingLastAnimatedY;
+      if (climbDeltaY < -0.08) climbDeltaY += climbingCycleHeight;
+      if (Number.isFinite(climbDeltaY) && climbDeltaY > 0) {
+        player.position.y = Math.min(surface.topY - 0.2, player.position.y + climbDeltaY);
+      }
+      climbingLastAnimatedY = animatedY;
+      rootMotionNode.position.y = rootMotionBase.y;
+    } else {
+      // Fallback for a clip without usable root-height keys.
+      player.position.y = Math.min(surface.topY - 0.2, player.position.y + 1.05 * dt);
+    }
     if (player.position.y >= surface.topY - 0.21) {
-      player.position.y = 3.8;
+      player.position.y = surface.topY;
       stopClimbing(false);
     }
-    if (mixer) mixer.update(dt);
     return;
   }
   // Lock directional movement during combat, hit reaction, gathering, and death.
