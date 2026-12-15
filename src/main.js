@@ -426,14 +426,34 @@ const rockSurfaceRaycaster = new THREE.Raycaster();
 const rockSurfaceOrigin = new THREE.Vector3();
 const rockSurfaceDown = new THREE.Vector3(0, -1, 0);
 
-function rockSurfaceAt(obstacle, x, z) {
+function rockSurfaceHit(obstacle, x, z) {
   // Raycast only near the actual outline, with a small edge margin.
   if (rockFootprintDistance(obstacle, x, z) > playerCollisionRadius + 0.12) return null;
   rockSurfaceOrigin.set(x, obstacle.rayTop, z);
   rockSurfaceRaycaster.set(rockSurfaceOrigin, rockSurfaceDown);
   rockSurfaceRaycaster.far = obstacle.rayTop + 1;
-  const hit = rockSurfaceRaycaster.intersectObject(obstacle.mesh, false)[0];
+  return rockSurfaceRaycaster.intersectObject(obstacle.mesh, false)[0] || null;
+}
+function rockSurfaceAt(obstacle, x, z) {
+  const hit = rockSurfaceHit(obstacle, x, z);
   return hit ? hit.point.y : null;
+}
+function canClimbRockTo(x, z, horizontalDistance) {
+  for (const obstacle of environmentColliders) {
+    if (obstacle.type !== "rock") continue;
+    const hit = rockSurfaceHit(obstacle, x, z);
+    if (!hit?.face) continue;
+    const normal = hit.face.normal.clone().applyMatrix3(
+      new THREE.Matrix3().getNormalMatrix(obstacle.mesh.matrixWorld)
+    ).normalize();
+    // Walkable rock faces may be steep, but near-vertical sides remain blocked.
+    if (normal.y <= 0.38) continue;
+    const allowedRise = horizontalDistance * 2.5 + 0.055;
+    if (hit.point.y > player.position.y && hit.point.y - player.position.y <= allowedRise) {
+      return true;
+    }
+  }
+  return false;
 }
 function surfaceAt(x, z) {
   let surface = 0;
@@ -465,18 +485,20 @@ function movePlayerWithCollisions(dx, dz, dt) {
   const maxStepUp = 0.26;
   const nextX = player.position.x + dx;
   const xSurface = surfaceAt(nextX, player.position.z);
+  const xCanClimbRock = canClimbRockTo(nextX, player.position.z, Math.abs(dx));
   if (
     canOccupyPosition(nextX, player.position.z, xSurface) &&
-    (!grounded || xSurface <= player.position.y + maxStepUp)
+    (!grounded || xSurface <= player.position.y + maxStepUp || xCanClimbRock)
   ) {
     player.position.x = nextX;
   }
 
   const nextZ = player.position.z + dz;
   const zSurface = surfaceAt(player.position.x, nextZ);
+  const zCanClimbRock = canClimbRockTo(player.position.x, nextZ, Math.abs(dz));
   if (
     canOccupyPosition(player.position.x, nextZ, zSurface) &&
-    (!grounded || zSurface <= player.position.y + maxStepUp)
+    (!grounded || zSurface <= player.position.y + maxStepUp || zCanClimbRock)
   ) {
     player.position.z = nextZ;
   }
@@ -485,10 +507,12 @@ function movePlayerWithCollisions(dx, dz, dt) {
   // down stairs, while preserving the existing step-height limit.
   if (grounded) {
     const targetSurface = surfaceAt(player.position.x, player.position.z);
-    if (Math.abs(targetSurface - player.position.y) <= maxStepUp) {
-      // Follow descending treads faster than ascending ones. At sprint speed,
-      // a slow downward blend makes the character appear to run above the steps.
-      const heightFollowSpeed = targetSurface < player.position.y ? 36 : 15;
+    const climbingRock = targetSurface > player.position.y &&
+      canClimbRockTo(player.position.x, player.position.z, Math.hypot(dx, dz));
+    if (Math.abs(targetSurface - player.position.y) <= maxStepUp || climbingRock) {
+      // Follow descending steps quickly; use a quicker but still smooth blend
+      // while climbing a rock so the feet keep contact with its sloped surface.
+      const heightFollowSpeed = targetSurface < player.position.y ? 36 : (climbingRock ? 24 : 15);
       player.position.y = THREE.MathUtils.damp(
         player.position.y,
         targetSurface,
