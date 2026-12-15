@@ -210,6 +210,7 @@ function addStaircase(x, startZ, stepCount = 32, stepDepth = 0.58, stepRise = 0.
 addStaircase(-8, -7.5);
 
 // A clearly visible test resource placed near the starting clearing.
+let gatheringNode = null;
 function createGatheringNode() {
   const node = new THREE.Group();
   const stemMat = new THREE.MeshStandardMaterial({ color: 0x3c7848, roughness: 0.8 });
@@ -261,7 +262,6 @@ let combatIdleBlendPending = false;
 let hitReactionActive = false;
 let hitReactionAction = null;
 let hitReactionCooldown = 0;
-let gatheringNode = null;
 let deathActive = false;
 let deathAction = null;
 let deathTimer = 0;
