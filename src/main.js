@@ -279,7 +279,15 @@ function startCombatAction(action) {
   return true;
 }
 function applyCombatRootMotion() {
-  if (!rootMotionNode || (!combatActionActive && !combatActionFinishedThisFrame)) return;
+  if (!combatActionActive && !combatActionFinishedThisFrame) return;
+  if (!rootMotionNode) {
+    if (combatActionFinishedThisFrame) {
+      combatActionFinishedThisFrame = false;
+      combatActionActive = false;
+      combatAction = null;
+    }
+    return;
+  }
   const current = rootMotionNode.position;
   const deltaX = current.x - rootMotionLast.x;
   const deltaZ = current.z - rootMotionLast.z;
