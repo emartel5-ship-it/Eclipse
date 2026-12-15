@@ -64,7 +64,9 @@ const trunkMat = new THREE.MeshStandardMaterial({ color: 0x574333, roughness: 1 
 const leafMats = [0x385b43, 0x46694b, 0x55754e].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
 const rockMat = new THREE.MeshStandardMaterial({ color: 0x777b70, roughness: 1 });
 // Lightweight temporary circular colliders for the prototype trees and rocks.
-const environmentColliders = [];
+const environmentColliders = [{
+  type: "climbable", x: 0, z: -5.35, width: 4.4, depth: 0.35
+}];
 const playerCollisionRadius = 0.42;
 
 function addTree(x, z, scale = 1) {
@@ -209,6 +211,27 @@ function addStaircase(x, startZ, stepCount = 32, stepDepth = 0.58, stepRise = 0.
 // Starts close to the clearing and climbs roughly seven metres.
 addStaircase(-8, -7.5);
 
+// A clearly marked climbable test wall. Ordinary rocks and trees are NOT climbable.
+const climbableSurfaces = [{
+  x: 0, width: 4.4, frontZ: -5.35, depth: 0.35, bottomY: 0, topY: 3.8
+}];
+const climbingWall = new THREE.Mesh(
+  new THREE.BoxGeometry(4.4, 3.8, 0.35),
+  new THREE.MeshStandardMaterial({ color: 0x596d70, roughness: 0.9 })
+);
+climbingWall.position.set(0, 1.9, -5.35);
+climbingWall.castShadow = true;
+climbingWall.receiveShadow = true;
+scene.add(climbingWall);
+const climbLedge = new THREE.Mesh(
+  new THREE.BoxGeometry(4.6, 0.3, 1.35),
+  new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.95 })
+);
+climbLedge.position.set(0, 3.65, -4.75);
+climbLedge.castShadow = true;
+climbLedge.receiveShadow = true;
+scene.add(climbLedge);
+
 // A clearly visible test resource placed near the starting clearing.
 let gatheringNode = null;
 function createGatheringNode() {
@@ -269,6 +292,9 @@ let gatheringActive = false;
 let gatheringAction = null;
 let gatheringTimer = 0;
 let gatheredCount = 0;
+let climbingActive = false;
+let climbingAction = null;
+let climbingSurface = null;
 const trainingShots = [];
 let rootMotionNode = null;
 const rootMotionLast = new THREE.Vector3();
@@ -312,7 +338,63 @@ const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
 const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
 const hitReactionClip = () => chooseAction([/hit.?reaction|damage|hurt|hit.?react/i]);
 const gatheringClip = () => chooseAction([/gather|harvest|collect|pickup|pick.?up/i]);
+const climbingClip = () => chooseAction([/climb/i]);
 const deathClip = () => chooseAction([/death|die|dead/i]);
+
+function findClimbableSurface() {
+  for (const surface of climbableSurfaces) {
+    const withinWidth = Math.abs(player.position.x - surface.x) <= surface.width / 2 - 0.2;
+    const nearFront = Math.abs(player.position.z - (surface.frontZ + surface.depth / 2)) <= 0.95;
+    const inHeight = player.position.y <= surface.topY - 0.25;
+    if (withinWidth && nearFront && inHeight) return surface;
+  }
+  return null;
+}
+
+function beginClimbing() {
+  if (!modelReady || climbingActive || !grounded || combatActionActive || gatheringActive || deathActive) return false;
+  const surface = findClimbableSurface();
+  if (!surface) return false;
+  climbingSurface = surface;
+  climbingActive = true;
+  grounded = false;
+  verticalVelocity = 0;
+  horizontalVelocity.set(0, 0, 0);
+  player.position.z = surface.frontZ + surface.depth / 2 + 0.48;
+  player.position.y = Math.max(surface.bottomY, player.position.y);
+  player.rotation.y = Math.PI;
+  climbingAction = climbingClip();
+  if (climbingAction) {
+    climbingAction.setLoop(THREE.LoopRepeat, Infinity);
+    climbingAction.clampWhenFinished = false;
+    climbingAction.reset().fadeIn(0.16).play();
+    if (activeAction && activeAction !== climbingAction) activeAction.fadeOut(0.16);
+    activeAction = climbingAction;
+  }
+  status.textContent = climbingAction
+    ? "Climbing · W/S up and down · A/D sideways · Space to let go"
+    : "Climbing · animation clip not found; movement is active";
+  return true;
+}
+
+function stopClimbing(jumpAway = false) {
+  if (!climbingActive) return;
+  climbingActive = false;
+  climbingSurface = null;
+  if (climbingAction) climbingAction.fadeOut(0.12);
+  climbingAction = null;
+  if (jumpAway) {
+    verticalVelocity = 5.8;
+    fallStartY = player.position.y;
+    grounded = false;
+    status.textContent = "You let go!";
+  } else {
+    grounded = true;
+    verticalVelocity = 0;
+    status.textContent = "Climbing finished";
+  }
+  activeAction = null;
+}
 
 function startGathering() {
   if (!modelReady || !grounded || gatheringActive || !gatheringNode || !gatheringNode.visible) return;
@@ -680,7 +762,12 @@ addEventListener("keydown", e => {
   } else if (e.code === "KeyE") {
     startGathering();
   }
+  if (e.code === "Space" && modelReady && climbingActive) {
+    stopClimbing(true);
+    return;
+  }
   if (e.code === "Space" && grounded && modelReady) {
+    if (beginClimbing()) return;
     combatAction = null;
     combatActionActive = false;
     combatActionFinishedThisFrame = false;
@@ -747,6 +834,12 @@ renderer.domElement.addEventListener("wheel", e => {
 
 function canOccupyPosition(x, z, feetY = player.position.y) {
   for (const obstacle of environmentColliders) {
+    if (obstacle.type === "climbable") {
+      const insideWall = Math.abs(x - obstacle.x) < obstacle.width / 2 + playerCollisionRadius &&
+        Math.abs(z - obstacle.z) < obstacle.depth / 2 + playerCollisionRadius;
+      if (insideWall) return false;
+      continue;
+    }
     if (obstacle.type === "rock") {
       const nextDistance = rockFootprintDistance(obstacle, x, z);
       const currentDistance = rockFootprintDistance(obstacle, player.position.x, player.position.z);
@@ -821,6 +914,10 @@ function surfaceAt(x, z) {
   }
 
   // Treat each stair tread and the top landing as walkable surfaces.
+  // The ledge above the marked climbing wall is a walkable landing.
+  if (Math.abs(x) <= 2.0 && z >= -5.55 && z <= -4.05) {
+    surface = Math.max(surface, 3.8);
+  }
   for (const stairs of staircases) {
     if (Math.abs(x - stairs.x) > stairs.width / 2 - playerCollisionRadius * 0.25) continue;
     if (z <= stairs.startZ && z > stairs.endZ) {
@@ -895,6 +992,28 @@ function updatePlayer(dt) {
   if (!modelReady) return;
   // Lock directional movement during Attack, Roll and Triple Combo so
   // player input cannot rotate or slide the character out of the authored pose.
+  if (climbingActive && climbingSurface) {
+    const surface = climbingSurface;
+    const verticalInput = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
+      (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+    const horizontalInput = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
+      (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+    player.position.y = THREE.MathUtils.clamp(
+      player.position.y + verticalInput * 2.25 * dt,
+      surface.bottomY,
+      surface.topY - 0.2
+    );
+    player.position.x = THREE.MathUtils.clamp(
+      player.position.x + horizontalInput * 2.0 * dt,
+      surface.x - surface.width / 2 + 0.35,
+      surface.x + surface.width / 2 - 0.35
+    );
+    player.position.z = surface.frontZ + surface.depth / 2 + 0.48;
+    player.rotation.y = Math.PI;
+    if (mixer) mixer.update(dt);
+    return;
+  }
+  // Lock directional movement during combat, hit reaction, gathering, and death.
   const combatMovementLocked = combatActionActive || hitReactionActive || gatheringActive || deathActive;
   const forwardInput = combatMovementLocked ? 0 :
     (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
