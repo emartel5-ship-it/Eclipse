@@ -84,7 +84,7 @@ function addTree(x, z, scale = 1) {
   tree.scale.setScalar(scale);
   scene.add(tree);
   // Collision is based on the trunk, not the wide decorative canopy.
-  environmentColliders.push({ x, z, radius: 0.38 * scale });
+  environmentColliders.push({ type: "tree", x, z, radius: 0.38 * scale });
 }
 function addRock(x, z, scale = 1) {
   const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), rockMat);
@@ -94,7 +94,13 @@ function addRock(x, z, scale = 1) {
   rock.castShadow = true;
   rock.receiveShadow = true;
   scene.add(rock);
-  environmentColliders.push({ x, z, radius: 0.9 * scale });
+  environmentColliders.push({
+    type: "rock",
+    x,
+    z,
+    radius: 0.9 * scale,
+    top: 1.0 * scale
+  });
 }
 for (let i = 0; i < 34; i++) {
   const a = i * 2.399;
@@ -283,14 +289,33 @@ renderer.domElement.addEventListener("wheel", e => {
   );
 }, { passive: false });
 
-function canOccupyPosition(x, z) {
+function canOccupyPosition(x, z, feetY = player.position.y) {
   for (const obstacle of environmentColliders) {
     const minDistance = obstacle.radius + playerCollisionRadius;
     const dx = x - obstacle.x;
     const dz = z - obstacle.z;
-    if (dx * dx + dz * dz < minDistance * minDistance) return false;
+    if (dx * dx + dz * dz >= minDistance * minDistance) continue;
+
+    // Rock sides block the player only below their top. This lets a jump
+    // carry the character onto the rock instead of treating it like a wall.
+    if (obstacle.type === "rock" && feetY >= obstacle.top - 0.08) continue;
+    return false;
   }
   return true;
+}
+
+function rockSurfaceAt(x, z) {
+  let surface = 0;
+  for (const obstacle of environmentColliders) {
+    if (obstacle.type !== "rock") continue;
+    const dx = x - obstacle.x;
+    const dz = z - obstacle.z;
+    const supportRadius = Math.max(0.12, obstacle.radius - playerCollisionRadius * 0.25);
+    if (dx * dx + dz * dz <= supportRadius * supportRadius) {
+      surface = Math.max(surface, obstacle.top);
+    }
+  }
+  return surface;
 }
 
 function movePlayerWithCollisions(dx, dz) {
@@ -344,6 +369,12 @@ function updatePlayer(dt) {
   horizontalVelocity.lerp(desiredVelocity, response);
   movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt);
 
+  // Walking off a raised rock starts a normal fall instead of hovering.
+  if (grounded && player.position.y > 0.001 && rockSurfaceAt(player.position.x, player.position.z) < player.position.y - 0.08) {
+    grounded = false;
+    verticalVelocity = 0;
+  }
+
   // A short landing clip can finish naturally before locomotion resumes.
   if (landingStarted) {
     if (mixer) mixer.update(dt);
@@ -367,13 +398,13 @@ function updatePlayer(dt) {
       playAction(fallAction(), 0.46);
     }
 
-    if (player.position.y <= 0) {
-      player.position.y = 0;
+    const platformY = rockSurfaceAt(player.position.x, player.position.z);
+    if (verticalVelocity <= 0 && player.position.y <= platformY && player.position.y - verticalVelocity * dt >= platformY) {
+      player.position.y = platformY;
       verticalVelocity = 0;
       grounded = true;
 
-      // Snap to the grounded locomotion pose immediately. Avoid a long landing
-      // clip that can hold the feet above the floor and delay the next action.
+      // Land on the rock top or the ground, then resume locomotion immediately.
       landingStarted = false;
       landingClip = null;
       playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
