@@ -349,14 +349,15 @@ loader.load(
       for (const clip of gltf.animations) {
         actions[clip.name] = mixer.clipAction(clip);
         if (!trimmedRollAction && /roll|dodge/i.test(clip.name) && clip.duration > 0.2) {
-          // Keep only the opening 38% of the authored roll. This is a much
-          // harder cut intended to remove the backward recovery entirely.
+          // Skip the opening wind-up, which may contain the backward movement,
+          // then keep the next 38% as the main rolling section.
           const fps = 30;
-          const endFrame = Math.max(2, Math.floor(clip.duration * 0.38 * fps));
+          const firstFrame = Math.floor(clip.duration * 0.25 * fps);
+          const endFrame = Math.max(firstFrame + 2, Math.floor(clip.duration * 0.63 * fps));
           const rollClip = THREE.AnimationUtils.subclip(
             clip,
-            `${clip.name}_forward_only`,
-            0,
+            `${clip.name}_main_roll_only`,
+            firstFrame,
             endFrame,
             fps
           );
