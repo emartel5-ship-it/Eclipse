@@ -352,7 +352,7 @@ loader.load(
           // Stop before the authored recovery section pulls the character back
           // toward the starting pose. Keep the forward part of the roll only.
           const fps = 30;
-          const endFrame = Math.max(2, Math.floor(clip.duration * 0.80 * fps));
+          const endFrame = Math.max(2, Math.floor(clip.duration * 0.60 * fps));
           const rollClip = THREE.AnimationUtils.subclip(
             clip,
             `${clip.name}_forward_only`,
