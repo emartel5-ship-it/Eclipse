@@ -280,8 +280,6 @@ let cameraPitch = 0.22;
 let cameraDistance = 6.8;
 const minCameraDistance = 3.2;
 const maxCameraDistance = 10.5;
-let dragging = false;
-let lastPointer = { x: 0, y: 0 };
 
 function chooseAction(patterns) {
   const entries = Object.entries(actions);
@@ -324,6 +322,17 @@ function startGathering() {
   );
   if (distance > 2.35) {
     status.textContent = "Move closer to the glowing resource to gather it.";
+    return;
+  }
+  // Aim from the screen-centre crosshair. The 0.65-unit radius is a small
+  // forgiving deadzone, so gathering does not require pixel-perfect aim.
+  const aimDirection = camera.getWorldDirection(new THREE.Vector3()).normalize();
+  const resourcePoint = gatheringNode.position.clone().add(new THREE.Vector3(0, 0.55, 0));
+  const toResource = resourcePoint.sub(camera.position);
+  const aimDepth = toResource.dot(aimDirection);
+  const aimOffset = toResource.addScaledVector(aimDirection, -aimDepth).length();
+  if (aimDepth <= 0 || aimOffset > 0.65) {
+    status.textContent = "Point the crosshair toward the glowing resource to gather it.";
     return;
   }
   gatheringAction = gatheringClip();
@@ -693,23 +702,45 @@ addEventListener("keydown", e => {
 addEventListener("keyup", e => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 
-renderer.domElement.addEventListener("pointerdown", e => {
-  dragging = true;
-  lastPointer.x = e.clientX;
-  lastPointer.y = e.clientY;
-  renderer.domElement.setPointerCapture(e.pointerId);
+// Pointer lock keeps mouse-look active without needing to drag continuously.
+const aimUi = document.createElement("div");
+aimUi.innerHTML = '<div style="font-size:22px;line-height:1;color:white;text-shadow:0 1px 4px #000">+</div>';
+Object.assign(aimUi.style, {
+  position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)",
+  zIndex: "20", pointerEvents: "none", width: "24px", height: "24px",
+  display: "grid", placeItems: "center", userSelect: "none"
 });
-renderer.domElement.addEventListener("pointermove", e => {
-  if (!dragging) return;
-  const dx = e.clientX - lastPointer.x;
-  const dy = e.clientY - lastPointer.y;
-  lastPointer.x = e.clientX;
-  lastPointer.y = e.clientY;
-  cameraYaw -= dx * .006;
-  cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * .004, -.05, .8);
+document.body.appendChild(aimUi);
+
+const mouseLockHint = document.createElement("div");
+mouseLockHint.textContent = "Click the game to lock mouse · Esc to unlock";
+Object.assign(mouseLockHint.style, {
+  position: "fixed", left: "50%", top: "18px", transform: "translateX(-50%)",
+  zIndex: "20", padding: "7px 11px", borderRadius: "6px",
+  background: "rgba(0,0,0,.48)", color: "white", font: "12px sans-serif",
+  pointerEvents: "none", textAlign: "center"
 });
-renderer.domElement.addEventListener("pointerup", () => dragging = false);
-renderer.domElement.addEventListener("pointercancel", () => dragging = false);
+document.body.appendChild(mouseLockHint);
+
+renderer.domElement.addEventListener("click", () => {
+  if (document.pointerLockElement !== renderer.domElement) {
+    renderer.domElement.requestPointerLock?.();
+  }
+});
+document.addEventListener("pointerlockchange", () => {
+  const locked = document.pointerLockElement === renderer.domElement;
+  mouseLockHint.textContent = locked
+    ? "Mouse locked · Esc to unlock"
+    : "Click the game to lock mouse · Esc to unlock";
+});
+document.addEventListener("pointerlockerror", () => {
+  mouseLockHint.textContent = "Mouse lock unavailable · try clicking the game again";
+});
+document.addEventListener("mousemove", e => {
+  if (document.pointerLockElement !== renderer.domElement) return;
+  cameraYaw -= e.movementX * 0.003;
+  cameraPitch = THREE.MathUtils.clamp(cameraPitch + e.movementY * 0.0025, -.05, .8);
+});
 
 // Mouse wheel smoothly changes the third-person camera distance.
 renderer.domElement.addEventListener("wheel", e => {
