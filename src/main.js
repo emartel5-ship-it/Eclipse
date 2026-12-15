@@ -106,6 +106,7 @@ scene.add(player);
 let mixer = null;
 let actions = {};
 let activeAction = null;
+let trimmedJumpAction = null;
 let modelReady = false;
 let verticalVelocity = 0;
 let grounded = true;
@@ -167,6 +168,23 @@ loader.load(
       mixer = new THREE.AnimationMixer(model);
       for (const clip of gltf.animations) {
         actions[clip.name] = mixer.clipAction(clip);
+        if (!trimmedJumpAction && /jump|take.?off/i.test(clip.name) && clip.duration > 0.5) {
+          // Keep the airborne middle of the authored jump, trimming its takeoff
+          // and landing portions. Physics still controls the character's height.
+          const fps = 30;
+          const firstFrame = Math.floor((clip.duration * 0.15) * fps);
+          const lastFrame = Math.max(firstFrame + 1, Math.floor((clip.duration * 0.85) * fps));
+          const airborneClip = THREE.AnimationUtils.subclip(
+            clip,
+            `${clip.name}_airborne`,
+            firstFrame,
+            lastFrame,
+            fps
+          );
+          trimmedJumpAction = mixer.clipAction(airborneClip);
+          trimmedJumpAction.setLoop(THREE.LoopOnce, 1);
+          trimmedJumpAction.clampWhenFinished = true;
+        }
       }
     }
     modelReady = true;
@@ -214,6 +232,10 @@ addEventListener("keydown", e => {
     if (activeAction) {
       activeAction.fadeOut(0.08);
       activeAction = null;
+    }
+    if (trimmedJumpAction) {
+      trimmedJumpAction.reset().fadeIn(0.08).play();
+      activeAction = trimmedJumpAction;
     }
   }
 });
