@@ -229,11 +229,6 @@ let combatAction = null;
 let combatActionActive = false;
 let combatActionFinishedThisFrame = false;
 let combatIdleBlendPending = false;
-let comboAction = null;
-let comboPaused = false;
-let comboStage = 0;
-let comboDecisionTimer = 0;
-let comboStageBoundaries = [];
 let rootMotionNode = null;
 const rootMotionLast = new THREE.Vector3();
 const rootMotionBase = new THREE.Vector3();
@@ -278,7 +273,7 @@ const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
 const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
 
 function startCombatAction(action) {
-  if (!modelReady || !grounded || landingStarted || !action || combatActionActive) return false;
+  if (!modelReady || !grounded || landingStarted || !action) return false;
   combatAction = action;
   combatActionActive = true;
   combatActionFinishedThisFrame = false;
@@ -289,65 +284,6 @@ function startCombatAction(action) {
   if (activeAction && activeAction !== action) activeAction.fadeOut(0.12);
   activeAction = action;
   return true;
-}
-function startTripleCombo() {
-  if (!modelReady || !grounded || landingStarted) return false;
-
-  // G pressed during a decision pause continues from the exact held frame.
-  if (comboAction && comboPaused && combatActionActive) {
-    comboPaused = false;
-    comboDecisionTimer = 0;
-    comboStage += 1;
-    comboAction.paused = false;
-    return true;
-  }
-
-  if (combatActionActive) return false;
-  const action = tripleComboAction();
-  if (!action) return false;
-  if (!startCombatAction(action)) return false;
-
-  comboAction = action;
-  comboPaused = false;
-  comboStage = 0;
-  comboDecisionTimer = 0;
-  // The source clip is 4.33 seconds. Pause on nearby 30-fps frame
-  // boundaries so the three attacks can be chosen independently.
-  const duration = action.getClip().duration;
-  comboStageBoundaries = [
-    Math.round(duration / 3 * 30) / 30,
-    Math.round(duration * 2 / 3 * 30) / 30
-  ];
-  return true;
-}
-function updateTripleCombo(dt) {
-  if (!comboAction || !combatActionActive) return;
-
-  if (comboPaused) {
-    comboDecisionTimer -= dt;
-    if (comboDecisionTimer <= 0) {
-      // No follow-up input: end the sequence and blend back to locomotion.
-      comboAction.stop();
-      comboAction = null;
-      comboPaused = false;
-      comboStage = 0;
-      comboStageBoundaries = [];
-      comboDecisionTimer = 0;
-      combatAction = null;
-      combatActionActive = false;
-      combatActionFinishedThisFrame = false;
-      combatIdleBlendPending = true;
-    }
-    return;
-  }
-
-  const nextBoundary = comboStageBoundaries[comboStage];
-  if (nextBoundary !== undefined && comboAction.time >= nextBoundary) {
-    comboAction.time = nextBoundary;
-    comboAction.paused = true;
-    comboPaused = true;
-    comboDecisionTimer = 0.9;
-  }
 }
 function applyCombatRootMotion() {
   if (!combatActionActive && !combatActionFinishedThisFrame) return;
@@ -383,11 +319,6 @@ function applyCombatRootMotion() {
     combatActionFinishedThisFrame = false;
     combatActionActive = false;
     combatAction = null;
-    comboAction = null;
-    comboPaused = false;
-    comboStage = 0;
-    comboStageBoundaries = [];
-    comboDecisionTimer = 0;
     combatIdleBlendPending = true;
   }
 }
@@ -511,7 +442,7 @@ addEventListener("keydown", e => {
   } else if (e.code === "KeyF") {
     startCombatAction(attackAction());
   } else if (e.code === "KeyG") {
-    startTripleCombo();
+    startCombatAction(tripleComboAction());
   }
   if (e.code === "Space" && grounded && modelReady) {
     combatAction = null;
@@ -817,7 +748,6 @@ function updatePlayer(dt) {
   }
 
   if (mixer) mixer.update(dt);
-  updateTripleCombo(dt);
   applyCombatRootMotion();
 }
 function updateCamera(dt) {
