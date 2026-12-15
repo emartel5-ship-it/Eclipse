@@ -228,6 +228,7 @@ let landingClip = null;
 let combatAction = null;
 let combatActionActive = false;
 let combatActionFinishedThisFrame = false;
+let combatIdleBlendPending = false;
 let rootMotionNode = null;
 const rootMotionLast = new THREE.Vector3();
 const rootMotionBase = new THREE.Vector3();
@@ -251,6 +252,11 @@ function chooseAction(patterns) {
 }
 function playAction(next, fadeDuration = 0.18) {
   if (!next || next === activeAction) return;
+  // Give the completed combat pose a longer blend back to locomotion.
+  if (combatIdleBlendPending) {
+    fadeDuration = 0.42;
+    combatIdleBlendPending = false;
+  }
   next.reset().fadeIn(fadeDuration).play();
   if (activeAction) activeAction.fadeOut(fadeDuration);
   activeAction = next;
@@ -313,6 +319,7 @@ function applyCombatRootMotion() {
     combatActionFinishedThisFrame = false;
     combatActionActive = false;
     combatAction = null;
+    combatIdleBlendPending = true;
   }
 }
 
