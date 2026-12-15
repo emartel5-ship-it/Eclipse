@@ -1010,6 +1010,10 @@ function updatePlayer(dt) {
     );
     player.position.z = surface.frontZ + surface.depth / 2 + 0.48;
     player.rotation.y = Math.PI;
+    if (player.position.y >= surface.topY - 0.21) {
+      player.position.y = 3.8;
+      stopClimbing(false);
+    }
     if (mixer) mixer.update(dt);
     return;
   }
