@@ -381,9 +381,9 @@ function surfaceAt(x, z) {
   return surface;
 }
 
-function movePlayerWithCollisions(dx, dz) {
+function movePlayerWithCollisions(dx, dz, dt) {
   // Resolve each axis separately so the player can slide along obstacles.
-  // A grounded character can step up or down a small stair riser without jumping.
+  // Keep the grounded height continuous instead of snapping at every stair riser.
   const maxStepUp = 0.26;
   const nextX = player.position.x + dx;
   const xSurface = surfaceAt(nextX, player.position.z);
@@ -392,9 +392,6 @@ function movePlayerWithCollisions(dx, dz) {
     (!grounded || xSurface <= player.position.y + maxStepUp)
   ) {
     player.position.x = nextX;
-    if (grounded && Math.abs(xSurface - player.position.y) <= maxStepUp) {
-      player.position.y = xSurface;
-    }
   }
 
   const nextZ = player.position.z + dz;
@@ -404,8 +401,17 @@ function movePlayerWithCollisions(dx, dz) {
     (!grounded || zSurface <= player.position.y + maxStepUp)
   ) {
     player.position.z = nextZ;
-    if (grounded && Math.abs(zSurface - player.position.y) <= maxStepUp) {
-      player.position.y = zSurface;
+  }
+
+  // Smoothly follow the new tread height. This also eases downward when walking
+  // down stairs, while preserving the existing step-height limit.
+  if (grounded) {
+    const targetSurface = surfaceAt(player.position.x, player.position.z);
+    if (Math.abs(targetSurface - player.position.y) <= maxStepUp) {
+      player.position.y = THREE.MathUtils.damp(player.position.y, targetSurface, 15, dt);
+      if (Math.abs(targetSurface - player.position.y) < 0.003) {
+        player.position.y = targetSurface;
+      }
     }
   }
 }
@@ -449,7 +455,7 @@ function updatePlayer(dt) {
   // Smoothly build speed and slow down on release, while keeping controls responsive.
   const response = moving ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-20 * dt);
   horizontalVelocity.lerp(desiredVelocity, response);
-  movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt);
+  movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt, dt);
 
   // Walking off a raised rock starts a normal fall instead of hovering.
   if (grounded && player.position.y > 0.001 && surfaceAt(player.position.x, player.position.z) < player.position.y - 0.08) {
