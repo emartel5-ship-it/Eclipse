@@ -227,7 +227,8 @@ const climbLedge = new THREE.Mesh(
   new THREE.BoxGeometry(4.6, 0.3, 1.35),
   new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.95 })
 );
-climbLedge.position.set(0, 3.65, -4.75);
+// Put the landing platform on the far side of the wall, not above the approach side.
+climbLedge.position.set(0, 3.65, -6.25);
 climbLedge.castShadow = true;
 climbLedge.receiveShadow = true;
 scene.add(climbLedge);
@@ -365,7 +366,8 @@ function beginClimbing() {
   grounded = false;
   verticalVelocity = 0;
   horizontalVelocity.set(0, 0, 0);
-  player.position.z = surface.frontZ + surface.depth / 2 + 0.48;
+  // Keep the rig slightly farther from the wall so hands and feet do not clip into it.
+  player.position.z = surface.frontZ + surface.depth / 2 + 0.72;
   player.position.y = Math.max(surface.bottomY, player.position.y);
   player.rotation.y = Math.PI;
   climbingAction = climbingClip();
@@ -395,7 +397,7 @@ function beginClimbing() {
     activeAction = climbingAction;
   }
   status.textContent = climbingAction
-    ? "Climbing · W/S up and down · A/D sideways · Space to let go"
+    ? "Climbing · automatic ascent · A/D sideways · Space to let go"
     : "Climbing · animation clip not found; movement is active";
   return true;
 }
@@ -417,6 +419,7 @@ function stopClimbing(jumpAway = false) {
     status.textContent = "Climbing finished";
   }
   activeAction = null;
+  if (!jumpAway) playAction(idleAction(), 0.2);
 }
 
 function startGathering() {
@@ -938,7 +941,8 @@ function surfaceAt(x, z) {
 
   // Treat each stair tread and the top landing as walkable surfaces.
   // The ledge above the marked climbing wall is a walkable landing.
-  if (Math.abs(x) <= 2.0 && z >= -5.55 && z <= -4.05) {
+  // The climb landing is now behind the wall on its far (negative-Z) side.
+  if (Math.abs(x) <= 2.0 && z >= -7.0 && z <= -5.55) {
     surface = Math.max(surface, 3.8);
   }
   for (const stairs of staircases) {
@@ -1027,7 +1031,7 @@ function updatePlayer(dt) {
       surface.x - surface.width / 2 + 0.35,
       surface.x + surface.width / 2 - 0.35
     );
-    player.position.z = surface.frontZ + surface.depth / 2 + 0.48;
+    player.position.z = surface.frontZ + surface.depth / 2 + 0.72;
     player.rotation.y = Math.PI;
     if (mixer) mixer.update(dt);
     // Transfer the animation's vertical root movement to the player group.
@@ -1047,7 +1051,10 @@ function updatePlayer(dt) {
       player.position.y = Math.min(surface.topY - 0.2, player.position.y + 1.05 * dt);
     }
     if (player.position.y >= surface.topY - 0.21) {
+      // Finish the climb by moving over the wall onto the platform behind it.
       player.position.y = surface.topY;
+      player.position.z = surface.frontZ - surface.depth / 2 - 0.72;
+      player.rotation.y = Math.PI;
       stopClimbing(false);
     }
     return;
