@@ -643,8 +643,13 @@ const cameraBlockers = [];
 
 function updatePlayer(dt) {
   if (!modelReady) return;
-  const forwardInput = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
-  const sideInput = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+  // Lock directional movement during Attack, Roll and Triple Combo so
+  // player input cannot rotate or slide the character out of the authored pose.
+  const combatMovementLocked = combatActionActive;
+  const forwardInput = combatMovementLocked ? 0 :
+    (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+  const sideInput = combatMovementLocked ? 0 :
+    (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
   const moving = forwardInput !== 0 || sideInput !== 0;
   const running = keys.has("ShiftLeft") || keys.has("ShiftRight");
   const speed = running ? 7.2 : 4.2;
@@ -671,7 +676,12 @@ function updatePlayer(dt) {
 
   // Smoothly build speed and slow down on release, while keeping controls responsive.
   const response = moving ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-20 * dt);
-  horizontalVelocity.lerp(desiredVelocity, response);
+  if (combatMovementLocked) {
+    // Do not let leftover locomotion velocity drift the character during a move.
+    horizontalVelocity.set(0, 0, 0);
+  } else {
+    horizontalVelocity.lerp(desiredVelocity, response);
+  }
   movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt, dt);
 
   // Walking off a raised rock starts a normal fall instead of hovering.
