@@ -112,7 +112,7 @@ let grounded = true;
 let landingStarted = false;
 let landingClip = null;
 let takeoffTime = -1;
-const takeoffBones = { thighs: [], knees: [], spine: [], arms: [] };
+const takeoffBones = { thighs: [], knees: [] };
 const takeoffEuler = new THREE.Euler();
 const takeoffQuaternion = new THREE.Quaternion();
 const keys = new Set();
@@ -167,16 +167,18 @@ loader.load(
       }
     });
     player.add(model);
-    // Build a lightweight procedural takeoff pose from the model's own skeleton.
-    // It only rotates joints; it never changes the character's vertical position.
+    // Only pose clearly identified leg joints during takeoff. Avoid torso
+    // rotations so the head and upper body do not bob instead of the legs.
     model.traverse(obj => {
       if (!obj.isBone) return;
       const name = obj.name.toLowerCase().replace(/[^a-z0-9]/g, "");
-      if (/upleg|upperleg|thigh/.test(name)) takeoffBones.thighs.push(obj);
-      else if (/lowerleg|calf|shin|leftleg|rightleg/.test(name)) takeoffBones.knees.push(obj);
-      else if (/spine|chest/.test(name)) takeoffBones.spine.push(obj);
-      else if (/upperarm|shoulder/.test(name)) takeoffBones.arms.push(obj);
+      if (/(upleg|upperleg|thigh|femur)/.test(name)) takeoffBones.thighs.push(obj);
+      else if (/(lowerleg|calf|shin|leftleg|rightleg)/.test(name)) takeoffBones.knees.push(obj);
     });
+    console.info("ECLIPSE takeoff leg bones:", [
+      ...takeoffBones.thighs.map(b => b.name),
+      ...takeoffBones.knees.map(b => b.name)
+    ]);
     if (gltf.animations?.length) {
       mixer = new THREE.AnimationMixer(model);
       for (const clip of gltf.animations) {
@@ -332,11 +334,9 @@ function applyTakeoffPose(dt) {
     for (const bone of bones) bone.quaternion.multiply(takeoffQuaternion);
   };
 
-  // Brief knee bend, then leg extension and a slight forward body lean.
-  rotate(takeoffBones.thighs, -0.16 * crouch + 0.035 * push);
-  rotate(takeoffBones.knees, 0.30 * crouch - 0.07 * push);
-  rotate(takeoffBones.spine, -0.045 * crouch - 0.075 * push);
-  rotate(takeoffBones.arms, -0.10 * push);
+  // Visible leg-only crouch and extension. No head, spine, or arm rotation.
+  rotate(takeoffBones.thighs, -0.32 * crouch + 0.10 * push);
+  rotate(takeoffBones.knees, 0.62 * crouch - 0.16 * push);
 
   if (takeoffTime >= 0.24) takeoffTime = -1;
 }
