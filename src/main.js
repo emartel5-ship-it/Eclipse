@@ -324,15 +324,16 @@ function startGathering() {
     status.textContent = "Move closer to the glowing resource to gather it.";
     return;
   }
-  // Aim from the screen-centre crosshair. The 0.65-unit radius is a small
-  // forgiving deadzone, so gathering does not require pixel-perfect aim.
+  // Invisible center-screen aim point with a forgiving angular pickup cone.
+  // The tolerance grows with distance, so the player need not aim precisely.
   const aimDirection = camera.getWorldDirection(new THREE.Vector3()).normalize();
   const resourcePoint = gatheringNode.position.clone().add(new THREE.Vector3(0, 0.55, 0));
   const toResource = resourcePoint.sub(camera.position);
   const aimDepth = toResource.dot(aimDirection);
   const aimOffset = toResource.addScaledVector(aimDirection, -aimDepth).length();
-  if (aimDepth <= 0 || aimOffset > 0.65) {
-    status.textContent = "Point the crosshair toward the glowing resource to gather it.";
+  const aimTolerance = THREE.MathUtils.clamp(aimDepth * Math.tan(THREE.MathUtils.degToRad(7)), 0.8, 1.35);
+  if (aimDepth <= 0 || aimOffset > aimTolerance) {
+    status.textContent = "Aim the camera roughly toward the glowing resource, then press E.";
     return;
   }
   gatheringAction = gatheringClip();
@@ -702,15 +703,7 @@ addEventListener("keydown", e => {
 addEventListener("keyup", e => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 
-// Pointer lock keeps mouse-look active without needing to drag continuously.
-const aimUi = document.createElement("div");
-aimUi.innerHTML = '<div style="font-size:22px;line-height:1;color:white;text-shadow:0 1px 4px #000">+</div>';
-Object.assign(aimUi.style, {
-  position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)",
-  zIndex: "20", pointerEvents: "none", width: "24px", height: "24px",
-  display: "grid", placeItems: "center", userSelect: "none"
-});
-document.body.appendChild(aimUi);
+// Pointer lock uses an invisible center-screen aim point; no crosshair is drawn.
 
 const mouseLockHint = document.createElement("div");
 mouseLockHint.textContent = "Click the game to lock mouse · Esc to unlock";
