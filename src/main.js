@@ -109,6 +109,7 @@ let activeAction = null;
 let trimmedJumpAction = null;
 let modelReady = false;
 let verticalVelocity = 0;
+const horizontalVelocity = new THREE.Vector3();
 let grounded = true;
 let landingStarted = false;
 let landingClip = null;
@@ -271,15 +272,21 @@ function updatePlayer(dt) {
   const moving = forwardInput !== 0 || sideInput !== 0;
   const running = keys.has("ShiftLeft") || keys.has("ShiftRight");
   const speed = running ? 7.2 : 4.2;
+  const desiredVelocity = new THREE.Vector3();
   if (moving) {
     const input = new THREE.Vector2(sideInput, forwardInput).normalize();
     const angle = cameraYaw;
     const dx = input.x * Math.cos(angle) + input.y * Math.sin(angle);
     const dz = input.x * Math.sin(angle) - input.y * Math.cos(angle);
-    player.position.x += dx * speed * dt;
-    player.position.z += dz * speed * dt;
+    desiredVelocity.set(dx * speed, 0, dz * speed);
     player.rotation.y = Math.atan2(dx, dz);
   }
+
+  // Smoothly build speed and slow down on release, while keeping controls responsive.
+  const response = moving ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-20 * dt);
+  horizontalVelocity.lerp(desiredVelocity, response);
+  player.position.x += horizontalVelocity.x * dt;
+  player.position.z += horizontalVelocity.z * dt;
 
   // A short landing clip can finish naturally before locomotion resumes.
   if (landingStarted) {
