@@ -283,7 +283,8 @@ function applyCombatRootMotion() {
   if (!combatActionActive && !combatActionFinishedThisFrame) return;
   if (!rootMotionNode) {
     if (combatActionFinishedThisFrame) {
-      if (combatAction) combatAction.stop();
+      // Leave the finished action available for playAction() to crossfade
+      // smoothly into idle on the next movement update.
       combatActionFinishedThisFrame = false;
       combatActionActive = false;
       combatAction = null;
@@ -304,10 +305,8 @@ function applyCombatRootMotion() {
   rootMotionNode.position.x = rootMotionBase.x;
   rootMotionNode.position.z = rootMotionBase.z;
   if (combatActionFinishedThisFrame) {
-    // The clip is clamped at its last frame. Stop it after transferring the
-    // final root-motion delta, so the next mixer update cannot restore the
-    // animated root's old position and visually snap the character backward.
-    if (combatAction) combatAction.stop();
+    // Keep the clip clamped at its final pose. The next playAction() call
+    // fades it into idle instead of abruptly stopping the animation.
     rootMotionNode.position.x = rootMotionBase.x;
     rootMotionNode.position.z = rootMotionBase.z;
     combatActionFinishedThisFrame = false;
