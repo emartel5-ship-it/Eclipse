@@ -1,0 +1,110 @@
+import { WORLD_RIVER_POINTS } from "./world-layout.js";
+
+const PALETTES = Object.freeze({
+  "forest-floor": Object.freeze({ color: Object.freeze([0.19, 0.28, 0.16]), roughness: 0.96 }),
+  "forest-moss": Object.freeze({ color: Object.freeze([0.29, 0.37, 0.20]), roughness: 0.94 }),
+  "forest-riverbank": Object.freeze({ color: Object.freeze([0.25, 0.31, 0.22]), roughness: 0.88 }),
+  "forest-rock": Object.freeze({ color: Object.freeze([0.34, 0.37, 0.31]), roughness: 0.91 }),
+  "highland-grass": Object.freeze({ color: Object.freeze([0.34, 0.42, 0.30]), roughness: 0.95 }),
+  "mountain-meadow": Object.freeze({ color: Object.freeze([0.43, 0.45, 0.36]), roughness: 0.93 }),
+  "high-alpine-stone": Object.freeze({ color: Object.freeze([0.58, 0.59, 0.56]), roughness: 0.9 }),
+  "highland-cliff": Object.freeze({ color: Object.freeze([0.36, 0.38, 0.37]), roughness: 0.98 }),
+  "kingdom-grass": Object.freeze({ color: Object.freeze([0.43, 0.40, 0.25]), roughness: 0.96 }),
+  "kingdom-damp-earth": Object.freeze({ color: Object.freeze([0.29, 0.31, 0.23]), roughness: 0.9 }),
+  "kingdom-ruin-stone": Object.freeze({ color: Object.freeze([0.49, 0.47, 0.39]), roughness: 0.92 }),
+  "kingdom-weathered-rock": Object.freeze({ color: Object.freeze([0.43, 0.42, 0.36]), roughness: 0.97 }),
+  "sanctuary-ground": Object.freeze({ color: Object.freeze([0.43, 0.44, 0.38]), roughness: 0.95 }),
+  "sanctuary-stone": Object.freeze({ color: Object.freeze([0.58, 0.57, 0.49]), roughness: 0.88 }),
+  "moonwell-stone": Object.freeze({ color: Object.freeze([0.35, 0.38, 0.37]), roughness: 0.84 })
+});
+
+function distanceToSegment(x, z, a, b) {
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const lengthSquared = dx * dx + dz * dz;
+  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
+    ((x - a[0]) * dx + (z - a[1]) * dz) / lengthSquared
+  ));
+  return Math.hypot(x - (a[0] + dx * t), z - (a[1] + dz * t));
+}
+
+function distanceToPolyline(x, z, points) {
+  let minimum = Infinity;
+  for (let i = 0; i < points.length - 1; i++) {
+    minimum = Math.min(minimum, distanceToSegment(x, z, points[i], points[i + 1]));
+  }
+  return minimum;
+}
+
+function distanceToPoint(x, z, pointX, pointZ) {
+  return Math.hypot(x - pointX, z - pointZ);
+}
+
+/**
+ * Classifies the ground for a future region-aware terrain material.
+ *
+ * slope is rise/run (0 is flat; 1 is a 45-degree slope). Returned colors are
+ * linear RGB values for vertex-color/material use, not CSS/sRGB strings.
+ */
+export function sampleTerrainSurfaceStyle({
+  regionId,
+  elevation,
+  slope,
+  worldX,
+  worldZ
+} = {}) {
+  if (typeof regionId !== "string" ||
+      ![elevation, slope, worldX, worldZ].every(Number.isFinite) ||
+      slope < 0) return null;
+
+  let materialId;
+  switch (regionId) {
+    case "ancient-forest":
+      if (slope >= 0.78) materialId = "forest-rock";
+      else if (distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS) <= 34 ||
+          distanceToPoint(worldX, worldZ, -520, 80) <= 58) {
+        materialId = "forest-riverbank";
+      } else if (elevation >= 34) materialId = "forest-moss";
+      else materialId = "forest-floor";
+      break;
+
+    case "highlands":
+      if (slope >= 0.82) materialId = "highland-cliff";
+      else if (elevation >= 520) materialId = "high-alpine-stone";
+      else if (elevation >= 260) materialId = "mountain-meadow";
+      else materialId = "highland-grass";
+      break;
+
+    case "forgotten-kingdom":
+      if (slope >= 0.78) materialId = "kingdom-weathered-rock";
+      else if (distanceToPoint(worldX, worldZ, 1510, 1320) <= 205) {
+        materialId = "kingdom-ruin-stone";
+      } else if (distanceToPoint(worldX, worldZ, 280, 1280) <= 150) {
+        materialId = "kingdom-damp-earth";
+      } else materialId = "kingdom-grass";
+      break;
+
+    case "eclipse-sanctuary":
+      if (distanceToPoint(worldX, worldZ, -430, -1050) <= 125) {
+        materialId = "moonwell-stone";
+      } else if (slope >= 0.62 || distanceToPoint(worldX, worldZ, -880, -1210) <= 220) {
+        materialId = "sanctuary-stone";
+      } else materialId = "sanctuary-ground";
+      break;
+
+    default:
+      return null;
+  }
+
+  const palette = PALETTES[materialId];
+  return Object.freeze({
+    regionId,
+    materialId,
+    color: palette.color,
+    roughness: palette.roughness
+  });
+}
+
+export const TERRAIN_SURFACE_MATERIAL_IDS = Object.freeze(
+  Object.keys(PALETTES).sort()
+);
