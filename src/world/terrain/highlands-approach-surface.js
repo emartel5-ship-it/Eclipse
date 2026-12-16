@@ -55,10 +55,8 @@ export function densifyHighlandsApproachRoute(
     points.push(a);
     const distance = Math.hypot(b.x - a.x, b.z - a.z);
     const steps = Math.ceil(distance / maximumSpacing);
-    const segmentSurface = a.surface === "bridge" || b.surface === "bridge"
-      ? "bridge"
-      : a.surface;
-    const regionId = segmentSurface === "bridge" ? null : a.regionId;
+    const segmentSurface = a.surface;
+    const regionId = a.regionId;
     for (let step = 1; step < steps; step++) {
       const t = step / steps;
       points.push(Object.freeze({
@@ -178,14 +176,15 @@ export function buildHighlandsApproachSurfaceData(
   route = HIGHLANDS_APPROACH_ROUTE,
   profile = getHighlandsApproachElevationProfile(route)
 ) {
-  const denseRoute = densifyHighlandsApproachRoute(route);\n  if (!denseRoute) return null;\n  const denseProfile = getHighlandsApproachElevationProfile(denseRoute);\n  const sections = buildHighlandsApproachCrossSections(denseRoute, denseProfile);
+  const denseRoute = densifyHighlandsApproachRoute(route);
+  if (!denseRoute) return null;
+  const denseProfile = getHighlandsApproachElevationProfile(denseRoute);
+  const sections = buildHighlandsApproachCrossSections(denseRoute, denseProfile);
   if (!sections) return null;
 
   const segmentSurfaces = [];
   for (let i = 0; i < sections.length - 1; i++) {
-    const a = sections[i].surface;
-    const b = sections[i + 1].surface;
-    segmentSurfaces.push(a === "bridge" || b === "bridge" ? "bridge" : a);
+    segmentSurfaces.push(sections[i].surface);
   }
 
   const strips = [];
