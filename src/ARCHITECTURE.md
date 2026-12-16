@@ -50,3 +50,13 @@ The remaining code in `main.js` is intentionally kept together for this phase:
 - Scene, renderer, lighting, and model loading form the application bootstrap.
 
 Do not split these merely to reduce the line count. Further extraction would require designing and testing stable interfaces, and is not needed before the planned map recreation. No temporary-map code should be reorganized as part of this phase.
+
+
+## Handcrafted terrain foundation (2026-12-15)
+
+- Added `world/terrain/terrain-grid.js`.
+- `buildTerrainGrid(heightmap, { width, depth, material })` builds a Three.js terrain mesh from explicit, designer-authored height samples.
+- `sampleTerrainHeight(heightmap, x, z, { width, depth })` returns a bilinearly interpolated surface height, or `null` outside the terrain bounds.
+- The module does not generate random terrain or choose terrain features. The shape comes entirely from the supplied heightmap.
+- This is a standalone foundation only. It is not imported by `main.js`, so the current prototype map and gameplay remain unchanged. Integration will happen after the first authored region data is designed and tested.
+- Keep terrain data separate from mesh construction so the world can be handcrafted, revised, and expanded without touching player mechanics.
