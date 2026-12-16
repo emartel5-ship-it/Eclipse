@@ -100,7 +100,7 @@ export function buildConservativeSurfaceGridData({
     const corners = [probes[0], probes[2], probes[8], probes[6]];
     const [northWest, northEast, southEast, southWest] = corners;
     const width = x1 - x0;
-    const depth = z1 - z0;
+    const cellDepthMeters = z1 - z0;
     const gradientX = (
       northEast.surface.surfaceHeight - northWest.surface.surfaceHeight +
       southEast.surface.surfaceHeight - southWest.surface.surfaceHeight
@@ -108,7 +108,7 @@ export function buildConservativeSurfaceGridData({
     const gradientZ = (
       southWest.surface.surfaceHeight - northWest.surface.surfaceHeight +
       southEast.surface.surfaceHeight - northEast.surface.surfaceHeight
-    ) / (2 * depth);
+    ) / (2 * cellDepthMeters);
     const slope = Math.hypot(gradientX, gradientZ);
     const first = positions.length / 3;
     for (const corner of corners) {
