@@ -246,3 +246,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - This audit is design documentation only. No region outlines, heightmap values, runtime code, or approved gameplay systems changed.
 - Audit commit: `969767f8074440e1dabff5712b407e0005377212`; architecture update follows in GitHub history.
 - Next: choose the Forest / Sanctuary overlap treatment, then author fixed transition corridor polygons and shared edge-elevation control points. Do not connect the heightmaps to `main.js` until those are ready.
+
+
+## Forest / Sanctuary overlap decision and transition (2026-12-15)
+
+- User approved proceeding with the recommended design: preserve the Eclipse Sanctuary's identity and use a gradual transition from the Ancient Forest along the existing Ranger's Clearing → Eclipse Sanctum route.
+- Added `src/world/terrain/region-transitions.js` with an explicit fixed corridor through the actual polygon overlap. Centerline: (-978, -500) → (-964, -590) → (-950, -680); half-width: 170 m. The helper returns smooth Forest/Sanctuary blend weights for points inside the corridor.
+- Updated `src/world/terrain/region-boundaries.js`: Forest owns the Forest-side half of this corridor; Sanctuary owns the Sanctuary-side half and the rest of the overlap. Other region pairs keep the existing deterministic rule.
+- Updated `region-boundaries.test.js` with regression checks for both corridor sides and the Sanctuary-owned overlap outside the corridor.
+- Updated `REGION_BOUNDARY_DESIGN.md` and `ARCHITECTURE.md` with the decision and integration requirements.
+- This is still standalone design/ownership logic. No terrain mesh or player ground-height sampler uses it yet. When terrain integration begins, both must use the same transition helper. No `main.js`, temporary prototype map, character, animation, controls, collision, swimming, climbing, mining, gathering, or combat behavior changed.
+- Assistant has not run the Node tests or StackBlitz preview. User should run `node --test src/world/terrain/region-boundaries.test.js` when a Node-capable terminal is available; then the next map task is to design matching transition elevations before terrain mesh integration.
