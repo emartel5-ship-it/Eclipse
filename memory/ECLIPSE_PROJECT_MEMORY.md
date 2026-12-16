@@ -215,3 +215,12 @@ Build the new world around the working player and gameplay systems. Replace the 
 - All elevation samples are explicit fixed source values. No procedural/random generation was added.
 - All four surface regions now have coarse authored heightmap data. These grids are not yet stitched, detailed, or connected to the running game. A seam/transition review is required before terrain integration. Deep Below remains a separate underground design.
 - No runtime code or approved player/gameplay system was changed.
+
+
+## Terrain overlap audit (2026-12-15)
+
+- Reviewed all four fixed region heightmaps against their world-space rectangular coverage.
+- Added src/world/terrain/TERRAIN_SEAM_AUDIT.md with measured overlap differences and safe integration requirements.
+- The grids' rectangular extents overlap; the region outlines are irregular polygons, but the current mesh builder does not clip to them. Directly rendering all four full rectangles would create overlapping surfaces and ambiguous ground queries.
+- Next: implement deterministic region masking/ownership and explicit transition corridors before terrain runtime integration. Visual meshes and player ground-height sampling must share the same region/transition rules.
+- No runtime code or approved gameplay system changed.
