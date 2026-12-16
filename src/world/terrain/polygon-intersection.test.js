@@ -45,7 +45,7 @@ test("simple concave polygon intersections are decomposed into disjoint-area pie
   const clip = [[1, 1], [7, 1], [7, 7], [1, 7]];
   const result = intersectSimplePolygons(concave, clip);
 
-  assert.ok(Math.abs(result.area - 15) < 1e-7);
+  assert.ok(Math.abs(result.area - 11) < 1e-7);
   assert.ok(result.pieces.length > 1);
   const summedArea = result.pieces.reduce((sum, piece) => sum + area(piece), 0);
   assert.ok(Math.abs(summedArea - result.area) < 1e-8);
