@@ -60,6 +60,31 @@ function makeFastener(plank, u, v) {
   });
 }
 
+function makeWoodMaterial(plankIndex) {
+  const seed=(plankIndex+1)*1597334677>>>0;
+  const unit=(value)=>(Math.imul(value^value>>>15,1|value)>>>0)/4294967295;
+  const variation=unit(seed+1013904223);
+  const weathering=unit(seed+1664525);
+  const color=Object.freeze([
+    0.24+variation*0.12,
+    0.105+variation*0.065,
+    0.045+variation*0.035
+  ]);
+  const endGrainColor=Object.freeze([
+    color[0]*0.78,
+    color[1]*0.76,
+    color[2]*0.72
+  ]);
+  return Object.freeze({
+    materialId:"weathered-bridge-oak",
+    color,
+    endGrainColor,
+    roughness:0.82+unit(seed+22695477)*0.13,
+    grainScale:3.5+unit(seed+1103515245)*2,
+    weathering:0.12+weathering*0.28
+  });
+}
+
 function makeWoodGrain(plankIndex) {
   const seed=(plankIndex+1)*2246822519>>>0;
   const unit=(value)=>(Math.imul(value^value>>>15,1|value)>>>0)/4294967295;
@@ -126,7 +151,7 @@ function makePlank(sectionA, sectionB, t, config, plankIndex) {
     vertexCount:8,triangleCount:12,
     center:Object.freeze(center),width:plankWidth
   };
-  plank.grainLines=makeWoodGrain(plankIndex);
+  plank.material=makeWoodMaterial(plankIndex);\n  plank.grainLines=makeWoodGrain(plankIndex);
   plank.fasteners=Object.freeze([makeFastener(plank,0.5,0.12),makeFastener(plank,0.5,0.88)]);
   plank.fastenerCount=plank.fasteners.length;
   return Object.freeze(plank);
