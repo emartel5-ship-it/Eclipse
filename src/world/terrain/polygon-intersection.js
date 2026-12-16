@@ -146,3 +146,130 @@ export function intersectSimplePolygons(first, second) {
     pieces: Object.freeze(pieces)
   });
 }
+
+
+function clipToHalfPlane(polygon, lineStart, lineEnd, orientation, keepInside) {
+  if (!polygon.length) return [];
+  const result = [];
+  let start = polygon[polygon.length - 1];
+  let startSide = cross(lineStart, lineEnd, start) * orientation;
+  let startKept = keepInside
+    ? startSide >= -EPSILON
+    : startSide <= EPSILON;
+
+  for (const end of polygon) {
+    const endSide = cross(lineStart, lineEnd, end) * orientation;
+    const endKept = keepInside
+      ? endSide >= -EPSILON
+      : endSide <= EPSILON;
+
+    if (endKept) {
+      if (!startKept) {
+        result.push(lineIntersection(start, end, lineStart, lineEnd));
+      }
+      result.push([...end]);
+    } else if (startKept) {
+      result.push(lineIntersection(start, end, lineStart, lineEnd));
+    }
+    start = end;
+    startSide = endSide;
+    startKept = endKept;
+  }
+
+  return deduplicateAdjacent(result);
+}
+
+function freezePositiveAreaPieces(pieces) {
+  return Object.freeze(pieces
+    .filter(piece => piece.length >= 3 && Math.abs(signedArea(piece)) > EPSILON)
+    .map(piece => Object.freeze(piece.map(point => Object.freeze([...point])))));
+}
+
+/**
+ * Returns the convex pieces of subject that lie outside a convex clip polygon.
+ * The pieces have disjoint interiors and may share boundary edges.
+ */
+export function subtractConvexPolygon(subject, clip) {
+  if (!Array.isArray(subject) || !Array.isArray(clip) ||
+      subject.length < 3 || clip.length < 3) {
+    throw new Error("Convex polygon subtraction requires two polygon outlines.");
+  }
+  for (const polygon of [subject, clip]) {
+    for (const point of polygon) {
+      if (!Array.isArray(point) || !Number.isFinite(point[0]) ||
+          !Number.isFinite(point[1])) {
+        throw new Error("Polygon subtraction coordinates must be finite.");
+      }
+    }
+    if (Math.abs(signedArea(polygon)) <= EPSILON) {
+      throw new Error("Polygon subtraction outlines must have non-zero area.");
+    }
+  }
+
+  const orientation = Math.sign(signedArea(clip));
+  let remaining = subject.map(point => [point[0], point[1]]);
+  const outsidePieces = [];
+
+  for (let i = 0; i < clip.length && remaining.length; i++) {
+    const a = clip[i];
+    const b = clip[(i + 1) % clip.length];
+    const outside = clipToHalfPlane(remaining, a, b, orientation, false);
+    if (outside.length >= 3 && Math.abs(signedArea(outside)) > EPSILON) {
+      outsidePieces.push(outside);
+    }
+    remaining = clipToHalfPlane(remaining, a, b, orientation, true);
+  }
+
+  return freezePositiveAreaPieces(outsidePieces);
+}
+
+/**
+ * Decomposes A minus B into convex, non-overlapping pieces.
+ *
+ * Both simple polygons are triangulated. Each triangle from B is subtracted
+ * from the current convex pieces of A in sequence. This computes polygon
+ * difference without raster sampling; output complexity is guarded so this
+ * helper cannot generate an unbounded number of fragments.
+ */
+export function subtractSimplePolygons(first, second, {
+  maxPieces = 50000
+} = {}) {
+  if (!Number.isInteger(maxPieces) || maxPieces < 1) {
+    throw new Error("Polygon subtraction maxPieces must be a positive integer.");
+  }
+  const firstMesh = triangulateSimplePolygon(first);
+  const secondMesh = triangulateSimplePolygon(second);
+  let pieces = [];
+
+  for (let i = 0; i < firstMesh.indices.length; i += 3) {
+    pieces.push([
+      first[firstMesh.indices[i]],
+      first[firstMesh.indices[i + 1]],
+      first[firstMesh.indices[i + 2]]
+    ]);
+  }
+
+  for (let j = 0; j < secondMesh.indices.length; j += 3) {
+    const clip = [
+      second[secondMesh.indices[j]],
+      second[secondMesh.indices[j + 1]],
+      second[secondMesh.indices[j + 2]]
+    ];
+    const nextPieces = [];
+    for (const piece of pieces) {
+      nextPieces.push(...subtractConvexPolygon(piece, clip));
+      if (nextPieces.length > maxPieces) {
+        throw new Error("Polygon subtraction exceeded its configured piece limit.");
+      }
+    }
+    pieces = nextPieces;
+    if (!pieces.length) break;
+  }
+
+  const frozenPieces = freezePositiveAreaPieces(pieces);
+  const area = frozenPieces.reduce(
+    (sum, piece) => sum + Math.abs(signedArea(piece)),
+    0
+  );
+  return Object.freeze({ area, pieces: frozenPieces });
+}
