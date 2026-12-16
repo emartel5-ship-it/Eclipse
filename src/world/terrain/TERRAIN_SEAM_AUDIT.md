@@ -74,3 +74,25 @@ The following values are bilinearly interpolated from the four fixed 17 × 17 he
 - No procedural/random terrain is proposed. Transition control points and revised elevations remain fixed, authored data.
 - No heightmap samples, world-layout polygons, runtime meshes, ground sampling, main.js, prototype map, or approved gameplay systems were changed.
 - No tests or StackBlitz preview were run as part of this audit.
+
+
+## Forest ↔ Kingdom road corridor authored (2026-12-15)
+
+Added `world/terrain/region-routes.js` with a fixed 13-point centerline from Ranger's Clearing to the Old Village. The route follows the existing `WORLD_ROUTES` connection and passes through the measured nearest boundary area.
+
+- Approximate centerline length from the control points: **2,186 m**.
+- Planned road width: **12 m**, with a **24 m** shoulder/terrain grading zone.
+- Forest and Kingdom control-point elevations are bilinearly sampled from their current fixed heightmaps.
+- The 150 m unassigned gap is bridged with one explicit authored midpoint at (23.3, 304.75), elevation 23.50 m. The boundary endpoint samples are 24.80 m and 22.20 m.
+- The upper Old Village approach now winds through three switchback controls rather than using one direct climb. The largest segment grade in this coarse control-point profile is approximately **8%**.
+- Route style: overgrown woodland road transitioning into an old stone approach near the village.
+
+The route module also exports a small distance sampler for querying the fixed centerline and its interpolated reference elevation. This is design/query data only; it does not deform terrain, create a road mesh, or affect player movement or collisions.
+
+### Next route/terrain work
+
+1. Refine the road's local terrain shoulder and cross-section using the same fixed elevation source data.
+2. Define the road corridor as a deterministic world-space mask so future terrain mesh clipping can preserve the road opening.
+3. Keep the current prototype map and all approved gameplay systems unchanged until the complete replacement terrain is ready.
+
+The route data is committed, but Node tests and the StackBlitz preview have not been run.
