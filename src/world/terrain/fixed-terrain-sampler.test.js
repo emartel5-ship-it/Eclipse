@@ -59,3 +59,23 @@ test("invalid coordinates return null and height-only query is consistent", () =
   );
   assert.equal(sampleFixedTerrainHeight(Number.NaN, 0), null);
 });
+
+
+test("fixed terrain combines broad heightmap elevation with authored local landform detail", () => {
+  for (const point of [
+    { x: -1420, z: 80, regionId: "ancient-forest" },
+    { x: 1080, z: -1510, regionId: "highlands" },
+    { x: 1510, z: 1320, regionId: "forgotten-kingdom" },
+    { x: -880, z: -1210, regionId: "eclipse-sanctuary" }
+  ]) {
+    const sample = sampleFixedTerrainAt(point.x, point.z);
+    assert.equal(sample.regionId, point.regionId);
+    assert.ok(Number.isFinite(sample.baseHeightmapHeight));
+    assert.ok(Number.isFinite(sample.terrainDetailHeight));
+    assert.ok(Math.abs(
+      sample.terrainHeight -
+      (sample.baseHeightmapHeight + sample.terrainDetailHeight)
+    ) < 1e-9);
+    assert.equal(sample.heightSource, "authored-heightmap+landform-detail");
+  }
+});
