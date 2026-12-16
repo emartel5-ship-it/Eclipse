@@ -95,3 +95,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - All samples are explicit fixed source values; no random or runtime procedural generation is used.
 - This is broad landform blockout data. Detailed cliffs, paths, waterfalls, rock formations, and local terrain refinement remain future work.
 - The module is not imported by `main.js`; no playable map or approved gameplay system has changed.
+
+
+## Remaining surface-region elevation blockouts (2026-12-15)
+
+- Added `world/terrain/forgotten-kingdom-heightmap.js` with a fixed 17 × 17 grid covering X [0, 2000], Z [0, 2000] metres. The broad shape includes a raised eastern Crownkeep ridge and a lower Sunken Courtyard basin.
+- Added `world/terrain/eclipse-sanctuary-heightmap.js` with a fixed 17 × 17 grid covering X [-1750, 0], Z [-2000, 0] metres. The broad shape includes an elevated sanctuary shelf and a sheltered lower hollow around the Moonwell.
+- Both files contain literal authored elevation values and local-coordinate helpers. No runtime generation or random terrain is used.
+- These are coarse landform blockouts only. Region edge heights still need a dedicated seam/transition review before meshes are connected; detailed cliffs, paths, riverbeds, and local terrain remain future work.
+- Neither module is imported by `main.js`; the playable prototype and approved gameplay systems remain unchanged.
