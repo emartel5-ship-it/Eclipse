@@ -1,16 +1,11 @@
 /**
- * Builds conservative, fixed-grid triangle data from the authoritative
- * world-surface sampler. This module is renderer-independent and does not
- * import Three.js, so its topology rules can be tested in plain Node.
+ * Builds renderer-independent triangle data from the authoritative world
+ * surface sampler. Mixed ownership cells are adaptively subdivided near
+ * boundaries instead of being discarded immediately.
  *
- * A cell is emitted only when its four corners, four edge midpoints, and
- * centre all resolve to finite heights in the same ownership domain:
- * one terrain region, or one explicitly authored road route. This rejects
- * unresolved shoulders and most cells crossing polygon/ownership edges.
- *
- * This is a conservative sampling mask, not an exact polygon clipper.
- * Reduce cellSize near boundaries or replace this with exact clipping before
- * production terrain integration. It is not connected to the live game.
+ * This is still a conservative sampling mask, not exact polygon clipping.
+ * It remains disconnected from the live game until boundary topology is
+ * visually reviewed.
  */
 
 function getDomainKey(surface) {
@@ -32,20 +27,18 @@ function validBounds(bounds) {
     bounds.maxZ > bounds.minZ;
 }
 
-/**
- * @param {{minX:number,maxX:number,minZ:number,maxZ:number}} bounds
- * @param {number} cellSize Maximum grid-cell width/depth in world metres.
- * @param {(x:number,z:number)=>object|null} sampleSurface Usually
- *        sampleFixedWorldSurfaceAt from fixed-world-surface-sampler.js.
- */
 export function buildConservativeSurfaceGridData({
   bounds,
   cellSize,
-  sampleSurface
+  sampleSurface,
+  maxSubdivisionDepth = 1
 } = {}) {
   if (!validBounds(bounds)) throw new Error("Surface grid bounds must have positive finite dimensions.");
   if (!Number.isFinite(cellSize) || cellSize <= 0) {
     throw new Error("Surface grid cellSize must be a positive finite number.");
+  }
+  if (!Number.isInteger(maxSubdivisionDepth) || maxSubdivisionDepth < 0 || maxSubdivisionDepth > 2) {
+    throw new Error("Surface grid maxSubdivisionDepth must be an integer from 0 to 2.");
   }
   if (typeof sampleSurface !== "function") {
     throw new Error("Surface grid requires an authoritative sampleSurface function.");
@@ -63,40 +56,60 @@ export function buildConservativeSurfaceGridData({
   const emittedDomains = new Set();
   let acceptedCells = 0;
   let rejectedCells = 0;
+  let subdividedCells = 0;
+  let visitedCells = 0;
+  const visitBudget = 80000;
+
+  function visitCell(x0, x1, z0, z1, depth) {
+    visitedCells++;
+    if (visitedCells > visitBudget) {
+      throw new Error("Adaptive surface grid exceeds the 80,000-cell work budget.");
+    }
+    const xm = (x0 + x1) / 2;
+    const zm = (z0 + z1) / 2;
+    const probes = [
+      [x0, z0], [xm, z0], [x1, z0],
+      [x0, zm],  [xm, zm],  [x1, zm],
+      [x0, z1], [xm, z1], [x1, z1]
+    ].map(([x, z]) => {
+      const surface = sampleSurface(x, z);
+      return { x, z, surface, domain: getDomainKey(surface) };
+    });
+
+    const domain = probes[0].domain;
+    const homogeneous = domain && probes.every(probe => probe.domain === domain);
+    if (!homogeneous && depth < maxSubdivisionDepth) {
+      subdividedCells++;
+      visitCell(x0, xm, z0, zm, depth + 1);
+      visitCell(xm, x1, z0, zm, depth + 1);
+      visitCell(x0, xm, zm, z1, depth + 1);
+      visitCell(xm, x1, zm, z1, depth + 1);
+      return;
+    }
+
+    if (!homogeneous) {
+      rejectedCells++;
+      return;
+    }
+
+    const corners = [probes[0], probes[2], probes[8], probes[6]];
+    const first = positions.length / 3;
+    for (const corner of corners) {
+      positions.push(corner.x, corner.surface.surfaceHeight, corner.z);
+    }
+    // Consistent top-facing winding for a Y-up renderer.
+    indices.push(first, first + 3, first + 1, first + 1, first + 3, first + 2);
+    acceptedCells++;
+    emittedDomains.add(domain);
+  }
 
   for (let row = 0; row < rows; row++) {
     const z0 = bounds.minZ + (bounds.maxZ - bounds.minZ) * row / rows;
     const z1 = bounds.minZ + (bounds.maxZ - bounds.minZ) * (row + 1) / rows;
-    const zm = (z0 + z1) / 2;
-
     for (let column = 0; column < columns; column++) {
       const x0 = bounds.minX + (bounds.maxX - bounds.minX) * column / columns;
       const x1 = bounds.minX + (bounds.maxX - bounds.minX) * (column + 1) / columns;
-      const xm = (x0 + x1) / 2;
-      const probes = [
-        [x0, z0], [xm, z0], [x1, z0],
-        [x0, zm],  [xm, zm],  [x1, zm],
-        [x0, z1], [xm, z1], [x1, z1]
-      ].map(([x, z]) => {
-        const surface = sampleSurface(x, z);
-        return { x, z, surface, domain: getDomainKey(surface) };
-      });
-
-      const domain = probes[0].domain;
-      if (!domain || probes.some(probe => probe.domain !== domain)) {
-        rejectedCells++;
-        continue;
-      }
-
-      const corners = [probes[0], probes[2], probes[8], probes[6]];
-      const first = positions.length / 3;
-      for (const corner of corners) {
-        positions.push(corner.x, corner.surface.surfaceHeight, corner.z);
-      }
-      // Winding is consistent across every cell: top-facing in Three.js Y-up.
-      indices.push(first, first + 3, first + 1, first + 1, first + 3, first + 2);
-      acceptedCells++;
-      emittedDomains.add(domain);
+      visitCell(x0, x1, z0, z1, 0);
     }
   }
 
@@ -107,6 +120,8 @@ export function buildConservativeSurfaceGridData({
     rows,
     acceptedCells,
     rejectedCells,
+    subdividedCells,
+    visitedCells,
     emittedDomains: Object.freeze([...emittedDomains].sort())
   });
 }
