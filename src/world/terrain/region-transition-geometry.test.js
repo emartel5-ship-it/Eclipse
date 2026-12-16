@@ -125,6 +125,10 @@ test("midpoint split creates matching Forest and Sanctuary half-corridors", () =
 
 test("transition corridor geometry rejects invalid and bent centreline inputs", () => {
   assert.throws(() => buildTransitionCorridorBounds(null), /valid corridor/);
+  assert.throws(() => buildTransitionCorridorBounds({
+    centerline: [[0, 0], [NaN, 1], [2, 2]],
+    halfWidth: 3
+  }), /finite X\/Z pairs/);
   assert.throws(() => buildTransitionCorridorBounds(
     FOREST_SANCTUARY_TRANSITION,
     { segmentsPerCap: 3 }
