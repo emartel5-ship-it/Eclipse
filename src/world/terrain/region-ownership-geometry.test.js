@@ -26,7 +26,9 @@ test("authored region geometry separates exclusive areas and preserves unresolve
     result.unresolvedOverlapPairs[0].regionIds,
     ["ancient-forest", "eclipse-sanctuary"]
   );
-  assert.ok(Math.abs(result.reconstructedArea - result.sourceArea) < 1e-4);
+  assert.ok(Math.abs(
+    result.unionArea - (result.sourceAreaSum - result.unresolvedOverlapArea)
+  ) < 1e-4);
   assert.ok(result.unresolvedOverlapArea > 100000);
 });
 
