@@ -148,3 +148,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - First-pass absolute endpoint differences: Forest/Kingdom 2.60 m; Forest/Highlands 132.12 m; Forest/Sanctuary 15.23 m; optional Highlands/Sanctuary 93.95 m.
 - Recommended order: author the Forest/Kingdom road corridor; reconcile the approved Forest/Sanctuary transition; design Broken Pass as a long climbing pass with intermediate shelves; defer the optional Highlands/Sanctuary saddle.
 - Documentation only. Heightmaps, world layout, runtime meshes, ground sampling, and gameplay systems remain unchanged.
+
+
+## Authored Forest–Kingdom route (2026-12-15)
+
+- Added `world/terrain/region-routes.js` with a fixed 13-point Ranger's Clearing → Old Village centerline and a deterministic distance sampler.
+- The reference route is approximately 2,186 m long, with a 12 m road width and 24 m shoulder zone. Control-point elevations use the current fixed heightmaps; the unassigned region gap uses one explicit authored midpoint.
+- The upper village approach uses a winding switchback profile; the largest coarse segment grade is approximately 8%.
+- Added `world/terrain/region-routes.test.js` for route data, endpoints, and invalid-distance behavior.
+- This is design/query data only. It does not create meshes, deform terrain, alter `main.js`, or change player/gameplay systems. Tests and StackBlitz preview have not been run.
