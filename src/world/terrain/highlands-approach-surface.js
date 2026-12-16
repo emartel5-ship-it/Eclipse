@@ -290,6 +290,42 @@ function expandHighlandsApproachProfile(route, denseRoute, profile) {
  * unresolved terrain and ravine spans are left open rather than inventing
  * heights or stretching a shoulder across the bridge.
  */
+export const HIGHLANDS_APPROACH_SHOULDER_SAMPLE_SPACING = 1;
+
+/**
+ * Samples a shoulder from the trail edge to the exact outer terrain anchor.
+ * The smooth blend avoids a single steep quad while retaining the authored
+ * road-edge height and the real terrain height at the outside edge.
+ */
+function sampleShoulderSection(section, side) {
+  const edge = section[side];
+  const outer = section.shoulders[side];
+  const steps = Math.ceil(section.shoulders.width /
+    HIGHLANDS_APPROACH_SHOULDER_SAMPLE_SPACING);
+  const samples = [];
+  for (let step = 0; step <= steps; step++) {
+    const t = step / steps;
+    const x = edge.x + (outer.x - edge.x) * t;
+    const z = edge.z + (outer.z - edge.z) * t;
+    const terrain = step === steps
+      ? { terrainHeight: outer.terrainHeight }
+      : sampleFixedTerrainAt(x, z);
+    if (!Number.isFinite(terrain?.terrainHeight)) return null;
+    const blend = t * t * (3 - 2 * t);
+    const y = step === 0
+      ? edge.y
+      : edge.y + (terrain.terrainHeight - edge.y) * blend;
+    samples.push(Object.freeze({ x, y, z }));
+  }
+  return samples;
+}
+
+/**
+ * Builds terrain-conforming shoulder strips on each side of the trail.
+ * Each shoulder has intermediate terrain samples at <=1m spacing. A strip is
+ * emitted only for consecutive, resolved, non-bridge sections; unresolved
+ * terrain and ravine spans are left open rather than inventing heights.
+ */
 function buildResolvedShoulderStrips(sections) {
   const strips = [];
   for (const side of ["left", "right"]) {
@@ -301,17 +337,22 @@ function buildResolvedShoulderStrips(sections) {
         runSurface = null;
         return;
       }
+      const columns = run[0].samples.length;
       const vertices = [];
       const indices = [];
       for (const section of run) {
-        const edge = section[side];
-        const outer = section.shoulders[side];
-        vertices.push(edge.x, edge.y, edge.z);
-        vertices.push(outer.x, outer.terrainHeight, outer.z);
+        for (const point of section.samples) {
+          vertices.push(point.x, point.y, point.z);
+        }
       }
       for (let i = 0; i < run.length - 1; i++) {
-        const a = i * 2;
-        indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+        for (let j = 0; j < columns - 1; j++) {
+          const a = i * columns + j;
+          const b = (i + 1) * columns + j;
+          const c = a + 1;
+          const d = b + 1;
+          indices.push(a, b, c, c, b, d);
+        }
       }
       strips.push(Object.freeze({
         side,
@@ -320,6 +361,7 @@ function buildResolvedShoulderStrips(sections) {
         endPointId: run[run.length - 1].id,
         vertices: Object.freeze(vertices),
         indices: Object.freeze(indices),
+        columns,
         vertexCount: vertices.length / 3,
         triangleCount: indices.length / 3
       }));
@@ -332,10 +374,11 @@ function buildResolvedShoulderStrips(sections) {
       const valid = section.surface !== "bridge" &&
         shoulder.resolved &&
         Number.isFinite(shoulder.terrainHeight);
-      if (!valid || (run.length && section.surface !== runSurface)) flush();
-      if (valid) {
+      const samples = valid ? sampleShoulderSection(section, side) : null;
+      if (!samples || (run.length && section.surface !== runSurface)) flush();
+      if (samples) {
         runSurface = section.surface;
-        run.push(section);
+        run.push({ ...section, samples });
       }
     }
     flush();
