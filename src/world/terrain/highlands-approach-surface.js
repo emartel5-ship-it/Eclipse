@@ -33,6 +33,48 @@ function getSurfaceWidth(point, route) {
 }
 
 /**
+ * Maximum horizontal spacing between generated route cross-sections.
+ * Densification is linear between authored controls: it follows the exact
+ * approved route line without spline overshoot or un-authored detours.
+ */
+export const HIGHLANDS_APPROACH_SAMPLE_SPACING = 20;
+
+/** Adds deterministic intermediate points while preserving every control. */
+export function densifyHighlandsApproachRoute(
+  route = HIGHLANDS_APPROACH_ROUTE,
+  maximumSpacing = HIGHLANDS_APPROACH_SAMPLE_SPACING
+) {
+  if (!route || !Array.isArray(route.points) || route.points.length < 2 ||
+      !Number.isFinite(maximumSpacing) || maximumSpacing <= 0) return null;
+
+  const points = [];
+  for (let i = 0; i < route.points.length - 1; i++) {
+    const a = route.points[i];
+    const b = route.points[i + 1];
+    if (![a?.x, a?.z, b?.x, b?.z].every(Number.isFinite)) return null;
+    points.push(a);
+    const distance = Math.hypot(b.x - a.x, b.z - a.z);
+    const steps = Math.ceil(distance / maximumSpacing);
+    const segmentSurface = a.surface === "bridge" || b.surface === "bridge"
+      ? "bridge"
+      : a.surface;
+    const regionId = segmentSurface === "bridge" ? null : a.regionId;
+    for (let step = 1; step < steps; step++) {
+      const t = step / steps;
+      points.push(Object.freeze({
+        id: `${a.id}--${b.id}--${step}-of-${steps}`,
+        x: a.x + (b.x - a.x) * t,
+        z: a.z + (b.z - a.z) * t,
+        surface: segmentSurface,
+        regionId
+      }));
+    }
+  }
+  points.push(route.points[route.points.length - 1]);
+  return Object.freeze({ ...route, points: Object.freeze(points) });
+}
+
+/**
  * Returns a three-vertex cross-section for every route control point:
  * left edge, centre, right edge. Left/right are perpendicular to travel.
  * Crossfall drains away from the centre. Trail shoulders sample actual terrain
@@ -136,7 +178,7 @@ export function buildHighlandsApproachSurfaceData(
   route = HIGHLANDS_APPROACH_ROUTE,
   profile = getHighlandsApproachElevationProfile(route)
 ) {
-  const sections = buildHighlandsApproachCrossSections(route, profile);
+  const denseRoute = densifyHighlandsApproachRoute(route);\n  if (!denseRoute) return null;\n  const denseProfile = getHighlandsApproachElevationProfile(denseRoute);\n  const sections = buildHighlandsApproachCrossSections(denseRoute, denseProfile);
   if (!sections) return null;
 
   const segmentSurfaces = [];
