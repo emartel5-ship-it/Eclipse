@@ -176,3 +176,13 @@ Build the new world around the working player and gameplay systems. Replace the 
 - This remains design data only; it does not yet create terrain or change the running game. The current prototype remains unchanged.
 - Layout commit: `24cb319b810e97651098120c61c5ec4e0a74ecaf`.
 - Next: create fixed elevation samples that fit this layout, then integrate carefully with the existing surface/collision system without rebuilding approved player mechanics.
+
+
+## First authored terrain data milestone (2026-12-15)
+
+- Added `src/world/terrain/ancient-forest-heightmap.js`.
+- It contains a fixed literal 17 × 17 elevation grid for a 2,000 m × 2,500 m Ancient Forest section, plus a world-to-local coordinate helper.
+- This is a broad landform blockout, not detailed final terrain. Additional authored local detail, riverbed shaping, cliffs, paths and object placement are still required.
+- It is not connected to `main.js`; the current playable prototype and approved gameplay systems remain unchanged.
+- Commit: `42e9694a4fea0e0f7da13dad85d5b7eb712d319c`.
+- Next: review/refine this heightmap against the planned river and landmarks, then create further authored region elevation data before integrating terrain and adapting surface/collision queries.
