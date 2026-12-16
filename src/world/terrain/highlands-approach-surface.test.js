@@ -341,3 +341,23 @@ test("trail and shoulder meshes include finite normalized vertex normals", () =>
     }
   }
 });
+
+
+test("all route and shoulder triangles have upward-facing winding", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  for (const strip of [...data.strips, ...data.shoulderStrips]) {
+    for (let i = 0; i < strip.indices.length; i += 3) {
+      const ia = strip.indices[i] * 3;
+      const ib = strip.indices[i + 1] * 3;
+      const ic = strip.indices[i + 2] * 3;
+      const abx = strip.vertices[ib] - strip.vertices[ia];
+      const abz = strip.vertices[ib + 2] - strip.vertices[ia + 2];
+      const acx = strip.vertices[ic] - strip.vertices[ia];
+      const acz = strip.vertices[ic + 2] - strip.vertices[ia + 2];
+      const normalY = abz * acx - abx * acz;
+      assert.ok(normalY > 0,
+        `${strip.surface} ${strip.side ?? "route"} triangle ${i / 3} must face upward`);
+    }
+  }
+});
