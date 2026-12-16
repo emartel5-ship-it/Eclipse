@@ -144,3 +144,13 @@ Build the new world around the working player and gameplay systems. Replace the 
 - This does not organize or redesign the temporary map. The lookup module is independent of map geometry and can remain when the map is replaced.
 - Commits: module `8f89acc7a6628f4bac0c5dd607f0a181e8ca6c3f`; main connection `7c4c44503be8914af13fd989608eb88ed179615c`; architecture documentation `cd32afb9952a335ff8cda38f6429eb18061d8813`.
 - StackBlitz runtime verification is pending; user should refresh and test the scene and a few key animation states before more changes.
+
+
+## Organization review completion (2026-12-15)
+- Reviewed the current entry point and existing extracted modules after the user confirmed the latest animation organization batch works.
+- Current-phase map-independent organization is complete: reusable animation clip lookup is in `src/player/animations/action-lookup.js`; gathering visual creation is in `src/systems/interactions/gathering-node.js`; rock footprint math is in `src/world/collisions/rock-footprint.js`.
+- `src/world/environment/prototype-environment.js` is an earlier extraction containing temporary-map trees/rocks. Do not continue organizing or redesigning that temporary map; it will be recreated.
+- No further extraction was made from the remaining `main.js` logic because the remaining player movement/collision/surface code, camera/input handlers, and gameplay systems share live state and are tightly coupled. Splitting them now just to reduce line count would add risk without helping the upcoming map replacement.
+- The current entry point intentionally remains the composition/bootstrap hub. This is a deliberate stopping point, not unfinished work that must be completed before rebuilding the map.
+- Documentation-only commits: architecture `9054e72f1d8ff2ed6e33d3c2361957de43d957a3`; project memory update follows.
+- No runtime code was changed in this final organization review.
