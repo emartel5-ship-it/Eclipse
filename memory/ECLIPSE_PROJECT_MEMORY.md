@@ -205,3 +205,13 @@ Build the new world around the working player and gameplay systems. Replace the 
 - This is blockout elevation data only. Cliffs, detailed paths, waterfalls, rock formations, and local refinement remain future work.
 - The file is not connected to `main.js); current gameplay and approved systems remain untouched.
 - Terrain commit: a6c6093cb2fb681bf7b458333f53b2e47d74956b.
+
+
+## Remaining surface-region elevation blockouts (2026-12-15)
+
+- Added fixed 17 × 17 authored elevation data for The Forgotten Kingdom (`forgotten-kingdom-heightmap.js`) and The Eclipse Sanctuary (`eclipse-sanctuary-heightmap.js`).
+- Forgotten Kingdom covers X [0, 2000], Z [0, 2000] metres, with broad rolling terrain, a raised eastern Crownkeep ridge, and a lower Sunken Courtyard basin.
+- Eclipse Sanctuary covers X [-1750, 0], Z [-2000, 0] metres, with an elevated sanctuary shelf and a sheltered lower hollow around the Moonwell.
+- All elevation samples are explicit fixed source values. No procedural/random generation was added.
+- All four surface regions now have coarse authored heightmap data. These grids are not yet stitched, detailed, or connected to the running game. A seam/transition review is required before terrain integration. Deep Below remains a separate underground design.
+- No runtime code or approved player/gameplay system was changed.
