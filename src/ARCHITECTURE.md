@@ -253,3 +253,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Regression coverage now verifies recovery of four grounded child cells from one unresolved parent shoulder probe, and verifies that ownership-boundary children remain conservatively rejected.
 - GitHub Actions run `49804320081` passed all 43 Node tests and the Vite production build for source commit `ab64e03e829516f053cddaac1ec07945c5b7c7b4`.
 - This does not prove exact polygon clipping, watertight seams, visual quality, or runtime behavior. Keep the terrain grid disconnected from `main.js` until topology is reviewed.
+
+
+## Simple polygon triangulation foundation (2026-12-16)
+
+- Added `world/terrain/polygon-triangulation.js`, a deterministic ear-clipping triangulator for finite, simple X/Z polygons. It validates adjacent duplicate vertices, zero-area outlines, and self-intersections, and returns immutable triangle indices referencing the original outline.
+- Added tests for convex and concave polygons, both winding directions, area preservation, and malformed/degenerate outlines.
+- This is a geometry foundation only. It does not clip overlapping region ownership, split polygons at route corridors, create terrain meshes, or connect to the runtime. Do not treat it as complete boundary clipping.
+- GitHub Actions run `49804596731` passed the full Node test suite and Vite production build for the triangulation source/tests (`4bb4dcb` / `dbe4b1b`).
+- Next: audit triangulation against each actual authored `WORLD_REGIONS` outline, then design clipping/ownership subtraction separately before emitting terrain triangles.
