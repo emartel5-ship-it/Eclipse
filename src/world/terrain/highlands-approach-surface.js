@@ -30,18 +30,28 @@ function getPointTangent(points, index) {
   const point = points[index];
   const previous = points[Math.max(0, index - 1)];
   const next = points[Math.min(points.length - 1, index + 1)];
-  const incomingLength = Math.hypot(point.x - previous.x, point.z - previous.z);
-  const outgoingLength = Math.hypot(next.x - point.x, next.z - point.z);
-  if (!(incomingLength > 0) || !(outgoingLength > 0)) return null;
+  const hasIncoming = index > 0;
+  const hasOutgoing = index < points.length - 1;
+  const incomingLength = hasIncoming
+    ? Math.hypot(point.x - previous.x, point.z - previous.z)
+    : 0;
+  const outgoingLength = hasOutgoing
+    ? Math.hypot(next.x - point.x, next.z - point.z)
+    : 0;
+  if ((!hasIncoming && !hasOutgoing) ||
+      (hasIncoming && !(incomingLength > 0)) ||
+      (hasOutgoing && !(outgoingLength > 0))) return null;
 
-  const incoming = {
+  const incoming = hasIncoming ? {
     x: (point.x - previous.x) / incomingLength,
     z: (point.z - previous.z) / incomingLength
-  };
-  const outgoing = {
+  } : null;
+  const outgoing = hasOutgoing ? {
     x: (next.x - point.x) / outgoingLength,
     z: (next.z - point.z) / outgoingLength
-  };
+  } : null;
+  if (!incoming) return { ...outgoing, miterScale: 1 };
+  if (!outgoing) return { ...incoming, miterScale: 1 };
   const incomingNormal = { x: -incoming.z, z: incoming.x };
   const outgoingNormal = { x: -outgoing.z, z: outgoing.x };
   const normalSum = {
