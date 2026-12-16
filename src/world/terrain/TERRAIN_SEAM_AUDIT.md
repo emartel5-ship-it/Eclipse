@@ -112,3 +112,17 @@ Extended `world/terrain/region-routes.js` with `getAuthoredRouteCorridorAt(x, z)
 This is a reusable design/query mask only. It does **not** create a road mesh, modify either heightmap, clip terrain, change the current prototype map, or affect player movement/collision. Future terrain rendering and ground-height sampling can consume this same result so their road boundaries agree.
 
 Added regression tests for centerline, road edge, shoulder interior/outer edge, outside area, both endpoints, and invalid input. Tests have been committed but have **not** been executed in this environment; StackBlitz has not been tested.
+
+
+
+## Forest–Kingdom road cross-section (2026-12-15)
+
+A fixed first-pass cross-section query now accompanies the authored route corridor.
+
+- Road crown profile: 2% crossfall from the centerline to either edge (0.12 m drop across the 6 m half-width).
+- Road surface uses the authored route centerline elevation.
+- The shoulder eases from the road-edge elevation to the surrounding base-terrain elevation with a smoothstep blend over the 12 m shoulder on each side.
+- The base-terrain height must be supplied by the future shared terrain sampler. Without it, shoulder surface elevation is deliberately unresolved rather than guessed.
+- Added `region-route-cross-section.js` and a Node test file for the profile behavior.
+
+This is still design/query data. It does not alter heightmaps, create a road mesh, modify the prototype map, or connect to player ground sampling. Node tests and StackBlitz preview have not been run.
