@@ -214,7 +214,7 @@ Do not split these merely to reduce the line count. Further extraction would req
 
 - Added `world/terrain/surface-grid-data.js`, a renderer-independent grid-to-triangle data builder. It samples the supplied authoritative surface query at each cell's four corners, four edge midpoints, and centre.
 - A cell is emitted only when all nine probes have finite heights and share one ownership domain: a single terrain region or a single authored route. This rejects cells crossing detected region boundaries, cells with unresolved shoulder heights, and terrain/road transition cells. Explicit route surfaces can remain continuous across an unassigned base-terrain gap without creating underlying terrain.
-- The builder has a 250,000-cell safety cap and emits plain position/index arrays; it does not import Three.js or allocate GPU resources.
+- The builder has a 40,000-cell safety cap and emits plain position/index arrays; it does not import Three.js or allocate GPU resources.
 - Added `world/terrain/fixed-world-surface-grid.js` as the adapter that supplies `sampleFixedWorldSurfaceAt`, ensuring future grid vertices use the same query intended for player ground sampling.
 - Added `world/terrain/surface-grid-data.test.js` for accepted terrain cells, region-boundary rejection, authored road bridge handling, unresolved shoulder rejection, bounds subdivision, invalid input, and the safety cap.
 - Validation: ran a local Node test harness for the six grid-data cases; 6 passed, 0 failed. This was not a full repository checkout/test run. Existing terrain sampler tests and StackBlitz/browser preview were not run.
