@@ -13,7 +13,7 @@ test("ravine bridge deck has evenly spaced individual timber plank meshes",()=>{
     assert.equal(plank.triangleCount,12);
     assert.equal(plank.vertices.length,24);
     assert.equal(plank.indices.length,36);
-    assert.equal(plank.normals.length,plank.vertices.length);\n    assert.equal(plank.uvs.length,plank.vertexCount*2);\n    assert.ok(plank.uvs.every(Number.isFinite));\n    assert.ok(Object.isFrozen(plank.uvs));
+    assert.equal(plank.normals.length,plank.vertices.length);\n    assert.equal(plank.uvs.length,plank.vertexCount*2);\n    assert.ok(plank.uvs.every(Number.isFinite));\n    assert.ok(Math.abs(Math.max(...plank.uvs.filter((_,index)=>index%2===0))-HIGHLANDS_BRIDGE_DECK.plankLength)<1e-9);\n    assert.ok(Math.abs(Math.max(...plank.uvs.filter((_,index)=>index%2===1))-plank.width)<1e-6);\n    assert.ok(Object.isFrozen(plank.uvs));
     assert.ok(plank.vertices.every(Number.isFinite));
     assert.ok(plank.normals.every(Number.isFinite));
     assert.ok(plank.indices.every(index=>index>=0&&index<plank.vertexCount));
