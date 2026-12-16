@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { triangulateSimplePolygon } from "./polygon-triangulation.js";
+import { WORLD_REGIONS } from "./world-layout.js";
+import { isPointInRegionPolygon } from "./region-boundaries.js";
 
 function triangleArea(a, b, c) {
   return Math.abs(
@@ -60,8 +62,6 @@ test("rejects malformed, degenerate, repeated-edge and self-intersecting outline
 });
 
 
-import { WORLD_REGIONS } from "./world-layout.js";
-
 function polygonArea(outline) {
   let twiceArea = 0;
   for (let i = 0; i < outline.length; i++) {
@@ -94,5 +94,22 @@ test("all authored surface-region outlines are simple and triangulatable", () =>
       Math.abs(sumTriangleArea(region.outline, result.indices) - Math.abs(result.signedArea)) < 1e-7,
       region.id
     );
+    for (let i = 0; i < result.indices.length; i += 3) {
+      const a = region.outline[result.indices[i]];
+      const b = region.outline[result.indices[i + 1]];
+      const c = region.outline[result.indices[i + 2]];
+      const probes = [
+        [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3],
+        [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+        [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2],
+        [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2]
+      ];
+      for (const [x, z] of probes) {
+        assert.ok(
+          isPointInRegionPolygon(x, z, region.outline),
+          `${region.id}: triangle probe (${x}, ${z}) must remain inside its authored outline`
+        );
+      }
+    }
   }
 });
