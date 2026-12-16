@@ -93,9 +93,14 @@ function makePlank(sectionA, sectionB, t, config, plankIndex) {
     0,4,5,0,5,1, 1,5,6,1,6,2,
     2,6,7,2,7,3, 3,7,4,3,4,0
   ];
+  const uvs=[
+    0,0, 0,1, 1,1, 1,0,
+    0,0, 0,1, 1,1, 1,0
+  ];
   const plank={
     vertices:Object.freeze(all),indices:Object.freeze(indices),
-    normals:normalsFor(all,indices),vertexCount:8,triangleCount:12,
+    normals:normalsFor(all,indices),uvs:Object.freeze(uvs),
+    vertexCount:8,triangleCount:12,
     center:Object.freeze(center),width:Math.hypot(right.x-left.x,right.z-left.z)
   };
   plank.fasteners=Object.freeze([makeFastener(plank,0.5,0.12),makeFastener(plank,0.5,0.88)]);
