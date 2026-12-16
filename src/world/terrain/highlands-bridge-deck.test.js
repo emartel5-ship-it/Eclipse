@@ -44,8 +44,8 @@ test("each timber plank has two compact 3D fastener heads",()=>{
     assert.equal(plank.fastenerCount,2);
     assert.equal(plank.fasteners.length,2);
     for(const fastener of plank.fasteners) {
-      assert.equal(fastener.vertexCount,16);
-      assert.equal(fastener.vertices.length,48);
+      assert.equal(fastener.vertexCount,18);
+      assert.equal(fastener.vertices.length,54);
       assert.equal(fastener.normals.length,fastener.vertices.length);
       assert.equal(fastener.indices.length,fastener.triangleCount*3);
       assert.ok(fastener.vertices.every(Number.isFinite));
