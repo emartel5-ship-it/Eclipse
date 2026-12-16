@@ -240,3 +240,24 @@ test("default dense trail sections conform to the authoritative terrain sampler"
       `section ${section.id} should use its exact terrain sample`);
   }
 });
+
+
+test("adjacent trail and bridge material strips share exact landing vertices", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  assert.equal(data.strips.length, 3);
+
+  for (let i = 0; i < data.strips.length - 1; i++) {
+    const current = data.strips[i];
+    const next = data.strips[i + 1];
+    assert.equal(current.endPointId, next.startPointId,
+      "material strips must share the same boundary section");
+
+    const currentStart = current.vertices.length - 6;
+    assert.deepEqual(
+      current.vertices.slice(currentStart),
+      next.vertices.slice(0, 6),
+      "both material strips must use identical left/right landing vertices"
+    );
+  }
+});
