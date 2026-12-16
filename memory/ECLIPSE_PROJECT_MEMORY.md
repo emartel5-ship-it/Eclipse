@@ -407,3 +407,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Commits: authored-region test `d1e9984acbb459ce12a314d267a034c0bc82e9f1`; additional interior-probe assertions `ff4890e528402b14259d557393395fbb1ff10372`.
 - GitHub Actions status for the latest test commit was not yet visible through the available status lookup at the time of this update. Do not claim these new tests have passed until a completed CI run is confirmed.
 - This validates each region outline individually only. It does not resolve the overlaps between region polygons, clip the route corridor, or create a watertight shared world mesh. Keep all terrain output disconnected from the running game until ownership clipping and player ground sampling share the same rules.
+
+
+## Convex polygon intersection foundation (2026-12-16)
+
+- Added `src/world/terrain/polygon-intersection.js`: convex polygon clipping and simple-polygon intersection decomposition using the existing ear-clipping triangulator.
+- The simple-polygon intersection is represented as convex triangle-pair pieces. Their interiors are disjoint; shared edges are possible. This can support future ownership subtraction, but it is not itself a polygon-difference operation.
+- Added regression tests for clockwise/counter-clockwise clip outlines, edge-only contact, disjoint polygons, concave intersections, malformed inputs, and pairwise overlap audit of all four authored surface regions.
+- The exact geometry audit identifies one positive-area region overlap: Ancient Forest / Eclipse Sanctuary. Other authored surface-region pairs do not overlap in positive area.
+- Commit sequence: implementation `e53a76a03193add0e2c0d8e63e130b2fab7461b8`; tests `a1b67aacadc8d462fe06b4f47cfd1249fefa2c42`; corrected test fixture `2e476cfe0ee4551818738ebe55ffff2d8eb59c3a`.
+- GitHub Actions run `49817472534` passed all 58 Node tests and the Vite production build.
+- No terrain mesh, player sampler, or live gameplay system was changed. Next: use the intersection pieces to design and test a proper polygon-difference/ownership partition, including the Forest/Sanctuary blend corridor, before any runtime integration.
