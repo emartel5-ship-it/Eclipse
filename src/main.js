@@ -264,7 +264,7 @@ function createGatheringNode() {
 gatheringNode = createGatheringNode();
 
 // A small, clearly visible test pool for the Swimming animation.
-const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08, swimY: -1.05 };
+const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08, swimY: -0.05 };
 const poolBase = new THREE.Mesh(
   new THREE.BoxGeometry(8.4, 0.22, 8.4),
   new THREE.MeshStandardMaterial({ color: 0x52645f, roughness: 0.95 })
