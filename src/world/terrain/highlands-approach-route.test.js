@@ -57,3 +57,32 @@ test("authored mountain approach has a finite, positive horizontal length", () =
   assert.ok(length > 0 && length < 2000);
   assert.equal(getHighlandsApproachLength(null), 0);
 });
+
+
+test("route elevation profile samples terrain and bridges only the unassigned gap", async () => {
+  const {
+    getHighlandsApproachElevationProfile,
+    getHighlandsApproachMaximumGrade
+  } = await import("./highlands-approach-route.js");
+  const profile = getHighlandsApproachElevationProfile();
+  assert.ok(profile);
+  assert.equal(profile.length, HIGHLANDS_APPROACH_ROUTE.points.length);
+  assert.ok(profile.every(point => Number.isFinite(point.height)));
+  assert.ok(profile.every(Object.isFrozen));
+  assert.equal(profile[3].source, "interpolated-bridge-deck");
+  assert.equal(profile[4].source, "interpolated-bridge-deck");
+  assert.ok(profile[0].source.includes("authored-heightmap"));
+  assert.ok(profile.at(-1).source.includes("authored-heightmap"));
+  const maximumGrade = getHighlandsApproachMaximumGrade(profile);
+  assert.ok(Number.isFinite(maximumGrade));
+  assert.ok(maximumGrade < 0.65, `maximum route grade was ${(maximumGrade * 100).toFixed(1)}%`);
+});
+
+test("invalid elevation profile input is rejected", async () => {
+  const {
+    getHighlandsApproachElevationProfile,
+    getHighlandsApproachMaximumGrade
+  } = await import("./highlands-approach-route.js");
+  assert.equal(getHighlandsApproachElevationProfile(null), null);
+  assert.equal(getHighlandsApproachMaximumGrade(null), null);
+});
