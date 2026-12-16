@@ -16,17 +16,59 @@ export const HIGHLANDS_APPROACH_SURFACE = Object.freeze({
   trailEdgeDrop: 0.03,
   bridgeEdgeDrop: 0.015,
   shoulderWidth: 3,
-  landingBlendSections: 1
+  landingBlendSections: 1,
+  maximumMiterScale: 1.35
 });
 
+/**
+ * Builds a bounded miter at route bends. The miter keeps neighbouring
+ * cross-sections aligned while limiting how far the outside edge can flare.
+ * A sharp/reversing corner falls back to a simple bisector instead of
+ * producing unbounded geometry.
+ */
 function getPointTangent(points, index) {
+  const point = points[index];
   const previous = points[Math.max(0, index - 1)];
   const next = points[Math.min(points.length - 1, index + 1)];
-  const dx = next.x - previous.x;
-  const dz = next.z - previous.z;
-  const length = Math.hypot(dx, dz);
-  if (!(length > 0)) return null;
-  return { x: dx / length, z: dz / length };
+  const incomingLength = Math.hypot(point.x - previous.x, point.z - previous.z);
+  const outgoingLength = Math.hypot(next.x - point.x, next.z - point.z);
+  if (!(incomingLength > 0) || !(outgoingLength > 0)) return null;
+
+  const incoming = {
+    x: (point.x - previous.x) / incomingLength,
+    z: (point.z - previous.z) / incomingLength
+  };
+  const outgoing = {
+    x: (next.x - point.x) / outgoingLength,
+    z: (next.z - point.z) / outgoingLength
+  };
+  const incomingNormal = { x: -incoming.z, z: incoming.x };
+  const outgoingNormal = { x: -outgoing.z, z: outgoing.x };
+  const normalSum = {
+    x: incomingNormal.x + outgoingNormal.x,
+    z: incomingNormal.z + outgoingNormal.z
+  };
+  const normalLength = Math.hypot(normalSum.x, normalSum.z);
+  if (!(normalLength > 1e-6)) {
+    return { x: outgoing.x, z: outgoing.z, miterScale: 1 };
+  }
+
+  const miterNormal = {
+    x: normalSum.x / normalLength,
+    z: normalSum.z / normalLength
+  };
+  const denominator = miterNormal.x * outgoingNormal.x +
+    miterNormal.z * outgoingNormal.z;
+  const rawScale = denominator > 1e-4 ? 1 / denominator : 1;
+  const miterScale = Math.min(
+    Math.max(1, rawScale),
+    HIGHLANDS_APPROACH_SURFACE.maximumMiterScale
+  );
+  return {
+    x: miterNormal.z,
+    z: -miterNormal.x,
+    miterScale
+  };
 }
 
 function getSurfaceWidth(point, route) {
@@ -105,7 +147,12 @@ export function buildHighlandsApproachCrossSections(
     const tangent = getPointTangent(route.points, i);
     if (!tangent || !Number.isFinite(elevation?.height)) return null;
 
-    const halfWidth = getSurfaceWidth(point, route) / 2;
+    const nominalHalfWidth = getSurfaceWidth(point, route) / 2;
+    const joinScale = Math.min(
+      HIGHLANDS_APPROACH_SURFACE.maximumMiterScale,
+      Math.max(1, tangent.miterScale ?? 1)
+    );
+    const halfWidth = nominalHalfWidth * joinScale;
     const leftX = -tangent.z;
     const leftZ = tangent.x;
     const crossfall = point.surface === "bridge"
@@ -143,7 +190,9 @@ export function buildHighlandsApproachCrossSections(
         y: rightHeight,
         z: point.z - leftZ * halfWidth
       }),
-      width: halfWidth * 2,
+      width: nominalHalfWidth * 2,
+      joinScale,
+      effectiveWidth: halfWidth * 2,
       shoulders: Object.freeze({
         left: Object.freeze({
           x: leftShoulderX,
