@@ -194,3 +194,34 @@ test("straight route samples do not introduce miter expansion", () => {
   assert.ok(sections.every(section => section.joinScale === 1));
   assert.ok(sections.every(section => section.effectiveWidth === section.width));
 });
+
+
+test("surface builder uses the supplied profile when densifying the route", () => {
+  const sourceProfile = HIGHLANDS_APPROACH_ROUTE.points.map((point, index) => ({
+    id: point.id,
+    x: point.x,
+    z: point.z,
+    height: 200 + index * 10,
+    source: "test-authored-profile"
+  }));
+  const data = buildHighlandsApproachSurfaceData(
+    HIGHLANDS_APPROACH_ROUTE,
+    sourceProfile
+  );
+  assert.ok(data);
+  assert.equal(data.sections[0].center.y, 200);
+  assert.equal(data.sections[data.sections.length - 1].center.y, 270);
+  const middle = data.sections.find(section =>
+    section.id.includes("mossfall-departure--upper-river-trail")
+  );
+  assert.ok(middle);
+  assert.ok(middle.center.y > 200 && middle.center.y < 210);
+  assert.equal(middle.source, "test-authored-profile");
+});
+
+test("surface builder rejects malformed supplied elevation profiles", () => {
+  assert.equal(buildHighlandsApproachSurfaceData(
+    HIGHLANDS_APPROACH_ROUTE,
+    [{ height: 1 }]
+  ), null);
+});
