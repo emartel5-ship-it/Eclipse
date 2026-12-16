@@ -30,3 +30,5 @@ The first organization commit creates folders and documentation only. It intenti
 - `world/environment/prototype-environment.js` exports `createPrototypeEnvironment(scene)`. It creates the temporary prototype trees and rocks and returns the same shared `environmentColliders` array used by the existing collision code. The player collision radius and all player/terrain collision functions remain in `main.js`.
 - `systems/interactions/gathering-node.js` exports `createGatheringNode(scene)`. It creates only the gathering-node visual; gathering interaction behavior and the mutable `gatheringNode` reference remain in `main.js`.
 - These are organization-only extractions. Existing geometry, positions, materials, collider data, and gathering behavior were moved without redesign.
+
+- `player/animations/action-lookup.js` exports `createAnimationLookup(actions, getTrimmedRollAction)`. It contains the existing animation-name matching patterns; playback, transitions, and gameplay state remain in `main.js`.
