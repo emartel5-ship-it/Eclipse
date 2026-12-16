@@ -629,9 +629,9 @@ function updateSwimmingState() {
     if (swimmingAction) {
       const finishedSwimAction = swimmingAction;
       swimmingAction = null;
+      // Let the fade finish naturally; stopping immediately would pop
+      // the swim pose and briefly mix it with the land animation.
       finishedSwimAction.fadeOut(0.16);
-      finishedSwimAction.stop();
-      finishedSwimAction.enabled = false;
       if (activeAction === finishedSwimAction) activeAction = null;
     }
     // Reset the swimming lean before starting the land locomotion pose.
