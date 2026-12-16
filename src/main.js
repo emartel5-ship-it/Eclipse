@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { rockFootprintDistance } from "./world/collisions/rock-footprint.js";
 import { createPrototypeEnvironment } from "./world/environment/prototype-environment.js";
 import { createGatheringNode } from "./systems/interactions/gathering-node.js";
+import { createAnimationLookup } from "./player/animations/action-lookup.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -228,14 +229,6 @@ let cameraDistance = 6.8;
 const minCameraDistance = 3.2;
 const maxCameraDistance = 10.5;
 
-function chooseAction(patterns) {
-  const entries = Object.entries(actions);
-  for (const pattern of patterns) {
-    const found = entries.find(([name]) => pattern.test(name));
-    if (found) return found[1];
-  }
-  return null;
-}
 function playAction(next, fadeDuration = 0.18) {
   if (!next || next === activeAction) return;
   // Give the completed combat pose a longer blend back to locomotion.
@@ -248,21 +241,11 @@ function playAction(next, fadeDuration = 0.18) {
   activeAction = next;
 }
 
-const idleAction = () => chooseAction([/idle/i, /stand/i]);
-const walkAction = () => chooseAction([/walk/i, /walking/i]);
-const runAction = () => chooseAction([/run/i, /jog/i]);
-const jumpAction = () => chooseAction([/jump/i, /take.?off/i]);
-const fallAction = () => chooseAction([/fall/i]);
-const landAction = () => chooseAction([/land/i]);
-const rollAction = () => trimmedRollAction || chooseAction([/roll|dodge/i]);
-const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
-const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
-const hitReactionClip = () => chooseAction([/hit.?reaction|damage|hurt|hit.?react/i]);
-const gatheringClip = () => chooseAction([/gather|harvest|collect|pickup|pick.?up/i]);
-const miningClip = () => chooseAction([/^mining$/i, /mining/i, /mine/i]);
-const swimmingClip = () => chooseAction([/^swimming$/i, /swimming/i, /swim/i]);
-const climbingClip = () => chooseAction([/^climbing$/i, /climbing/i, /climb/i]);
-const deathClip = () => chooseAction([/death|die|dead/i]);
+const {
+  idleAction, walkAction, runAction, jumpAction, fallAction, landAction,
+  rollAction, attackAction, tripleComboAction, hitReactionClip,
+  gatheringClip, miningClip, swimmingClip, climbingClip, deathClip
+} = createAnimationLookup(actions, () => trimmedRollAction);
 
 function findClimbableSurface() {
   for (const surface of climbableSurfaces) {
