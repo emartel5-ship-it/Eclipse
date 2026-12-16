@@ -29,7 +29,7 @@ The overlap polygon is approximately bounded by:
 
 Its approximate centroid is (-867.6 m, -580.5 m). Area is about 0.138 km².
 
-The current ownership helper gives this entire overlap to Ancient Forest because that region appears first in `WORLD_REGIONS`. That is deterministic, but it is only a technical tie-break—not an approved artistic decision. The overlap should be deliberately resolved before mesh clipping. Recommendation: keep the Sanctuary's authored identity and define a clear shared biome transition, rather than allowing array order alone to decide the final visible boundary. Do not change either outline until the user approves the map-design choice.
+The overlap is deliberately resolved in favour of the Sanctuary, while a fixed transition corridor follows the existing Ranger's Clearing → Eclipse Sanctum route through the shared polygon. The corridor centerline runs from approximately (-978, -500) through (-964, -590) to (-950, -680), with a 170 m half-width. Within it, a smooth Forest-to-Sanctuary blend is calculated along the route; the ownership helper selects Forest before the midpoint and Sanctuary after it. The rest of the overlap belongs to the Sanctuary. This keeps the Sanctuary's identity clear without letting WORLD_REGIONS array order decide the boundary.
 
 ## Recommended connection plan
 
@@ -50,7 +50,7 @@ The world should be traversable as one connected landmass, but not every pair of
 2. For every approved connection, author shared world-space transition control points and matching edge elevations. Both neighbouring terrain meshes must use the same boundary heights.
 3. Keep the visual mesh mask and player ground-height sampler on the exact same ownership/transition rules.
 4. Avoid averaging whole overlapping heightmaps. In particular, preserve the Highlands ridge and Sanctuary shelf; only reconcile elevations inside deliberately chosen transition strips.
-5. Use a fixed ownership priority or explicit overlap-resolution polygon only after the Forest / Sanctuary artistic boundary is approved.
+5. Use the authored Forest / Sanctuary transition corridor and explicit Sanctuary ownership outside it; do not fall back to array order for this overlap.
 6. Keep Deep Below separate from surface ownership. Its three entrances remain vertical gameplay connections, not surface-region polygons.
 
 ## Suggested order
@@ -64,8 +64,12 @@ The world should be traversable as one connected landmass, but not every pair of
 
 ## Current implementation status
 
-- This document records polygon relationships and a proposed connection plan only.
+- Added `region-transitions.js` with the fixed Forest / Sanctuary corridor and a smooth `fromWeight` / `toWeight` blend query. The corridor is authored design data, not generated terrain.
+- Updated `region-boundaries.js` so the Forest owns the Forest-side half of the corridor, the Sanctuary owns the Sanctuary-side half, and the remaining shared polygon belongs to the Sanctuary. Other region overlaps retain their existing deterministic order rule.
+- Added regression cases for both sides of the corridor and the Sanctuary-owned overlap outside it.
+- This remains standalone design logic: no terrain meshes or ground-height sampling use it yet. Before terrain integration, both must consume the same transition result so visuals and player surface queries cannot disagree.
+- This document also records the polygon relationships and the broader proposed connection plan.
 - No `world-layout.js` outlines or landmark coordinates were changed.
 - No heightmap values were changed.
 - No runtime terrain, `main.js`, player movement, collision, camera, animation, combat, swimming, climbing, mining, or gathering code was changed.
-- The deterministic region-boundary utility remains a standalone foundation. Its current first-region-wins rule should be treated as provisional in the Forest / Sanctuary overlap until that artistic boundary is resolved.
+- The deterministic region-boundary utility now applies the authored Forest / Sanctuary corridor and explicit Sanctuary ownership outside it. Other overlaps retain first-match priority.
