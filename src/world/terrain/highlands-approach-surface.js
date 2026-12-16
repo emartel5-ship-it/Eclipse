@@ -350,12 +350,15 @@ function buildResolvedShoulderStrips(sections) {
  */
 export function buildHighlandsApproachSurfaceData(
   route = HIGHLANDS_APPROACH_ROUTE,
-  profile = getHighlandsApproachElevationProfile(route)
+  profile = null
 ) {
   const denseRoute = densifyHighlandsApproachRoute(route);
   if (!denseRoute) return null;
-  const sourceProfile = profile ?? getHighlandsApproachElevationProfile(route);
-  const denseProfile = expandHighlandsApproachProfile(route, denseRoute, sourceProfile);
+  // Default geometry must follow the actual terrain at every dense sample.
+  // Only caller-supplied profiles are expanded from the authored control points.
+  const denseProfile = profile === null
+    ? getHighlandsApproachElevationProfile(denseRoute)
+    : expandHighlandsApproachProfile(route, denseRoute, profile);
   if (!denseProfile) return null;
   const sections = buildHighlandsApproachCrossSections(denseRoute, denseProfile);
   if (!sections) return null;
