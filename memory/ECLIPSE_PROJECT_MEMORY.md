@@ -114,3 +114,10 @@ Build the new world around the working player and gameplay systems. Replace the 
 - This is a code-organization change only. It is intended to preserve the existing rock footprint calculations and collision behavior.
 - GitHub commits: helper module `131669e9f3f8cbcf97a3a31ea7c1ff411fe9edf3`; main entry import/update `a4262971cb43adfe82c98318203d7cd7a5b57b1c`.
 - StackBlitz/browser runtime has not been tested by the assistant. User should refresh and test ordinary movement around rocks, walking onto rock surfaces, and moving away from rock edges before further extraction.
+
+
+## Rock collision module import fix (2026-12-15)
+- After the first extraction, the game entry point could not import the helper functions because their declarations were missing `export`.
+- Added named exports to `buildRockFootprint` and `rockFootprintDistance` in `src/world/collisions/rock-footprint.js`; function bodies and collision logic were not changed.
+- Fix commit: `9de52a670243d81e06029364ca06797d13cfe9aa`.
+- The module exports were verified in GitHub. StackBlitz/browser runtime still needs user confirmation.
