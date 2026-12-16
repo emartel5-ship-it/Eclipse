@@ -87,3 +87,22 @@ test("invalid limits and triple overlaps fail explicitly", () => {
   ];
   assert.throws(() => buildExclusiveRegionGeometry(overlapping), /Triple surface-region overlaps/);
 });
+
+test("exclusive pieces from different regions have no shared interior area", async () => {
+  const { intersectSimplePolygons } = await import("./polygon-intersection.js");
+  const result = buildExclusiveRegionGeometry();
+  for (let i = 0; i < result.exclusiveRegions.length; i++) {
+    for (let j = i + 1; j < result.exclusiveRegions.length; j++) {
+      const first = result.exclusiveRegions[i];
+      const second = result.exclusiveRegions[j];
+      for (const a of first.pieces) {
+        for (const b of second.pieces) {
+          assert.ok(
+            intersectSimplePolygons(a, b).area < 1e-6,
+            `${first.regionId} and ${second.regionId} exclusive pieces must not overlap`
+          );
+        }
+      }
+    }
+  }
+});
