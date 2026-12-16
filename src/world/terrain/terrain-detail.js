@@ -65,7 +65,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
 
     case "eclipse-sanctuary": {
       const sanctumShelf = radial(worldX, worldZ, -880, -1210, 245, 8);
-      const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -10);
+      const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -13.5);
       const outerRim = radial(worldX, worldZ, -1040, -920, 310, 3.5);
       return sanctumShelf + moonwellHollow + outerRim;
     }
