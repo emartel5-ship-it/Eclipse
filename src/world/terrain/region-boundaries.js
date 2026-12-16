@@ -113,15 +113,32 @@ export function distanceToRegionBoundary(x, z, outline) {
  * Returns the first owning surface region, or null outside all surface
  * polygons. Array order in WORLD_REGIONS is the explicit overlap priority.
  */
+function resolveSurfaceOwner(matches, x, z) {
+  const forest = matches.find(region => region.id === "ancient-forest");
+  const sanctuary = matches.find(region => region.id === "eclipse-sanctuary");
+
+  if (forest && sanctuary) {
+    const transition = getForestSanctuaryTransitionAt(x, z);
+    if (!transition) return sanctuary;
+    return transition.toWeight >= 0.5 ? sanctuary : forest;
+  }
+
+  return matches[0] ?? null;
+}
+
+/**
+ * Returns the owning surface region, or null outside all surface polygons.
+ * The Forest / Sanctuary overlap follows its authored route transition.
+ */
 export function findSurfaceRegionAt(x, z, regions = WORLD_REGIONS) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Array.isArray(regions)) {
     return null;
   }
 
-  for (const region of getSurfaceRegions(regions)) {
-    if (isPointInRegionPolygon(x, z, region.outline)) return region;
-  }
-  return null;
+  const matches = getSurfaceRegions(regions).filter(region =>
+    isPointInRegionPolygon(x, z, region.outline)
+  );
+  return resolveSurfaceOwner(matches, x, z);
 }
 
 /**
