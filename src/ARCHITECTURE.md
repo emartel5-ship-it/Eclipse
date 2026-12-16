@@ -78,3 +78,11 @@ Do not split these merely to reduce the line count. Further extraction would req
 - The data includes world-to-local coordinate conversion for the existing terrain mesh/query helpers.
 - This is broad landform/blockout elevation data, not final detailed terrain. Fine local relief, paths, riverbed shaping, cliffs and authored prop placement will need further passes.
 - The module is not imported by `main.js`; no playable map or approved gameplay behavior has changed.
+
+
+## Ancient Forest terrain refinement (2026-12-15)
+
+- Refined the fixed 17 × 17 Ancient Forest elevation samples to create more varied broad uplands and a lower diagonal valley aligned with the authored main river.
+- Added a secondary broad valley toward the Mossfall Waterfall landmark.
+- This remains fixed source data, not runtime or random terrain generation. The grid is still a coarse blockout; detailed riverbeds, paths, cliffs, local slopes, and prop placement remain future work.
+- The heightmap remains disconnected from `main.js`; the playable prototype and approved gameplay systems are unchanged.
