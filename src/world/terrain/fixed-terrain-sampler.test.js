@@ -10,7 +10,7 @@ test("every authored surface landmark receives a finite height from its own regi
     assert.ok(sample, landmark.id);
     assert.equal(sample.regionId, landmark.region, landmark.id);
     assert.ok(Number.isFinite(sample.terrainHeight), landmark.id);
-    assert.equal(sample.heightSource, "authored-heightmap");
+    assert.equal(sample.heightSource, "authored-heightmap+landform-detail");
   }
 });
 
