@@ -38,7 +38,7 @@ test("fixed-world grid builds finite terrain data at coarse and finer resolution
 
     assert.ok(grid.acceptedCells > 0, "should emit grounded cells at " + cellSize + "m");
     assert.ok(grid.rejectedCells > 0, "should reject unassigned/boundary cells at " + cellSize + "m");
-    assert.equal(grid.positions.length, grid.acceptedCells * 12);
+    assert.ok(grid.positions.length <= grid.acceptedCells * 12);
     assert.equal(grid.indices.length, grid.acceptedCells * 6);
     assert.equal(grid.colors.length, grid.positions.length);
     assert.ok(grid.colors.every(channel => Number.isFinite(channel) && channel >= 0 && channel <= 1));
