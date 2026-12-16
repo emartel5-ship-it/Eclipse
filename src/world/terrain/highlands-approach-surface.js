@@ -56,8 +56,6 @@ export function densifyHighlandsApproachRoute(
     points.push(a);
     const distance = Math.hypot(b.x - a.x, b.z - a.z);
     const steps = Math.ceil(distance / maximumSpacing);
-    const segmentSurface = a.surface;
-    const regionId = a.regionId;
     for (let step = 1; step < steps; step++) {
       const t = step / steps;
       const x = a.x + (b.x - a.x) * t;
