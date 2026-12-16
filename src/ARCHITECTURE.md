@@ -69,3 +69,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Added fixed landmark positions, a river centreline, a mountain-ridge centreline, and intended overland route connections.
 - This file is design data only. It does not create meshes, scatter props, generate terrain, or change `main.js`. All coordinates are fixed source data, not random or procedurally generated.
 - Next step: author the first terrain elevation samples to fit this layout, then integrate the terrain with the existing player surface/collision logic in a separately testable change.
+
+
+## First authored elevation data (2026-12-15)
+
+- Added `world/terrain/ancient-forest-heightmap.js` with a fixed 17 × 17 elevation grid covering a 2,000 m × 2,500 m Ancient Forest design section.
+- The samples are literal source data. They are not randomly generated and are not created at runtime.
+- The data includes world-to-local coordinate conversion for the existing terrain mesh/query helpers.
+- This is broad landform/blockout elevation data, not final detailed terrain. Fine local relief, paths, riverbed shaping, cliffs and authored prop placement will need further passes.
+- The module is not imported by `main.js`; no playable map or approved gameplay behavior has changed.
