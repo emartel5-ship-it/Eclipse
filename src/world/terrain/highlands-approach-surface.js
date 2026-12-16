@@ -397,7 +397,10 @@ function buildResolvedShoulderStrips(sections) {
           const b = (i + 1) * columns + j;
           const c = a + 1;
           const d = b + 1;
-          indices.push(a, b, c, c, b, d);
+          // Left shoulders extend opposite the route's left-hand normal;
+          // reverse their winding so both sides face upward consistently.
+          if (side === "left") indices.push(a, c, b, b, c, d);
+          else indices.push(a, b, c, c, b, d);
         }
       }
       strips.push(Object.freeze({
