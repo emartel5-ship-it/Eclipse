@@ -157,3 +157,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - The upper village approach uses a winding switchback profile; the largest coarse segment grade is approximately 8%.
 - Added `world/terrain/region-routes.test.js` for route data, endpoints, and invalid-distance behavior.
 - This is design/query data only. It does not create meshes, deform terrain, alter `main.js`, or change player/gameplay systems. Tests and StackBlitz preview have not been run.
+
+
+## Fixed road corridor query (2026-12-15)
+
+- Extended `world/terrain/region-routes.js` with `getAuthoredRouteCorridorAt(x, z)` for the Forest–Kingdom route.
+- It returns nearest centerline coordinates and reference height, segment/progress information, signed lateral offset, and a road/shoulder/outside classification.
+- Road width is 12 m. The combined shoulder width is 24 m (12 m on either side), giving an 18 m outer grading radius from the route centerline. The shoulder weight smoothly fades to zero at that outer edge.
+- Added tests to `world/terrain/region-routes.test.js` for road and shoulder boundaries, outside points, endpoints, and malformed inputs.
+- This helper is not connected to terrain mesh construction, heightmap deformation, `main.js`, or player ground sampling. It does not alter the prototype map or any approved gameplay system. Test execution and StackBlitz verification remain pending.
