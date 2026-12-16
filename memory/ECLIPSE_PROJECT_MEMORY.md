@@ -165,3 +165,14 @@ Build the new world around the working player and gameplay systems. Replace the 
   - `sampleTerrainHeight(heightmap, x, z, { width, depth })` to query terrain elevation.
 - This first commit is only a reusable terrain foundation. It is deliberately not connected to `main.js` yet; the current game remains unchanged. Next: design and add the first fixed authored terrain data, then integrate the terrain with the existing ground/surface query carefully. Preserve all approved gameplay systems.
 - Terrain module commit: `118a458689a75319998ff816caf2d8b7a42fa477`.
+
+
+## Fixed world layout milestone (2026-12-15)
+
+- Added `src/world/terrain/world-layout.js`.
+- The long-term map boundary is explicitly 4,000 m × 4,000 m, with X and Z coordinates from -2,000 m to +2,000 m.
+- The fixed layout defines the Ancient Forest, Highlands, Forgotten Kingdom, Eclipse Sanctuary, and underground Deep Below, plus authored landmarks, river and ridge paths, cave entrances, and main overland route links.
+- User's requirement is a large handcrafted world, not random or procedural generation. The layout is fixed source data.
+- This remains design data only; it does not yet create terrain or change the running game. The current prototype remains unchanged.
+- Layout commit: `24cb319b810e97651098120c61c5ec4e0a74ecaf`.
+- Next: create fixed elevation samples that fit this layout, then integrate carefully with the existing surface/collision system without rebuilding approved player mechanics.
