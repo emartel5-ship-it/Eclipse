@@ -29,6 +29,10 @@ test("builds an indexed Three.js terrain mesh with smooth normals and vertex col
   assert.equal(mesh.geometry.index.count, grid.indices.length);
   assert.ok(mesh.geometry.boundingSphere);
   assert.ok(mesh.geometry.getAttribute("normal").array.every(Number.isFinite));
+  assert.deepEqual(
+    Array.from(mesh.geometry.getAttribute("normal").array),
+    Array.from(grid.normals, value => Math.fround(value))
+  );
   assert.ok(mesh.material instanceof THREE.MeshStandardMaterial);
   assert.equal(mesh.material.vertexColors, true);
   assert.equal(mesh.receiveShadow, true);
@@ -73,4 +77,16 @@ test("rejects malformed position, index and color buffers", () => {
     indices: [0, 1, 2],
     colors: [1, 0, 0]
   }), /colors must be valid linear RGB per vertex/);
+  assert.throws(() => buildSurfaceTerrainMesh({
+    positions: [0, 0, 0, 1, 0, 0, 0, 0, 1],
+    indices: [0, 1, 2],
+    normals: [0, 1, NaN, 0, 1, 0, 0, 1, 0],
+    colors: null
+  }), /normals must be finite XYZ values per vertex/);
+  assert.throws(() => buildSurfaceTerrainMesh({
+    positions: [0, 0, 0, 1, 0, 0, 0, 0, 1],
+    indices: [0, 1, 2],
+    normals: true,
+    colors: null
+  }), /normals must be an array or null/);
 });
