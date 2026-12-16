@@ -418,3 +418,13 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Commit sequence: implementation `e53a76a03193add0e2c0d8e63e130b2fab7461b8`; tests `a1b67aacadc8d462fe06b4f47cfd1249fefa2c42`; corrected test fixture `2e476cfe0ee4551818738ebe55ffff2d8eb59c3a`.
 - GitHub Actions run `49817472534` passed all 58 Node tests and the Vite production build.
 - No terrain mesh, player sampler, or live gameplay system was changed. Next: use the intersection pieces to design and test a proper polygon-difference/ownership partition, including the Forest/Sanctuary blend corridor, before any runtime integration.
+
+
+## Exact polygon difference foundation (2026-12-16)
+
+- Extended `src/world/terrain/polygon-intersection.js` with convex subtraction and simple-polygon difference. Both simple outlines are ear-clipped; clip triangles are subtracted sequentially from convex subject pieces using half-plane splitting.
+- Output pieces are convex with disjoint interiors (shared edges may remain). The result includes total remaining area. A configurable `maxPieces` guard defaults to 50,000.
+- Added tests for square-minus-inner-square, concave difference, disjoint/covering polygons, piece-limit protection, and Forest remainder + Forest/Sanctuary overlap area reconstruction.
+- GitHub Actions run `49817860465` for commit `cef4c7a2c49aa7d8e604f41473c9f386912aa0d1` passed all 63 Node tests and the Vite production build.
+- This is still a geometry primitive, not final terrain ownership. The Forest/Sanctuary corridor requires a precise partition consistent with the current 50% transition-progress ownership threshold. No runtime or player systems were changed.
+- Next: define and test the exact transition ownership polygon, then assemble region-specific non-overlapping polygon pieces while retaining the explicit Forest–Kingdom road bridge.
