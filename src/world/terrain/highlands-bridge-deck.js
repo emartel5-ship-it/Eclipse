@@ -41,21 +41,26 @@ function makeFastener(plank, u, v) {
     const angle=i/segments*Math.PI*2;
     vertices.push(center[0]+Math.cos(angle)*radius,center[1]+offset,center[2]+Math.sin(angle)*radius);
   }
+  const bottomCenter=vertices.length/3;
+  vertices.push(center[0],center[1],center[2]);
+  const topCenter=vertices.length/3;
+  vertices.push(center[0],center[1]+height,center[2]);
   const indices=[];
   for(let i=0;i<segments;i++) {
     const next=(i+1)%segments;
     indices.push(i,next,segments+next,i,segments+next,segments+i);
-    indices.push(segments,segments+next,segments+i);
-    indices.push(0,next,i);
+    indices.push(bottomCenter,next,i);
+    indices.push(topCenter,segments+i,segments+next);
   }
   return Object.freeze({
     vertices:Object.freeze(vertices),indices:Object.freeze(indices),
-    normals:normalsFor(vertices,indices),vertexCount:segments*2,
+    normals:normalsFor(vertices,indices),vertexCount:vertices.length/3,
     triangleCount:indices.length/3,center:Object.freeze([center[0],center[1]+height,center[2]]),
     radius,height
   });
 }
-\nfunction makePlank(sectionA, sectionB, t, config) {
+
+function makePlank(sectionA, sectionB, t, config) {
   const lerp=(a,b)=>a+(b-a)*t;
   const point=(side)=>({
     x:lerp(sectionA[side].x,sectionB[side].x),
