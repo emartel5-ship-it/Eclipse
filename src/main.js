@@ -264,12 +264,14 @@ function createGatheringNode() {
 gatheringNode = createGatheringNode();
 
 // A small, clearly visible test pool for the Swimming animation.
-const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08 };
+const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08, swimY: -0.58 };
 const poolBase = new THREE.Mesh(
   new THREE.BoxGeometry(8.4, 0.22, 8.4),
   new THREE.MeshStandardMaterial({ color: 0x52645f, roughness: 0.95 })
 );
-poolBase.position.set(9, -0.13, -9);
+// Lower the basin floor well below the surrounding ground so the swimmer
+// sits inside the water instead of appearing to stand on its surface.
+poolBase.position.set(9, -1.24, -9);
 poolBase.receiveShadow = true;
 scene.add(poolBase);
 const poolWater = new THREE.Mesh(
@@ -291,8 +293,8 @@ for (const [x, z, width, depth] of [
   [9, -13.12, 8.5, 0.28], [9, -4.88, 8.5, 0.28],
   [4.88, -9, 0.28, 8.5], [13.12, -9, 0.28, 8.5]
 ]) {
-  const rim = new THREE.Mesh(new THREE.BoxGeometry(width, 0.42, depth), poolRimMaterial);
-  rim.position.set(x, 0.08, z);
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(width, 1.2, depth), poolRimMaterial);
+  rim.position.set(x, -0.52, z);
   rim.castShadow = true;
   rim.receiveShadow = true;
   scene.add(rim);
@@ -580,15 +582,24 @@ function isInsideSwimmingZone() {
 
 function updateSwimmingState() {
   const shouldSwim = grounded && isInsideSwimmingZone();
-  if (shouldSwim === swimmingActive) return;
+  if (shouldSwim === swimmingActive) {
+    // Keep the character at a consistent submerged depth while swimming.
+    if (swimmingActive) player.position.y = swimmingZone.swimY;
+    return;
+  }
   swimmingActive = shouldSwim;
   if (swimmingActive) {
-    player.position.y = swimmingZone.surfaceY;
+    // The water surface stays above the character's root so the body is
+    // visibly inside the pool rather than floating on top of it.
+    player.position.y = swimmingZone.swimY;
     verticalVelocity = 0;
     swimmingAction = swimmingClip();
     if (swimmingAction) {
-      swimmingAction.setLoop(THREE.LoopRepeat, Infinity);
+      // Ping-pong the authored clip so it reverses at each endpoint instead
+      // of snapping from its final pose back to its first pose.
+      swimmingAction.setLoop(THREE.LoopPingPong, Infinity);
       swimmingAction.clampWhenFinished = false;
+      swimmingAction.timeScale = 0.72;
       swimmingAction.reset().fadeIn(0.22).play();
       if (activeAction && activeAction !== swimmingAction) activeAction.fadeOut(0.22);
       activeAction = swimmingAction;
@@ -1298,7 +1309,15 @@ function updatePlayer(dt) {
   if (miningActive) {
     miningTimer -= dt;
     if (mixer) mixer.update(dt);
-    if (miningTimer <= 0) finishMining();
+    if (miningTimer <= 0) {
+      if (keys.has("KeyM") && miningAction) {
+        // Holding M starts another complete mining stroke automatically.
+        miningTimer = Math.max(1.1, miningAction.getClip().duration);
+        miningAction.reset().play();
+      } else {
+        finishMining();
+      }
+    }
     return;
   }
 
