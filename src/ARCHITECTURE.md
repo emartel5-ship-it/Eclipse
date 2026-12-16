@@ -238,3 +238,10 @@ Do not split these merely to reduce the line count. Further extraction would req
 - First successful full CI run: commit `0fd371b1726e336bf856ce80d60e112ba0dfb35c`; all 41 tests passed and the Vite production build passed.
 - The test suite is now remotely verifiable without relying on a local StackBlitz terminal. CI success does not establish that the browser preview or rendered terrain was visually tested.
 - Continue to keep the fixed-world mesh disconnected from the live prototype until irregular region boundaries and mesh topology are reviewed.
+
+
+## Adaptive boundary refinement
+
+- The renderer-independent surface-grid builder now subdivides mixed-ownership cells once by default, retaining grounded child cells while rejecting unresolved children. Optional depth is bounded to 0–2 and total visited cells to 80,000.
+- Diagnostics expose accepted/rejected/subdivided/visited cell counts. This is a conservative improvement only; it is not exact polygon clipping and does not guarantee watertight region seams.
+- Automated CI must pass before further integration. The mesh remains disconnected from the live game.
