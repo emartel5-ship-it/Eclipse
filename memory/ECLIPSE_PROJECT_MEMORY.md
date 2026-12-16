@@ -224,3 +224,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - The grids' rectangular extents overlap; the region outlines are irregular polygons, but the current mesh builder does not clip to them. Directly rendering all four full rectangles would create overlapping surfaces and ambiguous ground queries.
 - Next: implement deterministic region masking/ownership and explicit transition corridors before terrain runtime integration. Visual meshes and player ground-height sampling must share the same region/transition rules.
 - No runtime code or approved gameplay system changed.
+
+
+## Deterministic surface region boundaries (2026-12-15)
+
+- Added `src/world/terrain/region-boundaries.js` with edge-inclusive point-in-polygon checks, deterministic surface-region ownership, overlap reporting, and distance-to-boundary queries.
+- Uses the existing `WORLD_REGIONS` outlines. Underground regions are excluded from surface ownership.
+- Some authored surface polygons overlap. The stable rule is: first matching surface region in the existing `WORLD_REGIONS` array wins. `getRegionMaskAt` still returns all matching IDs and indicates overlap; no polygons were modified.
+- Added `src/world/terrain/region-boundaries.test.js` using Node's built-in test runner. Command: `node --test src/world/terrain/region-boundaries.test.js`. No new dependency.
+- Commits: helper `f893158b1dd7988ae2a6083f65bb0b00f4b86388`; tests `bc7423d4b7caaf99044cebb7f8d67f2cb5345a5a`; architecture update follows in GitHub history.
+- This is an isolated design utility and test file only. It is not imported by `main.js`; no map rendering, player ground sampling, or approved gameplay systems changed.
+- The assistant has not run the Node tests or StackBlitz preview. The tests are committed and can be run with the command above. Next: inspect/resolve authored polygon overlaps and define intentional transition corridors before mesh clipping or runtime integration.
