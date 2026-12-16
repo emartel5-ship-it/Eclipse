@@ -262,3 +262,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - This is a geometry foundation only. It does not clip overlapping region ownership, split polygons at route corridors, create terrain meshes, or connect to the runtime. Do not treat it as complete boundary clipping.
 - GitHub Actions run `49804596731` passed the full Node test suite and Vite production build for the triangulation source/tests (`4bb4dcb` / `dbe4b1b`).
 - Next: audit triangulation against each actual authored `WORLD_REGIONS` outline, then design clipping/ownership subtraction separately before emitting terrain triangles.
+
+
+## Authored region triangulation audit tests (2026-12-16)
+
+- Extended `src/world/terrain/polygon-triangulation.test.js` to run the ear-clipping triangulator against all four actual authored surface-region outlines from `WORLD_REGIONS`.
+- The regression test checks expected triangle count, signed-area agreement, summed triangle area, and that each triangle centroid and edge midpoint remain inside its source polygon using the existing point-in-polygon rule.
+- Commits: authored-region test `d1e9984acbb459ce12a314d267a034c0bc82e9f1`; additional interior-probe assertions `ff4890e528402b14259d557393395fbb1ff10372`.
+- GitHub Actions status for the latest test commit was not yet visible through the available status lookup at the time of this update. Do not claim these new tests have passed until a completed CI run is confirmed.
+- This validates each region outline individually only. It does not resolve the overlaps between region polygons, clip the route corridor, or create a watertight shared world mesh. Keep all terrain output disconnected from the running game until ownership clipping and player ground sampling share the same rules.
