@@ -264,14 +264,14 @@ function createGatheringNode() {
 gatheringNode = createGatheringNode();
 
 // A small, clearly visible test pool for the Swimming animation.
-const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08, swimY: -0.58 };
+const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08, swimY: -1.9 };
 const poolBase = new THREE.Mesh(
   new THREE.BoxGeometry(8.4, 0.22, 8.4),
   new THREE.MeshStandardMaterial({ color: 0x52645f, roughness: 0.95 })
 );
 // Lower the basin floor well below the surrounding ground so the swimmer
 // sits inside the water instead of appearing to stand on its surface.
-poolBase.position.set(9, -1.24, -9);
+poolBase.position.set(9, -2.2, -9);
 poolBase.receiveShadow = true;
 scene.add(poolBase);
 const poolWater = new THREE.Mesh(
@@ -293,8 +293,8 @@ for (const [x, z, width, depth] of [
   [9, -13.12, 8.5, 0.28], [9, -4.88, 8.5, 0.28],
   [4.88, -9, 0.28, 8.5], [13.12, -9, 0.28, 8.5]
 ]) {
-  const rim = new THREE.Mesh(new THREE.BoxGeometry(width, 1.2, depth), poolRimMaterial);
-  rim.position.set(x, -0.52, z);
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(width, 2.3, depth), poolRimMaterial);
+  rim.position.set(x, -1.07, z);
   rim.castShadow = true;
   rim.receiveShadow = true;
   scene.add(rim);
@@ -1258,6 +1258,14 @@ function updatePlayer(dt) {
     player.rotation.y += angleDifference * (1 - Math.exp(-16 * dt));
   }
 
+  // The swimming clip is pose-only: move the character with the controller
+  // instead of relying on Meshy root translation. A gentle forward paddle
+  // keeps the swimmer progressing even when no directional key is held.
+  if (swimmingActive) {
+    desiredVelocity.x += Math.sin(player.rotation.y) * 1.35;
+    desiredVelocity.z += Math.cos(player.rotation.y) * 1.35;
+  }
+
   // Smoothly build speed and slow down on release, while keeping controls responsive.
   const response = moving ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-20 * dt);
   if (combatMovementLocked) {
@@ -1374,6 +1382,11 @@ function updatePlayer(dt) {
   }
 
   if (mixer) mixer.update(dt);
+  if (swimmingActive && rootMotionNode) {
+    // Ignore any translation authored into the swim clip; horizontal travel
+    // is handled by the player controller and vertical depth by the pool.
+    rootMotionNode.position.copy(rootMotionBase);
+  }
   applyCombatRootMotion(dt);
 }
 function updateCamera(dt) {
