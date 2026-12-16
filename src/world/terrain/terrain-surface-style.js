@@ -105,6 +105,7 @@ export function sampleTerrainSurfaceStyle({
   });
 }
 
+export const TERRAIN_SURFACE_PALETTES = PALETTES;
 export const TERRAIN_SURFACE_MATERIAL_IDS = Object.freeze(
   Object.keys(PALETTES).sort()
 );
