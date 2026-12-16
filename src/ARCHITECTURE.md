@@ -230,3 +230,11 @@ Do not split these merely to reduce the line count. Further extraction would req
 - It checks authored landmark coverage, 100 m and 50 m full-world grid builds, finite geometry/index data, vertex height consistency with the shared surface sampler, and the Forest–Kingdom road bridge over the unassigned polygon gap.
 - Run the repository suite with `npm test` (`node --test`). These checks are committed but must be run in a Node-capable checkout before runtime integration.
 - This remains test-only infrastructure. Do not connect the grid to the visible renderer or player ground sampler until tests pass and polygon-boundary topology is reviewed.
+
+
+## Automated CI verification (2026-12-16)
+
+- GitHub Actions now runs `npm test` and `npm run build` on pushes to `main` and pull requests.
+- First successful full CI run: commit `0fd371b1726e336bf856ce80d60e112ba0dfb35c`; all 41 tests passed and the Vite production build passed.
+- The test suite is now remotely verifiable without relying on a local StackBlitz terminal. CI success does not establish that the browser preview or rendered terrain was visually tested.
+- Continue to keep the fixed-world mesh disconnected from the live prototype until irregular region boundaries and mesh topology are reviewed.
