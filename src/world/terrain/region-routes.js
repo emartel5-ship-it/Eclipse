@@ -164,8 +164,9 @@ export function getAuthoredRouteCorridorAt(
   const roadHalfWidth = route.roadWidth / 2;
   const gradingRadius = roadHalfWidth + route.shoulderWidth / 2;
   let zone = "outside";
-  if (best.distance <= roadHalfWidth) zone = "road";
-  else if (best.distance <= gradingRadius) zone = "shoulder";
+  const boundaryEpsilon = 1e-6;
+  if (best.distance <= roadHalfWidth + boundaryEpsilon) zone = "road";
+  else if (best.distance <= gradingRadius + boundaryEpsilon) zone = "shoulder";
 
   const shoulderProgress = gradingRadius === roadHalfWidth
     ? 0
