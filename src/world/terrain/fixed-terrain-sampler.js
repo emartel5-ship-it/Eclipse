@@ -1,16 +1,12 @@
 import { sampleTerrainHeight } from "./terrain-grid.js";
 import { findSurfaceRegionAt } from "./region-boundaries.js";
+import { getForestSanctuaryTransitionAt } from "./region-transitions.js";
 import { ANCIENT_FOREST_TERRAIN } from "./ancient-forest-heightmap.js";
 import { HIGHLANDS_TERRAIN } from "./highlands-heightmap.js";
 import { FORGOTTEN_KINGDOM_TERRAIN } from "./forgotten-kingdom-heightmap.js";
 import { ECLIPSE_SANCTUARY_TERRAIN } from "./eclipse-sanctuary-heightmap.js";
 import { sampleAuthoredTerrainDetail } from "./terrain-detail.js";
 
-/**
- * The four fixed, hand-authored surface heightmaps.
- * Region ownership is decided by region-boundaries.js before a heightmap
- * is sampled, so overlapping rectangles never compete for the same point.
- */
 const TERRAIN_BY_REGION = Object.freeze({
   "ancient-forest": ANCIENT_FOREST_TERRAIN,
   "highlands": HIGHLANDS_TERRAIN,
@@ -18,15 +14,35 @@ const TERRAIN_BY_REGION = Object.freeze({
   "eclipse-sanctuary": ECLIPSE_SANCTUARY_TERRAIN
 });
 
+function sampleRegionHeight(regionId, worldX, worldZ) {
+  const terrain = TERRAIN_BY_REGION[regionId];
+  if (!terrain) return null;
+
+  const baseHeightmapHeight = sampleTerrainHeight(
+    terrain.heightmap,
+    worldX - terrain.centerX,
+    worldZ - terrain.centerZ,
+    { width: terrain.width, depth: terrain.depth }
+  );
+  const terrainDetailHeight = sampleAuthoredTerrainDetail(
+    regionId,
+    worldX,
+    worldZ
+  );
+  if (!Number.isFinite(baseHeightmapHeight) ||
+      !Number.isFinite(terrainDetailHeight)) return null;
+
+  return {
+    baseHeightmapHeight,
+    terrainDetailHeight,
+    terrainHeight: baseHeightmapHeight + terrainDetailHeight
+  };
+}
+
 /**
  * Samples the authoritative fixed surface terrain at world-space X/Z.
- *
- * Returns null outside authored surface polygons, outside the selected
- * heightmap's rectangle, or for invalid coordinates. It never averages
- * overlapping heightmaps and never invents a height for unassigned space.
- *
- * The returned height is the base landform elevation. Road overlays and
- * gameplay-specific surfaces must be layered on top by their own systems.
+ * The Forest / Sanctuary overlap corridor blends both authored heightfields
+ * using the same transition weights that define region ownership.
  */
 export function sampleFixedTerrainAt(worldX, worldZ) {
   if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return null;
@@ -34,40 +50,62 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   const region = findSurfaceRegionAt(worldX, worldZ);
   if (!region) return null;
 
-  const terrain = TERRAIN_BY_REGION[region.id];
-  if (!terrain) return null;
+  const primary = sampleRegionHeight(region.id, worldX, worldZ);
+  if (!primary) return null;
 
-  // Heightmap coordinates are centred locally; convert from world space.
-  const localX = worldX - terrain.centerX;
-  const localZ = worldZ - terrain.centerZ;
-  const baseHeightmapHeight = sampleTerrainHeight(
-    terrain.heightmap,
-    localX,
-    localZ,
-    { width: terrain.width, depth: terrain.depth }
-  );
-  const terrainDetailHeight = sampleAuthoredTerrainDetail(
-    region.id,
-    worldX,
-    worldZ
-  );
+  const transition = getForestSanctuaryTransitionAt(worldX, worldZ);
+  if (transition &&
+      (region.id === transition.fromRegionId ||
+       region.id === transition.toRegionId)) {
+    const secondaryRegionId = region.id === transition.fromRegionId
+      ? transition.toRegionId
+      : transition.fromRegionId;
+    const secondary = sampleRegionHeight(secondaryRegionId, worldX, worldZ);
 
-  if (!Number.isFinite(baseHeightmapHeight) ||
-      !Number.isFinite(terrainDetailHeight)) return null;
+    if (secondary) {
+      const fromWeight = transition.fromWeight;
+      const toWeight = transition.toWeight;
+      const isForestPrimary = region.id === transition.fromRegionId;
+      const primaryWeight = isForestPrimary ? fromWeight : toWeight;
+      const secondaryWeight = isForestPrimary ? toWeight : fromWeight;
 
-  const terrainHeight = baseHeightmapHeight + terrainDetailHeight;
+      const baseHeightmapHeight =
+        primary.baseHeightmapHeight * primaryWeight +
+        secondary.baseHeightmapHeight * secondaryWeight;
+      const terrainDetailHeight =
+        primary.terrainDetailHeight * primaryWeight +
+        secondary.terrainDetailHeight * secondaryWeight;
+
+      return Object.freeze({
+        worldX,
+        worldZ,
+        regionId: region.id,
+        terrainHeight: baseHeightmapHeight + terrainDetailHeight,
+        baseHeightmapHeight,
+        terrainDetailHeight,
+        transition: Object.freeze({
+          fromRegionId: transition.fromRegionId,
+          toRegionId: transition.toRegionId,
+          fromWeight,
+          toWeight
+        }),
+        heightSource: "authored-heightmaps+blended-landform-detail"
+      });
+    }
+  }
+
   return Object.freeze({
     worldX,
     worldZ,
     regionId: region.id,
-    terrainHeight,
-    baseHeightmapHeight,
-    terrainDetailHeight,
+    terrainHeight: primary.terrainHeight,
+    baseHeightmapHeight: primary.baseHeightmapHeight,
+    terrainDetailHeight: primary.terrainDetailHeight,
+    transition: null,
     heightSource: "authored-heightmap+landform-detail"
   });
 }
 
-/** Convenience query for callers that only need the base elevation. */
 export function sampleFixedTerrainHeight(worldX, worldZ) {
   return sampleFixedTerrainAt(worldX, worldZ)?.terrainHeight ?? null;
 }
