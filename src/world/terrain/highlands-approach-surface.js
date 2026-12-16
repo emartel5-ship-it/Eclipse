@@ -444,6 +444,41 @@ export const HIGHLANDS_APPROACH_GUARDRAIL = Object.freeze({
   postWidth: 0.12
 });
 
+function buildGuardrailPostMesh(posts) {
+  const vertices = [];
+  const indices = [];
+  const half = HIGHLANDS_APPROACH_GUARDRAIL.postWidth / 2;
+  for (const post of posts) {
+    const x0 = post.x - half;
+    const x1 = post.x + half;
+    const z0 = post.z - half;
+    const z1 = post.z + half;
+    const y0 = post.y;
+    const y1 = post.y + post.height;
+    const base = vertices.length / 3;
+    vertices.push(
+      x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1,
+      x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1
+    );
+    // Six outward-facing faces of each square support post.
+    indices.push(
+      base, base + 2, base + 1, base, base + 3, base + 2,
+      base + 4, base + 5, base + 6, base + 4, base + 6, base + 7,
+      base, base + 1, base + 5, base, base + 5, base + 4,
+      base + 3, base + 7, base + 6, base + 3, base + 6, base + 2,
+      base, base + 4, base + 7, base, base + 7, base + 3,
+      base + 1, base + 2, base + 6, base + 1, base + 6, base + 5
+    );
+  }
+  return Object.freeze({
+    vertices: Object.freeze(vertices),
+    indices: Object.freeze(indices),
+    normals: buildVertexNormals(vertices, indices),
+    vertexCount: vertices.length / 3,
+    triangleCount: indices.length / 3
+  });
+}
+
 function buildBridgeGuardrails(sections) {
   const guardrails = [];
   let run = [];
@@ -511,6 +546,7 @@ function buildBridgeGuardrails(sections) {
         indices: Object.freeze(indices),
         normals: buildVertexNormals(vertices, indices),
         posts: Object.freeze(posts),
+        postMesh: buildGuardrailPostMesh(posts),
         vertexCount: vertices.length / 3,
         triangleCount: indices.length / 3
       }));
