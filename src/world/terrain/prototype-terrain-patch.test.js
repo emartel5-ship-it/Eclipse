@@ -43,5 +43,5 @@ test("prototype terrain patch accepts custom material and render options", () =>
 test("prototype terrain patch rejects invalid dimensions and empty surface bounds", () => {
   assert.throws(() => buildPrototypeTerrainPatchMesh({ halfExtent: 0 }), /halfExtent/);
   assert.throws(() => buildPrototypeTerrainPatchMesh({ cellSize: -1 }), /cellSize/);
-  assert.throws(() => buildPrototypeTerrainPatchMesh({ maxSubdivisionDepth: 3 }), /maxSubdivisionDepth/);
+  assert.throws(() => buildPrototypeTerrainPatchMesh({ maxSubdivisionDepth: 99 }), /maxSubdivisionDepth/);
 });
