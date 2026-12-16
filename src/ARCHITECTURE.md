@@ -332,3 +332,11 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Tests cover region/material identity, slope thresholds, landmark materials, palette validity/immutability, slope estimation, vertex color count/range, and the road-bridge gravel palette.
 - GitHub Actions run `49824635751` passed all 89 Node tests and the Vite production build.
 - This is still disconnected from the visible prototype renderer; no `main.js`, player runtime, or approved gameplay system was changed. The fixed-world grid now contains the style data that a later renderer can turn into vertex colors/material variation.
+
+
+## Slope-aware vertex color data (2026-12-16)
+
+- Extended `surface-grid-data.js` with optional `sampleStyle` support. The builder estimates a cell's rise/run slope from the four sampled corner heights and emits one linear-RGB color per emitted terrain vertex.
+- `fixed-world-surface-grid.js` supplies `sampleFixedWorldSurfaceStyle()`, so the fixed grid now includes region-specific terrain colors plus dedicated gravel-road and road-shoulder colors.
+- Generic surface-grid callers remain compatible and receive `colors: null` unless they supply a style callback. Invalid callbacks and invalid RGB triplets fail explicitly.
+- GitHub Actions run `49824832437` passed all 89 Node tests and the Vite production build. This grid data is still not attached to the live renderer or prototype map.
