@@ -60,6 +60,28 @@ function makeFastener(plank, u, v) {
   });
 }
 
+function makeWoodGrain(plankIndex) {
+  const seed=(plankIndex+1)*2246822519>>>0;
+  const unit=(value)=>(Math.imul(value^value>>>15,1|value)>>>0)/4294967295;
+  const lines=[];
+  for(let line=0;line<3;line++) {
+    const base=unit(seed+line*3266489917);
+    const bend=0.018+unit(seed+line*668265263)*0.045;
+    const points=[];
+    for(let step=0;step<5;step++) {
+      const u=0.08+step*0.21;
+      const v=Math.max(0.08,Math.min(0.92,base+Math.sin((u*2.4+line)*Math.PI)*bend));
+      points.push(Object.freeze([u,v]));
+    }
+    lines.push(Object.freeze({
+      points:Object.freeze(points),
+      width:0.004+unit(seed+line*374761393)*0.006,
+      contrast:0.06+unit(seed+line*1274126177)*0.10
+    }));
+  }
+  return Object.freeze(lines);
+}
+
 function makePlank(sectionA, sectionB, t, config, plankIndex) {
   const lerp=(a,b)=>a+(b-a)*t;
   const point=(side)=>({
@@ -103,7 +125,7 @@ function makePlank(sectionA, sectionB, t, config, plankIndex) {
     vertexCount:8,triangleCount:12,
     center:Object.freeze(center),width:Math.hypot(right.x-left.x,right.z-left.z)
   };
-  plank.fasteners=Object.freeze([makeFastener(plank,0.5,0.12),makeFastener(plank,0.5,0.88)]);
+  plank.grainLines=makeWoodGrain(plankIndex);\n  plank.fasteners=Object.freeze([makeFastener(plank,0.5,0.12),makeFastener(plank,0.5,0.88)]);
   plank.fastenerCount=plank.fasteners.length;
   return Object.freeze(plank);
 }
