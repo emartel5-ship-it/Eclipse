@@ -489,3 +489,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - GitHub Actions run `49824635751` passed all 89 Node tests and the Vite production build.
 - Commits for this step: palettes `540c9e40fe08233525bdbbbbb272e377e5072055`; grid color data `ec04628a8628855cc17613a60cf7ebf4651df822`; fixed-grid adapter `95f813e7f38c7f497ba3c082ccbddf8cfce80d19`; slope/color tests `f7f96bb4463463deada5a0e25c66f6bbb84fbddf`; integration tests `b88c44118064e013be031da6ab9fed2909e412d3`; slope variable correction `8ee183a125919adfacd6df068d035e5613823cf7`.
 - Keep this disconnected from `main.js` until the final terrain mesh, boundary topology, and player ground sampler can all be integrated against one shared surface query. Preserve the temporary playable map and all approved player/gameplay systems.
+
+
+## Slope-aware terrain grid colors (2026-12-16)
+
+- Extended `src/world/terrain/surface-grid-data.js` to accept an optional `sampleStyle` callback. For each accepted cell it estimates slope from the four corner elevations and emits linear-RGB colors aligned to the grid's vertex positions.
+- The fixed-world adapter now passes `sampleFixedWorldSurfaceStyle()`, so generated fixed-world grid data carries region-specific material colors and dedicated gravel/shoulder colors for the authored Forest–Kingdom road.
+- Generic callers remain backward-compatible with `colors: null` when no style callback is provided. Malformed callbacks/colors are rejected.
+- Added tests for slope calculation, RGB validation, palette coverage, color/position alignment, variation across world regions, and the road bridge palette.
+- GitHub Actions run `49824832437` passed all 89 Node tests and the Vite production build.
+- Commits: palette addition `691e6d2ece05251cef2c8f5815fbea20a92f73f4`; grid color support `ec04628a8628855cc17613a60cf7ebf4651df822`; fixed-grid adapter `95f813e7f38c7f497ba3c082ccbddf8cfce80d19`; tests `f7f96bb4463463deada5a0e25c66f6bbb84fbddf`, `b88c44118064e013be031da6ab9fed2909e412d3`; naming fix `8ee183a125919adfacd6df068d035e5613823cf7`.
+- Still no renderer/runtime connection. The next terrain stage should convert the grid's position/index/color data into a reviewed terrain mesh, while preserving a shared height source for the eventual player ground sampler.
