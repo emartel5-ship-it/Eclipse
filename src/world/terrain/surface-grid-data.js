@@ -207,6 +207,24 @@ export function buildConservativeSurfaceGridData({
     }
   }
 
+  // Count mesh boundary edges (edges referenced by exactly one triangle).
+  // These diagnostics expose open borders for later seam stitching without
+  // fabricating terrain across unassigned region boundaries.
+  const edgeUseCounts = new Map();
+  for (let triangle = 0; triangle < indices.length; triangle += 3) {
+    const tri = [indices[triangle], indices[triangle + 1], indices[triangle + 2]];
+    for (let edge = 0; edge < 3; edge++) {
+      const a = tri[edge];
+      const b = tri[(edge + 1) % 3];
+      const key = a < b ? a + ":" + b : b + ":" + a;
+      edgeUseCounts.set(key, (edgeUseCounts.get(key) || 0) + 1);
+    }
+  }
+  let boundaryEdgeCount = 0;
+  for (const useCount of edgeUseCounts.values()) {
+    if (useCount === 1) boundaryEdgeCount++;
+  }
+
   if (colors) {
     for (let vertex = 0; vertex < colorSampleCounts.length; vertex++) {
       const count = colorSampleCounts[vertex];
@@ -228,6 +246,7 @@ export function buildConservativeSurfaceGridData({
     rejectedCells,
     subdividedCells,
     visitedCells,
+    boundaryEdgeCount,
     emittedDomains: Object.freeze([...emittedDomains].sort())
   });
 }
