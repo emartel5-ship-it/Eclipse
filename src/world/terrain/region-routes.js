@@ -16,8 +16,9 @@ const routePoints = [
   { id: "kingdom-boundary", x: 150, z: 350, height: 22.20, source: "forgotten-kingdom-heightmap" },
   { id: "kingdom-west-road", x: 350, z: 455, height: 27.68, source: "forgotten-kingdom-heightmap" },
   { id: "village-south-approach", x: 530, z: 610, height: 39.23, source: "forgotten-kingdom-heightmap" },
-  { id: "village-switchback", x: 600, z: 650, height: 45.92, source: "forgotten-kingdom-heightmap" },
-  { id: "village-upper-approach", x: 650, z: 720, height: 54.43, source: "forgotten-kingdom-heightmap" },
+  { id: "village-switchback-lower", x: 560, z: 700, height: 46.02, source: "forgotten-kingdom-heightmap" },
+  { id: "village-switchback-upper", x: 650, z: 690, height: 52.46, source: "forgotten-kingdom-heightmap" },
+  { id: "village-north-approach", x: 620, z: 800, height: 55.20, source: "forgotten-kingdom-heightmap" },
   { id: "old-village", x: 720, z: 780, height: 63.35, source: "forgotten-kingdom-heightmap" }
 ].map(point => Object.freeze(point));
 
