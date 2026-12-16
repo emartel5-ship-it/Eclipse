@@ -39,32 +39,23 @@ test("road centerline overlays base terrain with its authored profile", () => {
   assert.equal(surface.heightSource, "authored-road-profile");
 });
 
-test("shoulder uses base terrain and remains unresolved when base is absent", () => {
+test("shoulder uses base terrain and never invents terrain across the route gap", () => {
   const point = offsetFromFirstSegment(12);
   const surface = sampleFixedWorldSurfaceAt(point.x, point.z);
   assert.equal(surface.surfaceType, "shoulder");
   assert.ok(Number.isFinite(surface.surfaceHeight));
   assert.equal(surface.heightSource, "road-shoulder-blend");
 
-  // The authored road bridges the polygon gap; this shoulder must not
-  // fabricate the missing surrounding terrain elevation.
-  const gapRoadPoint = FOREST_KINGDOM_ROUTE.points[5];
-  const gapShoulder = offsetFromFirstSegment(12);
-  const gapOffset = {
-    x: gapRoadPoint.x,
-    z: gapRoadPoint.z + 12
-  };
-  const gapCorridor = getAuthoredRouteCorridorAt(gapOffset.x, gapOffset.z);
-  if (gapCorridor.zone === "shoulder" &&
-      sampleFixedTerrainAt(gapOffset.x, gapOffset.z) === null) {
-    const unresolved = sampleFixedWorldSurfaceAt(gapOffset.x, gapOffset.z);
-    assert.equal(unresolved.surfaceType, "shoulder");
-    assert.equal(unresolved.surfaceHeight, null);
-    assert.equal(unresolved.heightSource, "unresolved-missing-base-terrain");
-  }
-  assert.ok(gapShoulder.x !== gapRoadPoint.x || gapShoulder.z !== gapRoadPoint.z);
+  // The Forest–Kingdom polygon gap is bridged by the authored road only.
+  const gapShoulder = { x: 19.3, z: 316.1 };
+  assert.equal(sampleFixedTerrainAt(gapShoulder.x, gapShoulder.z), null);
+  const gapCorridor = getAuthoredRouteCorridorAt(gapShoulder.x, gapShoulder.z);
+  assert.equal(gapCorridor.zone, "shoulder");
+  const unresolved = sampleFixedWorldSurfaceAt(gapShoulder.x, gapShoulder.z);
+  assert.equal(unresolved.surfaceType, "shoulder");
+  assert.equal(unresolved.surfaceHeight, null);
+  assert.equal(unresolved.heightSource, "unresolved-missing-base-terrain");
 });
-
 test("numeric surface query returns null for ungrounded locations", () => {
   assert.equal(sampleFixedWorldSurfaceAt(NaN, 0), null);
   assert.equal(sampleFixedWorldSurfaceHeight(1990, 1990), null);
