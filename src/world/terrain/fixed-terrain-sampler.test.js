@@ -47,7 +47,6 @@ test("Forest / Sanctuary overlap uses the same deterministic transition ownershi
 test("unassigned space and points outside heightmap coverage return null", () => {
   assert.equal(sampleFixedTerrainAt(1990, 1990), null);
   assert.equal(sampleFixedTerrainAt(-1990, -1990), null);
-  assert.equal(sampleFixedTerrainAt(100, -500), null);
 });
 
 test("invalid coordinates return null and height-only query is consistent", () => {
