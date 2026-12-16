@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { WORLD_LANDMARKS, WORLD_REGIONS } from "./world-layout.js";
+import { FOREST_SANCTUARY_TRANSITION } from "./region-transitions.js";
 import { sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
 import { sampleTerrainHeight } from "./terrain-grid.js";
 
