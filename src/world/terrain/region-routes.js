@@ -92,3 +92,106 @@ export function sampleAuthoredRouteAtDistance(
 
   return null;
 }
+
+
+/**
+ * Finds the closest point on the fixed route and classifies the road and
+ * grading shoulder at a world-space X/Z position.
+ *
+ * roadWidth is the full drivable road width. shoulderWidth is the combined
+ * width of both shoulders outside the road (12 m per side for this route).
+ * The grading radius is therefore roadWidth / 2 + shoulderWidth / 2.
+ *
+ * Returns null for invalid coordinates or malformed route data. This is
+ * shared design/query data only; it does not deform terrain or create meshes.
+ */
+export function getAuthoredRouteCorridorAt(
+  x,
+  z,
+  route = FOREST_KINGDOM_ROUTE
+) {
+  if (!Number.isFinite(x) || !Number.isFinite(z) || !route ||
+      !Array.isArray(route.points) || route.points.length < 2 ||
+      !Number.isFinite(route.roadWidth) || route.roadWidth <= 0 ||
+      !Number.isFinite(route.shoulderWidth) || route.shoulderWidth < 0) {
+    return null;
+  }
+
+  let best = null;
+  let distanceBefore = 0;
+  for (let i = 0; i < route.points.length - 1; i++) {
+    const a = route.points[i];
+    const b = route.points[i + 1];
+    if (![a?.x, a?.z, a?.height, b?.x, b?.z, b?.height].every(Number.isFinite)) {
+      return null;
+    }
+
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const lengthSquared = dx * dx + dz * dz;
+    const segmentLength = Math.sqrt(lengthSquared);
+    const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
+      ((x - a.x) * dx + (z - a.z) * dz) / lengthSquared
+    ));
+    const closestX = a.x + dx * t;
+    const closestZ = a.z + dz * t;
+    const offsetX = x - closestX;
+    const offsetZ = z - closestZ;
+    const distance = Math.hypot(offsetX, offsetZ);
+
+    // Signed lateral offset: positive is to the segment's left in X/Z space.
+    const lateralOffset = segmentLength === 0
+      ? 0
+      : (dx * offsetZ - dz * offsetX) / segmentLength;
+
+    if (!best || distance < best.distance) {
+      best = {
+        segmentIndex: i,
+        progress: t,
+        x: closestX,
+        z: closestZ,
+        height: a.height + (b.height - a.height) * t,
+        distance,
+        lateralOffset,
+        alongDistance: distanceBefore + segmentLength * t
+      };
+    }
+    distanceBefore += segmentLength;
+  }
+
+  if (!best) return null;
+
+  const roadHalfWidth = route.roadWidth / 2;
+  const gradingRadius = roadHalfWidth + route.shoulderWidth / 2;
+  let zone = "outside";
+  if (best.distance <= roadHalfWidth) zone = "road";
+  else if (best.distance <= gradingRadius) zone = "shoulder";
+
+  const shoulderProgress = gradingRadius === roadHalfWidth
+    ? 0
+    : Math.max(0, Math.min(1,
+      (best.distance - roadHalfWidth) / (gradingRadius - roadHalfWidth)
+    ));
+  const shoulderWeight = zone === "road"
+    ? 1
+    : zone === "shoulder"
+      ? 1 - shoulderProgress * shoulderProgress * (3 - 2 * shoulderProgress)
+      : 0;
+
+  return {
+    routeId: route.id ?? null,
+    segmentIndex: best.segmentIndex,
+    progress: best.progress,
+    alongDistance: best.alongDistance,
+    centerlineX: best.x,
+    centerlineZ: best.z,
+    centerlineHeight: best.height,
+    distanceToCenterline: best.distance,
+    lateralOffset: best.lateralOffset,
+    zone,
+    roadHalfWidth,
+    gradingRadius,
+    roadWeight: zone === "road" ? 1 : 0,
+    shoulderWeight
+  };
+}
