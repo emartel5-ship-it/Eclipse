@@ -42,7 +42,12 @@ test("shoulder blends smoothly from road edge to supplied terrain", () => {
   assert.equal(innerResult.zone, "road");
   assert.equal(middleResult.zone, "shoulder");
   assert.ok(middleResult.shoulderBlend > 0 && middleResult.shoulderBlend < 1);
-  assert.ok(middleResult.surfaceHeight > middleResult.roadHeight);
+  assert.ok(Math.abs(
+    middleResult.surfaceHeight - (
+      middleResult.roadHeight +
+      (100 - middleResult.roadHeight) * middleResult.shoulderBlend
+    )
+  ) < 1e-8);
   assert.equal(outerCorridor.zone, "shoulder");
   const outerResult = sampleForestKingdomRoadCrossSection(outer.x, outer.z, 100);
   assert.equal(outerResult.shoulderBlend, 1);
