@@ -52,3 +52,24 @@ test("support geometry only builds from valid bridge surface sections", () => {
   const withoutBridge = { ...surface, sections: surface.sections.filter(section => section.surface !== "bridge") };
   assert.equal(buildHighlandsBridgeSupportData(withoutBridge), null);
 });
+
+
+test("bridge underside has paired diagonal X-braces between adjacent sections", () => {
+  const support = buildHighlandsBridgeSupportData();
+  assert.equal(
+    support.diagonalBraces.length,
+    (support.bridgeSectionCount - 1) * 2
+  );
+  for (const brace of support.diagonalBraces) {
+    assert.equal(brace.vertexCount, 8);
+    assert.equal(brace.triangleCount, 8);
+    assert.ok(brace.length > 0);
+    assert.ok(brace.vertices.every(Number.isFinite));
+    assert.ok(brace.indices.every(index => index >= 0 && index < brace.vertexCount));
+    assert.ok(brace.normals.every(Number.isFinite));
+    assert.equal(brace.normals.length, brace.vertices.length);
+    assert.ok(Object.isFrozen(brace.vertices));
+    assert.ok(Object.isFrozen(brace.indices));
+    assert.ok(Object.isFrozen(brace.normals));
+  }
+});
