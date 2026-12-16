@@ -321,3 +321,14 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Integrated the detail layer into `fixed-terrain-sampler.js`. Each sample now reports `baseHeightmapHeight`, `terrainDetailHeight`, and their combined `terrainHeight`. The shared surface sampler and future mesh-grid adapter therefore consume the same refined elevation query.
 - No runtime renderer, `main.js`, temporary prototype map, player ground sampler integration, or approved gameplay system was changed. This remains future-world terrain data and shared query infrastructure.
 - GitHub Actions run `49823834582` passed all 80 Node tests and the Vite production build.
+
+
+## Region-aware terrain surface style and grid colors (2026-12-16)
+
+- Added `world/terrain/terrain-surface-style.js` with fixed linear-RGB palettes for forest floor/moss/riverbank/rock, highland grass/meadow/alpine stone/cliff, kingdom grass/damp earth/ruin stone/weathered rock, Sanctuary ground/stone/Moonwell stone, and road gravel/shoulder.
+- `sampleTerrainSurfaceStyle()` classifies terrain from region, elevation, slope, and world position. `sampleFixedWorldSurfaceStyle()` also assigns the road and shoulder palettes.
+- Extended `buildConservativeSurfaceGridData()` with an optional `sampleStyle` callback. When supplied, it estimates per-cell slope from corner heights and emits one linear-RGB color per emitted vertex. The fixed-world grid adapter now supplies the region-aware style sampler.
+- Generic grid callers remain compatible: colors are `null` unless a style callback is provided. Invalid callbacks or colors are rejected.
+- Tests cover region/material identity, slope thresholds, landmark materials, palette validity/immutability, slope estimation, vertex color count/range, and the road-bridge gravel palette.
+- GitHub Actions run `49824635751` passed all 89 Node tests and the Vite production build.
+- This is still disconnected from the visible prototype renderer; no `main.js`, player runtime, or approved gameplay system was changed. The fixed-world grid now contains the style data that a later renderer can turn into vertex colors/material variation.
