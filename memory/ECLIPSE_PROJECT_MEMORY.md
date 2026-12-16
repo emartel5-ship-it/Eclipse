@@ -500,3 +500,15 @@ Build the new world around the working player and gameplay systems. Replace the 
 - GitHub Actions run `49824832437` passed all 89 Node tests and the Vite production build.
 - Commits: palette addition `691e6d2ece05251cef2c8f5815fbea20a92f73f4`; grid color support `ec04628a8628855cc17613a60cf7ebf4651df822`; fixed-grid adapter `95f813e7f38c7f497ba3c082ccbddf8cfce80d19`; tests `f7f96bb4463463deada5a0e25c66f6bbb84fbddf`, `b88c44118064e013be031da6ab9fed2909e412d3`; naming fix `8ee183a125919adfacd6df068d035e5613823cf7`.
 - Still no renderer/runtime connection. The next terrain stage should convert the grid's position/index/color data into a reviewed terrain mesh, while preserving a shared height source for the eventual player ground sampler.
+
+
+## Shared terrain grid vertex topology (2026-12-16)
+
+- Updated `src/world/terrain/surface-grid-data.js` to deduplicate shared vertices between adjacent cells within the same surface domain using the domain plus world X/Z coordinate key.
+- Region and route domains deliberately do not share vertices across ownership boundaries. A repeated vertex must resolve to the same authoritative height within tolerance; otherwise grid generation throws.
+- Cell indices now reference shared vertices. Vertex colors are averaged across adjacent accepted cells so future vertex normals and material colors can be smooth across the terrain interior.
+- This reduces vertex storage relative to four independent vertices per cell and improves Chromebook memory efficiency. It does not yet calculate normals or create a Three.js mesh.
+- Added regression test: four adjacent cells in one domain produce nine shared vertices and 24 indices. Updated world-grid integration checks to accept shared vertex counts.
+- GitHub Actions run `49825189180` passed all 90 Node tests and the Vite production build.
+- Commits: topology `8afc14510901d5c1e14ad5362fd2462d68245530`; tests `b3de13ed887f5922b5f62974688b2c774a6a3a1a`; world integration `a84c62942d7c047ed23af03afbfd4ac94a57979a`.
+- Still disconnected from `main.js` and the visible prototype map. Future mesh generation should compute smooth normals from this shared indexed topology and use the existing vertex colors.
