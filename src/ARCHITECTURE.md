@@ -340,3 +340,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - `fixed-world-surface-grid.js` supplies `sampleFixedWorldSurfaceStyle()`, so the fixed grid now includes region-specific terrain colors plus dedicated gravel-road and road-shoulder colors.
 - Generic surface-grid callers remain compatible and receive `colors: null` unless they supply a style callback. Invalid callbacks and invalid RGB triplets fail explicitly.
 - GitHub Actions run `49824832437` passed all 89 Node tests and the Vite production build. This grid data is still not attached to the live renderer or prototype map.
+
+
+## Shared terrain grid vertices (2026-12-16)
+
+- `buildConservativeSurfaceGridData()` now reuses vertices shared by adjacent cells in the same surface domain, keyed by domain and world X/Z. Region and route domains remain separate at their boundaries.
+- Shared vertices must resolve to consistent surface heights; inconsistent samples throw rather than silently creating cracks.
+- Per-vertex style colors are accumulated from adjacent cell samples and averaged, supporting smoother material transitions. Indices now reference the shared vertex buffer instead of duplicating four vertices per cell.
+- This reduces geometry storage and enables smooth normal calculation by a later renderer. It does not itself create normals or connect to the runtime.
+- GitHub Actions run `49825189180` passed all 90 Node tests and the Vite production build.
