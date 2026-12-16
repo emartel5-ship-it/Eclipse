@@ -386,6 +386,26 @@ test("ravine bridge includes paired guardrails with regularly spaced supports", 
       index >= 0 && index < rail.postMesh.vertexCount
     ));
     assert.ok(rail.postMesh.normals.every(Number.isFinite));
+    assert.equal(rail.topRailMesh.vertexCount, rail.vertexCount * 2);
+    assert.equal(rail.topRailMesh.triangleCount, (rail.vertexCount / 2 - 1) * 8);
+    assert.equal(rail.topRailMesh.indices.length, (rail.vertexCount / 2 - 1) * 24);
+    assert.equal(rail.topRailMesh.normals.length, rail.topRailMesh.vertices.length);
+    assert.ok(rail.topRailMesh.vertices.every(Number.isFinite));
+    assert.ok(rail.topRailMesh.indices.every(index =>
+      index >= 0 && index < rail.topRailMesh.vertexCount
+    ));
+    assert.ok(rail.topRailMesh.normals.every(Number.isFinite));
+    assert.ok(Object.isFrozen(rail.topRailMesh.vertices));
+    assert.ok(Object.isFrozen(rail.topRailMesh.indices));
+    assert.ok(Object.isFrozen(rail.topRailMesh.normals));
+    for (let i = 0; i < rail.topRailMesh.normals.length; i += 3) {
+      const length = Math.hypot(
+        rail.topRailMesh.normals[i],
+        rail.topRailMesh.normals[i + 1],
+        rail.topRailMesh.normals[i + 2]
+      );
+      assert.ok(Math.abs(length - 1) < 1e-9);
+    }
     assert.ok(Object.isFrozen(rail.postMesh.vertices));
     assert.ok(Object.isFrozen(rail.postMesh.indices));
     assert.ok(Object.isFrozen(rail.postMesh.normals));
