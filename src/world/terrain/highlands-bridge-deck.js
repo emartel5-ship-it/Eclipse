@@ -27,7 +27,35 @@ function normalsFor(vertices, indices) {
   return Object.freeze(normals);
 }
 
-function makePlank(sectionA, sectionB, t, config) {
+
+function makeFastener(plank, u, v) {
+  const top=plank.vertices;
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const startLeft=[top[0],top[1],top[2]], startRight=[top[3],top[4],top[5]];
+  const endRight=[top[6],top[7],top[8]], endLeft=[top[9],top[10],top[11]];
+  const acrossStart=startLeft.map((value,i)=>lerp(value,startRight[i],v));
+  const acrossEnd=endLeft.map((value,i)=>lerp(value,endRight[i],v));
+  const center=acrossStart.map((value,i)=>lerp(value,acrossEnd[i],u));
+  const segments=8, radius=0.025, height=0.012, vertices=[];
+  for(const offset of [0,height]) for(let i=0;i<segments;i++) {
+    const angle=i/segments*Math.PI*2;
+    vertices.push(center[0]+Math.cos(angle)*radius,center[1]+offset,center[2]+Math.sin(angle)*radius);
+  }
+  const indices=[];
+  for(let i=0;i<segments;i++) {
+    const next=(i+1)%segments;
+    indices.push(i,next,segments+next,i,segments+next,segments+i);
+    indices.push(segments,segments+next,segments+i);
+    indices.push(0,next,i);
+  }
+  return Object.freeze({
+    vertices:Object.freeze(vertices),indices:Object.freeze(indices),
+    normals:normalsFor(vertices,indices),vertexCount:segments*2,
+    triangleCount:indices.length/3,center:Object.freeze([center[0],center[1]+height,center[2]]),
+    radius,height
+  });
+}
+\nfunction makePlank(sectionA, sectionB, t, config) {
   const lerp=(a,b)=>a+(b-a)*t;
   const point=(side)=>({
     x:lerp(sectionA[side].x,sectionB[side].x),
@@ -60,11 +88,14 @@ function makePlank(sectionA, sectionB, t, config) {
     0,4,5,0,5,1, 1,5,6,1,6,2,
     2,6,7,2,7,3, 3,7,4,3,4,0
   ];
-  return Object.freeze({
+  const plank={
     vertices:Object.freeze(all),indices:Object.freeze(indices),
     normals:normalsFor(all,indices),vertexCount:8,triangleCount:12,
     center:Object.freeze(center),width:Math.hypot(right.x-left.x,right.z-left.z)
-  });
+  };
+  plank.fasteners=Object.freeze([makeFastener(plank,0.5,0.12),makeFastener(plank,0.5,0.88)]);
+  plank.fastenerCount=plank.fasteners.length;
+  return Object.freeze(plank);
 }
 
 /**
