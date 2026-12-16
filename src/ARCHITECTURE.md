@@ -222,3 +222,11 @@ Do not split these merely to reduce the line count. Further extraction would req
 - No `main.js`, live terrain rendering, player ground sampling, temporary prototype map, character system, or approved gameplay system was changed.
 - Commits: grid data `15c8755898c5f68a97803aefb27d9ffc628127df`; tests `a78132388cf2570da31b955cc835d57e8beca2bc`; shared sampler adapter `af833ecb2fdad7a3a3e1c291d5e8bc56ca11b596`; Chromebook cap `feb88289b3b8d0156121dea492789b55172790ef`; architecture `49ad848c9218c047f779dd4ec5251c52f225dded`; cap documentation `30e2e6d055299c7c5837beec8402457b6311662b`.
 - Next: test the adapter against real authored region interiors, boundaries, Forest/Sanctuary transition and the Forest–Kingdom bridge; then decide between exact polygon clipping and a finer adaptive grid before any runtime mesh integration.
+
+
+## Fixed-world grid integration checks (2026-12-16)
+
+- `world/terrain/fixed-world-surface-grid.integration.test.js` exercises the authored heightmaps, deterministic region ownership, unified terrain/road sampler, and fixed-world grid adapter together.
+- It checks authored landmark coverage, 100 m and 50 m full-world grid builds, finite geometry/index data, vertex height consistency with the shared surface sampler, and the Forest–Kingdom road bridge over the unassigned polygon gap.
+- Run the repository suite with `npm test` (`node --test`). These checks are committed but must be run in a Node-capable checkout before runtime integration.
+- This remains test-only infrastructure. Do not connect the grid to the visible renderer or player ground sampler until tests pass and polygon-boundary topology is reviewed.
