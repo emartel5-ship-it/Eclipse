@@ -1,3 +1,4 @@
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 import {
   HIGHLANDS_APPROACH_ROUTE,
   getHighlandsApproachElevationProfile
@@ -13,7 +14,8 @@ export const HIGHLANDS_APPROACH_SURFACE = Object.freeze({
   bridgeCrossfall: 0.008,
   trailEdgeDrop: 0.03,
   bridgeEdgeDrop: 0.015,
-  shoulderWidth: 3
+  shoulderWidth: 3,
+  landingBlendSections: 1
 });
 
 function getPointTangent(points, index) {
@@ -33,7 +35,8 @@ function getSurfaceWidth(point, route) {
 /**
  * Returns a three-vertex cross-section for every route control point:
  * left edge, centre, right edge. Left/right are perpendicular to travel.
- * Crossfall drains away from the centre; edge drop is a small authored lip.
+ * Crossfall drains away from the centre. Trail shoulders sample actual terrain
+ * at their outer edges; bridge shoulders remain unresolved over the ravine.
  */
 export function buildHighlandsApproachCrossSections(
   route = HIGHLANDS_APPROACH_ROUTE,
@@ -66,6 +69,18 @@ export function buildHighlandsApproachCrossSections(
 
     const leftHeight = elevation.height - halfWidth * crossfall - edgeDrop;
     const rightHeight = elevation.height - halfWidth * crossfall - edgeDrop;
+    const leftShoulderX = point.x + leftX * (halfWidth + HIGHLANDS_APPROACH_SURFACE.shoulderWidth);
+    const leftShoulderZ = point.z + leftZ * (halfWidth + HIGHLANDS_APPROACH_SURFACE.shoulderWidth);
+    const rightShoulderX = point.x - leftX * (halfWidth + HIGHLANDS_APPROACH_SURFACE.shoulderWidth);
+    const rightShoulderZ = point.z - leftZ * (halfWidth + HIGHLANDS_APPROACH_SURFACE.shoulderWidth);
+    const isBridge = point.surface === "bridge";
+    const leftGround = isBridge ? null : sampleFixedTerrainAt(leftShoulderX, leftShoulderZ);
+    const rightGround = isBridge ? null : sampleFixedTerrainAt(rightShoulderX, rightShoulderZ);
+    const isLanding = !isBridge && (
+      route.points[i - 1]?.surface === "bridge" ||
+      route.points[i + 1]?.surface === "bridge"
+    );
+
     sections.push(Object.freeze({
       id: point.id,
       surface: point.surface,
@@ -81,6 +96,31 @@ export function buildHighlandsApproachCrossSections(
         z: point.z - leftZ * halfWidth
       }),
       width: halfWidth * 2,
+      shoulders: Object.freeze({
+        left: Object.freeze({
+          x: leftShoulderX,
+          z: leftShoulderZ,
+          terrainHeight: Number.isFinite(leftGround?.terrainHeight)
+            ? leftGround.terrainHeight
+            : null,
+          resolved: Number.isFinite(leftGround?.terrainHeight)
+        }),
+        right: Object.freeze({
+          x: rightShoulderX,
+          z: rightShoulderZ,
+          terrainHeight: Number.isFinite(rightGround?.terrainHeight)
+            ? rightGround.terrainHeight
+            : null,
+          resolved: Number.isFinite(rightGround?.terrainHeight)
+        }),
+        width: HIGHLANDS_APPROACH_SURFACE.shoulderWidth
+      }),
+      landing: isLanding ? Object.freeze({
+        type: "bridge-to-terrain",
+        deckHeight: elevation.height,
+        terrainHeight: elevation.height,
+        heightDelta: 0
+      }) : null,
       source: elevation.source
     }));
   }
