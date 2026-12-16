@@ -20,7 +20,7 @@ function offsetFromFirstSegment(distance) {
 }
 
 test("ordinary surface queries exactly reuse authoritative base terrain", () => {
-  const point = { x: -1120, z: 520 };
+  const point = { x: -1420, z: 80 };
   const base = sampleFixedTerrainAt(point.x, point.z);
   const surface = sampleFixedWorldSurfaceAt(point.x, point.z);
   assert.equal(surface.surfaceType, "terrain");
@@ -60,8 +60,8 @@ test("numeric surface query returns null for ungrounded locations", () => {
   assert.equal(sampleFixedWorldSurfaceAt(NaN, 0), null);
   assert.equal(sampleFixedWorldSurfaceHeight(1990, 1990), null);
   assert.equal(
-    sampleFixedWorldSurfaceHeight(-1120, 520),
-    sampleFixedWorldSurfaceAt(-1120, 520).surfaceHeight
+    sampleFixedWorldSurfaceHeight(-1420, 80),
+    sampleFixedWorldSurfaceAt(-1420, 80).surfaceHeight
   );
 });
 
