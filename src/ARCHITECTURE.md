@@ -86,3 +86,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Added a secondary broad valley toward the Mossfall Waterfall landmark.
 - This remains fixed source data, not runtime or random terrain generation. The grid is still a coarse blockout; detailed riverbeds, paths, cliffs, local slopes, and prop placement remain future work.
 - The heightmap remains disconnected from `main.js`; the playable prototype and approved gameplay systems are unchanged.
+
+
+## Highlands authored elevation data (2026-12-15)
+
+- Added `world/terrain/highlands-heightmap.js` with a fixed 17 × 17 elevation grid covering X [-250, 2000] and Z [-2000, -100] metres.
+- The broad elevation design follows the fixed northern mountain-ridge route, places the high spine around Northwatch Peak, and leaves a lower corridor near Broken Pass.
+- All samples are explicit fixed source values; no random or runtime procedural generation is used.
+- This is broad landform blockout data. Detailed cliffs, paths, waterfalls, rock formations, and local terrain refinement remain future work.
+- The module is not imported by `main.js`; no playable map or approved gameplay system has changed.
