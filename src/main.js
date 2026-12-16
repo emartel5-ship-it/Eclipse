@@ -263,6 +263,41 @@ function createGatheringNode() {
 }
 gatheringNode = createGatheringNode();
 
+// A small, clearly visible test pool for the Swimming animation.
+const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08 };
+const poolBase = new THREE.Mesh(
+  new THREE.BoxGeometry(8.4, 0.22, 8.4),
+  new THREE.MeshStandardMaterial({ color: 0x52645f, roughness: 0.95 })
+);
+poolBase.position.set(9, -0.13, -9);
+poolBase.receiveShadow = true;
+scene.add(poolBase);
+const poolWater = new THREE.Mesh(
+  new THREE.PlaneGeometry(8, 8),
+  new THREE.MeshStandardMaterial({
+    color: 0x318fa4,
+    transparent: true,
+    opacity: 0.68,
+    roughness: 0.22,
+    metalness: 0.08,
+    depthWrite: false
+  })
+);
+poolWater.rotation.x = -Math.PI / 2;
+poolWater.position.set(9, swimmingZone.surfaceY, -9);
+scene.add(poolWater);
+const poolRimMaterial = new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.95 });
+for (const [x, z, width, depth] of [
+  [9, -13.12, 8.5, 0.28], [9, -4.88, 8.5, 0.28],
+  [4.88, -9, 0.28, 8.5], [13.12, -9, 0.28, 8.5]
+]) {
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(width, 0.42, depth), poolRimMaterial);
+  rim.position.set(x, 0.08, z);
+  rim.castShadow = true;
+  rim.receiveShadow = true;
+  scene.add(rim);
+}
+
 // The player root stays separate from the imported model so movement is controlled by game physics.
 const player = new THREE.Group();
 scene.add(player);
@@ -293,6 +328,11 @@ let gatheringActive = false;
 let gatheringAction = null;
 let gatheringTimer = 0;
 let gatheredCount = 0;
+let miningActive = false;
+let miningAction = null;
+let miningTimer = 0;
+let swimmingActive = false;
+let swimmingAction = null;
 let climbingActive = false;
 let climbingAction = null;
 let climbingSurface = null;
@@ -342,6 +382,8 @@ const attackAction = () => chooseAction([/^attack$|attack(?!.*combo)|slash/i]);
 const tripleComboAction = () => chooseAction([/triple.?combo|combo.?triple|attack.?combo/i]);
 const hitReactionClip = () => chooseAction([/hit.?reaction|damage|hurt|hit.?react/i]);
 const gatheringClip = () => chooseAction([/gather|harvest|collect|pickup|pick.?up/i]);
+const miningClip = () => chooseAction([/^mining$/i, /mining/i, /mine/i]);
+const swimmingClip = () => chooseAction([/^swimming$/i, /swimming/i, /swim/i]);
 const climbingClip = () => chooseAction([/^climbing$/i, /climbing/i, /climb/i]);
 const deathClip = () => chooseAction([/death|die|dead/i]);
 
@@ -485,6 +527,92 @@ function finishGathering() {
   gatheredCount++;
   status.textContent = `Gathered ${gatheredCount} resource${gatheredCount === 1 ? "" : "s"}!`;
   combatIdleBlendPending = true;
+}
+
+function startMining() {
+  if (!modelReady || !grounded || miningActive || swimmingActive || climbingActive || gatheringActive || deathActive) return;
+  let nearestRock = null;
+  let nearestDistance = Infinity;
+  for (const obstacle of environmentColliders) {
+    if (obstacle.type !== "rock") continue;
+    const distance = Math.hypot(player.position.x - obstacle.x, player.position.z - obstacle.z);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestRock = obstacle;
+    }
+  }
+  if (!nearestRock || nearestDistance > 2.7) {
+    status.textContent = "Move closer to a rock to mine it.";
+    return;
+  }
+  const dx = nearestRock.x - player.position.x;
+  const dz = nearestRock.z - player.position.z;
+  player.rotation.y = Math.atan2(dx, dz);
+  miningAction = miningClip();
+  miningActive = true;
+  miningTimer = miningAction ? Math.max(1.1, miningAction.getClip().duration) : 1.8;
+  horizontalVelocity.set(0, 0, 0);
+  if (miningAction) {
+    miningAction.setLoop(THREE.LoopOnce, 1);
+    miningAction.clampWhenFinished = true;
+    miningAction.reset().fadeIn(0.12).play();
+    if (activeAction && activeAction !== miningAction) activeAction.fadeOut(0.12);
+    activeAction = miningAction;
+    status.textContent = "Mining…";
+  } else {
+    status.textContent = "Mining animation clip not found.";
+  }
+}
+
+function finishMining() {
+  miningActive = false;
+  if (miningAction) miningAction.stop();
+  miningAction = null;
+  if (activeAction) activeAction = null;
+  playAction(idleAction(), 0.16);
+  status.textContent = "Mining finished";
+}
+
+function isInsideSwimmingZone() {
+  return player.position.x >= swimmingZone.minX && player.position.x <= swimmingZone.maxX &&
+    player.position.z >= swimmingZone.minZ && player.position.z <= swimmingZone.maxZ;
+}
+
+function updateSwimmingState() {
+  const shouldSwim = grounded && isInsideSwimmingZone();
+  if (shouldSwim === swimmingActive) return;
+  swimmingActive = shouldSwim;
+  if (swimmingActive) {
+    player.position.y = swimmingZone.surfaceY;
+    verticalVelocity = 0;
+    swimmingAction = swimmingClip();
+    if (swimmingAction) {
+      swimmingAction.setLoop(THREE.LoopRepeat, Infinity);
+      swimmingAction.clampWhenFinished = false;
+      swimmingAction.reset().fadeIn(0.22).play();
+      if (activeAction && activeAction !== swimmingAction) activeAction.fadeOut(0.22);
+      activeAction = swimmingAction;
+      status.textContent = "Swimming · use WASD to move";
+    } else {
+      status.textContent = "Swimming animation clip not found.";
+    }
+  } else {
+    if (swimmingAction) {
+      swimmingAction.fadeOut(0.12);
+      swimmingAction.stop();
+      swimmingAction = null;
+    }
+    if (activeAction === swimmingAction) activeAction = null;
+    player.position.y = surfaceAt(player.position.x, player.position.z);
+    verticalVelocity = 0;
+    grounded = true;
+    activeAction = null;
+    const moving = keys.has("KeyW") || keys.has("KeyA") || keys.has("KeyS") || keys.has("KeyD") ||
+      keys.has("ArrowUp") || keys.has("ArrowDown") || keys.has("ArrowLeft") || keys.has("ArrowRight");
+    const running = keys.has("ShiftLeft") || keys.has("ShiftRight");
+    playAction(moving ? (running ? runAction() : walkAction()) : idleAction(), 0.18);
+    status.textContent = "Out of water";
+  }
 }
 
 function startDeathTest() {
@@ -756,7 +884,7 @@ loader.load(
     loading.classList.add("hidden");
     hud.classList.remove("hidden");
     status.textContent = gltf.animations?.length
-      ? `Ready · ${gltf.animations.length} animations · E gather / T hit-test / Y death-test`
+      ? `Ready · ${gltf.animations.length} animations · E gather / M mine / swim in pool`
       : "Character ready · no animation clips found";
   },
   progress => {
@@ -800,6 +928,8 @@ addEventListener("keydown", e => {
     fireDeathTestProjectile();
   } else if (e.code === "KeyE") {
     startGathering();
+  } else if (e.code === "KeyM") {
+    startMining();
   }
   if (e.code === "Space" && modelReady && climbingActive) {
     stopClimbing(true);
@@ -1088,14 +1218,14 @@ function updatePlayer(dt) {
     return;
   }
   // Lock directional movement during combat, hit reaction, gathering, and death.
-  const combatMovementLocked = combatActionActive || hitReactionActive || gatheringActive || deathActive || landingStarted;
+  const combatMovementLocked = combatActionActive || hitReactionActive || gatheringActive || miningActive || deathActive || landingStarted;
   const forwardInput = combatMovementLocked ? 0 :
     (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
   const sideInput = combatMovementLocked ? 0 :
     (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
   const moving = forwardInput !== 0 || sideInput !== 0;
   const running = keys.has("ShiftLeft") || keys.has("ShiftRight");
-  const speed = running ? 7.2 : 4.2;
+  const speed = swimmingActive ? 2.4 : (running ? 7.2 : 4.2);
   const desiredVelocity = new THREE.Vector3();
   if (moving) {
     const input = new THREE.Vector2(sideInput, forwardInput).normalize();
@@ -1126,6 +1256,7 @@ function updatePlayer(dt) {
     horizontalVelocity.lerp(desiredVelocity, response);
   }
   movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt, dt);
+  updateSwimmingState();
 
   // Walking off a raised rock starts a normal fall instead of hovering.
   if (
@@ -1161,6 +1292,13 @@ function updatePlayer(dt) {
     gatheringTimer -= dt;
     if (mixer) mixer.update(dt);
     if (gatheringTimer <= 0) finishGathering();
+    return;
+  }
+
+  if (miningActive) {
+    miningTimer -= dt;
+    if (mixer) mixer.update(dt);
+    if (miningTimer <= 0) finishMining();
     return;
   }
 
@@ -1209,7 +1347,9 @@ function updatePlayer(dt) {
       }
     }
   } else {
-    if (!combatActionActive && !hitReactionActive) {
+    if (swimmingActive) {
+      // Keep the swimming clip active while movement remains controlled by WASD.
+    } else if (!combatActionActive && !hitReactionActive) {
       playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
     }
   }
