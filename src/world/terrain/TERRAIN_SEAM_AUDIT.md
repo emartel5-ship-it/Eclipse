@@ -46,3 +46,31 @@ These are rectangular-grid comparisons, not proof that the corresponding region 
 ## Next implementation step
 
 Create a small deterministic terrain-boundary/region-mask module and test it against the existing region polygons. Then design transition corridors and matching edge elevations before any terrain is added to the running game.
+
+
+## Connection-point height comparison (2026-12-15)
+
+The following values are bilinearly interpolated from the four fixed 17 × 17 heightmaps at the nearest polygon points documented in `REGION_BOUNDARY_DESIGN.md`. These are first-pass endpoint comparisons, not finished route profiles.
+
+| Planned connection | First region sample | Second region sample | Absolute height difference | Assessment |
+|---|---:|---:|---:|---|
+| Ancient Forest ↔ Forgotten Kingdom | 24.80 m | 22.20 m | 2.60 m | Good starting match; still needs a continuous road/terrain corridor through the 269 m polygon gap. |
+| Ancient Forest ↔ Highlands | 44.22 m | 176.34 m | 132.12 m | Major mismatch. Requires a deliberately authored climbing mountain pass with intermediate shelves/landings; do not average the whole regions. |
+| Ancient Forest ↔ Eclipse Sanctuary | 28.59 m | 43.82 m | 15.23 m | Manageable, but elevations must be reconciled along the approved Forest-to-Sanctuary corridor. |
+| Highlands ↔ Eclipse Sanctuary (optional) | 151.72 m | 57.77 m | 93.95 m | Large mismatch. Keep optional; if later approved, design a distinct high-altitude saddle with a controlled descent. |
+
+### Recommended implementation order
+
+1. **Forest ↔ Kingdom first:** preserve the good endpoint match and author a continuous, gently graded road/woodland corridor through the 269 m polygon gap.
+2. **Forest ↔ Sanctuary second:** keep the approved 170 m half-width transition corridor; design matching elevations along its centerline and edges.
+3. **Forest ↔ Highlands third:** design Broken Pass as a long, winding climb with intermediate terrain shelves. Preserve the Highlands ridge and avoid flattening Northwatch Peak.
+4. **Highlands ↔ Sanctuary:** leave optional and unbuilt for now.
+5. Only after control points and elevation profiles are approved, update fixed heightmap samples and build clipped terrain meshes. The renderer and player ground-height sampler must use identical region and transition ownership.
+
+### Limits and safety checks
+
+- These are point comparisons against coarse 17 × 17 blockout maps. They do not describe final slope, road width, cliff shape, or fine terrain.
+- The rectangular heightmap extents are not the same as polygon-clipped playable regions. Out-of-region portions must not accidentally become visible or sampleable.
+- No procedural/random terrain is proposed. Transition control points and revised elevations remain fixed, authored data.
+- No heightmap samples, world-layout polygons, runtime meshes, ground sampling, main.js, prototype map, or approved gameplay systems were changed.
+- No tests or StackBlitz preview were run as part of this audit.
