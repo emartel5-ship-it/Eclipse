@@ -151,3 +151,57 @@ test("height samples remain finite across a regular interior lattice in every re
     assert.ok(covered > 0, region.id + " must contain sampled terrain");
   }
 });
+
+
+test("Forest / Sanctuary corridor blends both heightfields with its authored weights", () => {
+  const [start, middle, end] = [
+    [-978, -500],
+    [-964, -590],
+    [-950, -680]
+  ];
+  const startSample = sampleFixedTerrainAt(...start);
+  const middleSample = sampleFixedTerrainAt(...middle);
+  const endSample = sampleFixedTerrainAt(...end);
+
+  assert.ok(startSample.transition);
+  assert.ok(middleSample.transition);
+  assert.ok(endSample.transition);
+  assert.equal(startSample.transition.toWeight, 0);
+  assert.ok(Math.abs(middleSample.transition.toWeight - 0.5) < 1e-8);
+  assert.equal(endSample.transition.toWeight, 1);
+  for (const sample of [startSample, middleSample, endSample]) {
+    assert.ok(Number.isFinite(sample.terrainHeight));
+    assert.equal(
+      sample.terrainHeight,
+      sample.baseHeightmapHeight + sample.terrainDetailHeight
+    );
+    assert.equal(sample.heightSource,
+      "authored-heightmaps+blended-landform-detail");
+  }
+});
+
+test("Forest / Sanctuary transition heights change continuously along the corridor", () => {
+  const [start, end] = [
+    FOREST_SANCTUARY_TRANSITION.centerline[0],
+    FOREST_SANCTUARY_TRANSITION.centerline.at(-1)
+  ];
+  let previous = null;
+  let maximumStep = 0;
+
+  for (let i = 0; i <= 100; i++) {
+    const t = i / 100;
+    const x = start[0] + (end[0] - start[0]) * t;
+    const z = start[1] + (end[1] - start[1]) * t;
+    const sample = sampleFixedTerrainAt(x, z);
+    assert.ok(sample, "corridor sample " + i);
+    if (previous !== null) {
+      maximumStep = Math.max(maximumStep,
+        Math.abs(sample.terrainHeight - previous));
+    }
+    previous = sample.terrainHeight;
+  }
+
+  assert.ok(Number.isFinite(maximumStep));
+  assert.ok(maximumStep < 5,
+    "transition should not introduce a sudden elevation jump");
+});
