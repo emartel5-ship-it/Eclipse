@@ -291,3 +291,6 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Regression tests cover inner-rectangle subtraction, concave polygon difference, disjoint and fully covering cases, fragment-limit enforcement, and area reconstruction for the actual Forest/Sanctuary outlines.
 - GitHub Actions run `49817860465` for commit `cef4c7a2c49aa7d8e604f41473c9f386912aa0d1` passed all 63 Node tests and the Vite production build.
 - This still does not create the final world ownership partition. In particular, the Forest/Sanctuary transition corridor must be clipped and split according to the same progress threshold used by `findSurfaceRegionAt`. Do not connect these pieces to the live renderer or player ground sampler yet.
+
+
+- Additional winding/convexity regression coverage was added for convex subtraction. GitHub Actions run `49818137776` for commit `73298f3c1dde564cf59de0639d0866bb1ad7e83e` passed all 64 Node tests and the Vite production build.
