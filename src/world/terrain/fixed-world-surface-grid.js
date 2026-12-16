@@ -7,11 +7,12 @@ import { sampleFixedWorldSurfaceStyle } from "./terrain-surface-style.js";
  * that future player ground sampling must use. This remains disconnected
  * from main.js until mesh and player sampling integration are reviewed.
  */
-export function buildFixedWorldSurfaceGridData({ bounds, cellSize } = {}) {
+export function buildFixedWorldSurfaceGridData({ bounds, cellSize, maxSubdivisionDepth = 2 } = {}) {
   return buildConservativeSurfaceGridData({
     bounds,
     cellSize,
     sampleSurface: sampleFixedWorldSurfaceAt,
-    sampleStyle: sampleFixedWorldSurfaceStyle
+    sampleStyle: sampleFixedWorldSurfaceStyle,
+    maxSubdivisionDepth
   });
 }
