@@ -377,6 +377,26 @@ test("ravine bridge includes paired guardrails with regularly spaced supports", 
     assert.ok(Object.isFrozen(rail.vertices));
     assert.ok(Object.isFrozen(rail.indices));
     assert.ok(rail.posts.length >= 2);
+    assert.equal(rail.postMesh.vertexCount, rail.posts.length * 8);
+    assert.equal(rail.postMesh.triangleCount, rail.posts.length * 12);
+    assert.equal(rail.postMesh.indices.length, rail.posts.length * 36);
+    assert.equal(rail.postMesh.normals.length, rail.postMesh.vertices.length);
+    assert.ok(rail.postMesh.vertices.every(Number.isFinite));
+    assert.ok(rail.postMesh.indices.every(index =>
+      index >= 0 && index < rail.postMesh.vertexCount
+    ));
+    assert.ok(rail.postMesh.normals.every(Number.isFinite));
+    assert.ok(Object.isFrozen(rail.postMesh.vertices));
+    assert.ok(Object.isFrozen(rail.postMesh.indices));
+    assert.ok(Object.isFrozen(rail.postMesh.normals));
+    for (let i = 0; i < rail.postMesh.normals.length; i += 3) {
+      const length = Math.hypot(
+        rail.postMesh.normals[i],
+        rail.postMesh.normals[i + 1],
+        rail.postMesh.normals[i + 2]
+      );
+      assert.ok(Math.abs(length - 1) < 1e-9);
+    }
     for (const post of rail.posts) {
       assert.ok(Number.isFinite(post.x) && Number.isFinite(post.y) && Number.isFinite(post.z));
       assert.equal(post.height, HIGHLANDS_APPROACH_GUARDRAIL.height);
