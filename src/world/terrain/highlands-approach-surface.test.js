@@ -156,3 +156,41 @@ test("bridge sections never generate terrain shoulder geometry", () => {
     assert.notEqual(strip.surface, "bridge");
   }
 });
+
+
+test("miter joins preserve nominal trail width and cap bend expansion", () => {
+  const sections = buildHighlandsApproachCrossSections();
+  assert.ok(sections);
+  for (const section of sections) {
+    assert.equal(section.width, section.surface === "bridge"
+      ? HIGHLANDS_APPROACH_ROUTE.bridgeWidth
+      : HIGHLANDS_APPROACH_ROUTE.trailWidth);
+    assert.ok(section.joinScale >= 1);
+    assert.ok(section.joinScale <= HIGHLANDS_APPROACH_SURFACE.maximumMiterScale);
+    assert.ok(section.effectiveWidth >= section.width);
+    assert.ok(section.effectiveWidth <=
+      section.width * HIGHLANDS_APPROACH_SURFACE.maximumMiterScale + 1e-9);
+    assert.ok(Number.isFinite(section.left.x) && Number.isFinite(section.right.z));
+  }
+});
+
+test("straight route samples do not introduce miter expansion", () => {
+  const straight = {
+    id: "straight-test",
+    trailWidth: 6,
+    bridgeWidth: 4,
+    points: [
+      { id: "a", x: 0, z: 0, surface: "forest-trail" },
+      { id: "b", x: 10, z: 0, surface: "forest-trail" },
+      { id: "c", x: 20, z: 0, surface: "forest-trail" }
+    ]
+  };
+  const profile = straight.points.map((point, index) => ({
+    height: 10,
+    source: "test"
+  }));
+  const sections = buildHighlandsApproachCrossSections(straight, profile);
+  assert.ok(sections);
+  assert.ok(sections.every(section => section.joinScale === 1));
+  assert.ok(sections.every(section => section.effectiveWidth === section.width));
+});
