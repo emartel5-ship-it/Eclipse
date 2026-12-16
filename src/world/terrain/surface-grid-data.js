@@ -60,6 +60,7 @@ export function buildConservativeSurfaceGridData({
   const colors = sampleStyle ? [] : null;
   const colorSampleCounts = sampleStyle ? [] : null;
   const vertexIndices = new Map();
+  const vertexDomains = [];
   const emittedDomains = new Set();
   let acceptedCells = 0;
   let rejectedCells = 0;
@@ -120,6 +121,7 @@ export function buildConservativeSurfaceGridData({
       if (vertexIndex === undefined) {
         vertexIndex = positions.length / 3;
         vertexIndices.set(vertexKey, vertexIndex);
+        vertexDomains.push(domain);
         positions.push(corner.x, corner.surface.surfaceHeight, corner.z);
         if (colors) {
           colors.push(0, 0, 0);
@@ -221,8 +223,14 @@ export function buildConservativeSurfaceGridData({
     }
   }
   let boundaryEdgeCount = 0;
-  for (const useCount of edgeUseCounts.values()) {
-    if (useCount === 1) boundaryEdgeCount++;
+  const boundaryEdgesByDomain = {};
+  for (const [edgeKey, useCount] of edgeUseCounts) {
+    if (useCount === 1) {
+      boundaryEdgeCount++;
+      const [a] = edgeKey.split(":").map(Number);
+      const domain = vertexDomains[a];
+      boundaryEdgesByDomain[domain] = (boundaryEdgesByDomain[domain] || 0) + 1;
+    }
   }
 
   if (colors) {
@@ -247,6 +255,7 @@ export function buildConservativeSurfaceGridData({
     subdividedCells,
     visitedCells,
     boundaryEdgeCount,
+    boundaryEdgesByDomain: Object.freeze(Object.fromEntries(Object.entries(boundaryEdgesByDomain).sort(([a], [b]) => a.localeCompare(b)))),
     emittedDomains: Object.freeze([...emittedDomains].sort())
   });
 }
