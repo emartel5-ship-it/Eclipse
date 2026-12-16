@@ -9,6 +9,7 @@ import {
   HIGHLANDS_APPROACH_SURFACE,
   HIGHLANDS_APPROACH_SAMPLE_SPACING,
   HIGHLANDS_APPROACH_SHOULDER_SAMPLE_SPACING,
+  HIGHLANDS_APPROACH_GUARDRAIL,
   densifyHighlandsApproachRoute,
   buildHighlandsApproachCrossSections,
   buildHighlandsApproachSurfaceData
@@ -358,6 +359,35 @@ test("all route and shoulder triangles have upward-facing winding", () => {
       const normalY = abz * acx - abx * acz;
       assert.ok(normalY > 0,
         `${strip.surface} ${strip.side ?? "route"} triangle ${i / 3} must face upward`);
+    }
+  }
+});
+
+
+test("ravine bridge includes paired guardrails with regularly spaced supports", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  assert.equal(data.guardrails.length, 2);
+  assert.deepEqual(data.guardrails.map(rail => rail.side), ["left", "right"]);
+  for (const rail of data.guardrails) {
+    assert.ok(rail.vertexCount >= 4);
+    assert.equal(rail.triangleCount, rail.indices.length / 3);
+    assert.ok(rail.vertices.every(Number.isFinite));
+    assert.ok(rail.indices.every(index => index >= 0 && index < rail.vertexCount));
+    assert.ok(Object.isFrozen(rail.vertices));
+    assert.ok(Object.isFrozen(rail.indices));
+    assert.ok(rail.posts.length >= 2);
+    for (const post of rail.posts) {
+      assert.ok(Number.isFinite(post.x) && Number.isFinite(post.y) && Number.isFinite(post.z));
+      assert.equal(post.height, HIGHLANDS_APPROACH_GUARDRAIL.height);
+      assert.equal(post.width, HIGHLANDS_APPROACH_GUARDRAIL.postWidth);
+    }
+    for (let i = 1; i < rail.posts.length; i++) {
+      const distance = Math.hypot(
+        rail.posts[i].x - rail.posts[i - 1].x,
+        rail.posts[i].z - rail.posts[i - 1].z
+      );
+      assert.ok(distance <= HIGHLANDS_APPROACH_GUARDRAIL.postSpacing + 1e-6);
     }
   }
 });
