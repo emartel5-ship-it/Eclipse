@@ -344,7 +344,7 @@ Build the new world around the working player and gameplay systems. Replace the 
 
 - Added `src/world/terrain/surface-grid-data.js`, a renderer-independent grid-to-triangle data builder driven by a supplied authoritative surface sampler.
 - Each grid cell is sampled at 9 positions (four corners, four edge midpoints, centre). It is emitted only when every probe has a finite elevation and belongs to one domain: one terrain region or one authored route. Mixed ownership, unresolved shoulder samples, and ungrounded samples reject the cell.
-- Explicit road-route cells can bridge an unassigned polygon gap using the authored road elevation only; the builder does not create terrain beneath that road. A 250,000-cell cap prevents accidental oversized allocations.
+- Explicit road-route cells can bridge an unassigned polygon gap using the authored road elevation only; the builder does not create terrain beneath that road. A 40,000-cell cap prevents accidental oversized allocations.
 - Added `src/world/terrain/fixed-world-surface-grid.js` adapter wired to `sampleFixedWorldSurfaceAt`. This is the intended common source for future terrain grid vertices; player ground sampling is still not connected.
 - Added `src/world/terrain/surface-grid-data.test.js` with six cases: region terrain, ownership boundary rejection, road bridge across absent base terrain, unresolved shoulder rejection, bounds subdivision, and invalid/oversized inputs.
 - A local Node test harness ran the six grid-data cases: 6 passed, 0 failed. This was not a full repository checkout/test run; other terrain tests and StackBlitz were not run.
