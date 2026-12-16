@@ -436,6 +436,96 @@ function buildResolvedShoulderStrips(sections) {
   return Object.freeze(strips);
 }
 
+
+/** Builds simple mesh-ready side rails and regularly spaced support posts. */
+export const HIGHLANDS_APPROACH_GUARDRAIL = Object.freeze({
+  height: 1.05,
+  postSpacing: 2.5,
+  postWidth: 0.12
+});
+
+function buildBridgeGuardrails(sections) {
+  const guardrails = [];
+  let run = [];
+  const flush = () => {
+    if (run.length < 2) {
+      run = [];
+      return;
+    }
+    for (const side of ["left", "right"]) {
+      const vertices = [];
+      const indices = [];
+      for (const section of run) {
+        const edge = section[side];
+        vertices.push(
+          edge.x, edge.y, edge.z,
+          edge.x, edge.y + HIGHLANDS_APPROACH_GUARDRAIL.height, edge.z
+        );
+      }
+      for (let i = 0; i < run.length - 1; i++) {
+        const a = i * 2;
+        const b = a + 1;
+        const c = a + 2;
+        const d = a + 3;
+        indices.push(a, c, b, b, c, d);
+      }
+
+      const posts = [];
+      let distanceSincePost = 0;
+      for (let i = 0; i < run.length - 1; i++) {
+        const a = run[i][side];
+        const b = run[i + 1][side];
+        const segmentLength = Math.hypot(b.x - a.x, b.z - a.z);
+        if (!(segmentLength > 0)) continue;
+        let distance = i === 0 ? 0 : HIGHLANDS_APPROACH_GUARDRAIL.postSpacing - distanceSincePost;
+        while (distance <= segmentLength + 1e-9) {
+          const t = Math.max(0, Math.min(1, distance / segmentLength));
+          posts.push(Object.freeze({
+            x: a.x + (b.x - a.x) * t,
+            y: a.y + (b.y - a.y) * t,
+            z: a.z + (b.z - a.z) * t,
+            height: HIGHLANDS_APPROACH_GUARDRAIL.height,
+            width: HIGHLANDS_APPROACH_GUARDRAIL.postWidth
+          }));
+          distance += HIGHLANDS_APPROACH_GUARDRAIL.postSpacing;
+        }
+        distanceSincePost = (distanceSincePost + segmentLength) %
+          HIGHLANDS_APPROACH_GUARDRAIL.postSpacing;
+      }
+      const last = run[run.length - 1][side];
+      if (!posts.length || Math.hypot(
+        posts[posts.length - 1].x - last.x,
+        posts[posts.length - 1].z - last.z
+      ) > 1e-6) {
+        posts.push(Object.freeze({
+          x: last.x, y: last.y, z: last.z,
+          height: HIGHLANDS_APPROACH_GUARDRAIL.height,
+          width: HIGHLANDS_APPROACH_GUARDRAIL.postWidth
+        }));
+      }
+      guardrails.push(Object.freeze({
+        side,
+        startPointId: run[0].id,
+        endPointId: run[run.length - 1].id,
+        vertices: Object.freeze(vertices),
+        indices: Object.freeze(indices),
+        normals: buildVertexNormals(vertices, indices),
+        posts: Object.freeze(posts),
+        vertexCount: vertices.length / 3,
+        triangleCount: indices.length / 3
+      }));
+    }
+    run = [];
+  };
+
+  for (const section of sections) {
+    if (section.surface === "bridge") run.push(section);
+    else flush();
+  }
+  flush();
+  return Object.freeze(guardrails);
+}
+
 /**
  * Converts cross-sections into two mesh-ready strips, preserving the trail /
  * bridge material boundary. Vertices are [x,y,z] triples; indices are local
@@ -501,6 +591,7 @@ export function buildHighlandsApproachSurfaceData(
     routeId: route.id,
     sections,
     strips: Object.freeze(strips),
-    shoulderStrips: buildResolvedShoulderStrips(sections)
+    shoulderStrips: buildResolvedShoulderStrips(sections),
+    guardrails: buildBridgeGuardrails(sections)
   });
 }
