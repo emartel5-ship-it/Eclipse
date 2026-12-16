@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   intersectConvexPolygons,
-  intersectSimplePolygons
+  intersectSimplePolygons,
+  subtractConvexPolygon,
+  subtractSimplePolygons
 } from "./polygon-intersection.js";
 import { WORLD_REGIONS } from "./world-layout.js";
 import { isPointInRegionPolygon } from "./region-boundaries.js";
@@ -90,4 +92,55 @@ test("authored surface-region overlaps match the ownership audit", () => {
 test("invalid intersection inputs are rejected", () => {
   assert.throws(() => intersectConvexPolygons([], [[0, 0], [1, 0], [0, 1]]), /requires two/);
   assert.throws(() => intersectConvexPolygons([[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [NaN, 1]]), /finite/);
+});
+
+
+test("subtracts an inner convex polygon into non-overlapping outer pieces", () => {
+  const outer = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  const inner = [[2, 2], [8, 2], [8, 8], [2, 8]];
+  const pieces = subtractConvexPolygon(outer, inner);
+  assert.ok(Math.abs(pieces.reduce((sum, piece) => sum + area(piece), 0) - 64) < 1e-7);
+  assert.equal(pieces.length, 4);
+});
+
+test("simple concave polygon difference preserves the exact remaining area", () => {
+  const concave = [[0, 0], [8, 0], [8, 2], [2, 2], [2, 8], [0, 8]];
+  const clip = [[1, 1], [7, 1], [7, 7], [1, 7]];
+  const result = subtractSimplePolygons(concave, clip);
+  assert.ok(Math.abs(result.area - 17) < 1e-7);
+  assert.ok(result.pieces.length > 1);
+});
+
+test("disjoint subtraction preserves the source and a covering polygon removes it", () => {
+  const source = [[0, 0], [5, 0], [5, 5], [0, 5]];
+  const distant = [[8, 8], [10, 8], [10, 10], [8, 10]];
+  const covering = [[-1, -1], [6, -1], [6, 6], [-1, 6]];
+  assert.ok(Math.abs(subtractSimplePolygons(source, distant).area - 25) < 1e-7);
+  assert.equal(subtractSimplePolygons(source, covering).area, 0);
+});
+
+test("authored Forest remainder plus its Sanctuary overlap reconstructs Forest area", () => {
+  const forest = region("ancient-forest");
+  const sanctuary = region("eclipse-sanctuary");
+  const overlap = intersectSimplePolygons(forest.outline, sanctuary.outline);
+  const remainder = subtractSimplePolygons(forest.outline, sanctuary.outline);
+  assert.ok(Math.abs(
+    remainder.area + overlap.area - area(forest.outline)
+  ) < 1e-5);
+
+  for (const piece of remainder.pieces) {
+    const x = piece.reduce((sum, point) => sum + point[0], 0) / piece.length;
+    const z = piece.reduce((sum, point) => sum + point[1], 0) / piece.length;
+    assert.equal(isPointInRegionPolygon(x, z, forest.outline), true);
+    assert.equal(isPointInRegionPolygon(x, z, sanctuary.outline), false);
+  }
+});
+
+test("polygon subtraction enforces its output-fragment limit", () => {
+  const outer = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  const inner = [[2, 2], [8, 2], [8, 8], [2, 8]];
+  assert.throws(
+    () => subtractSimplePolygons(outer, inner, { maxPieces: 1 }),
+    /piece limit/
+  );
 });
