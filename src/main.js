@@ -614,13 +614,13 @@ function updateSwimmingState() {
   if (shouldSwim === swimmingActive) {
     if (swimmingActive) {
       player.position.y = swimmingZone.swimY;
-      if (characterModel) characterModel.rotation.x = 0.06;
+      if (characterModel) characterModel.rotation.x = -0.06;
     } else if (characterModel) characterModel.rotation.x = 0;
     return;
   }
 
   swimmingActive = shouldSwim;
-  if (characterModel) characterModel.rotation.x = swimmingActive ? 0.06 : 0;
+  if (characterModel) characterModel.rotation.x = swimmingActive ? -0.06 : 0;
   if (swimmingActive) {
     player.position.y = swimmingZone.swimY;
     verticalVelocity = 0;
