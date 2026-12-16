@@ -60,3 +60,28 @@ test("each timber plank has two compact 3D fastener heads",()=>{
     assert.ok(Object.isFrozen(plank.fasteners));
   }
 });
+
+
+test("bridge planks receive deterministic weathered-oak material variation",()=>{
+  const first=buildHighlandsBridgeDeckData();
+  const second=buildHighlandsBridgeDeckData();
+  assert.ok(first&&second);
+  assert.equal(first.plankCount,second.plankCount);
+  for(let i=0;i<first.plankCount;i++) {
+    const material=first.planks[i].material;
+    const repeated=second.planks[i].material;
+    assert.equal(material.materialId,"weathered-bridge-oak");
+    assert.deepEqual(material,repeated);
+    assert.equal(material.color.length,3);
+    assert.equal(material.endGrainColor.length,3);
+    assert.ok(material.color.every(value=>Number.isFinite(value)&&value>0&&value<1));
+    assert.ok(material.endGrainColor.every(value=>Number.isFinite(value)&&value>0&&value<1));
+    assert.ok(material.roughness>=0.82&&material.roughness<=0.95);
+    assert.ok(material.grainScale>=3.5&&material.grainScale<=5.5);
+    assert.ok(material.weathering>=0.12&&material.weathering<=0.40);
+    assert.ok(Object.isFrozen(material));
+    assert.ok(Object.isFrozen(material.color));
+    assert.ok(Object.isFrozen(material.endGrainColor));
+  }
+  assert.ok(new Set(first.planks.map(plank=>plank.material.color.join(","))).size>1);
+});
