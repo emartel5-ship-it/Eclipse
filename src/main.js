@@ -580,40 +580,52 @@ function isInsideSwimmingZone() {
     player.position.z >= swimmingZone.minZ && player.position.z <= swimmingZone.maxZ;
 }
 
-function updateSwimmingState() {
-  const shouldSwim = grounded && isInsideSwimmingZone();
-  if (shouldSwim === swimmingActive) {
-    // Keep the character at a consistent submerged depth while swimming.
-    if (swimmingActive) player.position.y = swimmingZone.swimY;
-    return;
-  }
-  swimmingActive = shouldSwim;
-  if (swimmingActive) {
-    // The water surface stays above the character's root so the body is
-    // visibly inside the pool rather than floating on top of it.
-    player.position.y = swimmingZone.swimY;
-    verticalVelocity = 0;
+function syncSwimmingAnimation() {
+  const wantsSwimAnimation = swimmingActive &&
+    (keys.has("KeyW") || keys.has("ArrowUp"));
+
+  if (wantsSwimAnimation && !swimmingAction) {
     swimmingAction = swimmingClip();
     if (swimmingAction) {
-      // Ping-pong the authored clip so it reverses at each endpoint instead
-      // of snapping from its final pose back to its first pose.
       swimmingAction.setLoop(THREE.LoopPingPong, Infinity);
       swimmingAction.clampWhenFinished = false;
       swimmingAction.timeScale = 0.72;
-      swimmingAction.reset().fadeIn(0.22).play();
-      if (activeAction && activeAction !== swimmingAction) activeAction.fadeOut(0.22);
+      swimmingAction.reset().fadeIn(0.18).play();
+      if (activeAction && activeAction !== swimmingAction) activeAction.fadeOut(0.18);
       activeAction = swimmingAction;
-      status.textContent = "Swimming · use WASD to move";
-    } else {
-      status.textContent = "Swimming animation clip not found.";
     }
+  } else if (!wantsSwimAnimation && swimmingAction) {
+    const finishedSwimAction = swimmingAction;
+    swimmingAction = null;
+    finishedSwimAction.fadeOut(0.1);
+    finishedSwimAction.stop();
+    finishedSwimAction.enabled = false;
+    if (activeAction === finishedSwimAction) activeAction = null;
+    if (swimmingActive) playAction(idleAction(), 0.12);
+  }
+}
+
+function updateSwimmingState() {
+  const shouldSwim = grounded && isInsideSwimmingZone();
+  if (shouldSwim === swimmingActive) {
+    if (swimmingActive) player.position.y = swimmingZone.swimY;
+    return;
+  }
+
+  swimmingActive = shouldSwim;
+  if (swimmingActive) {
+    player.position.y = swimmingZone.swimY;
+    verticalVelocity = 0;
+    status.textContent = "Swimming · hold W to swim forward";
   } else {
     if (swimmingAction) {
-      swimmingAction.fadeOut(0.12);
-      swimmingAction.stop();
+      const finishedSwimAction = swimmingAction;
       swimmingAction = null;
+      finishedSwimAction.fadeOut(0.1);
+      finishedSwimAction.stop();
+      finishedSwimAction.enabled = false;
+      if (activeAction === finishedSwimAction) activeAction = null;
     }
-    if (activeAction === swimmingAction) activeAction = null;
     player.position.y = surfaceAt(player.position.x, player.position.z);
     verticalVelocity = 0;
     grounded = true;
@@ -1258,14 +1270,6 @@ function updatePlayer(dt) {
     player.rotation.y += angleDifference * (1 - Math.exp(-16 * dt));
   }
 
-  // The swimming clip is pose-only: move the character with the controller
-  // instead of relying on Meshy root translation. A gentle forward paddle
-  // keeps the swimmer progressing even when no directional key is held.
-  if (swimmingActive) {
-    desiredVelocity.x += Math.sin(player.rotation.y) * 1.35;
-    desiredVelocity.z += Math.cos(player.rotation.y) * 1.35;
-  }
-
   // Smoothly build speed and slow down on release, while keeping controls responsive.
   const response = moving ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-20 * dt);
   if (combatMovementLocked) {
@@ -1274,8 +1278,24 @@ function updatePlayer(dt) {
   } else {
     horizontalVelocity.lerp(desiredVelocity, response);
   }
-  movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt, dt);
+  if (swimmingActive) {
+    // Underwater movement must not use ground-height collision checks: the
+    // character root is below the pool floor's surrounding terrain height.
+    player.position.x = THREE.MathUtils.clamp(
+      player.position.x + horizontalVelocity.x * dt,
+      swimmingZone.minX + 0.2,
+      swimmingZone.maxX - 0.2
+    );
+    player.position.z = THREE.MathUtils.clamp(
+      player.position.z + horizontalVelocity.z * dt,
+      swimmingZone.minZ + 0.2,
+      swimmingZone.maxZ - 0.2
+    );
+  } else {
+    movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt, dt);
+  }
   updateSwimmingState();
+  syncSwimmingAnimation();
 
   // Walking off a raised rock starts a normal fall instead of hovering.
   if (
@@ -1375,7 +1395,7 @@ function updatePlayer(dt) {
     }
   } else {
     if (swimmingActive) {
-      // Keep the swimming clip active while movement remains controlled by WASD.
+      // syncSwimmingAnimation() starts the swim clip only while W is held.
     } else if (!combatActionActive && !hitReactionActive) {
       playAction(moving ? (running ? runAction() : walkAction()) : idleAction());
     }
