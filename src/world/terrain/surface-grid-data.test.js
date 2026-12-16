@@ -182,3 +182,29 @@ test("surface styling rejects invalid callbacks and malformed colors", () => {
     sampleStyle: () => ({ color: [2, 0, 0] })
   }), /valid linear RGB color/);
 });
+
+
+test("adjacent cells share indexed vertices to reduce mesh size and smooth normals", () => {
+  const result = buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 10,
+    sampleSurface: (x, z) => ({
+      surfaceType: "terrain",
+      regionId: "forest",
+      surfaceHeight: x * 0.1 + z * 0.2
+    }),
+    sampleStyle: () => ({ color: [0.2, 0.3, 0.4] })
+  });
+
+  assert.equal(result.acceptedCells, 4);
+  assert.equal(result.indices.length, 24);
+  assert.equal(result.positions.length, 27);
+  assert.equal(result.colors.length, 27);
+
+  const vertices = [];
+  for (let i = 0; i < result.positions.length; i += 3) {
+    vertices.push(result.positions[i] + "," + result.positions[i + 2]);
+  }
+  assert.equal(new Set(vertices).size, 9);
+  assert.ok(result.indices.every(index => index >= 0 && index < 9));
+});
