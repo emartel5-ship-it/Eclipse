@@ -257,3 +257,12 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Updated `REGION_BOUNDARY_DESIGN.md` and `ARCHITECTURE.md` with the decision and integration requirements.
 - This is still standalone design/ownership logic. No terrain mesh or player ground-height sampler uses it yet. When terrain integration begins, both must use the same transition helper. No `main.js`, temporary prototype map, character, animation, controls, collision, swimming, climbing, mining, gathering, or combat behavior changed.
 - Assistant has not run the Node tests or StackBlitz preview. User should run `node --test src/world/terrain/region-boundaries.test.js` when a Node-capable terminal is available; then the next map task is to design matching transition elevations before terrain mesh integration.
+
+
+## Terrain connection-point audit (2026-12-15)
+
+- Extended `src/world/terrain/TERRAIN_SEAM_AUDIT.md` with bilinear height samples at the planned nearest region connection points.
+- Endpoint differences: Forest/Kingdom 2.60 m; Forest/Highlands 132.12 m; Forest/Sanctuary 15.23 m; optional Highlands/Sanctuary 93.95 m.
+- Recommended order: design the Forest/Kingdom road corridor first (best current height match); then solve matching elevations for the approved Forest/Sanctuary corridor; then design Broken Pass as a long climbing mountain route with intermediate shelves; defer the optional Highlands/Sanctuary saddle.
+- These endpoint values are a first-pass comparison, not complete route profiles. Earlier rectangular-overlap differences remain relevant warnings, but rectangular extents are not the same as polygon-clipped playable regions.
+- Audit is documentation only. No heightmap samples, world-layout polygons, runtime terrain, player ground sampler, main.js, prototype map, or approved gameplay systems were changed. No Node tests or StackBlitz preview were run.
