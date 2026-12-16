@@ -271,3 +271,13 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Commits: authored-region test `d1e9984acbb459ce12a314d267a034c0bc82e9f1`; additional interior-probe assertions `ff4890e528402b14259d557393395fbb1ff10372`.
 - GitHub Actions status for the latest test commit was not yet visible through the available status lookup at the time of this update. Do not claim these new tests have passed until a completed CI run is confirmed.
 - This validates each region outline individually only. It does not resolve the overlaps between region polygons, clip the route corridor, or create a watertight shared world mesh. Keep all terrain output disconnected from the running game until ownership clipping and player ground sampling share the same rules.
+
+
+## Convex polygon intersection foundation (2026-12-16)
+
+- Added `world/terrain/polygon-intersection.js` with Sutherland–Hodgman clipping for convex polygons and a simple-polygon intersection routine that ear-clips each input, then intersects every triangle pair.
+- The returned convex pieces have disjoint interiors because each source triangulation has disjoint triangle interiors. Shared edges may remain.
+- Added tests for both clip windings, edge-only contact, separated polygons, concave intersection decomposition, invalid inputs, and all authored surface-region pairs.
+- The authored outline audit finds one positive-area overlap: Ancient Forest / Eclipse Sanctuary. The other surface-region pairs have no positive-area overlap.
+- GitHub Actions run `49817472534` for commit `2e476cfe0ee4551818738ebe55ffff2d8eb59c3a` passed all 58 Node tests and the Vite production build.
+- This is an intersection/audit primitive, not polygon difference or final ownership clipping. It does not yet subtract the Sanctuary-owned area from Forest triangles or partition the transition corridor. Keep it disconnected from the runtime.
