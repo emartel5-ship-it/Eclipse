@@ -335,6 +335,7 @@ let miningAction = null;
 let miningTimer = 0;
 let swimmingActive = false;
 let swimmingAction = null;
+let characterModel = null;
 let climbingActive = false;
 let climbingAction = null;
 let climbingSurface = null;
@@ -611,11 +612,15 @@ function syncSwimmingAnimation() {
 function updateSwimmingState() {
   const shouldSwim = grounded && isInsideSwimmingZone();
   if (shouldSwim === swimmingActive) {
-    if (swimmingActive) player.position.y = swimmingZone.swimY;
+    if (swimmingActive) {
+      player.position.y = swimmingZone.swimY;
+      if (characterModel) characterModel.rotation.x = 0.06;
+    } else if (characterModel) characterModel.rotation.x = 0;
     return;
   }
 
   swimmingActive = shouldSwim;
+  if (characterModel) characterModel.rotation.x = swimmingActive ? 0.06 : 0;
   if (swimmingActive) {
     player.position.y = swimmingZone.swimY;
     verticalVelocity = 0;
@@ -827,6 +832,7 @@ loader.load(
   MODEL_URL,
   gltf => {
     const model = gltf.scene;
+    characterModel = model;
     const bounds = new THREE.Box3().setFromObject(model);
     const size = new THREE.Vector3();
     bounds.getSize(size);
