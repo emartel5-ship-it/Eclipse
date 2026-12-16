@@ -36,17 +36,17 @@ test("shoulder blends smoothly from road edge to supplied terrain", () => {
   const inner = pointAtOffset(6);
   const middle = pointAtOffset(12);
   const outer = pointAtOffset(18);
-  const innerResult = sampleForestKingdomRoadCrossSection(inner.x, inner.z, 28);
-  const middleResult = sampleForestKingdomRoadCrossSection(middle.x, middle.z, 28);
+  const innerResult = sampleForestKingdomRoadCrossSection(inner.x, inner.z, 100);
+  const middleResult = sampleForestKingdomRoadCrossSection(middle.x, middle.z, 100);
   const outerCorridor = getAuthoredRouteCorridorAt(outer.x, outer.z);
   assert.equal(innerResult.zone, "road");
   assert.equal(middleResult.zone, "shoulder");
   assert.ok(middleResult.shoulderBlend > 0 && middleResult.shoulderBlend < 1);
   assert.ok(middleResult.surfaceHeight > middleResult.roadHeight);
   assert.equal(outerCorridor.zone, "shoulder");
-  const outerResult = sampleForestKingdomRoadCrossSection(outer.x, outer.z, 28);
+  const outerResult = sampleForestKingdomRoadCrossSection(outer.x, outer.z, 100);
   assert.equal(outerResult.shoulderBlend, 1);
-  assert.equal(outerResult.surfaceHeight, 28);
+  assert.equal(outerResult.surfaceHeight, 100);
 });
 
 test("shoulder elevation stays unresolved without a base terrain sample", () => {
