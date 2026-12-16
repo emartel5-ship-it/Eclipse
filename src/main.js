@@ -371,34 +371,20 @@ function beginClimbing() {
   player.position.y = Math.max(surface.bottomY, player.position.y);
   player.rotation.y = Math.PI;
   climbingAction = climbingClip();
-  climbingCycleHeight = 0;
   if (climbingAction) {
-    // Extract vertical root motion from the Meshy climb clip. This lets the
-    // authored animation move the gameplay character upward without snapping
-    // the rig back down when the animation loops.
-    if (rootMotionNode) {
-      const rootTrack = climbingAction.getClip().tracks.find(track =>
-        track.name.includes(rootMotionNode.name) &&
-        track.name.toLowerCase().endsWith(".position") &&
-        track.values.length >= 6
-      );
-      if (rootTrack) {
-        const values = rootTrack.values;
-        const firstY = values[1];
-        const lastY = values[values.length - 2];
-        climbingCycleHeight = Math.max(0, lastY - firstY);
-      }
-      climbingLastAnimatedY = rootMotionNode.position.y;
-    }
+    // The climb pose loops while moving and pauses exactly where it is when
+    // the player releases W/S. Gameplay height is controlled separately.
     climbingAction.setLoop(THREE.LoopRepeat, Infinity);
     climbingAction.clampWhenFinished = false;
+    climbingAction.paused = false;
+    climbingAction.timeScale = 1;
     climbingAction.reset().fadeIn(0.16).play();
     if (activeAction && activeAction !== climbingAction) activeAction.fadeOut(0.16);
     activeAction = climbingAction;
   }
   status.textContent = climbingAction
-    ? "Climbing · automatic ascent · A/D sideways · Space to let go"
-    : "Climbing · animation clip not found; movement is active";
+    ? "Climbing · hold W up / S down · release to stop · Space to jump away"
+    : "Climbing · hold W up / S down · release to stop · Space to jump away";
   return true;
 }
 
@@ -412,7 +398,18 @@ function stopClimbing(jumpAway = false) {
     verticalVelocity = 5.8;
     fallStartY = player.position.y;
     grounded = false;
-    status.textContent = "You let go!";
+    landingStarted = false;
+    landingClip = null;
+    status.textContent = "You jumped away!";
+    // Explicitly enter the authored airborne pose when detaching from the wall.
+    if (activeAction) activeAction.fadeOut(0.08);
+    activeAction = null;
+    if (trimmedJumpAction) {
+      trimmedJumpAction.reset().fadeIn(0.12).play();
+      activeAction = trimmedJumpAction;
+    } else {
+      playAction(jumpAction(), 0.12);
+    }
   } else {
     grounded = true;
     verticalVelocity = 0;
@@ -863,7 +860,9 @@ function canOccupyPosition(x, z, feetY = player.position.y) {
     if (obstacle.type === "climbable") {
       const insideWall = Math.abs(x - obstacle.x) < obstacle.width / 2 + playerCollisionRadius &&
         Math.abs(z - obstacle.z) < obstacle.depth / 2 + playerCollisionRadius;
-      if (insideWall) return false;
+      // Allow an upward jump to clear the wall instead of hitting an invisible
+      // side collider. Ordinary grounded movement still respects the wall.
+      if (insideWall && !(!grounded && verticalVelocity > 0.15)) return false;
       continue;
     }
     if (obstacle.type === "rock") {
@@ -1033,29 +1032,33 @@ function updatePlayer(dt) {
     );
     player.position.z = surface.frontZ + surface.depth / 2 + 0.72;
     player.rotation.y = Math.PI;
+    const climbDirection = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
+      (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+    if (climbingAction) climbingAction.paused = climbDirection === 0;
     if (mixer) mixer.update(dt);
-    // Transfer the animation's vertical root movement to the player group.
-    // When the clip loops, add its full climb-cycle height instead of moving
-    // the player backward to the wall's starting height.
-    if (climbingAction && rootMotionNode) {
-      const animatedY = rootMotionNode.position.y;
-      let climbDeltaY = animatedY - climbingLastAnimatedY;
-      if (climbDeltaY < -0.08) climbDeltaY += climbingCycleHeight;
-      if (Number.isFinite(climbDeltaY) && climbDeltaY > 0) {
-        player.position.y = Math.min(surface.topY - 0.2, player.position.y + climbDeltaY);
-      }
-      climbingLastAnimatedY = animatedY;
-      rootMotionNode.position.y = rootMotionBase.y;
-    } else {
-      // Fallback for a clip without usable root-height keys.
+    // Keep the animated pose, but prevent the Meshy root bone from translating
+    // the rig independently of the character controller.
+    if (rootMotionNode) rootMotionNode.position.y = rootMotionBase.y;
+
+    if (climbDirection > 0) {
       player.position.y = Math.min(surface.topY - 0.2, player.position.y + 1.05 * dt);
+    } else if (climbDirection < 0) {
+      player.position.y = Math.max(surface.bottomY, player.position.y - 1.05 * dt);
     }
-    if (player.position.y >= surface.topY - 0.21) {
-      // Finish the climb by moving over the wall onto the platform behind it.
+
+    if (climbDirection > 0 && player.position.y >= surface.topY - 0.21) {
+      // Move across the top onto the landing platform on the far side.
       player.position.y = surface.topY;
       player.position.z = surface.frontZ - surface.depth / 2 - 0.72;
       player.rotation.y = Math.PI;
       stopClimbing(false);
+    } else if (climbDirection < 0 && player.position.y <= surface.bottomY + 0.01) {
+      // Reaching the bottom returns the player to the approach side.
+      player.position.y = surface.bottomY;
+      player.position.z = surface.frontZ + surface.depth / 2 + 0.72;
+      stopClimbing(false);
+    } else if (climbDirection === 0) {
+      status.textContent = "Climbing · paused · W up / S down · Space to jump away";
     }
     return;
   }
