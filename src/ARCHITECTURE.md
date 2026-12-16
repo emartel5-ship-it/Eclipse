@@ -312,3 +312,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - This is design/geometry data only. It does not create Three.js meshes, change the shared terrain sampler, or connect to `main.js`. Keep it disconnected until the transition overlap is resolved with geometry that exactly matches `findSurfaceRegionAt()`.
 
 - The exclusive-region geometry foundation has passed all 68 repository Node tests and the Vite production build (GitHub Actions run `49821774078`, commit `2378444bc294c456b763a8605f18f4fb08a010b7`). The result exposes union area separately from the sum of source polygon areas, since the latter double-counts shared overlap.
+
+
+## Authored secondary landform detail (2026-12-16)
+
+- Added `world/terrain/terrain-detail.js` with deterministic, region-specific secondary sculpting: rolling forest relief and local hummocks/cuts; a sharper Highlands ridge spine, Northwatch shoulder, and Broken Pass saddle; a Crownkeep crest and Sunken Courtyard depression; and the Sanctuary shelf, Moonwell hollow, and outer rim.
+- Detail is explicit mathematical shaping over the fixed broad heightmaps, not random generation. The profiles are smooth radial/line-distance features with small rolling relief.
+- Integrated the detail layer into `fixed-terrain-sampler.js`. Each sample now reports `baseHeightmapHeight`, `terrainDetailHeight`, and their combined `terrainHeight`. The shared surface sampler and future mesh-grid adapter therefore consume the same refined elevation query.
+- No runtime renderer, `main.js`, temporary prototype map, player ground sampler integration, or approved gameplay system was changed. This remains future-world terrain data and shared query infrastructure.
+- GitHub Actions run `49823834582` passed all 80 Node tests and the Vite production build.
