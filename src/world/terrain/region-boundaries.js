@@ -1,12 +1,13 @@
 import { WORLD_REGIONS } from "./world-layout.js";
+import { getForestSanctuaryTransitionAt } from "./region-transitions.js";
 
 /**
  * Surface ownership rules for the fixed world.
  *
  * The polygon outlines are authored design data. Some outlines overlap;
- * when more than one surface polygon contains a point, the first matching
- * surface region in WORLD_REGIONS wins. This stable priority is intentional
- * and does not modify the source polygons.
+ * the Forest / Sanctuary overlap has an explicit authored resolution: the
+ * route corridor blends from Forest to Sanctuary, and the remaining overlap
+ * belongs to the Sanctuary. Other overlaps retain source-array priority.
  *
  * Underground regions are excluded from surface ownership.
  */
@@ -141,7 +142,7 @@ export function getRegionMaskAt(x, z, regions = WORLD_REGIONS) {
   );
 
   return {
-    regionId: matches[0]?.id ?? null,
+    regionId: resolveSurfaceOwner(matches, x, z)?.id ?? null,
     matchingRegionIds: matches.map(region => region.id),
     overlap: matches.length > 1
   };
