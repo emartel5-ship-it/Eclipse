@@ -54,8 +54,8 @@ export function buildConservativeSurfaceGridData({
   const columns = Math.ceil((bounds.maxX - bounds.minX) / cellSize);
   const rows = Math.ceil((bounds.maxZ - bounds.minZ) / cellSize);
   const cellCount = columns * rows;
-  if (!Number.isSafeInteger(cellCount) || cellCount > 250000) {
-    throw new Error("Surface grid exceeds the 250,000-cell safety limit.");
+  if (!Number.isSafeInteger(cellCount) || cellCount > 40000) {
+    throw new Error("Surface grid exceeds the 40,000-cell safety limit.");
   }
 
   const positions = [];
