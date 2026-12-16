@@ -104,3 +104,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Both files contain literal authored elevation values and local-coordinate helpers. No runtime generation or random terrain is used.
 - These are coarse landform blockouts only. Region edge heights still need a dedicated seam/transition review before meshes are connected; detailed cliffs, paths, riverbeds, and local terrain remain future work.
 - Neither module is imported by `main.js`; the playable prototype and approved gameplay systems remain unchanged.
+
+
+## Terrain overlap audit (2026-12-15)
+
+- Added world/terrain/TERRAIN_SEAM_AUDIT.md before runtime integration.
+- The four heightmap rectangles overlap substantially, and their sampled elevations can differ by up to 115.1 m in shared rectangular coverage.
+- These comparisons are not necessarily real region-boundary seams: world-layout.js defines irregular region polygons, but buildTerrainGrid currently builds unrestricted rectangles.
+- Do not add all four rectangular meshes directly to the scene. First implement deterministic region masking/ownership, then author explicit transition corridors and matching edge elevations. The visual terrain and player ground sampler must use the same rules.
+- This audit is documentation only; no runtime or approved gameplay code changed.
