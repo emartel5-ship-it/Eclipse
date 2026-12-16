@@ -1,5 +1,5 @@
 import { sampleTerrainHeight } from "./terrain-grid.js";
-import { findSurfaceRegionAt } from "./region-boundaries.js";
+import { findSurfaceRegionAt, getRegionMaskAt } from "./region-boundaries.js";
 import { getForestSanctuaryTransitionAt } from "./region-transitions.js";
 import { ANCIENT_FOREST_TERRAIN } from "./ancient-forest-heightmap.js";
 import { HIGHLANDS_TERRAIN } from "./highlands-heightmap.js";
@@ -54,7 +54,14 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   if (!primary) return null;
 
   const transition = getForestSanctuaryTransitionAt(worldX, worldZ);
-  if (transition &&
+  const regionMask = transition
+    ? getRegionMaskAt(worldX, worldZ)
+    : null;
+  const bothRegionsOverlap = transition &&
+    regionMask.matchingRegionIds.includes(transition.fromRegionId) &&
+    regionMask.matchingRegionIds.includes(transition.toRegionId);
+
+  if (bothRegionsOverlap &&
       (region.id === transition.fromRegionId ||
        region.id === transition.toRegionId)) {
     const secondaryRegionId = region.id === transition.fromRegionId
