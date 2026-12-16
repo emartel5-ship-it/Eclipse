@@ -154,3 +154,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - The current entry point intentionally remains the composition/bootstrap hub. This is a deliberate stopping point, not unfinished work that must be completed before rebuilding the map.
 - Documentation-only commits: architecture `9054e72f1d8ff2ed6e33d3c2361957de43d957a3`; project memory update follows.
 - No runtime code was changed in this final organization review.
+
+
+## Handcrafted world foundation started (2026-12-15)
+
+- The planned world target is approximately 4 km × 4 km (16 km²), built as one connected handcrafted world in carefully optimized regions. This is a long-term design target, not a claim about the current playable map or measured performance.
+- User explicitly wants a fixed, deliberately designed world, not random or procedurally generated landscapes.
+- Added `src/world/terrain/terrain-grid.js` with:
+  - `buildTerrainGrid(heightmap, { width, depth, material })` to build a mesh from explicit authored height samples.
+  - `sampleTerrainHeight(heightmap, x, z, { width, depth })` to query terrain elevation.
+- This first commit is only a reusable terrain foundation. It is deliberately not connected to `main.js` yet; the current game remains unchanged. Next: design and add the first fixed authored terrain data, then integrate the terrain with the existing ground/surface query carefully. Preserve all approved gameplay systems.
+- Terrain module commit: `118a458689a75319998ff816caf2d8b7a42fa477`.
