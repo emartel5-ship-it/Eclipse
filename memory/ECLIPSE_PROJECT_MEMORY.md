@@ -195,3 +195,13 @@ Build the new world around the working player and gameplay systems. Replace the 
 - This is still a coarse 17 × 17 blockout, not detailed final terrain. Riverbeds, paths, cliffs, local slopes, and prop placement remain future work.
 - No runtime integration or changes to `main.js) were made. The current prototype and approved gameplay systems remain untouched.
 - Commit: 475ad0a0d333d4ca1707f4bdec1b7b3c1be53cc7.
+
+
+## Highlands authored elevation data (2026-12-15)
+
+- Added `src/world/terrain/highlands-heightmap.js` with a fixed 17 × 17 elevation grid for the Highlands region (X [-250, 2000], Z [-2000, -100] metres).
+- The authored broad landforms follow the northern ridge, include the high spine around Northwatch Peak, and leave a lower pass corridor near Broken Pass.
+- All samples are explicit fixed values; no random or runtime procedural generation was introduced.
+- This is blockout elevation data only. Cliffs, detailed paths, waterfalls, rock formations, and local refinement remain future work.
+- The file is not connected to `main.js); current gameplay and approved systems remain untouched.
+- Terrain commit: a6c6093cb2fb681bf7b458333f53b2e47d74956b.
