@@ -41,6 +41,8 @@ test("fixed-world grid builds finite terrain data at coarse and finer resolution
     assert.ok(grid.positions.length <= grid.acceptedCells * 12);
     assert.equal(grid.indices.length, grid.acceptedCells * 6);
     assert.equal(grid.colors.length, grid.positions.length);
+    assert.equal(grid.normals.length, grid.positions.length);
+    assert.ok(grid.normals.every(Number.isFinite));
     assert.ok(grid.colors.every(channel => Number.isFinite(channel) && channel >= 0 && channel <= 1));
     assert.ok(grid.positions.every(Number.isFinite));
     assert.ok(grid.indices.every(index =>
