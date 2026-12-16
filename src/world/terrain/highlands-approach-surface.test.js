@@ -62,3 +62,40 @@ test("invalid route profile is rejected without producing partial geometry", () 
   ), null);
   assert.equal(buildHighlandsApproachSurfaceData(null, profile), null);
 });
+
+
+test("trail shoulders sample real terrain while bridge shoulders stay unresolved", () => {
+  const sections = buildHighlandsApproachCrossSections();
+  const trailSections = sections.filter(section => section.surface !== "bridge");
+  const bridgeSections = sections.filter(section => section.surface === "bridge");
+  assert.ok(trailSections.some(section => section.shoulders.left.resolved));
+  assert.ok(trailSections.some(section => section.shoulders.right.resolved));
+  for (const section of bridgeSections) {
+    assert.equal(section.shoulders.left.resolved, false);
+    assert.equal(section.shoulders.right.resolved, false);
+    assert.equal(section.shoulders.left.terrainHeight, null);
+    assert.equal(section.shoulders.right.terrainHeight, null);
+  }
+});
+
+test("bridge landings meet the sampled terrain anchors without a height step", () => {
+  const sections = buildHighlandsApproachCrossSections();
+  const landings = sections.filter(section => section.landing);
+  assert.equal(landings.length, 2);
+  for (const landing of landings) {
+    assert.equal(landing.landing.type, "bridge-to-terrain");
+    assert.equal(landing.landing.heightDelta, 0);
+    assert.equal(landing.landing.deckHeight, landing.center.y);
+    assert.equal(landing.landing.terrainHeight, landing.center.y);
+  }
+});
+
+test("shoulder samples retain finite coordinates even when terrain is unavailable", () => {
+  const sections = buildHighlandsApproachCrossSections();
+  for (const section of sections) {
+    assert.ok(Number.isFinite(section.shoulders.left.x));
+    assert.ok(Number.isFinite(section.shoulders.left.z));
+    assert.ok(Number.isFinite(section.shoulders.right.x));
+    assert.ok(Number.isFinite(section.shoulders.right.z));
+  }
+});
