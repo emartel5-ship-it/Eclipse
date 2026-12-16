@@ -74,3 +74,50 @@ test("river and mountain ridge control points remain within the fixed world", ()
     assert.ok(insideWorld(x, z), `control point ${x},${z} is outside world`);
   }
 });
+
+
+test("every surface region has at least one declared landmark", () => {
+  const surfaceRegions = WORLD_REGIONS.filter(region => !region.underground);
+  const landmarkRegions = new Set(
+    WORLD_LANDMARKS
+      .filter(landmark => landmark.region !== "deep-below")
+      .map(landmark => landmark.region)
+  );
+  for (const region of surfaceRegions) {
+    assert.ok(landmarkRegions.has(region.id), `surface region has no landmark: ${region.id}`);
+  }
+});
+
+test("the Forest hub route network reaches every surface region", () => {
+  const landmarksById = new Map(WORLD_LANDMARKS.map(landmark => [landmark.id, landmark]));
+  const adjacency = new Map(WORLD_LANDMARKS.map(landmark => [landmark.id, []]));
+  for (const [from, to] of WORLD_ROUTES) {
+    adjacency.get(from).push(to);
+    adjacency.get(to).push(from);
+  }
+
+  const start = "ranger-clearing";
+  assert.ok(landmarksById.has(start), "Forest hub landmark must exist");
+  const visited = new Set([start]);
+  const queue = [start];
+  while (queue.length) {
+    const current = queue.shift();
+    for (const next of adjacency.get(current) ?? []) {
+      if (visited.has(next)) continue;
+      visited.add(next);
+      queue.push(next);
+    }
+  }
+
+  const reachableRegions = new Set(
+    [...visited]
+      .map(id => landmarksById.get(id)?.region)
+      .filter(region => region && region !== "deep-below")
+  );
+  for (const region of WORLD_REGIONS.filter(item => !item.underground)) {
+    assert.ok(
+      reachableRegions.has(region.id),
+      `Forest hub route network cannot reach region: ${region.id}`
+    );
+  }
+});
