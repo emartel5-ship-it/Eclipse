@@ -441,7 +441,8 @@ function buildResolvedShoulderStrips(sections) {
 export const HIGHLANDS_APPROACH_GUARDRAIL = Object.freeze({
   height: 1.05,
   postSpacing: 2.5,
-  postWidth: 0.12
+  postWidth: 0.12,
+  topRailThickness: 0.16
 });
 
 function buildGuardrailPostMesh(posts) {
@@ -470,6 +471,54 @@ function buildGuardrailPostMesh(posts) {
       base + 1, base + 2, base + 6, base + 1, base + 6, base + 5
     );
   }
+  return Object.freeze({
+    vertices: Object.freeze(vertices),
+    indices: Object.freeze(indices),
+    normals: buildVertexNormals(vertices, indices),
+    vertexCount: vertices.length / 3,
+    triangleCount: indices.length / 3
+  });
+}
+
+function buildGuardrailTopRailMesh(run, side) {
+  const vertices = [];
+  const indices = [];
+  const half = HIGHLANDS_APPROACH_GUARDRAIL.topRailThickness / 2;
+  const edgePoints = run.map(section => section[side]);
+
+  for (let i = 0; i < edgePoints.length; i++) {
+    const previous = edgePoints[Math.max(0, i - 1)];
+    const next = edgePoints[Math.min(edgePoints.length - 1, i + 1)];
+    const dx = next.x - previous.x;
+    const dz = next.z - previous.z;
+    const length = Math.hypot(dx, dz);
+    if (!(length > 1e-9)) return null;
+    const lateralX = -dz / length;
+    const lateralZ = dx / length;
+    const point = edgePoints[i];
+    const centerY = point.y + HIGHLANDS_APPROACH_GUARDRAIL.height - half;
+    // Four corners form a closed rectangular beam cross-section.
+    vertices.push(
+      point.x + lateralX * half, centerY - half, point.z + lateralZ * half,
+      point.x - lateralX * half, centerY - half, point.z - lateralZ * half,
+      point.x - lateralX * half, centerY + half, point.z - lateralZ * half,
+      point.x + lateralX * half, centerY + half, point.z + lateralZ * half
+    );
+  }
+
+  for (let i = 0; i < edgePoints.length - 1; i++) {
+    const a = i * 4;
+    const b = a + 4;
+    for (let sideIndex = 0; sideIndex < 4; sideIndex++) {
+      const nextIndex = (sideIndex + 1) % 4;
+      const p = a + sideIndex;
+      const q = a + nextIndex;
+      const r = b + sideIndex;
+      const s = b + nextIndex;
+      indices.push(p, r, q, q, r, s);
+    }
+  }
+
   return Object.freeze({
     vertices: Object.freeze(vertices),
     indices: Object.freeze(indices),
@@ -547,6 +596,7 @@ function buildBridgeGuardrails(sections) {
         normals: buildVertexNormals(vertices, indices),
         posts: Object.freeze(posts),
         postMesh: buildGuardrailPostMesh(posts),
+        topRailMesh: buildGuardrailTopRailMesh(run, side),
         vertexCount: vertices.length / 3,
         triangleCount: indices.length / 3
       }));
