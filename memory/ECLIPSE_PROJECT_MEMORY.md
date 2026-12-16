@@ -372,3 +372,12 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Latest GitHub Actions run for commit `0fd371b1726e336bf856ce80d60e112ba0dfb35c` completed successfully: all 41 Node tests passed and `npm run build` passed.
 - This verifies automated data/helper tests and the Vite production build. It does NOT verify StackBlitz preview behavior, visual terrain quality, or in-game play. The new terrain mesh remains disconnected from `main.js`; approved character and gameplay systems remain untouched.
 - Next: inspect and improve mesh boundary topology (the current conservative probe-based grid can leave gaps around irregular polygon edges) before considering renderer integration.
+
+
+## Adaptive terrain-boundary mesh refinement (2026-12-16)
+
+- Updated `surface-grid-data.js` so mixed-ownership cells are subdivided once by default into four smaller cells before being rejected. Uniform interior cells are still emitted directly.
+- Added explicit bounded `maxSubdivisionDepth` (0–2), an 80,000 visited-cell work budget, and output diagnostics: `subdividedCells` and `visitedCells`. This bounds work for Chromebook use.
+- Added tests for adaptive refinement, mixed ownership rejection at the refined edge, and depth validation.
+- Commits: implementation `dd7534c35d0984f878316981a90b34ab393f2515`; tests `e9fe8886bd551540a0ceb369e4cf99e34eb07cc4`.
+- This reduces coarse boundary gaps but is not exact polygon clipping. It does not guarantee watertight topology or remove every edge gap. Keep disconnected from the live renderer/player until CI and visual topology review pass.
