@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   FOREST_KINGDOM_ROUTE,
   getAuthoredRouteLength,
-  sampleAuthoredRouteAtDistance
+  sampleAuthoredRouteAtDistance,
+  getAuthoredRouteCorridorAt
 } from "./region-routes.js";
 
 test("Forest to Old Village route has fixed authored control points", () => {
@@ -38,4 +39,75 @@ test("route sampling clamps negative distances to its start", () => {
 
 test("invalid route distances return null", () => {
   assert.equal(sampleAuthoredRouteAtDistance(Number.NaN), null);
+});
+
+
+function offsetFromFirstSegment(distance) {
+  const a = FOREST_KINGDOM_ROUTE.points[0];
+  const b = FOREST_KINGDOM_ROUTE.points[1];
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const length = Math.hypot(dx, dz);
+  const normalX = -dz / length;
+  const normalZ = dx / length;
+  return {
+    x: (a.x + b.x) / 2 + normalX * distance,
+    z: (a.z + b.z) / 2 + normalZ * distance
+  };
+}
+
+test("route corridor identifies its centerline as road", () => {
+  const a = FOREST_KINGDOM_ROUTE.points[0];
+  const b = FOREST_KINGDOM_ROUTE.points[1];
+  const result = getAuthoredRouteCorridorAt((a.x + b.x) / 2, (a.z + b.z) / 2);
+  assert.equal(result.zone, "road");
+  assert.equal(result.distanceToCenterline, 0);
+  assert.equal(result.roadWeight, 1);
+  assert.equal(result.shoulderWeight, 1);
+  assert.ok(result.centerlineHeight > Math.min(a.height, b.height));
+  assert.ok(result.centerlineHeight < Math.max(a.height, b.height));
+});
+
+test("road edge is included and the shoulder fades to its outer edge", () => {
+  const roadEdge = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(6)));
+  const shoulderMiddle = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(12)));
+  const shoulderEdge = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(18)));
+
+  assert.equal(roadEdge.zone, "road");
+  assert.equal(roadEdge.roadWeight, 1);
+  assert.equal(shoulderMiddle.zone, "shoulder");
+  assert.ok(shoulderMiddle.shoulderWeight > 0 && shoulderMiddle.shoulderWeight < 1);
+  assert.equal(shoulderEdge.zone, "shoulder");
+  assert.equal(shoulderEdge.shoulderWeight, 0);
+});
+
+test("positions outside the grading corridor are not masked", () => {
+  const outside = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(19)));
+  assert.equal(outside.zone, "outside");
+  assert.equal(outside.roadWeight, 0);
+  assert.equal(outside.shoulderWeight, 0);
+});
+
+test("route corridor handles both endpoints and clamps to endpoint geometry", () => {
+  const start = FOREST_KINGDOM_ROUTE.points[0];
+  const end = FOREST_KINGDOM_ROUTE.points.at(-1);
+  const atStart = getAuthoredRouteCorridorAt(start.x, start.z);
+  const atEnd = getAuthoredRouteCorridorAt(end.x, end.z);
+
+  assert.equal(atStart.zone, "road");
+  assert.equal(atStart.alongDistance, 0);
+  assert.equal(atEnd.zone, "road");
+  assert.ok(Math.abs(atEnd.alongDistance - getAuthoredRouteLength()) < 1e-8);
+});
+
+test("invalid coordinates and malformed route data return null", () => {
+  assert.equal(getAuthoredRouteCorridorAt(Number.NaN, 0), null);
+  assert.equal(getAuthoredRouteCorridorAt(0, Infinity), null);
+  assert.equal(getAuthoredRouteCorridorAt(0, 0, { points: [] }), null);
+  assert.equal(getAuthoredRouteCorridorAt(0, 0, {
+    id: "broken",
+    roadWidth: 12,
+    shoulderWidth: 24,
+    points: [{ x: 0, z: 0, height: 1 }, { x: 1, z: 1, height: NaN }]
+  }), null);
 });
