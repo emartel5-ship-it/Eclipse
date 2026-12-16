@@ -166,3 +166,13 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Road width is 12 m. The combined shoulder width is 24 m (12 m on either side), giving an 18 m outer grading radius from the route centerline. The shoulder weight smoothly fades to zero at that outer edge.
 - Added tests to `world/terrain/region-routes.test.js` for road and shoulder boundaries, outside points, endpoints, and malformed inputs.
 - This helper is not connected to terrain mesh construction, heightmap deformation, `main.js`, or player ground sampling. It does not alter the prototype map or any approved gameplay system. Test execution and StackBlitz verification remain pending.
+
+
+
+## Forest–Kingdom road cross-section (2026-12-15)
+
+- Added `world/terrain/region-route-cross-section.js` with a fixed first-pass road profile: 2% crossfall from the centerline toward either road edge, then a smooth shoulder blend toward a caller-supplied base-terrain elevation.
+- The helper reuses `getAuthoredRouteCorridorAt`; it does not duplicate corridor geometry or width rules.
+- Shoulder elevation deliberately remains unresolved unless the future shared terrain sampler supplies a finite base height. This avoids inventing terrain elevations or creating a hidden seam.
+- Added `world/terrain/region-route-cross-section.test.js` for crossfall, shoulder blending, unresolved-base behavior, and invalid/outside inputs.
+- Design/query code only: no heightmaps, meshes, `main.js`, prototype map, or approved player/gameplay systems changed. Tests and StackBlitz preview have not been run.
