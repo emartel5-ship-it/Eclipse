@@ -1,4 +1,5 @@
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+import { findSurfaceRegionAt } from "./region-boundaries.js";
 import {
   HIGHLANDS_APPROACH_ROUTE,
   getHighlandsApproachElevationProfile
