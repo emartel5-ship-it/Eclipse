@@ -34,9 +34,11 @@ test("rejects a cell whose probes cross a region ownership boundary", () => {
     })
   });
 
-  assert.equal(result.acceptedCells, 0);
-  assert.equal(result.rejectedCells, 1);
-  assert.equal(result.indices.length, 0);
+  assert.ok(result.acceptedCells > 0);
+  assert.ok(result.rejectedCells > 0);
+  assert.equal(result.subdividedCells, 1);
+  assert.ok(result.visitedCells > 1);
+  assert.equal(result.indices.length, result.acceptedCells * 6);
 });
 
 test("allows an explicitly authored road bridge across unassigned base terrain", () => {
@@ -105,4 +107,32 @@ test("rejects malformed input and oversized grids", () => {
     cellSize: 1,
     sampleSurface: () => null
   }), /safety limit/);
+});
+
+
+test("adaptive refinement preserves both sides of a narrow ownership boundary", () => {
+  const result = buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 20,
+    maxSubdivisionDepth: 1,
+    sampleSurface: x => ({
+      surfaceType: "terrain",
+      regionId: x < 10 ? "forest" : "kingdom",
+      surfaceHeight: x < 10 ? 4 : 8
+    })
+  });
+
+  assert.ok(result.acceptedCells > 0);
+  assert.ok(result.rejectedCells > 0);
+  assert.deepEqual(result.emittedDomains, ["terrain:kingdom"]);
+  assert.equal(result.subdividedCells, 1);
+});
+
+test("adaptive refinement depth is bounded for Chromebook-safe work", () => {
+  assert.throws(() => buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 20,
+    maxSubdivisionDepth: 3,
+    sampleSurface: () => null
+  }), /maxSubdivisionDepth/);
 });
