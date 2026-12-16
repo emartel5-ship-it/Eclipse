@@ -431,3 +431,10 @@ Build the new world around the working player and gameplay systems. Replace the 
 
 
 - Added further regression coverage for clockwise/counter-clockwise convex subtraction and convexity of emitted pieces. GitHub Actions run `49818137776` for commit `73298f3c1dde564cf59de0639d0866bb1ad7e83e` passed all 64 Node tests and the Vite production build.
+
+
+## Forest / Sanctuary transition regression coverage (2026-12-16)
+
+- Added tests for transition centerline weights, corridor edge inclusion, points outside the corridor, malformed input, and the surface ownership switch immediately before/at/after 50% path progress.
+- GitHub Actions run `49818417790` for commit `f87ed9cae4b14971115e7b42d147dfb979504a4c` passed all 68 Node tests and the Vite production build.
+- Current transition logic is now better characterized by tests, but no exact buffered-corridor polygon or ownership-clipped terrain mesh has been produced. Keep the new geometry disconnected from the live game.
