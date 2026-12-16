@@ -59,7 +59,7 @@ test("allows an explicitly authored road bridge across unassigned base terrain",
   assert.deepEqual(result.emittedDomains, ["route:forest-to-old-village"]);
 });
 
-test("rejects a shoulder cell when even one probe has unresolved elevation", () => {
+test("subdivides and rejects shoulder cells when elevation remains unresolved", () => {
   let calls = 0;
   const result = buildConservativeSurfaceGridData({
     bounds,
@@ -74,9 +74,11 @@ test("rejects a shoulder cell when even one probe has unresolved elevation", () 
     }
   });
 
-  assert.equal(calls, 9);
+  assert.equal(calls, 45);
   assert.equal(result.acceptedCells, 0);
-  assert.equal(result.rejectedCells, 1);
+  assert.equal(result.rejectedCells, 4);
+  assert.equal(result.subdividedCells, 1);
+  assert.equal(result.visitedCells, 5);
 });
 
 test("subdivides the requested bounds without exceeding them", () => {
@@ -110,7 +112,7 @@ test("rejects malformed input and oversized grids", () => {
 });
 
 
-test("adaptive refinement preserves both sides of a narrow ownership boundary", () => {
+test("adaptive refinement keeps homogeneous children and rejects boundary-touching children", () => {
   const result = buildConservativeSurfaceGridData({
     bounds,
     cellSize: 20,
