@@ -144,3 +144,29 @@ test("polygon subtraction enforces its output-fragment limit", () => {
     /piece limit/
   );
 });
+
+
+test("convex subtraction supports clockwise subjects and clip polygons", () => {
+  const outer = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  const inner = [[2, 2], [8, 2], [8, 8], [2, 8]];
+  const variants = [
+    subtractConvexPolygon(outer, [...inner].reverse()),
+    subtractConvexPolygon([...outer].reverse(), inner),
+    subtractConvexPolygon([...outer].reverse(), [...inner].reverse())
+  ];
+
+  for (const pieces of variants) {
+    assert.ok(Math.abs(
+      pieces.reduce((sum, piece) => sum + area(piece), 0) - 64
+    ) < 1e-7);
+    for (const piece of pieces) {
+      const signs = piece.map((point, index) => {
+        const next = piece[(index + 1) % piece.length];
+        const after = piece[(index + 2) % piece.length];
+        return (next[0] - point[0]) * (after[1] - next[1]) -
+          (next[1] - point[1]) * (after[0] - next[0]);
+      }).filter(value => Math.abs(value) > 1e-7);
+      assert.ok(signs.every(value => Math.sign(value) === Math.sign(signs[0])));
+    }
+  }
+});
