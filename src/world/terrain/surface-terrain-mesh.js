@@ -29,6 +29,17 @@ export function buildSurfaceTerrainMesh(gridData, {
     throw new Error("Terrain mesh positions or indices are invalid.");
   }
 
+  const hasNormals = Array.isArray(gridData.normals);
+  if (hasNormals && (
+    gridData.normals.length !== gridData.positions.length ||
+    !gridData.normals.every(Number.isFinite)
+  )) {
+    throw new Error("Terrain mesh normals must be finite XYZ values per vertex.");
+  }
+  if (gridData.normals !== null && gridData.normals !== undefined && !hasNormals) {
+    throw new Error("Terrain mesh normals must be an array or null.");
+  }
+
   const hasColors = Array.isArray(gridData.colors);
   if (hasColors && (
     gridData.colors.length !== gridData.positions.length ||
@@ -54,7 +65,14 @@ export function buildSurfaceTerrainMesh(gridData, {
       new THREE.Float32BufferAttribute(gridData.colors, 3)
     );
   }
-  geometry.computeVertexNormals();
+  if (hasNormals) {
+    geometry.setAttribute(
+      "normal",
+      new THREE.Float32BufferAttribute(gridData.normals, 3)
+    );
+  } else {
+    geometry.computeVertexNormals();
+  }
   geometry.computeBoundingSphere();
 
   const terrainMaterial = material ?? new THREE.MeshStandardMaterial({
