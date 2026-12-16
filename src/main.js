@@ -1290,16 +1290,11 @@ function updatePlayer(dt) {
   if (swimmingActive) {
     // Underwater movement must not use ground-height collision checks: the
     // character root is below the pool floor's surrounding terrain height.
-    player.position.x = THREE.MathUtils.clamp(
-      player.position.x + horizontalVelocity.x * dt,
-      swimmingZone.minX + 0.2,
-      swimmingZone.maxX - 0.2
-    );
-    player.position.z = THREE.MathUtils.clamp(
-      player.position.z + horizontalVelocity.z * dt,
-      swimmingZone.minZ + 0.2,
-      swimmingZone.maxZ - 0.2
-    );
+    // Let the player cross the shoreline instead of trapping them inside
+    // the pool bounds. updateSwimmingState() switches back to ground movement
+    // as soon as the player leaves the water zone.
+    player.position.x += horizontalVelocity.x * dt;
+    player.position.z += horizontalVelocity.z * dt;
   } else {
     movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt, dt);
   }
