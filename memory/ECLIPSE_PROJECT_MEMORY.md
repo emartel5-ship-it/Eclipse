@@ -235,3 +235,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Commits: helper `f893158b1dd7988ae2a6083f65bb0b00f4b86388`; tests `bc7423d4b7caaf99044cebb7f8d67f2cb5345a5a`; architecture update follows in GitHub history.
 - This is an isolated design utility and test file only. It is not imported by `main.js`; no map rendering, player ground sampling, or approved gameplay systems changed.
 - The assistant has not run the Node tests or StackBlitz preview. The tests are committed and can be run with the command above. Next: inspect/resolve authored polygon overlaps and define intentional transition corridors before mesh clipping or runtime integration.
+
+
+## Authored region polygon relationship audit (2026-12-15)
+
+- Added `src/world/terrain/REGION_BOUNDARY_DESIGN.md` with polygon-intersection and nearest-gap measurements from the fixed `WORLD_REGIONS` outlines.
+- Only Ancient Forest / Eclipse Sanctuary overlap (about 137,791.5 m²). The other region pairs have unassigned gaps: Forest / Highlands 511.2 m; Forest / Kingdom 269.1 m; Highlands / Kingdom 317.8 m; Highlands / Sanctuary 138.6 m; Kingdom / Sanctuary 1,000.0 m.
+- Proposed Forest as the route hub: connect it to Kingdom with a gradual road/woodland-edge corridor, to Highlands with a winding mountain-pass corridor, and to Sanctuary with a designed forest-to-sacred-basin transition. A Highlands / Sanctuary saddle is optional; direct Kingdom / Sanctuary connection is not recommended for the first pass.
+- The existing Forest / Sanctuary overlap is currently assigned to Forest by the boundary helper's array-order tie-break. This is technical behavior only, not approved art direction. Resolve the visible boundary deliberately before terrain clipping.
+- This audit is design documentation only. No region outlines, heightmap values, runtime code, or approved gameplay systems changed.
+- Audit commit: `969767f8074440e1dabff5712b407e0005377212`; architecture update follows in GitHub history.
+- Next: choose the Forest / Sanctuary overlap treatment, then author fixed transition corridor polygons and shared edge-elevation control points. Do not connect the heightmaps to `main.js` until those are ready.
