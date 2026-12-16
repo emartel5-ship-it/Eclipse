@@ -151,7 +151,8 @@ function makePlank(sectionA, sectionB, t, config, plankIndex) {
     vertexCount:8,triangleCount:12,
     center:Object.freeze(center),width:plankWidth
   };
-  plank.material=makeWoodMaterial(plankIndex);\n  plank.grainLines=makeWoodGrain(plankIndex);
+  plank.material=makeWoodMaterial(plankIndex);
+  plank.grainLines=makeWoodGrain(plankIndex);
   plank.fasteners=Object.freeze([makeFastener(plank,0.5,0.12),makeFastener(plank,0.5,0.88)]);
   plank.fastenerCount=plank.fasteners.length;
   return Object.freeze(plank);
