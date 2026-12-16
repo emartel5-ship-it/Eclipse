@@ -449,3 +449,11 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Commits: implementation `6afc25c16cdb148864ac429506724ebb600a1a5f`; tests `010444303227824620b0f986f5edf34b1588540e`.
 - GitHub Actions run `49821323532` passed for the implementation commit (test and build steps succeeded). The follow-up test commit run `49821375057` was still in progress at the time of this note; do not claim its final status until checked.
 - No runtime mesh, player ground sampler, `main.js`, temporary prototype map, or approved gameplay system was changed. Keep this helper disconnected from the live renderer until transition ownership is resolved exactly and mesh/player sampling share the same ownership rules.
+
+
+## Exclusive region geometry verification and area-accounting correction (2026-12-16)
+
+- The first partition test correctly caught a bookkeeping error: summing the original region polygon areas counts shared overlap twice. The geometry result now reports `sourceAreaSum` separately and exposes `unionArea = exclusiveArea + unresolvedOverlapArea`; tests compare this to `sourceAreaSum - unresolvedOverlapArea` for the current single-overlap world.
+- Added a stronger regression test that checks every pair of exclusive pieces from different regions has zero positive-area intersection.
+- Final GitHub Actions run `49821774078` for commit `2378444bc294c456b763a8605f18f4fb08a010b7` passed all 68 Node tests and the Vite production build.
+- The implementation is verified as geometry data only. The Forest/Sanctuary overlap remains deliberately unresolved, because a polygonized corridor must not silently diverge from the existing nearest-centreline and 50%-progress owner rule. No runtime mesh, player sampler, `main.js`, temporary map, or approved gameplay system was changed.
