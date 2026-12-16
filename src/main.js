@@ -1039,13 +1039,7 @@ function updatePlayer(dt) {
   // player input cannot rotate or slide the character out of the authored pose.
   if (climbingActive && climbingSurface) {
     const surface = climbingSurface;
-    const horizontalInput = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
-      (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
-    player.position.x = THREE.MathUtils.clamp(
-      player.position.x + horizontalInput * 2.0 * dt,
-      surface.x - surface.width / 2 + 0.35,
-      surface.x + surface.width / 2 - 0.35
-    );
+    // Climbing is vertical only; A/D and left/right do not move the player sideways.
     player.position.z = surface.frontZ + surface.depth / 2 + 0.62;
     player.rotation.y = Math.PI;
     const climbDirection = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
@@ -1094,7 +1088,7 @@ function updatePlayer(dt) {
     return;
   }
   // Lock directional movement during combat, hit reaction, gathering, and death.
-  const combatMovementLocked = combatActionActive || hitReactionActive || gatheringActive || deathActive;
+  const combatMovementLocked = combatActionActive || hitReactionActive || gatheringActive || deathActive || landingStarted;
   const forwardInput = combatMovementLocked ? 0 :
     (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
   const sideInput = combatMovementLocked ? 0 :
