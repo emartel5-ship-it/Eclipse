@@ -99,16 +99,20 @@ export function buildHighlandsApproachSurfaceData(
   const sections = buildHighlandsApproachCrossSections(route, profile);
   if (!sections) return null;
 
+  const segmentSurfaces = [];
+  for (let i = 0; i < sections.length - 1; i++) {
+    const a = sections[i].surface;
+    const b = sections[i + 1].surface;
+    segmentSurfaces.push(a === "bridge" || b === "bridge" ? "bridge" : a);
+  }
+
   const strips = [];
   let start = 0;
-  while (start < sections.length - 1) {
-    const surface = sections[start].surface;
+  while (start < segmentSurfaces.length) {
+    const surface = segmentSurfaces[start];
     let end = start + 1;
-    while (end < sections.length - 1 &&
-           sections[end].surface === surface &&
-           sections[end + 1].surface === surface) {
-      end++;
-    }
+    while (end < segmentSurfaces.length &&
+           segmentSurfaces[end] === surface) end++;
 
     const vertices = [];
     const indices = [];
