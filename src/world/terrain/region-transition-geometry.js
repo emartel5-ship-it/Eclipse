@@ -135,7 +135,7 @@ export function buildTransitionCorridorBounds(
     start[0] + axis[0] * length / 2,
     start[1] + axis[1] * length / 2
   ];
-  const normalAngle = Math.atan2(-axis[0], axis[1]);
+  const normalAngle = Math.atan2(axis[0], -axis[1]);
   const halfStep = Math.PI / (2 * segmentsPerCap);
   const innerRadius = transition.halfWidth * Math.cos(halfStep);
   const outerRadius = transition.halfWidth / Math.cos(halfStep);
