@@ -298,6 +298,7 @@ let climbingAction = null;
 let climbingSurface = null;
 let climbingLastAnimatedY = 0;
 let climbingCycleHeight = 0;
+let climbingLastDirection = 0;
 const trainingShots = [];
 let rootMotionNode = null;
 const rootMotionLast = new THREE.Vector3();
@@ -367,8 +368,11 @@ function beginClimbing() {
   verticalVelocity = 0;
   horizontalVelocity.set(0, 0, 0);
   // Keep the rig slightly farther from the wall so hands and feet do not clip into it.
-  player.position.z = surface.frontZ + surface.depth / 2 + 0.72;
+  // Bring the character closer to the wall while keeping a small clearance
+  // so the hands and feet do not intersect the surface.
+  player.position.z = surface.frontZ + surface.depth / 2 + 0.5;
   player.position.y = Math.max(surface.bottomY, player.position.y);
+  climbingLastDirection = 0;
   player.rotation.y = Math.PI;
   climbingAction = climbingClip();
   if (climbingAction) {
@@ -1030,11 +1034,26 @@ function updatePlayer(dt) {
       surface.x - surface.width / 2 + 0.35,
       surface.x + surface.width / 2 - 0.35
     );
-    player.position.z = surface.frontZ + surface.depth / 2 + 0.72;
+    player.position.z = surface.frontZ + surface.depth / 2 + 0.5;
     player.rotation.y = Math.PI;
     const climbDirection = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
       (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
-    if (climbingAction) climbingAction.paused = climbDirection === 0;
+    if (climbingAction) {
+      // Reverse the actual Meshy animation when climbing down. Keep its
+      // current frame when changing direction for a natural reversal.
+      if (climbDirection !== 0 && climbingLastDirection !== 0 &&
+          climbDirection !== climbingLastDirection) {
+        const duration = climbingAction.getClip().duration;
+        if (climbDirection < 0 && climbingAction.time < 0.03) {
+          climbingAction.time = duration;
+        } else if (climbDirection > 0 && climbingAction.time > duration - 0.03) {
+          climbingAction.time = 0;
+        }
+      }
+      climbingAction.timeScale = climbDirection < 0 ? -1 : 1;
+      climbingAction.paused = climbDirection === 0;
+    }
+    if (climbDirection !== 0) climbingLastDirection = climbDirection;
     if (mixer) mixer.update(dt);
     // Keep the animated pose, but prevent the Meshy root bone from translating
     // the rig independently of the character controller.
@@ -1055,7 +1074,7 @@ function updatePlayer(dt) {
     } else if (climbDirection < 0 && player.position.y <= surface.bottomY + 0.01) {
       // Reaching the bottom returns the player to the approach side.
       player.position.y = surface.bottomY;
-      player.position.z = surface.frontZ + surface.depth / 2 + 0.72;
+      player.position.z = surface.frontZ + surface.depth / 2 + 0.5;
       stopClimbing(false);
     } else if (climbDirection === 0) {
       status.textContent = "Climbing · paused · W up / S down · Space to jump away";
