@@ -124,14 +124,16 @@ export function buildTransitionCorridorBounds(
   }
 
   const axis = [dx / length, dz / length];
+  let previousOffset = 0;
   for (let i = 1; i < points.length - 1; i++) {
     const offset = signedDistance(points[i], start, axis);
     const lateral = (points[i][0] - start[0]) * -axis[1] +
       (points[i][1] - start[1]) * axis[0];
     if (Math.abs(lateral) > EPSILON ||
-        offset < -EPSILON || offset > length + EPSILON) {
-      throw new Error("Polygon corridor bounds currently require a straight centreline.");
+        offset <= previousOffset + EPSILON || offset > length + EPSILON) {
+      throw new Error("Polygon corridor bounds currently require a straight, forward centreline.");
     }
+    previousOffset = offset;
   }
 
   const midpoint = [
