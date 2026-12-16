@@ -327,3 +327,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Commits: implementation `8a895ed3b0485867676a588fbdabda968c27423d`; initial tests `98b030bc6df744281f4ccc73c958896d4a0b7478`; strengthened gap regression `b7d4d98e338dcfc96d3a3e8d1699f37db46ae2e7`.
 - Node tests were not executable through the available GitHub connector in this session; no test pass is claimed. StackBlitz/browser preview was not run. The existing prototype and all player/gameplay systems remain untouched.
 - Next: run the terrain-focused Node test files in a Node-capable checkout, correct any failures, then design a clipped/region-owned mesh builder that consumes this exact surface sampler rather than a separate height calculation.
+
+
+## Forest–Kingdom shared-surface route validation (2026-12-16)
+
+- The unified `src/world/terrain/fixed-world-surface-sampler.js` already exists on `main` and composes region-owned base terrain, the authored route corridor, and the road cross-section. It is the intended common query for future terrain mesh vertices and player ground sampling; it is not yet connected to either runtime path.
+- Added tests in `src/world/terrain/fixed-world-surface-sampler.test.js` for every one of the 13 authored Forest–Kingdom route control points. Each must resolve as a road and return its exact authored control-point height through the unified sampler.
+- Added a specific gap-bridge regression: the `gap-center` point must return its authored road height while base terrain, region ID, and base height remain null. The road is allowed to cross the polygon gap; no underlying terrain is fabricated.
+- Test update commit: `9ea71d97ae452b6bd4330d48e2ebffe6a5129739`. Architecture update commit: `347d1ed24f26f10ab2ac2221d93a36554db3f9ce`.
+- Tests were not run: the available GitHub connector can edit/fetch repository files, but this session had no checkout or Node runtime attached, and network cloning was unavailable. No test pass or StackBlitz verification is claimed.
+- No runtime code, heightmap, terrain mesh, `main.js`, temporary prototype map, or approved player/gameplay system was changed.
+- Next concrete task: design and test a polygon-clipped region terrain mesh builder that consumes the unified surface sampler and cannot render over unassigned gaps. Pay particular attention to exact region boundaries and the Forest/Sanctuary transition so mesh ownership and player sampling remain consistent.
