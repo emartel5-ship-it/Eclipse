@@ -198,3 +198,13 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Commits: implementation `8a895ed3b0485867676a588fbdabda968c27423d`; initial tests `98b030bc6df744281f4ccc73c958896d4a0b7478`; strengthened gap regression `b7d4d98e338dcfc96d3a3e8d1699f37db46ae2e7`.
 - Node tests were not executable through the available GitHub connector in this session; no test pass is claimed. StackBlitz/browser preview was not run. The existing prototype and all player/gameplay systems remain untouched.
 - Next: run the terrain-focused Node test files in a Node-capable checkout, correct any failures, then design a clipped/region-owned mesh builder that consumes this exact surface sampler rather than a separate height calculation.
+
+
+### Shared road and terrain surface query — control-point coverage
+
+- `world/terrain/fixed-world-surface-sampler.js` is now the single query entry point for future terrain mesh vertices and player ground sampling: authored road surfaces take priority, road shoulders blend only toward an authoritative base-terrain sample, and ordinary locations use the fixed region-owned terrain sampler.
+- Added regression coverage that samples every fixed Forest–Kingdom route control point through this shared entry point and checks that the returned road height matches the authored control-point height.
+- Added an explicit regression for the `gap-center` bridge control: its road remains grounded from authored road data while base terrain and region ownership correctly remain absent. This protects against accidentally fabricating a terrain fill beneath the road.
+- This is still query infrastructure only. No terrain mesh, clipping, player ground sampler, `main.js`, prototype map, or approved gameplay system has been connected or changed.
+- Test command: `node --test src/world/terrain/fixed-world-surface-sampler.test.js`. It was not executable in this session because a repository checkout/runtime was unavailable; no test pass is claimed. StackBlitz was not tested.
+- Next: design a region-clipped terrain mesh strategy that samples this exact surface query and handles polygon edges without drawing across unassigned gaps or creating cracks at region transitions.
