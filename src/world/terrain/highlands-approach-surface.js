@@ -236,6 +236,55 @@ export function buildHighlandsApproachCrossSections(
 
 
 /**
+ * Expands a profile authored for the original route onto its densified route.
+ * Heights are linearly interpolated along each original straight segment.
+ */
+function expandHighlandsApproachProfile(route, denseRoute, profile) {
+  if (!Array.isArray(profile)) return null;
+  if (profile.length === denseRoute.points.length) return profile;
+  if (profile.length !== route.points.length) return null;
+
+  const expanded = [];
+  let segmentIndex = 0;
+  for (const point of denseRoute.points) {
+    while (segmentIndex < route.points.length - 2) {
+      const end = route.points[segmentIndex + 1];
+      const dx = end.x - route.points[segmentIndex].x;
+      const dz = end.z - route.points[segmentIndex].z;
+      const lengthSquared = dx * dx + dz * dz;
+      const projection = lengthSquared > 0
+        ? ((point.x - route.points[segmentIndex].x) * dx +
+           (point.z - route.points[segmentIndex].z) * dz) / lengthSquared
+        : 0;
+      if (projection <= 1 + 1e-9) break;
+      segmentIndex++;
+    }
+
+    const a = route.points[segmentIndex];
+    const b = route.points[segmentIndex + 1];
+    const pa = profile[segmentIndex];
+    const pb = profile[segmentIndex + 1];
+    if (!Number.isFinite(pa?.height) || !Number.isFinite(pb?.height)) return null;
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const lengthSquared = dx * dx + dz * dz;
+    const t = lengthSquared > 0
+      ? Math.max(0, Math.min(1,
+          ((point.x - a.x) * dx + (point.z - a.z) * dz) / lengthSquared))
+      : 0;
+    expanded.push(Object.freeze({
+      id: point.id,
+      x: point.x,
+      z: point.z,
+      height: pa.height + (pb.height - pa.height) * t,
+      source: pa.source === pb.source ? pa.source : point.surface,
+      surface: point.surface
+    }));
+  }
+  return Object.freeze(expanded);
+}
+
+/**
  * Builds terrain-conforming shoulder strips on each side of the trail.
  * A strip is emitted only for consecutive, resolved, non-bridge sections;
  * unresolved terrain and ravine spans are left open rather than inventing
@@ -305,7 +354,9 @@ export function buildHighlandsApproachSurfaceData(
 ) {
   const denseRoute = densifyHighlandsApproachRoute(route);
   if (!denseRoute) return null;
-  const denseProfile = getHighlandsApproachElevationProfile(denseRoute);
+  const sourceProfile = profile ?? getHighlandsApproachElevationProfile(route);
+  const denseProfile = expandHighlandsApproachProfile(route, denseRoute, sourceProfile);
+  if (!denseProfile) return null;
   const sections = buildHighlandsApproachCrossSections(denseRoute, denseProfile);
   if (!sections) return null;
 
