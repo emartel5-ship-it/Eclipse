@@ -186,3 +186,12 @@ Build the new world around the working player and gameplay systems. Replace the 
 - It is not connected to `main.js`; the current playable prototype and approved gameplay systems remain unchanged.
 - Commit: `42e9694a4fea0e0f7da13dad85d5b7eb712d319c`.
 - Next: review/refine this heightmap against the planned river and landmarks, then create further authored region elevation data before integrating terrain and adapting surface/collision queries.
+
+
+## Ancient Forest terrain refinement (2026-12-15)
+
+- Refined `src/world/terrain/ancient-forest-heightmap.js` with fixed elevation samples for more varied broad uplands, a lower diagonal main-river valley, and a secondary valley leading toward Mossfall Waterfall.
+- All values remain explicit, fixed source data. No random or runtime terrain generation was added.
+- This is still a coarse 17 × 17 blockout, not detailed final terrain. Riverbeds, paths, cliffs, local slopes, and prop placement remain future work.
+- No runtime integration or changes to `main.js) were made. The current prototype and approved gameplay systems remain untouched.
+- Commit: 475ad0a0d333d4ca1707f4bdec1b7b3c1be53cc7.
