@@ -106,3 +106,11 @@ Always fetch the current branch/file before relying on these hashes; they are hi
 ## Future map rebuild principle
 
 Build the new world around the working player and gameplay systems. Replace the temporary map and update map-specific data/interfaces, but do not recreate the animations, controls, or mechanics from scratch. Keep approved systems stable while adapting only what the new world requires.
+
+## Completed safe code extraction (2026-12-15)
+
+- Extracted the rock-footprint geometry/collision helper functions into `src/world/collisions/rock-footprint.js`.
+- `src/main.js` imports `buildRockFootprint` and `rockFootprintDistance` from that module; the existing rock collision call sites remain in place.
+- This is a code-organization change only. It is intended to preserve the existing rock footprint calculations and collision behavior.
+- GitHub commits: helper module `131669e9f3f8cbcf97a3a31ea7c1ff411fe9edf3`; main entry import/update `a4262971cb43adfe82c98318203d7cd7a5b57b1c`.
+- StackBlitz/browser runtime has not been tested by the assistant. User should refresh and test ordinary movement around rocks, walking onto rock surfaces, and moving away from rock edges before further extraction.
