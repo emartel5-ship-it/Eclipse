@@ -303,3 +303,16 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Commits: module `8228cac32fa75bd6cc5abbcd81ead70568b35e85`; tests `c42aa3689c19d103b70bfc878a31c520f2a89874`.
 - No heightmaps, terrain meshes, `main.js`, prototype map, or approved gameplay systems were changed. Tests and StackBlitz preview have not been run.
 - Next: define a shared fixed-terrain sampling layer that resolves region ownership and returns base height, so the road shoulder can be evaluated consistently by future terrain rendering and player ground sampling.
+
+
+## Shared fixed-terrain sampler milestone (2026-12-15)
+
+- Added `src/world/terrain/fixed-terrain-sampler.js`, the first common world-space base-height query for all four fixed authored surface heightmaps.
+- It uses `findSurfaceRegionAt` first, so polygon ownership (including the approved Forest/Sanctuary corridor) selects exactly one heightmap before bilinear interpolation.
+- World coordinates are converted to each heightmap's local centered coordinates by subtracting its `centerX` and `centerZ`; the existing `sampleTerrainHeight` implementation is reused.
+- The structured result includes world X/Z, region ID, base terrain elevation, and source. Invalid positions, unassigned locations, or unavailable samples return `null`. No heightmaps are averaged and no missing elevation is fabricated.
+- Added `src/world/terrain/fixed-terrain-sampler.test.js` for landmark coverage across all four regions, coordinate conversion, Forest/Sanctuary ownership, outside locations, invalid coordinates, and the height-only wrapper.
+- Commits: sampler `ec6d70f33e5b16dd2334d3905222abe58a7e51c6`; initial tests `8c4d11887983fd12ab02d22556f907ecff0dcb77`; boundary-test correction `52ef5eb5eb9b55e93d36118ffd6241baee433dfc`.
+- This remains a standalone foundation. It is not connected to `main.js`, terrain mesh construction, the road cross-section, or player ground sampling. The temporary playable map and all approved character/gameplay systems remain unchanged.
+- Tests and StackBlitz preview have not been run in this environment. Run `node --test src/world/terrain/fixed-terrain-sampler.test.js` when a Node-capable terminal is available.
+- Next: use the sampler as the one base-height source for road shoulder queries and plan a clipped terrain mesh that follows the same polygon ownership. Do not integrate into the running prototype until mesh masking and player ground sampling can share these exact rules.
