@@ -8,6 +8,7 @@ import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 import {
   HIGHLANDS_APPROACH_SURFACE,
   HIGHLANDS_APPROACH_SAMPLE_SPACING,
+  HIGHLANDS_APPROACH_SHOULDER_SAMPLE_SPACING,
   densifyHighlandsApproachRoute,
   buildHighlandsApproachCrossSections,
   buildHighlandsApproachSurfaceData
@@ -267,7 +268,7 @@ test("shoulder strips use smooth intermediate terrain samples at one-metre spaci
   assert.ok(data);
   const expectedColumns = Math.ceil(
     HIGHLANDS_APPROACH_SURFACE.shoulderWidth /
-    1
+    HIGHLANDS_APPROACH_SHOULDER_SAMPLE_SPACING
   ) + 1;
   for (const strip of data.shoulderStrips) {
     assert.equal(strip.columns, expectedColumns);
@@ -305,7 +306,18 @@ test("shoulder strips use smooth intermediate terrain samples at one-metre spaci
         const current = rowOffset + column * 3;
         const dx = strip.vertices[current] - strip.vertices[previous];
         const dz = strip.vertices[current + 2] - strip.vertices[previous + 2];
-        assert.ok(Math.hypot(dx, dz) <= 1 + 1e-9);
+        assert.ok(Math.hypot(dx, dz) <=
+          HIGHLANDS_APPROACH_SHOULDER_SAMPLE_SPACING + 1e-9);
+        const t = column / (strip.columns - 1);
+        const x = strip.vertices[current];
+        const z = strip.vertices[current + 2];
+        const sampledTerrain = sampleFixedTerrainAt(x, z);
+        assert.ok(sampledTerrain);
+        const edgeHeight = section[strip.side].y;
+        const blend = t * t * (3 - 2 * t);
+        const expectedHeight = edgeHeight +
+          (sampledTerrain.terrainHeight - edgeHeight) * blend;
+        assert.ok(Math.abs(strip.vertices[current + 1] - expectedHeight) < 1e-9);
       }
     }
   }
