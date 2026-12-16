@@ -126,3 +126,15 @@ A fixed first-pass cross-section query now accompanies the authored route corrid
 - Added `region-route-cross-section.js` and a Node test file for the profile behavior.
 
 This is still design/query data. It does not alter heightmaps, create a road mesh, modify the prototype map, or connect to player ground sampling. Node tests and StackBlitz preview have not been run.
+
+
+## Shared fixed-terrain sampler added (2026-12-15)
+
+A standalone shared base-height query now connects the four authored heightmaps to the deterministic polygon ownership rules.
+
+- `fixed-terrain-sampler.js` resolves the surface owner first, then samples only that region's heightmap using world-to-local coordinate conversion and bilinear interpolation.
+- The Forest / Sanctuary overlap uses the authored transition ownership helper; the sampler does not average the two heightmaps.
+- Unassigned locations and invalid samples return `null`. The result identifies the owning region and reports the base terrain elevation.
+- Added a focused Node test file covering landmarks, coordinate conversion, transition ownership, invalid inputs, and unassigned locations.
+
+This is not yet a terrain renderer or gameplay ground query. It does not create clipped meshes, roads, or transitions through the unassigned gaps. It is not connected to `main.js`; the temporary prototype map and approved gameplay systems remain unchanged. Tests and StackBlitz preview have not been run.
