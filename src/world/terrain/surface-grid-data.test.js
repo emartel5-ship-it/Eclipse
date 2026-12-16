@@ -138,3 +138,47 @@ test("adaptive refinement depth is bounded for Chromebook-safe work", () => {
     sampleSurface: () => null
   }), /maxSubdivisionDepth/);
 });
+
+
+test("optional surface styling emits one linear RGB color per terrain vertex", () => {
+  let receivedSlope = null;
+  const result = buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 20,
+    sampleSurface: (x, z) => ({
+      surfaceType: "terrain",
+      regionId: "forest",
+      surfaceHeight: x * 0.1 + z * 0.2
+    }),
+    sampleStyle: ({ surface, slope }) => {
+      receivedSlope = slope;
+      assert.equal(surface.regionId, "forest");
+      return { color: [0.2, 0.3, 0.4] };
+    }
+  });
+
+  assert.equal(result.colors.length, result.positions.length);
+  assert.ok(Math.abs(receivedSlope - Math.hypot(0.1, 0.2)) < 1e-9);
+  assert.ok(result.colors.every(Number.isFinite));
+  assert.deepEqual(result.colors.slice(0, 3), [0.2, 0.3, 0.4]);
+});
+
+test("surface styling rejects invalid callbacks and malformed colors", () => {
+  assert.throws(() => buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 20,
+    sampleSurface: () => ({
+      surfaceType: "terrain", regionId: "forest", surfaceHeight: 0
+    }),
+    sampleStyle: true
+  }), /sampleStyle must be a function/);
+
+  assert.throws(() => buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 20,
+    sampleSurface: () => ({
+      surfaceType: "terrain", regionId: "forest", surfaceHeight: 0
+    }),
+    sampleStyle: () => ({ color: [2, 0, 0] })
+  }), /valid linear RGB color/);
+});
