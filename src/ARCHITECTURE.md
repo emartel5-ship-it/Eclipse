@@ -301,3 +301,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Added `region-transitions.test.js` to verify authored centreline progress (0, 0.5, 1), inclusive corridor half-width, outside-corridor rejection, invalid input handling, and the surface-owner switch at the 50% progress threshold.
 - GitHub Actions run `49818417790` for commit `f87ed9cae4b14971115e7b42d147dfb979504a4c` passed all 68 Node tests and the Vite production build.
 - The tests confirm the current transition rule but do not turn its curved buffer and progress boundary into a clipped mesh polygon. Keep runtime integration deferred until that geometry is represented without changing ownership semantics.
+
+
+## Exact exclusive region geometry foundation (2026-12-16)
+
+- Added `world/terrain/region-ownership-geometry.js` with `buildExclusiveRegionGeometry()`. It computes exact exclusive pieces for each authored surface polygon by subtracting every other surface region, and records positive-area overlaps separately.
+- The builder rejects triple-region overlaps until a dedicated multi-region arrangement is implemented. It has per-region fragment limits and validates its options.
+- The current authored world produces four exclusive-region records and one unresolved overlap pair: Ancient Forest / Eclipse Sanctuary. That overlap is deliberately withheld rather than assigned incorrectly; the existing corridor uses nearest-centreline distance and a 50% progress threshold, which still needs a geometrically equivalent clipping representation.
+- Added tests for area reconstruction, exclusive-piece containment, overlap preservation, invalid limits, and explicit rejection of triple overlaps.
+- This is design/geometry data only. It does not create Three.js meshes, change the shared terrain sampler, or connect to `main.js`. Keep it disconnected until the transition overlap is resolved with geometry that exactly matches `findSurfaceRegionAt()`.
