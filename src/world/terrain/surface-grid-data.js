@@ -172,6 +172,41 @@ export function buildConservativeSurfaceGridData({
     }
   }
 
+  // Area-weighted vertex normals are accumulated from the final indexed
+  // triangles, so adjacent cells in one surface domain shade continuously.
+  const normals = Array.from({ length: positions.length }, () => 0);
+  for (let triangle = 0; triangle < indices.length; triangle += 3) {
+    const ia = indices[triangle] * 3;
+    const ib = indices[triangle + 1] * 3;
+    const ic = indices[triangle + 2] * 3;
+    const abx = positions[ib] - positions[ia];
+    const aby = positions[ib + 1] - positions[ia + 1];
+    const abz = positions[ib + 2] - positions[ia + 2];
+    const acx = positions[ic] - positions[ia];
+    const acy = positions[ic + 1] - positions[ia + 1];
+    const acz = positions[ic + 2] - positions[ia + 2];
+    const nx = aby * acz - abz * acy;
+    const ny = abz * acx - abx * acz;
+    const nz = abx * acy - aby * acx;
+    for (const vertexIndex of [ia, ib, ic]) {
+      normals[vertexIndex] += nx;
+      normals[vertexIndex + 1] += ny;
+      normals[vertexIndex + 2] += nz;
+    }
+  }
+  for (let vertex = 0; vertex < positions.length; vertex += 3) {
+    const length = Math.hypot(normals[vertex], normals[vertex + 1], normals[vertex + 2]);
+    if (length > 1e-12) {
+      normals[vertex] /= length;
+      normals[vertex + 1] /= length;
+      normals[vertex + 2] /= length;
+    } else {
+      normals[vertex] = 0;
+      normals[vertex + 1] = 1;
+      normals[vertex + 2] = 0;
+    }
+  }
+
   if (colors) {
     for (let vertex = 0; vertex < colorSampleCounts.length; vertex++) {
       const count = colorSampleCounts[vertex];
@@ -185,6 +220,7 @@ export function buildConservativeSurfaceGridData({
   return Object.freeze({
     positions: Object.freeze(positions),
     indices: Object.freeze(indices),
+    normals: Object.freeze(normals),
     colors: colors ? Object.freeze(colors) : null,
     columns,
     rows,
