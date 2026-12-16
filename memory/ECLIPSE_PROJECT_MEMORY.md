@@ -1,0 +1,108 @@
+# ECLIPSE Project Memory
+
+Last updated: 2026-12-15
+Repository: https://github.com/emartel5-ship-it/Eclipse
+Primary branch: `main`
+Primary runtime file: `src/main.js`
+
+This file is the durable project handoff. Read it before making substantial ECLIPSE changes and update it when important systems are approved, changed, or completed.
+
+## Highest-priority development rule
+
+**Preserve completed and user-approved systems. Do not rebuild, replace, or casually refactor them when working on another feature.**
+
+When the map is eventually replaced, preserve the player/gameplay systems and adapt only the map-specific connections and data that need to change. Examples include terrain height queries, water-zone boundaries, climbable-surface definitions, object locations, and world collision definitions.
+
+If a finished system needs an adjustment because of a real bug or new requirement, make the smallest targeted change, explain why it is needed, and have the user test it. Do not silently redo the system.
+
+## Working workflow
+
+1. Fetch the latest version of the affected file from `main` before editing.
+2. Make small, targeted changes. Never make parallel writes to the same file.
+3. Preserve unrelated approved systems.
+4. Commit changes to GitHub with a clear message.
+5. Tell the user the commit SHA and exactly what to test in StackBlitz.
+6. Be honest: the assistant cannot claim the StackBlitz/browser build was tested unless an actual test was performed or the user confirms it.
+7. If a change breaks something, revert or repair that change before continuing.
+8. Consider Chromebook performance; avoid unnecessarily expensive rendering or processing.
+
+The user prefers real changes in the connected GitHub repository and tests them by refreshing the StackBlitz preview. Avoid presenting mockups or uncommitted snippets as completed project work.
+
+## Approved systems and behavior to preserve
+
+The following systems have been worked on and approved by the user. Treat them as protected unless the user explicitly requests a change:
+
+- Player movement and directional controls.
+- Third-person shoulder camera and mouse-look / pointer-lock behavior.
+- Animation selection and transitions.
+- Jump, fall, and landing behavior.
+- Roll animation and its existing trim/finish behavior.
+- Climbing: the Meshy clip named `Climbing`, vertical W/S movement, reversed animation when descending, pause on release, and the top transition to the far-side landing platform. Space detaches/jumps away while climbing.
+- Mining: holding M repeats complete mining strokes; releasing M lets the current stroke finish.
+- Swimming: automatic swimming in the configured water zone; camera-relative W/S/A/D and arrow-key movement (forward, backward, sideways); swimming animation while moving; swim depth and slight backward lean; transition back to land movement when leaving the water; Space jumping is disabled while swimming.
+- Gathering interaction and its existing aiming/animation behavior.
+- Combat actions, including Attack, Triple Combo, hit reaction, death test, projectiles, and approved combat root-motion/collision behavior.
+
+Important: the above is a preservation list, not permission to change these systems. If the current source code and this document differ, inspect the current source and recent commits; do not guess.
+
+## Current controls (prototype)
+
+- WASD / arrow keys: move; movement is camera-relative.
+- Shift: run on land.
+- Space: jump; disabled while swimming; detaches from a climbable wall while climbing.
+- C: Roll.
+- F: Attack.
+- G: Triple Combo (kept as the original full combo, not split into three separate actions).
+- T: orange projectile / hit-reaction test.
+- E: Gather.
+- Y: purple projectile / death test.
+- M: Mine (hold to repeat).
+- Click the game to lock the pointer; Esc unlocks it; mouse controls the camera.
+
+## Current map status
+
+The current environment is a temporary prototype/test map, not the final world. It includes a clearing, temporary trees and rocks, a test staircase, a marked climbable wall and far-side ledge, a gathering node, and a test swimming pool.
+
+Map-specific details currently live in `src/main.js`, including terrain/surface calculations, collision data, the climbable-surface definition, and the swimming-zone bounds. These are expected to change when the map is rebuilt.
+
+The current swimming-zone values in the source at the last documented review were:
+- X range: 5 to 13
+- Z range: -13 to -5
+- Water surface Y: 0.08
+- Player swim Y: -1.05
+
+These are prototype-map coordinates, not permanent game-wide values.
+
+## Repository organization
+
+The repository has begun receiving folders for a future modular structure. The current game logic remains in `src/main.js`; creating folders did not mean the code was extracted into modules.
+
+Planned organization:
+- `src/player/animations/` — animation setup and action handling.
+- `src/player/controllers/` — player movement and controller behavior.
+- `src/world/terrain/` — terrain and surface data.
+- `src/world/environment/` — trees, rocks, vegetation, and world objects.
+- `src/world/water/` — water bodies and swimming-zone configuration.
+- `src/world/collisions/` — world collision definitions and helpers.
+- `src/systems/combat/` — combat behavior.
+- `src/systems/interactions/` — gathering, mining, and other interactions.
+- `src/assets/` — game assets.
+- `src/main.js` — entry point that connects modules.
+- `src/ARCHITECTURE.md` — source organization and safe migration rules.
+
+Only extract code when ready to do it safely. Move one self-contained subsystem at a time, preserve behavior, update imports carefully, and verify the game after each step. Do not leave duplicate competing implementations.
+
+## Recent known project state
+
+As of 2026-12-15:
+- Latest known gameplay commit: `2fa50a8f8f9f481f2c8aa9a8951eba81e0effee6` — `Finish swim fade before land animation takes over`.
+- Latest known `src/main.js` blob SHA at that point: `4a2701db4c891bb4b702cd27041ba37ae64932c2`.
+- That work addressed the swim-to-land animation fade, preserved the slight swimming lean, and disabled jumping while swimming.
+- The user should test changes in StackBlitz; assistant-side browser verification was not performed.
+- A folder/architecture-only commit was reported as `34b2eb7`; it was intended not to alter runtime code. Verify repository history if the exact commit details are needed.
+
+Always fetch the current branch/file before relying on these hashes; they are historical reference points, not substitutes for checking GitHub.
+
+## Future map rebuild principle
+
+Build the new world around the working player and gameplay systems. Replace the temporary map and update map-specific data/interfaces, but do not recreate the animations, controls, or mechanics from scratch. Keep approved systems stable while adapting only what the new world requires.
