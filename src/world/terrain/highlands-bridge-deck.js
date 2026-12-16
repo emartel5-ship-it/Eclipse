@@ -126,7 +126,8 @@ function makePlank(sectionA, sectionB, t, config, plankIndex) {
     vertexCount:8,triangleCount:12,
     center:Object.freeze(center),width:plankWidth
   };
-  plank.grainLines=makeWoodGrain(plankIndex);\n  plank.fasteners=Object.freeze([makeFastener(plank,0.5,0.12),makeFastener(plank,0.5,0.88)]);
+  plank.grainLines=makeWoodGrain(plankIndex);
+  plank.fasteners=Object.freeze([makeFastener(plank,0.5,0.12),makeFastener(plank,0.5,0.88)]);
   plank.fastenerCount=plank.fasteners.length;
   return Object.freeze(plank);
 }
@@ -141,7 +142,8 @@ export function buildHighlandsBridgeDeckData(surfaceData=buildHighlandsApproachS
   if(sections.length<2) return null;
   const config=HIGHLANDS_BRIDGE_DECK;
   const planks=[];
-  let distance=0;\n  let plankIndex=0;
+  let distance=0;
+  let plankIndex=0;
   for(let i=1;i<sections.length;i++) {
     const a=sections[i-1],b=sections[i];
     const segment=Math.hypot(b.center.x-a.center.x,b.center.z-a.center.z);
