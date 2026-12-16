@@ -35,3 +35,28 @@ test("bridge deck rejects missing or bridge-free surface data",()=>{
   const withoutBridge={...surface,sections:surface.sections.filter(section=>section.surface!=="bridge")};
   assert.equal(buildHighlandsBridgeDeckData(withoutBridge),null);
 });
+
+
+test("each timber plank has two compact 3D fastener heads",()=>{
+  const deck=buildHighlandsBridgeDeckData();
+  assert.ok(deck);
+  for(const plank of deck.planks) {
+    assert.equal(plank.fastenerCount,2);
+    assert.equal(plank.fasteners.length,2);
+    for(const fastener of plank.fasteners) {
+      assert.equal(fastener.vertexCount,16);
+      assert.equal(fastener.vertices.length,48);
+      assert.equal(fastener.normals.length,fastener.vertices.length);
+      assert.equal(fastener.indices.length,fastener.triangleCount*3);
+      assert.ok(fastener.vertices.every(Number.isFinite));
+      assert.ok(fastener.normals.every(Number.isFinite));
+      assert.ok(fastener.indices.every(index=>index>=0&&index<fastener.vertexCount));
+      assert.ok(fastener.radius<0.03);
+      assert.ok(fastener.height>0);
+      assert.ok(Object.isFrozen(fastener.vertices));
+      assert.ok(Object.isFrozen(fastener.indices));
+      assert.ok(Object.isFrozen(fastener.normals));
+    }
+    assert.ok(Object.isFrozen(plank.fasteners));
+  }
+});
