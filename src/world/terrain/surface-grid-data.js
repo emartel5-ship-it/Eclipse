@@ -31,6 +31,7 @@ export function buildConservativeSurfaceGridData({
   bounds,
   cellSize,
   sampleSurface,
+  sampleStyle = null,
   maxSubdivisionDepth = 1
 } = {}) {
   if (!validBounds(bounds)) throw new Error("Surface grid bounds must have positive finite dimensions.");
@@ -43,6 +44,9 @@ export function buildConservativeSurfaceGridData({
   if (typeof sampleSurface !== "function") {
     throw new Error("Surface grid requires an authoritative sampleSurface function.");
   }
+  if (sampleStyle !== null && typeof sampleStyle !== "function") {
+    throw new Error("Surface grid sampleStyle must be a function when supplied.");
+  }
 
   const columns = Math.ceil((bounds.maxX - bounds.minX) / cellSize);
   const rows = Math.ceil((bounds.maxZ - bounds.minZ) / cellSize);
@@ -53,6 +57,7 @@ export function buildConservativeSurfaceGridData({
 
   const positions = [];
   const indices = [];
+  const colors = sampleStyle ? [] : null;
   const emittedDomains = new Set();
   let acceptedCells = 0;
   let rejectedCells = 0;
@@ -93,9 +98,35 @@ export function buildConservativeSurfaceGridData({
     }
 
     const corners = [probes[0], probes[2], probes[8], probes[6]];
+    const [northWest, northEast, southEast, southWest] = corners;
+    const width = x1 - x0;
+    const depth = z1 - z0;
+    const gradientX = (
+      northEast.surface.surfaceHeight - northWest.surface.surfaceHeight +
+      southEast.surface.surfaceHeight - southWest.surface.surfaceHeight
+    ) / (2 * width);
+    const gradientZ = (
+      southWest.surface.surfaceHeight - northWest.surface.surfaceHeight +
+      southEast.surface.surfaceHeight - northEast.surface.surfaceHeight
+    ) / (2 * depth);
+    const slope = Math.hypot(gradientX, gradientZ);
     const first = positions.length / 3;
     for (const corner of corners) {
       positions.push(corner.x, corner.surface.surfaceHeight, corner.z);
+      if (colors) {
+        const style = sampleStyle({
+          surface: corner.surface,
+          slope,
+          worldX: corner.x,
+          worldZ: corner.z
+        });
+        const color = style?.color;
+        if (!Array.isArray(color) || color.length !== 3 ||
+            !color.every(channel => Number.isFinite(channel) && channel >= 0 && channel <= 1)) {
+          throw new Error("Surface grid style must provide a valid linear RGB color.");
+        }
+        colors.push(color[0], color[1], color[2]);
+      }
     }
     // Consistent top-facing winding for a Y-up renderer.
     indices.push(first, first + 3, first + 1, first + 1, first + 3, first + 2);
@@ -116,6 +147,7 @@ export function buildConservativeSurfaceGridData({
   return Object.freeze({
     positions: Object.freeze(positions),
     indices: Object.freeze(indices),
+    colors: colors ? Object.freeze(colors) : null,
     columns,
     rows,
     acceptedCells,
