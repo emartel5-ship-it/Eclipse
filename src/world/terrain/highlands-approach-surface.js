@@ -81,6 +81,52 @@ function getPointTangent(points, index) {
   };
 }
 
+/**
+ * Computes smooth, normalized vertex normals from indexed triangle geometry.
+ * The result is renderer-neutral and lets a future mesh adapter preserve
+ * lighting across the densely sampled trail and shoulder surfaces.
+ */
+function buildVertexNormals(vertices, indices) {
+  if (!Array.isArray(vertices) || vertices.length % 3 !== 0 ||
+      !Array.isArray(indices) || indices.length % 3 !== 0) return null;
+  const normals = new Array(vertices.length).fill(0);
+  for (let i = 0; i < indices.length; i += 3) {
+    const ia = indices[i] * 3;
+    const ib = indices[i + 1] * 3;
+    const ic = indices[i + 2] * 3;
+    if (![ia, ib, ic].every(index =>
+      Number.isInteger(index) && index >= 0 && index + 2 < vertices.length
+    )) return null;
+    const abx = vertices[ib] - vertices[ia];
+    const aby = vertices[ib + 1] - vertices[ia + 1];
+    const abz = vertices[ib + 2] - vertices[ia + 2];
+    const acx = vertices[ic] - vertices[ia];
+    const acy = vertices[ic + 1] - vertices[ia + 1];
+    const acz = vertices[ic + 2] - vertices[ia + 2];
+    const nx = aby * acz - abz * acy;
+    const ny = abz * acx - abx * acz;
+    const nz = abx * acy - aby * acx;
+    for (const vertex of [ia, ib, ic]) {
+      normals[vertex] += nx;
+      normals[vertex + 1] += ny;
+      normals[vertex + 2] += nz;
+    }
+  }
+  for (let i = 0; i < normals.length; i += 3) {
+    const length = Math.hypot(normals[i], normals[i + 1], normals[i + 2]);
+    if (length > 1e-12) {
+      normals[i] /= length;
+      normals[i + 1] /= length;
+      normals[i + 2] /= length;
+    } else {
+      normals[i] = 0;
+      normals[i + 1] = 1;
+      normals[i + 2] = 0;
+    }
+  }
+  return Object.freeze(normals);
+}
+
 function getSurfaceWidth(point, route) {
   return point.surface === "bridge" ? route.bridgeWidth : route.trailWidth;
 }
@@ -361,6 +407,7 @@ function buildResolvedShoulderStrips(sections) {
         endPointId: run[run.length - 1].id,
         vertices: Object.freeze(vertices),
         indices: Object.freeze(indices),
+        normals: buildVertexNormals(vertices, indices),
         columns,
         vertexCount: vertices.length / 3,
         triangleCount: indices.length / 3
@@ -440,6 +487,7 @@ export function buildHighlandsApproachSurfaceData(
       endPointId: sections[end].id,
       vertices: Object.freeze(vertices),
       indices: Object.freeze(indices),
+      normals: buildVertexNormals(vertices, indices),
       vertexCount: vertices.length / 3,
       triangleCount: indices.length / 3
     }));
