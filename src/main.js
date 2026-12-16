@@ -367,10 +367,9 @@ function beginClimbing() {
   grounded = false;
   verticalVelocity = 0;
   horizontalVelocity.set(0, 0, 0);
-  // Keep the rig slightly farther from the wall so hands and feet do not clip into it.
-  // Bring the character closer to the wall while keeping a small clearance
-  // so the hands and feet do not intersect the surface.
-  player.position.z = surface.frontZ + surface.depth / 2 + 0.5;
+  // Keep a little more clearance from the wall to avoid clipping during the
+  // authored hand-and-foot motion.
+  player.position.z = surface.frontZ + surface.depth / 2 + 0.62;
   player.position.y = Math.max(surface.bottomY, player.position.y);
   climbingLastDirection = 0;
   player.rotation.y = Math.PI;
@@ -396,8 +395,18 @@ function stopClimbing(jumpAway = false) {
   if (!climbingActive) return;
   climbingActive = false;
   climbingSurface = null;
-  if (climbingAction) climbingAction.fadeOut(0.12);
+
+  // Stop the climb clip cleanly before starting another full-body animation.
+  // This prevents its reversed pose from blending into the jump or locomotion.
+  const finishedClimbAction = climbingAction;
   climbingAction = null;
+  if (finishedClimbAction) {
+    finishedClimbAction.fadeOut(0.06);
+    finishedClimbAction.stop();
+    finishedClimbAction.enabled = false;
+  }
+  if (activeAction === finishedClimbAction) activeAction = null;
+
   if (jumpAway) {
     verticalVelocity = 5.8;
     fallStartY = player.position.y;
@@ -405,7 +414,6 @@ function stopClimbing(jumpAway = false) {
     landingStarted = false;
     landingClip = null;
     status.textContent = "You jumped away!";
-    // Explicitly enter the authored airborne pose when detaching from the wall.
     if (activeAction) activeAction.fadeOut(0.08);
     activeAction = null;
     if (trimmedJumpAction) {
@@ -418,9 +426,13 @@ function stopClimbing(jumpAway = false) {
     grounded = true;
     verticalVelocity = 0;
     status.textContent = "Climbing finished";
+    const stillMoving = keys.has("KeyW") || keys.has("KeyA") ||
+      keys.has("KeyS") || keys.has("KeyD") ||
+      keys.has("ArrowUp") || keys.has("ArrowDown") ||
+      keys.has("ArrowLeft") || keys.has("ArrowRight");
+    const running = keys.has("ShiftLeft") || keys.has("ShiftRight");
+    playAction(stillMoving ? (running ? runAction() : walkAction()) : idleAction(), 0.16);
   }
-  activeAction = null;
-  if (!jumpAway) playAction(idleAction(), 0.2);
 }
 
 function startGathering() {
@@ -1034,7 +1046,7 @@ function updatePlayer(dt) {
       surface.x - surface.width / 2 + 0.35,
       surface.x + surface.width / 2 - 0.35
     );
-    player.position.z = surface.frontZ + surface.depth / 2 + 0.5;
+    player.position.z = surface.frontZ + surface.depth / 2 + 0.62;
     player.rotation.y = Math.PI;
     const climbDirection = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
       (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
@@ -1074,7 +1086,7 @@ function updatePlayer(dt) {
     } else if (climbDirection < 0 && player.position.y <= surface.bottomY + 0.01) {
       // Reaching the bottom returns the player to the approach side.
       player.position.y = surface.bottomY;
-      player.position.z = surface.frontZ + surface.depth / 2 + 0.5;
+      player.position.z = surface.frontZ + surface.depth / 2 + 0.62;
       stopClimbing(false);
     } else if (climbDirection === 0) {
       status.textContent = "Climbing · paused · W up / S down · Space to jump away";
