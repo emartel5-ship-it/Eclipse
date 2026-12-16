@@ -33,7 +33,7 @@ test("bridge cross-beams connect the paired girders at bounded intervals", () =>
   for (const beam of support.crossBeams) {
     assert.ok(beam);
     assert.equal(beam.vertexCount, 8);
-    assert.equal(beam.triangleCount, 4);
+    assert.equal(beam.triangleCount, 8);
     assert.ok(beam.vertices.every(Number.isFinite));
     assert.ok(beam.indices.every(index => index >= 0 && index < beam.vertexCount));
     assert.equal(beam.normals.length, beam.vertices.length);
