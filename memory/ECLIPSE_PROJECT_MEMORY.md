@@ -277,3 +277,15 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Added `src/world/terrain/region-routes.test.js` for the route data and distance sampler.
 - This is not runtime terrain: no mesh, terrain deformation, `main.js`, prototype map, or approved gameplay system changed. Node tests and StackBlitz preview have not been run.
 - Next: define/refine the corridor mask and terrain shoulder/cross-section before any mesh integration.
+
+
+## Forest–Kingdom road corridor mask (2026-12-15)
+
+- Extended `src/world/terrain/region-routes.js` with `getAuthoredRouteCorridorAt(x, z)`, a deterministic query against the fixed 13-point Forest → Old Village route.
+- Road width: 12 m total (6 m half-width). Combined shoulder width: 24 m total (12 m on each side). Outer grading radius: 18 m from centerline.
+- Query result includes nearest centerline point, reference height, segment index/progress, distance along route, signed lateral offset, zone (`road`, `shoulder`, `outside`), road weight, and smooth shoulder weight.
+- Endpoint projections are clamped; exact width boundaries use a small epsilon; invalid coordinates/malformed route data return null.
+- Added regression cases to `src/world/terrain/region-routes.test.js` covering centerline, road edge, shoulder interior/outer edge, outside points, endpoints, and invalid data.
+- Commits: route helper `16b162d97c827e3b77a21219d411a762cc16b2e2`; boundary precision correction `a1720d3396acff21588f25f28b8c59189eb3583a`; tests `c52ef3e3268270d40f0490167aadabefb532e707`.
+- This remains fixed design/query data only. No heightmaps, terrain meshes, `main.js`, current prototype map, or approved gameplay systems changed. Node tests and StackBlitz preview have not been run.
+- Next: review the authored route profile and corridor behavior, then design the terrain-height adjustment across the road/shoulder cross-section before integrating a terrain renderer or player ground sampler.
