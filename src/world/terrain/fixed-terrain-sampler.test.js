@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { WORLD_LANDMARKS } from "./world-layout.js";
 import { sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
+import { sampleTerrainHeight } from "./terrain-grid.js";
 
 test("every authored surface landmark receives a finite height from its own region", () => {
   for (const landmark of WORLD_LANDMARKS) {
@@ -78,4 +79,26 @@ test("fixed terrain combines broad heightmap elevation with authored local landf
     ) < 1e-9);
     assert.equal(sample.heightSource, "authored-heightmap+landform-detail");
   }
+});
+
+
+test("bilinear height sampling rejects non-finite coordinates and malformed height data", () => {
+  const grid = [[0, 10], [20, 30]];
+  const dimensions = { width: 100, depth: 100 };
+
+  assert.equal(sampleTerrainHeight(grid, NaN, 0, dimensions), null);
+  assert.equal(sampleTerrainHeight(grid, 0, Infinity, dimensions), null);
+  assert.equal(sampleTerrainHeight([[0, NaN], [20, 30]], 0, 0, dimensions), null);
+  assert.equal(sampleTerrainHeight([[0, 10], [20]], 0, 0, dimensions), null);
+  assert.equal(sampleTerrainHeight(grid, 0, 0, { width: 0, depth: 100 }), null);
+});
+
+test("bilinear height sampling preserves interpolation and inclusive outer edges", () => {
+  const grid = [[0, 10], [20, 30]];
+  const dimensions = { width: 100, depth: 100 };
+
+  assert.equal(sampleTerrainHeight(grid, 0, 0, dimensions), 15);
+  assert.equal(sampleTerrainHeight(grid, -50, -50, dimensions), 0);
+  assert.equal(sampleTerrainHeight(grid, 50, 50, dimensions), 30);
+  assert.equal(sampleTerrainHeight(grid, 51, 0, dimensions), null);
 });
