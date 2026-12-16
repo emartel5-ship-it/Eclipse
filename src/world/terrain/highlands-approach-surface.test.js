@@ -39,7 +39,7 @@ test("bridge deck has a gentler crossfall and edge treatment", () => {
 test("mesh-ready data separates trail and bridge material strips", () => {
   const data = buildHighlandsApproachSurfaceData();
   assert.ok(data);
-  assert.equal(data.sections.length, 8);
+  assert.ok(data.sections.length > HIGHLANDS_APPROACH_ROUTE.points.length);
   assert.equal(data.strips.length, 3);
   assert.deepEqual(data.strips.map(strip => strip.surface), [
     "forest-trail", "bridge", "highland-trail"
@@ -98,4 +98,36 @@ test("shoulder samples retain finite coordinates even when terrain is unavailabl
     assert.ok(Number.isFinite(section.shoulders.right.x));
     assert.ok(Number.isFinite(section.shoulders.right.z));
   }
+});
+
+
+test("route densification retains authored controls and limits section spacing", () => {
+  const dense = densifyHighlandsApproachRoute();
+  assert.ok(dense);
+  assert.ok(dense.points.length > HIGHLANDS_APPROACH_ROUTE.points.length);
+  for (const control of HIGHLANDS_APPROACH_ROUTE.points) {
+    assert.ok(dense.points.some(point =>
+      point.id === control.id && point.x === control.x && point.z === control.z
+    ));
+  }
+  for (let i = 1; i < dense.points.length; i++) {
+    const a = dense.points[i - 1];
+    const b = dense.points[i];
+    assert.ok(Math.hypot(b.x - a.x, b.z - a.z) <= HIGHLANDS_APPROACH_SAMPLE_SPACING + 1e-9);
+  }
+});
+
+test("densified surface samples terrain on trail and interpolates bridge deck", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  assert.ok(data.sections.length > 30);
+  assert.ok(data.sections.some(section =>
+    section.surface === "forest-trail" && section.source === "authored-heightmap+landform-detail"
+  ));
+  assert.ok(data.sections.some(section =>
+    section.surface === "bridge" && section.source === "interpolated-bridge-deck"
+  ));
+  assert.deepEqual(data.strips.map(strip => strip.surface), [
+    "forest-trail", "bridge", "highland-trail"
+  ]);
 });
