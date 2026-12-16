@@ -281,3 +281,13 @@ Do not split these merely to reduce the line count. Further extraction would req
 - The authored outline audit finds one positive-area overlap: Ancient Forest / Eclipse Sanctuary. The other surface-region pairs have no positive-area overlap.
 - GitHub Actions run `49817472534` for commit `2e476cfe0ee4551818738ebe55ffff2d8eb59c3a` passed all 58 Node tests and the Vite production build.
 - This is an intersection/audit primitive, not polygon difference or final ownership clipping. It does not yet subtract the Sanctuary-owned area from Forest triangles or partition the transition corridor. Keep it disconnected from the runtime.
+
+
+## Exact simple-polygon difference foundation (2026-12-16)
+
+- Extended `world/terrain/polygon-intersection.js` with `subtractConvexPolygon` and `subtractSimplePolygons`.
+- The difference routine triangulates both simple polygons, then subtracts each clip triangle from the current convex subject pieces using half-plane splitting. It returns convex pieces with disjoint interiors and a summed area; shared edges may remain.
+- Added a configurable `maxPieces` guard (default 50,000) to prevent unbounded fragment growth.
+- Regression tests cover inner-rectangle subtraction, concave polygon difference, disjoint and fully covering cases, fragment-limit enforcement, and area reconstruction for the actual Forest/Sanctuary outlines.
+- GitHub Actions run `49817860465` for commit `cef4c7a2c49aa7d8e604f41473c9f386912aa0d1` passed all 63 Node tests and the Vite production build.
+- This still does not create the final world ownership partition. In particular, the Forest/Sanctuary transition corridor must be clipped and split according to the same progress threshold used by `findSurfaceRegionAt`. Do not connect these pieces to the live renderer or player ground sampler yet.
