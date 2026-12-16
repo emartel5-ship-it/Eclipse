@@ -60,7 +60,7 @@ function makeFastener(plank, u, v) {
   });
 }
 
-function makePlank(sectionA, sectionB, t, config) {
+function makePlank(sectionA, sectionB, t, config, plankIndex) {
   const lerp=(a,b)=>a+(b-a)*t;
   const point=(side)=>({
     x:lerp(sectionA[side].x,sectionB[side].x),
@@ -113,7 +113,7 @@ export function buildHighlandsBridgeDeckData(surfaceData=buildHighlandsApproachS
   if(sections.length<2) return null;
   const config=HIGHLANDS_BRIDGE_DECK;
   const planks=[];
-  let distance=0;
+  let distance=0;\n  let plankIndex=0;
   for(let i=1;i<sections.length;i++) {
     const a=sections[i-1],b=sections[i];
     const segment=Math.hypot(b.center.x-a.center.x,b.center.z-a.center.z);
@@ -123,7 +123,7 @@ export function buildHighlandsBridgeDeckData(surfaceData=buildHighlandsApproachS
     let target=Math.ceil((first+1e-9)/config.plankSpacing)*config.plankSpacing;
     while(target<=last+1e-9) {
       const t=(target-first)/segment;
-      const plank=makePlank(a,b,t,config);
+      const plank=makePlank(a,b,t,config,plankIndex++);
       if(!plank) return null;
       planks.push(plank);
       target+=config.plankSpacing;
