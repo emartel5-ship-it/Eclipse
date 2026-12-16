@@ -8,9 +8,9 @@ export const FOREST_SANCTUARY_TRANSITION = Object.freeze({
   fromRegionId: "ancient-forest",
   toRegionId: "eclipse-sanctuary",
   centerline: Object.freeze([
-    Object.freeze([-985, -450]),
-    Object.freeze([-967, -585]),
-    Object.freeze([-945, -720])
+    Object.freeze([-978, -500]),
+    Object.freeze([-964, -590]),
+    Object.freeze([-950, -680])
   ]),
   halfWidth: 170
 });
