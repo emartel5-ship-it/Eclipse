@@ -1,8 +1,11 @@
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+
 /**
  * Authored walking connection from Mossfall Waterfall to the Broken Pass.
  *
- * This is fixed route-layout data only. The unassigned middle section is an
- * explicit bridge crossing; no base terrain elevation is invented there.
+ * This is fixed route-layout data plus a derived elevation profile. Trail
+ * elevations come from the authoritative terrain sampler; bridge elevations
+ * interpolate only between the nearest sampled terrain anchors.
  */
 const points = [
   { id: "mossfall-departure", x: -520, z: 80, surface: "forest-trail", regionId: "ancient-forest" },
@@ -38,4 +41,86 @@ export function getHighlandsApproachLength(route = HIGHLANDS_APPROACH_ROUTE) {
     length += Math.hypot(b.x - a.x, b.z - a.z);
   }
   return length;
+}
+
+
+/**
+ * Builds a deterministic route elevation profile. Terrain-trail points are
+ * sampled from the same fixed terrain source used by the world surface.
+ * Consecutive bridge controls are interpolated by horizontal route distance
+ * between their surrounding terrain anchors; they never query missing ground.
+ */
+export function getHighlandsApproachElevationProfile(
+  route = HIGHLANDS_APPROACH_ROUTE
+) {
+  if (!route || !Array.isArray(route.points) || route.points.length < 2) {
+    return null;
+  }
+
+  const points = route.points;
+  const profile = new Array(points.length);
+  const cumulative = [0];
+
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (![a?.x, a?.z, b?.x, b?.z].every(Number.isFinite)) return null;
+    cumulative.push(cumulative[i - 1] + Math.hypot(b.x - a.x, b.z - a.z));
+  }
+
+  for (let i = 0; i < points.length; i++) {
+    const point = points[i];
+    if (point.surface === "bridge") continue;
+    const sample = sampleFixedTerrainAt(point.x, point.z);
+    if (!sample || !Number.isFinite(sample.terrainHeight) ||
+        sample.regionId !== point.regionId) return null;
+    profile[i] = {
+      id: point.id,
+      x: point.x,
+      z: point.z,
+      height: sample.terrainHeight,
+      source: sample.heightSource,
+      surface: point.surface
+    };
+  }
+
+  for (let i = 0; i < points.length; i++) {
+    if (points[i].surface !== "bridge") continue;
+
+    let before = i - 1;
+    while (before >= 0 && !profile[before]) before--;
+    let after = i + 1;
+    while (after < points.length && !profile[after]) after++;
+    if (before < 0 || after >= points.length) return null;
+
+    const span = cumulative[after] - cumulative[before];
+    if (!(span > 0)) return null;
+    const t = (cumulative[i] - cumulative[before]) / span;
+    profile[i] = {
+      id: points[i].id,
+      x: points[i].x,
+      z: points[i].z,
+      height: profile[before].height +
+        (profile[after].height - profile[before].height) * t,
+      source: "interpolated-bridge-deck",
+      surface: "bridge"
+    };
+  }
+
+  return Object.freeze(profile.map(entry => Object.freeze(entry)));
+}
+
+/** Returns the steepest segment grade as a decimal (0.12 = 12%). */
+export function getHighlandsApproachMaximumGrade(profile) {
+  if (!Array.isArray(profile) || profile.length < 2) return null;
+  let maximum = 0;
+  for (let i = 1; i < profile.length; i++) {
+    const a = profile[i - 1];
+    const b = profile[i];
+    const distance = Math.hypot(b.x - a.x, b.z - a.z);
+    if (!(distance > 0) || !Number.isFinite(a.height) ||
+        !Number.isFinite(b.height)) return null;
+    maximum = Math.max(maximum, Math.abs(b.height - a.height) / distance);
+  }
+  return maximum;
 }
