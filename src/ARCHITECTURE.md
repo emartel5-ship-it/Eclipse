@@ -122,3 +122,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Underground regions are excluded from surface ownership. When authored surface polygons overlap, the first matching surface region in `WORLD_REGIONS` wins. The helper also reports every match so overlaps are visible to later map-design work.
 - Added `world/terrain/region-boundaries.test.js` using Node's built-in test runner. Run with `node --test src/world/terrain/region-boundaries.test.js`; no dependency or package-script change is required.
 - This module is not imported by `main.js`. It does not clip meshes, blend elevations, or change gameplay. Terrain rendering and ground sampling still need a shared integration design before runtime connection.
+
+
+## Authored region polygon relationship audit (2026-12-15)
+
+- Added `world/terrain/REGION_BOUNDARY_DESIGN.md` after measuring the actual region polygons, not just the rectangular heightmap bounds.
+- Only Ancient Forest / Eclipse Sanctuary overlap: approximately 137,791.5 m² (0.138 km²). The other five region pairs are separated by gaps ranging from 138.6 m to 1,000.0 m.
+- Proposed a connected-world route network using the Forest as the hub: Forest ↔ Kingdom road, Forest ↔ Highlands mountain pass, and Forest ↔ Sanctuary transition. Optional direct Highlands ↔ Sanctuary saddle; no first-pass direct Kingdom ↔ Sanctuary connection.
+- The Forest / Sanctuary overlap is currently assigned to Forest by array order in the boundary helper. This is deterministic but not an approved artistic decision; resolve that overlap deliberately before clipping terrain.
+- Design/documentation only. No polygon coordinates, heightmaps, runtime code, or gameplay systems changed.
