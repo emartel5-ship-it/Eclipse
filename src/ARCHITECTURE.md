@@ -60,3 +60,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - The module does not generate random terrain or choose terrain features. The shape comes entirely from the supplied heightmap.
 - This is a standalone foundation only. It is not imported by `main.js`, so the current prototype map and gameplay remain unchanged. Integration will happen after the first authored region data is designed and tested.
 - Keep terrain data separate from mesh construction so the world can be handcrafted, revised, and expanded without touching player mechanics.
+
+
+## Fixed ECLIPSE world layout (2026-12-15)
+
+- Added `world/terrain/world-layout.js` with explicit 4,000 m × 4,000 m world bounds and fixed coordinates.
+- Authored five region definitions: Ancient Forest, Highlands, Forgotten Kingdom, Eclipse Sanctuary, and the underground Deep Below.
+- Added fixed landmark positions, a river centreline, a mountain-ridge centreline, and intended overland route connections.
+- This file is design data only. It does not create meshes, scatter props, generate terrain, or change `main.js`. All coordinates are fixed source data, not random or procedurally generated.
+- Next step: author the first terrain elevation samples to fit this layout, then integrate the terrain with the existing player surface/collision logic in a separately testable change.
