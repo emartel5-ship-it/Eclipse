@@ -472,3 +472,20 @@ Build the new world around the working player and gameplay systems. Replace the 
 - GitHub Actions run `49823834582` passed all 80 Node tests and the Vite production build.
 - Commits: detail module `bb241d8b4b8fb50820694f6785d91c5bce3d7063`; clean-up `9b74b0b7d9f5a4fd88c4c1dffddec5bc9867d038`; detail tests `ec90f049333ca2b350e0fed2ce0fc9ae62261afb`; Moonwell refinement `c2c3b31294a0d3814536be6e527336f3b6302abe`; sampler integration `20270698c98d781dcdb0f592c56583c31f17ab9b`; sampler regression tests `7380063062385bfa021e2e26f7a345b23a8e7eff`, `23bbcc3e0736c80de173a52435a43bc347b1c797`, `c3bdc01fbb8273d694e6857fa460fb1afd1a28e9`.
 - Still not connected to the visible prototype map or player runtime. Preserve all current gameplay systems.
+
+
+## Region-aware terrain surface style and grid color data (2026-12-16)
+
+- Added `src/world/terrain/terrain-surface-style.js` with immutable fixed palettes and classifiers:
+  - Forest: forest floor, moss, riverbank, exposed rock.
+  - Highlands: grass, mountain meadow, high alpine stone, cliff.
+  - Forgotten Kingdom: grass, damp earth, ruin stone, weathered rock.
+  - Eclipse Sanctuary: sacred ground, sanctuary stone, Moonwell stone.
+  - Shared Forest–Kingdom route: gravel road and shoulder.
+- `sampleTerrainSurfaceStyle()` classifies by region, elevation, slope (rise/run), and world position. `sampleFixedWorldSurfaceStyle()` adds road/shoulder handling.
+- Extended `buildConservativeSurfaceGridData()` with optional `sampleStyle`. It estimates local slope from the four cell-corner heights and emits a linear-RGB `colors` array aligned one-to-one with position components. Without a callback, `colors` remains null for backward compatibility.
+- `buildFixedWorldSurfaceGridData()` now supplies the style sampler. Its future terrain mesh data carries surface colors without changing the live prototype renderer.
+- Tests cover all region material classes, steep-slope and elevation bands, palette validity/immutability, invalid inputs, slope calculation, color alignment/range, varied regional colors, and the gravel bridge material.
+- GitHub Actions run `49824635751` passed all 89 Node tests and the Vite production build.
+- Commits for this step: palettes `540c9e40fe08233525bdbbbbb272e377e5072055`; grid color data `ec04628a8628855cc17613a60cf7ebf4651df822`; fixed-grid adapter `95f813e7f38c7f497ba3c082ccbddf8cfce80d19`; slope/color tests `f7f96bb4463463deada5a0e25c66f6bbb84fbddf`; integration tests `b88c44118064e013be031da6ab9fed2909e412d3`; slope variable correction `8ee183a125919adfacd6df068d035e5613823cf7`.
+- Keep this disconnected from `main.js` until the final terrain mesh, boundary topology, and player ground sampler can all be integrated against one shared surface query. Preserve the temporary playable map and all approved player/gameplay systems.
