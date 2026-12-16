@@ -127,3 +127,12 @@ Build the new world around the working player and gameplay systems. Replace the 
 - User refreshed the project and confirmed: the game works and the 3D scene loads after commit `9de52a670243d81e06029364ca06797d13cfe9aa`.
 - This confirms the module import issue is resolved in the user's StackBlitz preview. Rock-specific collision behavior has not yet been separately confirmed.
 - Do not extract the tightly connected terrain/collision functions (`canOccupyPosition`, `rockSurfaceAt`, `canClimbRockTo`, `surfaceAt`, `movePlayerWithCollisions`) as a casual next step; they depend on shared map/player state and should remain intact until a carefully designed interface is ready.
+
+
+## Batch organization update (2026-12-15)
+- User asked to speed up organization by handling more work per batch. Safe approach: batch multiple independent modules together, but do not split tightly coupled player/terrain/collision systems.
+- Added `src/world/environment/prototype-environment.js`: `createPrototypeEnvironment(scene)` creates the same temporary trees/rocks and returns the existing shared `environmentColliders` array. The player collision radius remains in `main.js`; all player/terrain collision behavior remains unchanged.
+- Added `src/systems/interactions/gathering-node.js`: `createGatheringNode(scene)` creates the gathering visual. Gathering behavior and the mutable `gatheringNode` reference remain in `main.js`.
+- Main entry imports both modules. These were moved as-is; no approved animation, movement, swimming, climbing, mining, gathering, or combat behavior was intentionally changed.
+- GitHub commits: environment module `f4e2f9d04f908c851783974dfe7bcf365460e9a4`; main connection `4f29dabe2bb6e6d13bc0a3fe4bfe4b00cac06fb5`; dependency-boundary correction `91c8698aeb8e44288d71cb32e0566fed45aabbb5` and `0d9fbea4e270b5c436bd9583bcb5c169f7a16de1`; gathering visual module `3218ca4f7d6910ce1bfd85edb0a25c0395cf3ef9`; main connection `32686120fc306d3155e65f416fb384041dc54831`.
+- User has not yet tested this new batch in StackBlitz. Ask them to refresh and verify scene loading, tree/rock collisions, and gathering-node visibility/interaction before any further extraction.
