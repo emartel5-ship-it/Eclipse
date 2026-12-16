@@ -113,3 +113,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - These comparisons are not necessarily real region-boundary seams: world-layout.js defines irregular region polygons, but buildTerrainGrid currently builds unrestricted rectangles.
 - Do not add all four rectangular meshes directly to the scene. First implement deterministic region masking/ownership, then author explicit transition corridors and matching edge elevations. The visual terrain and player ground sampler must use the same rules.
 - This audit is documentation only; no runtime or approved gameplay code changed.
+
+
+## Deterministic surface region boundaries (2026-12-15)
+
+- Added `world/terrain/region-boundaries.js`, a standalone helper built directly on `WORLD_REGIONS`.
+- Exports `isPointInRegionPolygon` (edge-inclusive point-in-polygon), `findSurfaceRegionAt` (one deterministic owner or null), `getRegionMaskAt` (all matching region IDs plus owner/overlap status), and `distanceToRegionBoundary` (nearest edge distance in world metres).
+- Underground regions are excluded from surface ownership. When authored surface polygons overlap, the first matching surface region in `WORLD_REGIONS` wins. The helper also reports every match so overlaps are visible to later map-design work.
+- Added `world/terrain/region-boundaries.test.js` using Node's built-in test runner. Run with `node --test src/world/terrain/region-boundaries.test.js`; no dependency or package-script change is required.
+- This module is not imported by `main.js`. It does not clip meshes, blend elevations, or change gameplay. Terrain rendering and ground sampling still need a shared integration design before runtime connection.
