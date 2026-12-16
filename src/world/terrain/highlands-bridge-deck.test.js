@@ -85,3 +85,27 @@ test("bridge planks receive deterministic weathered-oak material variation",()=>
   }
   assert.ok(new Set(first.planks.map(plank=>plank.material.color.join(","))).size>1);
 });
+
+
+test("deck planks have stable grain paths in normalized texture space",()=>{
+  const first=buildHighlandsBridgeDeckData();
+  const second=buildHighlandsBridgeDeckData();
+  assert.ok(first&&second);
+  for(let i=0;i<first.plankCount;i++) {
+    const lines=first.planks[i].grainLines;
+    assert.equal(lines.length,3);
+    assert.deepEqual(lines,second.planks[i].grainLines);
+    for(const line of lines) {
+      assert.equal(line.points.length,5);
+      assert.ok(line.width>0&&line.width<0.02);
+      assert.ok(line.contrast>0&&line.contrast<0.2);
+      for(const [u,v] of line.points) {
+        assert.ok(u>=0&&u<=1);
+        assert.ok(v>=0&&v<=1);
+      }
+      assert.ok(Object.isFrozen(line));
+      assert.ok(Object.isFrozen(line.points));
+    }
+    assert.ok(Object.isFrozen(lines));
+  }
+});
