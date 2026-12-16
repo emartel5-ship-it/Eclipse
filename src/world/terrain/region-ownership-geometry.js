@@ -121,9 +121,9 @@ export function buildExclusiveRegionGeometry(regions = WORLD_REGIONS, {
         pieces: freezePieces(pair.pieces)
       })
     )),
-    sourceArea,
+    sourceAreaSum: sourceArea,
     exclusiveArea,
     unresolvedOverlapArea,
-    reconstructedArea: exclusiveArea + unresolvedOverlapArea
+    unionArea: exclusiveArea + unresolvedOverlapArea
   });
 }
