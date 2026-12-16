@@ -322,3 +322,22 @@ test("shoulder strips use smooth intermediate terrain samples at one-metre spaci
     }
   }
 });
+
+test("trail and shoulder meshes include finite normalized vertex normals", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  for (const strip of [...data.strips, ...data.shoulderStrips]) {
+    assert.ok(Array.isArray(strip.normals));
+    assert.equal(strip.normals.length, strip.vertices.length);
+    assert.ok(Object.isFrozen(strip.normals));
+    assert.ok(strip.normals.every(Number.isFinite));
+    for (let i = 0; i < strip.normals.length; i += 3) {
+      const length = Math.hypot(
+        strip.normals[i],
+        strip.normals[i + 1],
+        strip.normals[i + 2]
+      );
+      assert.ok(Math.abs(length - 1) < 1e-9);
+    }
+  }
+});
