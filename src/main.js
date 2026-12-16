@@ -63,6 +63,7 @@ for (let i = 0; i < 16; i++) {
 }
 
 const environmentColliders = createPrototypeEnvironment(scene);
+const playerCollisionRadius = 0.42;
 
 // A long prototype stone staircase for testing walking, climbing, and falling.
 const staircases = [];
