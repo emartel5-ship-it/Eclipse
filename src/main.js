@@ -4,6 +4,9 @@ import { rockFootprintDistance } from "./world/collisions/rock-footprint.js";
 import { createPrototypeEnvironment } from "./world/environment/prototype-environment.js";
 import { createGatheringNode } from "./systems/interactions/gathering-node.js";
 import { createAnimationLookup } from "./player/animations/action-lookup.js";
+import { buildPrototypeTerrainPatchMesh } from "./world/terrain/prototype-terrain-patch.js";
+import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-sampler.js";
+import { sceneToWorldCoordinates, worldHeightToSceneHeight } from "./world/terrain/prototype-world-transform.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -42,13 +45,16 @@ sun.shadow.camera.top = 35;
 sun.shadow.camera.bottom = -35;
 scene.add(sun);
 
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(240, 240),
-  new THREE.MeshStandardMaterial({ color: 0x536b49, roughness: 1 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
+// First live slice of the authored 4 km world. The patch is centred on
+// Ranger's Clearing and stays bounded for Chromebook-friendly rendering.
+const authoredTerrainPatch = buildPrototypeTerrainPatchMesh({
+  halfExtent: 96,
+  cellSize: 8,
+  maxSubdivisionDepth: 1,
+  castShadow: false,
+  receiveShadow: true
+});
+scene.add(authoredTerrainPatch);
 
 // Gentle rolling mounds give the clearing a little depth without heavy terrain geometry.
 for (let i = 0; i < 16; i++) {
@@ -970,7 +976,15 @@ function canClimbRockTo(x, z, horizontalDistance) {
   return false;
 }
 function surfaceAt(x, z) {
-  let surface = 0;
+  // Player ground sampling uses the same authoritative world query as the
+  // rendered terrain, transformed into the prototype's local coordinate frame.
+  const worldPosition = sceneToWorldCoordinates(x, z);
+  const authoredSurface = worldPosition
+    ? sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)
+    : null;
+  let surface = authoredSurface && Number.isFinite(authoredSurface.surfaceHeight)
+    ? worldHeightToSceneHeight(authoredSurface.surfaceHeight)
+    : 0;
   for (const obstacle of environmentColliders) {
     if (obstacle.type !== "rock") continue;
     const rockTopHere = rockSurfaceAt(obstacle, x, z);
