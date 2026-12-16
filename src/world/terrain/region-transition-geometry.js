@@ -107,11 +107,14 @@ export function buildTransitionCorridorBounds(
   }
 
   const points = transition.centerline;
+  for (const point of points) {
+    if (!Array.isArray(point) || point.length < 2 ||
+        !Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
+      throw new Error("Transition centreline coordinates must be finite X/Z pairs.");
+    }
+  }
   const start = points[0];
   const end = points[points.length - 1];
-  if (![...start, ...end].every(Number.isFinite)) {
-    throw new Error("Transition centreline coordinates must be finite.");
-  }
 
   const dx = end[0] - start[0];
   const dz = end[1] - start[1];
