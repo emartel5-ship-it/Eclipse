@@ -150,7 +150,7 @@ test("transition corridor geometry rejects invalid and bent centreline inputs", 
   assert.throws(() => buildTransitionCorridorBounds({
     centerline: [[0, 0], [5, 2], [10, 0]],
     halfWidth: 3
-  }), /straight centreline/);
+  }), /straight, forward centreline/);
   assert.throws(() => buildTransitionCorridorBounds({
     centerline: [[0, 0], [8, 0], [4, 0], [10, 0]],
     halfWidth: 3
