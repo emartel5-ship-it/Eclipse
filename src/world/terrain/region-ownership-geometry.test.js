@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { WORLD_REGIONS } from "./world-layout.js";
-import { isPointInRegionPolygon } from "./region-boundaries.js";
+import { isPointInRegionPolygon, findSurfaceRegionAt } from "./region-boundaries.js";
 import { buildExclusiveRegionGeometry } from "./region-ownership-geometry.js";
 
 function region(id) {
@@ -44,6 +44,7 @@ test("exclusive convex pieces remain inside only their owning authored region", 
         piece.reduce((sum, point) => sum + point[1], 0) / piece.length
       ];
       assert.equal(isPointInRegionPolygon(probes[0], probes[1], owner.outline), true);
+      assert.equal(findSurfaceRegionAt(probes[0], probes[1])?.id, owned.regionId);
       for (const other of WORLD_REGIONS.filter(candidate =>
         !candidate.underground && candidate.id !== owner.id
       )) {
