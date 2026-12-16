@@ -133,3 +133,26 @@ test("densified surface samples terrain on trail and interpolates bridge deck", 
     "forest-trail", "bridge", "highland-trail"
   ]);
 });
+
+test("terrain-conforming shoulder meshes only span resolved trail sections", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  assert.ok(data.shoulderStrips.length > 0);
+  for (const strip of data.shoulderStrips) {
+    assert.ok(strip.surface === "forest-trail" || strip.surface === "highland-trail");
+    assert.ok(strip.vertexCount >= 4);
+    assert.equal(strip.indices.length % 6, 0);
+    assert.equal(strip.triangleCount, strip.indices.length / 3);
+    assert.ok(strip.vertices.every(Number.isFinite));
+    assert.ok(strip.indices.every(index => index >= 0 && index < strip.vertexCount));
+    assert.ok(Object.isFrozen(strip.vertices));
+    assert.ok(Object.isFrozen(strip.indices));
+  }
+});
+
+test("bridge sections never generate terrain shoulder geometry", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  for (const strip of data.shoulderStrips) {
+    assert.notEqual(strip.surface, "bridge");
+  }
+});
