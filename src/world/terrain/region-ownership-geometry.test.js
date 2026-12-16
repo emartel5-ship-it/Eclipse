@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { WORLD_REGIONS } from "./world-layout.js";
 import { isPointInRegionPolygon, findSurfaceRegionAt } from "./region-boundaries.js";
 import { buildExclusiveRegionGeometry } from "./region-ownership-geometry.js";
+import { intersectSimplePolygons } from "./polygon-intersection.js";
 
 function region(id) {
   return WORLD_REGIONS.find(candidate => candidate.id === id);
@@ -89,8 +90,7 @@ test("invalid limits and triple overlaps fail explicitly", () => {
   assert.throws(() => buildExclusiveRegionGeometry(overlapping), /Triple surface-region overlaps/);
 });
 
-test("exclusive pieces from different regions have no shared interior area", async () => {
-  const { intersectSimplePolygons } = await import("./polygon-intersection.js");
+test("exclusive pieces from different regions have no shared interior area", () => {
   const result = buildExclusiveRegionGeometry();
   for (let i = 0; i < result.exclusiveRegions.length; i++) {
     for (let j = i + 1; j < result.exclusiveRegions.length; j++) {
