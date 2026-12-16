@@ -18,3 +18,7 @@ When the map is replaced, adapt map-specific data and connections (terrain surfa
 6. If a migration breaks behavior, revert that migration before continuing.
 
 The first organization commit creates folders and documentation only. It intentionally does not change runtime code.
+
+## Extracted modules
+
+- `world/collisions/rock-footprint.js` exports `buildRockFootprint(mesh)` and `rockFootprintDistance(obstacle, x, z)`. These helpers were moved out of `main.js` without changing their implementations. `main.js` remains responsible for creating rocks and invoking the helpers.
