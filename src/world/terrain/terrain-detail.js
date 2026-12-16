@@ -1,7 +1,5 @@
 import { WORLD_MOUNTAIN_RIDGE } from "./world-layout.js";
 
-const TWO_PI = Math.PI * 2;
-
 function gaussian(distance, radius) {
   const scaled = distance / radius;
   return Math.exp(-0.5 * scaled * scaled);
@@ -77,9 +75,3 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
   }
 }
 
-export const TERRAIN_DETAIL_PROFILE = Object.freeze({
-  version: 1,
-  units: "metres",
-  deterministic: true,
-  maxFeatureAmplitude: 22
-});
