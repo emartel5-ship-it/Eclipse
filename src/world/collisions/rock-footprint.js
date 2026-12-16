@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-function buildRockFootprint(mesh) {
+export function buildRockFootprint(mesh) {
   const position = mesh.geometry.attributes.position;
   const points = [];
   const vertex = new THREE.Vector3();
@@ -26,7 +26,7 @@ function buildRockFootprint(mesh) {
   return lower.concat(upper);
 }
 
-function rockFootprintDistance(obstacle, x, z) {
+export function rockFootprintDistance(obstacle, x, z) {
   const polygon = obstacle.footprint;
   let inside = false;
   let minDistance = Infinity;
