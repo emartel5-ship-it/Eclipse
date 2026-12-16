@@ -266,3 +266,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Recommended order: design the Forest/Kingdom road corridor first (best current height match); then solve matching elevations for the approved Forest/Sanctuary corridor; then design Broken Pass as a long climbing mountain route with intermediate shelves; defer the optional Highlands/Sanctuary saddle.
 - These endpoint values are a first-pass comparison, not complete route profiles. Earlier rectangular-overlap differences remain relevant warnings, but rectangular extents are not the same as polygon-clipped playable regions.
 - Audit is documentation only. No heightmap samples, world-layout polygons, runtime terrain, player ground sampler, main.js, prototype map, or approved gameplay systems were changed. No Node tests or StackBlitz preview were run.
+
+
+## Forest–Kingdom road corridor (2026-12-15)
+
+- Added `src/world/terrain/region-routes.js` with a fixed 13-point centerline from Ranger's Clearing to the Old Village, matching the existing authored route connection.
+- Approximate centerline length: 2,186 m. Design width: 12 m road plus 24 m shoulder zone.
+- Forest/Kingdom endpoint heights are sampled from their existing fixed heightmaps; the unassigned gap is crossed using an explicit authored midpoint at (23.3, 304.75), height 23.50 m. Boundary samples are 24.80 m and 22.20 m.
+- The upper village approach is a winding switchback; maximum segment grade in this coarse control-point profile is approximately 8%.
+- Added `src/world/terrain/region-routes.test.js` for the route data and distance sampler.
+- This is not runtime terrain: no mesh, terrain deformation, `main.js`, prototype map, or approved gameplay system changed. Node tests and StackBlitz preview have not been run.
+- Next: define/refine the corridor mask and terrain shoulder/cross-section before any mesh integration.
