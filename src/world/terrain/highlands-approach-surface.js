@@ -1,0 +1,145 @@
+import {
+  HIGHLANDS_APPROACH_ROUTE,
+  getHighlandsApproachElevationProfile
+} from "./highlands-approach-route.js";
+
+/**
+ * Renderer-independent cross-section and strip geometry for the Mossfall /
+ * Broken Pass connection. This produces mesh-ready positions and indices,
+ * but deliberately does not create Three.js objects or alter runtime terrain.
+ */
+export const HIGHLANDS_APPROACH_SURFACE = Object.freeze({
+  trailCrossfall: 0.012,
+  bridgeCrossfall: 0.008,
+  trailEdgeDrop: 0.03,
+  bridgeEdgeDrop: 0.015,
+  shoulderWidth: 3
+});
+
+function getPointTangent(points, index) {
+  const previous = points[Math.max(0, index - 1)];
+  const next = points[Math.min(points.length - 1, index + 1)];
+  const dx = next.x - previous.x;
+  const dz = next.z - previous.z;
+  const length = Math.hypot(dx, dz);
+  if (!(length > 0)) return null;
+  return { x: dx / length, z: dz / length };
+}
+
+function getSurfaceWidth(point, route) {
+  return point.surface === "bridge" ? route.bridgeWidth : route.trailWidth;
+}
+
+/**
+ * Returns a three-vertex cross-section for every route control point:
+ * left edge, centre, right edge. Left/right are perpendicular to travel.
+ * Crossfall drains away from the centre; edge drop is a small authored lip.
+ */
+export function buildHighlandsApproachCrossSections(
+  route = HIGHLANDS_APPROACH_ROUTE,
+  profile = getHighlandsApproachElevationProfile(route)
+) {
+  if (!route || !Array.isArray(route.points) ||
+      route.points.length < 2 || !Array.isArray(profile) ||
+      profile.length !== route.points.length ||
+      !Number.isFinite(route.trailWidth) || route.trailWidth <= 0 ||
+      !Number.isFinite(route.bridgeWidth) || route.bridgeWidth <= 0) {
+    return null;
+  }
+
+  const sections = [];
+  for (let i = 0; i < route.points.length; i++) {
+    const point = route.points[i];
+    const elevation = profile[i];
+    const tangent = getPointTangent(route.points, i);
+    if (!tangent || !Number.isFinite(elevation?.height)) return null;
+
+    const halfWidth = getSurfaceWidth(point, route) / 2;
+    const leftX = -tangent.z;
+    const leftZ = tangent.x;
+    const crossfall = point.surface === "bridge"
+      ? HIGHLANDS_APPROACH_SURFACE.bridgeCrossfall
+      : HIGHLANDS_APPROACH_SURFACE.trailCrossfall;
+    const edgeDrop = point.surface === "bridge"
+      ? HIGHLANDS_APPROACH_SURFACE.bridgeEdgeDrop
+      : HIGHLANDS_APPROACH_SURFACE.trailEdgeDrop;
+
+    const leftHeight = elevation.height - halfWidth * crossfall - edgeDrop;
+    const rightHeight = elevation.height - halfWidth * crossfall - edgeDrop;
+    sections.push(Object.freeze({
+      id: point.id,
+      surface: point.surface,
+      center: Object.freeze({ x: point.x, y: elevation.height, z: point.z }),
+      left: Object.freeze({
+        x: point.x + leftX * halfWidth,
+        y: leftHeight,
+        z: point.z + leftZ * halfWidth
+      }),
+      right: Object.freeze({
+        x: point.x - leftX * halfWidth,
+        y: rightHeight,
+        z: point.z - leftZ * halfWidth
+      }),
+      width: halfWidth * 2,
+      source: elevation.source
+    }));
+  }
+  return Object.freeze(sections);
+}
+
+/**
+ * Converts cross-sections into two mesh-ready strips, preserving the trail /
+ * bridge material boundary. Vertices are [x,y,z] triples; indices are local
+ * to each strip. Adjacent strip endpoints coincide at the bridge landings.
+ */
+export function buildHighlandsApproachSurfaceData(
+  route = HIGHLANDS_APPROACH_ROUTE,
+  profile = getHighlandsApproachElevationProfile(route)
+) {
+  const sections = buildHighlandsApproachCrossSections(route, profile);
+  if (!sections) return null;
+
+  const strips = [];
+  let start = 0;
+  while (start < sections.length - 1) {
+    const surface = sections[start].surface;
+    let end = start + 1;
+    while (end < sections.length - 1 &&
+           sections[end].surface === surface &&
+           sections[end + 1].surface === surface) {
+      end++;
+    }
+
+    const vertices = [];
+    const indices = [];
+    for (let i = start; i <= end; i++) {
+      const section = sections[i];
+      for (const point of [section.left, section.right]) {
+        vertices.push(point.x, point.y, point.z);
+      }
+    }
+    for (let i = 0; i < end - start; i++) {
+      const a = i * 2;
+      const b = a + 1;
+      const c = a + 2;
+      const d = a + 3;
+      indices.push(a, c, b, b, c, d);
+    }
+    strips.push(Object.freeze({
+      surface,
+      startPointId: sections[start].id,
+      endPointId: sections[end].id,
+      vertices: Object.freeze(vertices),
+      indices: Object.freeze(indices),
+      vertexCount: vertices.length / 3,
+      triangleCount: indices.length / 3
+    }));
+    start = end;
+  }
+
+  return Object.freeze({
+    routeId: route.id,
+    sections,
+    strips: Object.freeze(strips)
+  });
+}
