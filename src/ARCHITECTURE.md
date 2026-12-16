@@ -32,3 +32,21 @@ The first organization commit creates folders and documentation only. It intenti
 - These are organization-only extractions. Existing geometry, positions, materials, collider data, and gathering behavior were moved without redesign.
 
 - `player/animations/action-lookup.js` exports `createAnimationLookup(actions, getTrimmedRollAction)`. It contains the existing animation-name matching patterns; playback, transitions, and gameplay state remain in `main.js`.
+
+
+## Organization review — current phase
+
+The current map-independent organization pass is complete. The extracted reusable pieces are:
+- `player/animations/action-lookup.js` — animation clip-name lookup only.
+- `systems/interactions/gathering-node.js` — gathering-node visual factory only; interaction behavior stays in the entry point.
+- `world/collisions/rock-footprint.js` — generic polygon-footprint calculations used by the current prototype environment.
+  
+The temporary-map environment builder in `world/environment/prototype-environment.js` already exists from an earlier pass. It is prototype-map content and is not a target for further organization now.
+
+The remaining code in `main.js` is intentionally kept together for this phase:
+- Player movement, collision response, terrain/surface queries, stair handling, and climbable-surface checks share mutable player and prototype-world state.
+- Swimming, climbing, mining, gathering, and combat actions directly coordinate animation state, player state, input, and timers.
+- Camera and input handlers share camera/player state and browser event lifecycles.
+- Scene, renderer, lighting, and model loading form the application bootstrap.
+
+Do not split these merely to reduce the line count. Further extraction would require designing and testing stable interfaces, and is not needed before the planned map recreation. No temporary-map code should be reorganized as part of this phase.
