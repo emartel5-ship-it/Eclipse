@@ -65,3 +65,37 @@ test("authored heightmaps have region-appropriate elevation ranges", () => {
   assert.ok(ranges.get("forgotten-kingdom").maximum >= 120);
   assert.ok(ranges.get("eclipse-sanctuary").maximum >= 170);
 });
+
+
+test("authored heightmap slopes stay within the broad-landform design limit", () => {
+  const maximumAllowedGradient = 1.5;
+
+  for (const terrain of HEIGHTMAPS) {
+    let maximumGradient = 0;
+
+    for (let row = 0; row < terrain.rows; row++) {
+      for (let column = 0; column < terrain.columns; column++) {
+        const height = terrain.heightmap[row][column];
+
+        if (column + 1 < terrain.columns) {
+          const gradient = Math.abs(
+            terrain.heightmap[row][column + 1] - height
+          ) / terrain.sampleSpacingX;
+          maximumGradient = Math.max(maximumGradient, gradient);
+        }
+
+        if (row + 1 < terrain.rows) {
+          const gradient = Math.abs(
+            terrain.heightmap[row + 1][column] - height
+          ) / terrain.sampleSpacingZ;
+          maximumGradient = Math.max(maximumGradient, gradient);
+        }
+      }
+    }
+
+    assert.ok(
+      maximumGradient <= maximumAllowedGradient,
+      terrain.id + " maximum adjacent-cell gradient " + maximumGradient
+    );
+  }
+});
