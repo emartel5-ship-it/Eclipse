@@ -77,13 +77,14 @@ export function buildTerrainGrid(heightmap, {
 
 /**
  * Returns the terrain height at world-space X/Z using bilinear interpolation.
- * Returns null when the position is outside the terrain rectangle.
+ * Returns null for invalid data or when the position is outside the rectangle.
  */
 export function sampleTerrainHeight(heightmap, x, z, {
   width,
   depth
 } = {}) {
   if (!Array.isArray(heightmap) || heightmap.length < 2 ||
+      !Number.isFinite(x) || !Number.isFinite(z) ||
       !(Number.isFinite(width) && width > 0 &&
         Number.isFinite(depth) && depth > 0)) {
     return null;
@@ -92,7 +93,8 @@ export function sampleTerrainHeight(heightmap, x, z, {
   const rows = heightmap.length;
   const columns = heightmap[0]?.length ?? 0;
   if (columns < 2 || heightmap.some(row =>
-    !Array.isArray(row) || row.length !== columns
+    !Array.isArray(row) || row.length !== columns ||
+    row.some(height => !Number.isFinite(height))
   )) return null;
 
   const u = x / width + 0.5;
