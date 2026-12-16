@@ -121,3 +121,9 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Added named exports to `buildRockFootprint` and `rockFootprintDistance` in `src/world/collisions/rock-footprint.js`; function bodies and collision logic were not changed.
 - Fix commit: `9de52a670243d81e06029364ca06797d13cfe9aa`.
 - The module exports were verified in GitHub. StackBlitz/browser runtime still needs user confirmation.
+
+
+## Runtime confirmation after import fix (2026-12-15)
+- User refreshed the project and confirmed: the game works and the 3D scene loads after commit `9de52a670243d81e06029364ca06797d13cfe9aa`.
+- This confirms the module import issue is resolved in the user's StackBlitz preview. Rock-specific collision behavior has not yet been separately confirmed.
+- Do not extract the tightly connected terrain/collision functions (`canOccupyPosition`, `rockSurfaceAt`, `canClimbRockTo`, `surfaceAt`, `movePlayerWithCollisions`) as a casual next step; they depend on shared map/player state and should remain intact until a carefully designed interface is ready.
