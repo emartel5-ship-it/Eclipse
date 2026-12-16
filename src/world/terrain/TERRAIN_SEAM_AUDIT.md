@@ -96,3 +96,19 @@ The route module also exports a small distance sampler for querying the fixed ce
 3. Keep the current prototype map and all approved gameplay systems unchanged until the complete replacement terrain is ready.
 
 The route data is committed, but Node tests and the StackBlitz preview have not been run.
+
+
+## Forest–Kingdom road corridor mask (2026-12-15)
+
+Extended `world/terrain/region-routes.js` with `getAuthoredRouteCorridorAt(x, z)`, a deterministic world-space query against the fixed Ranger's Clearing → Old Village centerline.
+
+- The drivable road is **12 m wide** (6 m half-width).
+- The combined shoulder width is **24 m**, interpreted as 12 m on each side beyond the road edge.
+- The outer terrain-grading radius is therefore **18 m from the centerline**.
+- The helper returns the nearest centerline point, segment index/progress, along-route distance, interpolated reference height, signed lateral offset, zone (`road`, `shoulder`, or `outside`), and weights for future terrain/mesh use.
+- The shoulder weight smoothly fades from 1 at the road edge to 0 at the outer grading edge. A small boundary epsilon keeps exact edge classification stable under floating-point rounding.
+- Endpoint handling uses clamped segment projections. Invalid coordinates or malformed route data return `null`.
+
+This is a reusable design/query mask only. It does **not** create a road mesh, modify either heightmap, clip terrain, change the current prototype map, or affect player movement/collision. Future terrain rendering and ground-height sampling can consume this same result so their road boundaries agree.
+
+Added regression tests for centerline, road edge, shoulder interior/outer edge, outside area, both endpoints, and invalid input. Tests have been committed but have **not** been executed in this environment; StackBlitz has not been tested.
