@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { WORLD_LANDMARKS } from "./world-layout.js";
+import { WORLD_LANDMARKS, WORLD_REGIONS } from "./world-layout.js";
 import { sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
 import { sampleTerrainHeight } from "./terrain-grid.js";
 
@@ -101,4 +101,53 @@ test("bilinear height sampling preserves interpolation and inclusive outer edges
   assert.equal(sampleTerrainHeight(grid, -50, -50, dimensions), 0);
   assert.equal(sampleTerrainHeight(grid, 50, 50, dimensions), 30);
   assert.equal(sampleTerrainHeight(grid, 51, 0, dimensions), null);
+});
+
+
+test("all authored surface-region outlines are covered by finite terrain samples", () => {
+  const surfaceRegions = WORLD_REGIONS.filter(region => !region.underground);
+
+  for (const region of surfaceRegions) {
+    for (let i = 0; i < region.outline.length; i++) {
+      const a = region.outline[i];
+      const b = region.outline[(i + 1) % region.outline.length];
+
+      for (const t of [0, 0.25, 0.5, 0.75]) {
+        const x = a[0] + (b[0] - a[0]) * t;
+        const z = a[1] + (b[1] - a[1]) * t;
+        const sample = sampleFixedTerrainAt(x, z);
+
+        assert.ok(sample, region.id + " boundary edge " + i + " at " + t);
+        assert.ok(Number.isFinite(sample.terrainHeight),
+          region.id + " finite boundary height at edge " + i);
+      }
+    }
+  }
+});
+
+test("height samples remain finite across a regular interior lattice in every region", () => {
+  const surfaceRegions = WORLD_REGIONS.filter(region => !region.underground);
+
+  for (const region of surfaceRegions) {
+    const xs = region.outline.map(point => point[0]);
+    const zs = region.outline.map(point => point[1]);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minZ = Math.min(...zs);
+    const maxZ = Math.max(...zs);
+    let covered = 0;
+
+    for (let row = 0; row <= 24; row++) {
+      for (let column = 0; column <= 24; column++) {
+        const x = minX + (maxX - minX) * column / 24;
+        const z = minZ + (maxZ - minZ) * row / 24;
+        const sample = sampleFixedTerrainAt(x, z);
+        if (!sample) continue;
+        assert.ok(Number.isFinite(sample.terrainHeight), region.id);
+        covered++;
+      }
+    }
+
+    assert.ok(covered > 0, region.id + " must contain sampled terrain");
+  }
 });
