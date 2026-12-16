@@ -6,6 +6,8 @@ import {
 } from "./highlands-approach-route.js";
 import {
   HIGHLANDS_APPROACH_SURFACE,
+  HIGHLANDS_APPROACH_SAMPLE_SPACING,
+  densifyHighlandsApproachRoute,
   buildHighlandsApproachCrossSections,
   buildHighlandsApproachSurfaceData
 } from "./highlands-approach-surface.js";
