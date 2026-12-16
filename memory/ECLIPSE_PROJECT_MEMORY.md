@@ -457,3 +457,18 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Added a stronger regression test that checks every pair of exclusive pieces from different regions has zero positive-area intersection.
 - Final GitHub Actions run `49821774078` for commit `2378444bc294c456b763a8605f18f4fb08a010b7` passed all 68 Node tests and the Vite production build.
 - The implementation is verified as geometry data only. The Forest/Sanctuary overlap remains deliberately unresolved, because a polygonized corridor must not silently diverge from the existing nearest-centreline and 50%-progress owner rule. No runtime mesh, player sampler, `main.js`, temporary map, or approved gameplay system was changed.
+
+
+## Authored secondary terrain detail and sampler integration (2026-12-16)
+
+- Added `src/world/terrain/terrain-detail.js` with fixed deterministic secondary landforms:
+  - Ancient Forest: subtle rolling relief, Elder Tree hummock, Mossfall stream cut.
+  - Highlands: stronger ridge along `WORLD_MOUNTAIN_RIDGE`, Northwatch shoulder, Broken Pass saddle.
+  - Forgotten Kingdom: Crownkeep crest, Sunken Courtyard hollow, slight Old Village rise.
+  - Eclipse Sanctuary: raised sanctum shelf, deeper Moonwell hollow, outer rim.
+- Added `terrain-detail.test.js` covering deterministic behavior, region-specific feature signs/magnitudes, unknown/invalid input handling, and small-step smoothness. One first test run caught the Moonwell depression being too shallow after nearby features were included; deepened its authored amplitude from -10m to -13.5m and retained the intended threshold.
+- Integrated `sampleAuthoredTerrainDetail()` into `fixed-terrain-sampler.js`. Returned samples now expose `baseHeightmapHeight`, `terrainDetailHeight`, and combined `terrainHeight`, with source `authored-heightmap+landform-detail`.
+- Updated fixed-terrain and shared-surface tests for the combined source. The surface grid still samples the same authoritative sampler, so future mesh vertices and future ground queries can share the refined elevation.
+- GitHub Actions run `49823834582` passed all 80 Node tests and the Vite production build.
+- Commits: detail module `bb241d8b4b8fb50820694f6785d91c5bce3d7063`; clean-up `9b74b0b7d9f5a4fd88c4c1dffddec5bc9867d038`; detail tests `ec90f049333ca2b350e0fed2ce0fc9ae62261afb`; Moonwell refinement `c2c3b31294a0d3814536be6e527336f3b6302abe`; sampler integration `20270698c98d781dcdb0f592c56583c31f17ab9b`; sampler regression tests `7380063062385bfa021e2e26f7a345b23a8e7eff`, `23bbcc3e0736c80de173a52435a43bc347b1c797`, `c3bdc01fbb8273d694e6857fa460fb1afd1a28e9`.
+- Still not connected to the visible prototype map or player runtime. Preserve all current gameplay systems.
