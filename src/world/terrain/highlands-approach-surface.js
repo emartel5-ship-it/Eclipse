@@ -175,6 +175,66 @@ export function buildHighlandsApproachCrossSections(
   return Object.freeze(sections);
 }
 
+
+/**
+ * Builds terrain-conforming shoulder strips on each side of the trail.
+ * A strip is emitted only for consecutive, resolved, non-bridge sections;
+ * unresolved terrain and ravine spans are left open rather than inventing
+ * heights or stretching a shoulder across the bridge.
+ */
+function buildResolvedShoulderStrips(sections) {
+  const strips = [];
+  for (const side of ["left", "right"]) {
+    let run = [];
+    let runSurface = null;
+    const flush = () => {
+      if (run.length < 2) {
+        run = [];
+        runSurface = null;
+        return;
+      }
+      const vertices = [];
+      const indices = [];
+      for (const section of run) {
+        const edge = section[side];
+        const outer = section.shoulders[side];
+        vertices.push(edge.x, edge.y, edge.z);
+        vertices.push(outer.x, outer.terrainHeight, outer.z);
+      }
+      for (let i = 0; i < run.length - 1; i++) {
+        const a = i * 2;
+        indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      }
+      strips.push(Object.freeze({
+        side,
+        surface: runSurface,
+        startPointId: run[0].id,
+        endPointId: run[run.length - 1].id,
+        vertices: Object.freeze(vertices),
+        indices: Object.freeze(indices),
+        vertexCount: vertices.length / 3,
+        triangleCount: indices.length / 3
+      }));
+      run = [];
+      runSurface = null;
+    };
+
+    for (const section of sections) {
+      const shoulder = section.shoulders[side];
+      const valid = section.surface !== "bridge" &&
+        shoulder.resolved &&
+        Number.isFinite(shoulder.terrainHeight);
+      if (!valid || (run.length && section.surface !== runSurface)) flush();
+      if (valid) {
+        runSurface = section.surface;
+        run.push(section);
+      }
+    }
+    flush();
+  }
+  return Object.freeze(strips);
+}
+
 /**
  * Converts cross-sections into two mesh-ready strips, preserving the trail /
  * bridge material boundary. Vertices are [x,y,z] triples; indices are local
