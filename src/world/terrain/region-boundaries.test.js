@@ -53,8 +53,8 @@ test("overlapping polygons retain every match and select a stable owner", () => 
 });
 
 test("Forest / Sanctuary ownership follows the authored transition corridor", () => {
-  const forestSide = getRegionMaskAt(-985, -460);
-  const sanctuarySide = getRegionMaskAt(-945, -710);
+  const forestSide = getRegionMaskAt(-978, -510);
+  const sanctuarySide = getRegionMaskAt(-950, -670);
   const outsideCorridor = getRegionMaskAt(-1300, -660);
 
   assert.equal(forestSide.regionId, "ancient-forest");
