@@ -1,5 +1,6 @@
 import { sampleFixedWorldSurfaceAt } from "./fixed-world-surface-sampler.js";
 import { buildConservativeSurfaceGridData } from "./surface-grid-data.js";
+import { sampleFixedWorldSurfaceStyle } from "./terrain-surface-style.js";
 
 /**
  * Builds fixed-grid geometry data from the exact shared terrain/road query
@@ -10,6 +11,7 @@ export function buildFixedWorldSurfaceGridData({ bounds, cellSize } = {}) {
   return buildConservativeSurfaceGridData({
     bounds,
     cellSize,
-    sampleSurface: sampleFixedWorldSurfaceAt
+    sampleSurface: sampleFixedWorldSurfaceAt,
+    sampleStyle: sampleFixedWorldSurfaceStyle
   });
 }
