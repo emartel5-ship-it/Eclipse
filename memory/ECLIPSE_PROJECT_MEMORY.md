@@ -352,3 +352,13 @@ Build the new world around the working player and gameplay systems. Replace the 
 - No `main.js`, prototype map, runtime mesh, player ground sampler, character model, animations, movement, camera, combat, swimming, climbing, mining, gathering, or other approved gameplay system changed.
 - Commits: implementation `15c8755898c5f68a97803aefb27d9ffc628127df`; tests `a78132388cf2570da31b955cc835d57e8beca2bc`; adapter `af833ecb2fdad7a3a3e1c291d5e8bc56ca11b596`; Chromebook cap `feb88289b3b8d0156121dea492789b55172790ef`; architecture `49ad848c9218c047f779dd4ec5251c52f225dded`; cap documentation `30e2e6d055299c7c5837beec8402457b6311662b`; memory `c9d40fbe4850aff748029486d22704e490b52f1f`; final memory update `447206c8d585bd0bcb182633dc502c19a17da7b0`.
 - Next task: validate the adapter against real authored terrain and road samples at several resolutions, especially region boundaries, Forest/Sanctuary transition and the Forest–Kingdom bridge. Then implement exact polygon clipping or an adaptive boundary mesh before renderer/player integration.
+
+
+## Fixed-world grid integration audit tests (2026-12-16)
+
+- Added `src/world/terrain/fixed-world-surface-grid.integration.test.js` to exercise the real authored heightmaps, region ownership, unified surface sampler, and fixed-world grid adapter together.
+- The integration tests cover five authored landmarks, full-world grid generation at 100 m and 50 m cell sizes, finite/index-valid geometry data, vertex-height agreement with the shared surface sampler, and the explicit Forest–Kingdom road bridge across the unassigned polygon gap.
+- Added `npm test` (`node --test`) to `package.json` so the repository's Node test suite has a standard command.
+- Commits: integration tests `f9d81e94394e192a7206fde46377237a52a68f22`; test command `f49a0623c7ed045bf7520552f21192999009f524`.
+- These tests have been committed but have NOT yet been executed in a real repository checkout. No test pass is claimed. StackBlitz/browser preview was not run. The visible prototype, `main.js`, character, and gameplay systems remain unchanged.
+- Next: run `npm test` and `npm run build` in StackBlitz or a Node-capable checkout, fix any failures, then inspect grid topology/boundary gaps before any live renderer or player-ground integration.
