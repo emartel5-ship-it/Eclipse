@@ -15,7 +15,9 @@ const PALETTES = Object.freeze({
   "kingdom-weathered-rock": Object.freeze({ color: Object.freeze([0.43, 0.42, 0.36]), roughness: 0.97 }),
   "sanctuary-ground": Object.freeze({ color: Object.freeze([0.43, 0.44, 0.38]), roughness: 0.95 }),
   "sanctuary-stone": Object.freeze({ color: Object.freeze([0.58, 0.57, 0.49]), roughness: 0.88 }),
-  "moonwell-stone": Object.freeze({ color: Object.freeze([0.35, 0.38, 0.37]), roughness: 0.84 })
+  "moonwell-stone": Object.freeze({ color: Object.freeze([0.35, 0.38, 0.37]), roughness: 0.84 }),
+  "road-gravel": Object.freeze({ color: Object.freeze([0.31, 0.28, 0.23]), roughness: 0.99 }),
+  "road-shoulder": Object.freeze({ color: Object.freeze([0.38, 0.35, 0.28]), roughness: 0.97 })
 });
 
 function distanceToSegment(x, z, a, b) {
@@ -109,3 +111,40 @@ export const TERRAIN_SURFACE_PALETTES = PALETTES;
 export const TERRAIN_SURFACE_MATERIAL_IDS = Object.freeze(
   Object.keys(PALETTES).sort()
 );
+
+
+/** Region terrain plus authored road/shoulder styling for the fixed world grid. */
+export function sampleFixedWorldSurfaceStyle({
+  surface,
+  slope,
+  worldX,
+  worldZ
+} = {}) {
+  if (!surface || !Number.isFinite(slope) ||
+      !Number.isFinite(worldX) || !Number.isFinite(worldZ)) return null;
+
+  if (surface.surfaceType === "road") {
+    return Object.freeze({
+      regionId: surface.regionId ?? null,
+      materialId: "road-gravel",
+      color: PALETTES["road-gravel"].color,
+      roughness: PALETTES["road-gravel"].roughness
+    });
+  }
+  if (surface.surfaceType === "shoulder") {
+    return Object.freeze({
+      regionId: surface.regionId ?? null,
+      materialId: "road-shoulder",
+      color: PALETTES["road-shoulder"].color,
+      roughness: PALETTES["road-shoulder"].roughness
+    });
+  }
+
+  return sampleTerrainSurfaceStyle({
+    regionId: surface.regionId,
+    elevation: surface.surfaceHeight,
+    slope,
+    worldX,
+    worldZ
+  });
+}
