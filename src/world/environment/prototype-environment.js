@@ -12,7 +12,6 @@ export function createPrototypeEnvironment(scene) {
   const environmentColliders = [{
     type: "climbable", x: 0, z: -5.35, width: 4.4, depth: 0.35
   }];
-  const playerCollisionRadius = 0.42;
   
   function addTree(x, z, scale = 1) {
     const tree = new THREE.Group();
