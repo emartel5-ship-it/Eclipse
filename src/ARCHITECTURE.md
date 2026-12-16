@@ -140,3 +140,11 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Updated `world/terrain/region-boundaries.js`: within the overlap, Forest owns the Forest-side half of the corridor, Sanctuary owns the Sanctuary-side half, and the remaining overlap belongs to Sanctuary. Other overlaps retain the previous deterministic source order.
 - Added regression tests for both sides of the corridor and the Sanctuary-owned overlap outside it.
 - These helpers remain disconnected from terrain meshes and player ground-height sampling. When terrain is integrated, rendering and surface queries must use the same transition result. No `main.js`, prototype map, or approved gameplay system changed.
+
+
+## Heightmap connection-point audit (2026-12-15)
+
+- Extended `world/terrain/TERRAIN_SEAM_AUDIT.md` with bilinearly sampled heights at the documented nearest polygon connection points.
+- First-pass absolute endpoint differences: Forest/Kingdom 2.60 m; Forest/Highlands 132.12 m; Forest/Sanctuary 15.23 m; optional Highlands/Sanctuary 93.95 m.
+- Recommended order: author the Forest/Kingdom road corridor; reconcile the approved Forest/Sanctuary transition; design Broken Pass as a long climbing pass with intermediate shelves; defer the optional Highlands/Sanctuary saddle.
+- Documentation only. Heightmaps, world layout, runtime meshes, ground sampling, and gameplay systems remain unchanged.
