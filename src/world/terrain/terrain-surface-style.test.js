@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   sampleTerrainSurfaceStyle,
-  TERRAIN_SURFACE_MATERIAL_IDS
+  TERRAIN_SURFACE_MATERIAL_IDS,
+  TERRAIN_SURFACE_PALETTES
 } from "./terrain-surface-style.js";
 
 function style(regionId, elevation, slope, worldX, worldZ) {
@@ -36,17 +37,16 @@ test("Kingdom ruins and basin, and Sanctuary landmarks receive distinct ground s
   assert.equal(style("eclipse-sanctuary", 100, 0.1, -880, -1210).materialId, "sanctuary-stone");
 });
 
-test("terrain styles expose valid immutable linear RGB and roughness values", () => {
+test("all terrain palettes expose immutable linear RGB and valid roughness values", () => {
   assert.ok(TERRAIN_SURFACE_MATERIAL_IDS.length >= 12);
   for (const materialId of TERRAIN_SURFACE_MATERIAL_IDS) {
-    const sample = Object.values({
-      "forest-floor": style("ancient-forest", 28, 0.1, -1420, 80)
-    })[0];
-    assert.ok(sample);
-    assert.equal(Object.isFrozen(sample.color), true);
-    assert.ok(sample.color.every(channel => channel >= 0 && channel <= 1));
-    assert.ok(sample.roughness >= 0 && sample.roughness <= 1);
-    assert.ok(TERRAIN_SURFACE_MATERIAL_IDS.includes(materialId));
+    const palette = TERRAIN_SURFACE_PALETTES[materialId];
+    assert.ok(palette, materialId);
+    assert.equal(Object.isFrozen(palette), true);
+    assert.equal(Object.isFrozen(palette.color), true);
+    assert.equal(palette.color.length, 3);
+    assert.ok(palette.color.every(channel => channel >= 0 && channel <= 1));
+    assert.ok(palette.roughness >= 0 && palette.roughness <= 1);
   }
 });
 
