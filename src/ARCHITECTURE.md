@@ -187,3 +187,14 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Added `world/terrain/fixed-terrain-sampler.test.js` for all surface landmarks, world-to-local conversion, Forest/Sanctuary ownership, outside-world behavior, invalid inputs, and the height-only wrapper.
 - This is a standalone query foundation. It is not imported by `main.js`, does not render terrain or roads, and does not change the temporary map or any approved player/gameplay systems.
 - Tests and StackBlitz preview have not been run in this environment. Run `node --test src/world/terrain/fixed-terrain-sampler.test.js` when a Node-capable terminal is available.
+
+
+## Unified fixed-world surface query (2026-12-15)
+
+- Added `world/terrain/fixed-world-surface-sampler.js` as a shared query layer over the authoritative fixed-terrain sampler and the authored Forest–Kingdom road corridor/cross-section.
+- `sampleFixedWorldSurfaceAt(x,z)` gives road overlays priority, returns base terrain elsewhere, and uses the same base height for shoulder blending. It preserves a null shoulder elevation when the surrounding base terrain is unavailable, including the polygon gap bridged by the authored road.
+- `sampleFixedWorldSurfaceHeight(x,z)` provides a numeric-only interface suitable for future mesh and player ground-sampling callers. This is not yet connected to either runtime path.
+- Added `world/terrain/fixed-world-surface-sampler.test.js` for base-terrain passthrough, road overlay precedence, shoulder blending, missing-base gap behavior, invalid coordinates, and numeric-query consistency.
+- Commits: implementation `8a895ed3b0485867676a588fbdabda968c27423d`; initial tests `98b030bc6df744281f4ccc73c958896d4a0b7478`; strengthened gap regression `b7d4d98e338dcfc96d3a3e8d1699f37db46ae2e7`.
+- Node tests were not executable through the available GitHub connector in this session; no test pass is claimed. StackBlitz/browser preview was not run. The existing prototype and all player/gameplay systems remain untouched.
+- Next: run the terrain-focused Node test files in a Node-capable checkout, correct any failures, then design a clipped/region-owned mesh builder that consumes this exact surface sampler rather than a separate height calculation.
