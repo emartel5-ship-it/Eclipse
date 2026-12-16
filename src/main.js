@@ -264,7 +264,7 @@ function createGatheringNode() {
 gatheringNode = createGatheringNode();
 
 // A small, clearly visible test pool for the Swimming animation.
-const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08, swimY: -1.9 };
+const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08, swimY: -1.55 };
 const poolBase = new THREE.Mesh(
   new THREE.BoxGeometry(8.4, 0.22, 8.4),
   new THREE.MeshStandardMaterial({ color: 0x52645f, roughness: 0.95 })
@@ -582,7 +582,10 @@ function isInsideSwimmingZone() {
 
 function syncSwimmingAnimation() {
   const wantsSwimAnimation = swimmingActive &&
-    (keys.has("KeyW") || keys.has("ArrowUp"));
+    (keys.has("KeyW") || keys.has("ArrowUp") ||
+     keys.has("KeyS") || keys.has("ArrowDown") ||
+     keys.has("KeyA") || keys.has("ArrowLeft") ||
+     keys.has("KeyD") || keys.has("ArrowRight"));
 
   if (wantsSwimAnimation && !swimmingAction) {
     swimmingAction = swimmingClip();
@@ -1255,13 +1258,13 @@ function updatePlayer(dt) {
     const sinYaw = Math.sin(cameraYaw);
     const cosYaw = Math.cos(cameraYaw);
 
-    // Camera-forward points away from the camera. Camera-right stays perpendicular
-    // to it, so W always travels toward the center of the screen at any camera angle.
+    // All swimming directions are relative to the camera: W forward, S
+    // backward, A left, and D right, including diagonal combinations.
     const dx = input.x * cosYaw - input.y * sinYaw;
     const dz = -input.x * sinYaw - input.y * cosYaw;
     desiredVelocity.set(dx * speed, 0, dz * speed);
 
-    // Turn smoothly toward the direction of travel instead of snapping instantly.
+    // Face the direction of travel while keeping movement camera-relative.
     const targetRotation = Math.atan2(dx, dz);
     const angleDifference = Math.atan2(
       Math.sin(targetRotation - player.rotation.y),
