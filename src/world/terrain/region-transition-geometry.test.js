@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildTransitionCorridorBounds
 } from "./region-transition-geometry.js";
-import { FOREST_SANCTUARY_TRANSITION } from "./region-transitions.js";
+import { FOREST_SANCTUARY_TRANSITION, getForestSanctuaryTransitionAt } from "./region-transitions.js";
 
 function pointInPolygon(point, polygon) {
   let inside = false;
@@ -123,6 +123,20 @@ test("midpoint split creates matching Forest and Sanctuary half-corridors", () =
   assert.equal(bounds.unresolvedBoundaryBand, true);
 });
 
+test("half-corridor polygons agree with the existing transition progress rule", () => {
+  const bounds = buildTransitionCorridorBounds();
+  for (const point of bounds.forestHalf) {
+    const transition = getForestSanctuaryTransitionAt(...point);
+    assert.ok(transition);
+    assert.ok(transition.toWeight <= 0.5 + 1e-6);
+  }
+  for (const point of bounds.sanctuaryHalf) {
+    const transition = getForestSanctuaryTransitionAt(...point);
+    assert.ok(transition);
+    assert.ok(transition.toWeight >= 0.5 - 1e-6);
+  }
+});
+
 test("transition corridor geometry rejects invalid and bent centreline inputs", () => {
   assert.throws(() => buildTransitionCorridorBounds(null), /valid corridor/);
   assert.throws(() => buildTransitionCorridorBounds({
@@ -137,4 +151,8 @@ test("transition corridor geometry rejects invalid and bent centreline inputs", 
     centerline: [[0, 0], [5, 2], [10, 0]],
     halfWidth: 3
   }), /straight centreline/);
+  assert.throws(() => buildTransitionCorridorBounds({
+    centerline: [[0, 0], [8, 0], [4, 0], [10, 0]],
+    halfWidth: 3
+  }), /straight, forward centreline/);
 });
