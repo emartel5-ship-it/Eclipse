@@ -62,7 +62,7 @@ export const WORLD_REGIONS = Object.freeze([
     theme: "underground cave network beneath the central and eastern regions",
     underground: true,
     surfaceEntrances: [
-      { id: "sunken-cavern-mouth", x: -120, z: 520 },
+      { id: "sunken-cavern-mouth", x: -260, z: 520 },
       { id: "highland-fissure", x: 1180, z: -620 },
       { id: "kingdom-well", x: 980, z: 1180 }
     ]
