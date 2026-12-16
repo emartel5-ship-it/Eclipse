@@ -629,11 +629,13 @@ function updateSwimmingState() {
     if (swimmingAction) {
       const finishedSwimAction = swimmingAction;
       swimmingAction = null;
-      finishedSwimAction.fadeOut(0.1);
+      finishedSwimAction.fadeOut(0.16);
       finishedSwimAction.stop();
       finishedSwimAction.enabled = false;
       if (activeAction === finishedSwimAction) activeAction = null;
     }
+    // Reset the swimming lean before starting the land locomotion pose.
+    if (characterModel) characterModel.rotation.x = 0;
     player.position.y = surfaceAt(player.position.x, player.position.z);
     verticalVelocity = 0;
     grounded = true;
@@ -967,6 +969,8 @@ addEventListener("keydown", e => {
     stopClimbing(true);
     return;
   }
+  // Jumping is disabled while swimming; use directional movement to reach shore.
+  if (e.code === "Space" && swimmingActive) return;
   // Space is reserved for ordinary jumping (or letting go while climbing).
   if (e.code === "Space" && grounded && modelReady) {
     combatAction = null;
