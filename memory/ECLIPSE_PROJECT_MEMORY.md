@@ -362,3 +362,13 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Commits: integration tests `f9d81e94394e192a7206fde46377237a52a68f22`; test command `f49a0623c7ed045bf7520552f21192999009f524`.
 - These tests have been committed but have NOT yet been executed in a real repository checkout. No test pass is claimed. StackBlitz/browser preview was not run. The visible prototype, `main.js`, character, and gameplay systems remain unchanged.
 - Next: run `npm test` and `npm run build` in StackBlitz or a Node-capable checkout, fix any failures, then inspect grid topology/boundary gaps before any live renderer or player-ground integration.
+
+
+## First full automated test and build verification (2026-12-16)
+
+- Added a GitHub Actions workflow at `.github/workflows/eclipse-checks.yml` so tests and production builds can run remotely without requiring the user's Chromebook terminal.
+- The first CI run exposed two existing test-fixture assumptions: one ordinary terrain test point was actually on the authored road, and the shoulder test assumed a particular direction of terrain blending rather than verifying the interpolation formula.
+- Corrected the ordinary terrain sample to use The Elder Tree area, away from the road corridor. Updated the shoulder test to assert the actual smooth interpolation equation.
+- Latest GitHub Actions run for commit `0fd371b1726e336bf856ce80d60e112ba0dfb35c` completed successfully: all 41 Node tests passed and `npm run build` passed.
+- This verifies automated data/helper tests and the Vite production build. It does NOT verify StackBlitz preview behavior, visual terrain quality, or in-game play. The new terrain mesh remains disconnected from `main.js`; approved character and gameplay systems remain untouched.
+- Next: inspect and improve mesh boundary topology (the current conservative probe-based grid can leave gaps around irregular polygon edges) before considering renderer integration.
