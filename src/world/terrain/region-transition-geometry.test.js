@@ -10,6 +10,13 @@ function pointInPolygon(point, polygon) {
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const a = polygon[i];
     const b = polygon[j];
+    const cross = (b[0] - a[0]) * (point[1] - a[1]) -
+      (b[1] - a[1]) * (point[0] - a[0]);
+    const within = point[0] >= Math.min(a[0], b[0]) - 1e-6 &&
+      point[0] <= Math.max(a[0], b[0]) + 1e-6 &&
+      point[1] >= Math.min(a[1], b[1]) - 1e-6 &&
+      point[1] <= Math.max(a[1], b[1]) + 1e-6;
+    if (Math.abs(cross) <= 1e-6 && within) return true;
     if ((a[1] > point[1]) !== (b[1] > point[1]) &&
         point[0] < (b[0] - a[0]) * (point[1] - a[1]) /
           (b[1] - a[1]) + a[0]) {
