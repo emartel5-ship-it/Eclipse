@@ -145,7 +145,8 @@ function makeSegmentBeam(start, end, width, depth) {
     depth
   });
 }
-\n/** Builds two lengthwise girders and regularly spaced cross-beams. */
+
+/** Builds two lengthwise girders and regularly spaced cross-beams. */
 export function buildHighlandsBridgeSupportData(surfaceData = buildHighlandsApproachSurfaceData()) {
   if (!surfaceData || !Array.isArray(surfaceData.sections)) return null;
   const bridgeSections = surfaceData.sections.filter(section => section.surface === "bridge");
