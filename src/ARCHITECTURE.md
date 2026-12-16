@@ -208,3 +208,17 @@ Do not split these merely to reduce the line count. Further extraction would req
 - This is still query infrastructure only. No terrain mesh, clipping, player ground sampler, `main.js`, prototype map, or approved gameplay system has been connected or changed.
 - Test command: `node --test src/world/terrain/fixed-world-surface-sampler.test.js`. It was not executable in this session because a repository checkout/runtime was unavailable; no test pass is claimed. StackBlitz was not tested.
 - Next: design a region-clipped terrain mesh strategy that samples this exact surface query and handles polygon edges without drawing across unassigned gaps or creating cracks at region transitions.
+
+
+## Conservative fixed-world surface grid foundation (2026-12-16)
+
+- Added `world/terrain/surface-grid-data.js`, a renderer-independent grid-to-triangle data builder. It samples the supplied authoritative surface query at each cell's four corners, four edge midpoints, and centre.
+- A cell is emitted only when all nine probes have finite heights and share one ownership domain: a single terrain region or a single authored route. This rejects cells crossing detected region boundaries, cells with unresolved shoulder heights, and terrain/road transition cells. Explicit route surfaces can remain continuous across an unassigned base-terrain gap without creating underlying terrain.
+- The builder has a 250,000-cell safety cap and emits plain position/index arrays; it does not import Three.js or allocate GPU resources.
+- Added `world/terrain/fixed-world-surface-grid.js` as the adapter that supplies `sampleFixedWorldSurfaceAt`, ensuring future grid vertices use the same query intended for player ground sampling.
+- Added `world/terrain/surface-grid-data.test.js` for accepted terrain cells, region-boundary rejection, authored road bridge handling, unresolved shoulder rejection, bounds subdivision, invalid input, and the safety cap.
+- Validation: ran a local Node test harness for the six grid-data cases; 6 passed, 0 failed. This was not a full repository checkout/test run. Existing terrain sampler tests and StackBlitz/browser preview were not run.
+- Limitation: this is conservative nine-point masking, not mathematically exact polygon clipping. It can leave visible gaps at coarse boundaries and must not yet be treated as final terrain integration. Tune grid resolution and/or implement exact polygon clipping before connecting a renderer.
+- No `main.js`, live terrain rendering, player ground sampling, temporary prototype map, character system, or approved gameplay system was changed.
+- Commits: grid data `15c8755898c5f68a97803aefb27d9ffc628127df`; tests `a78132388cf2570da31b955cc835d57e8beca2bc`; shared sampler adapter `af833ecb2fdad7a3a3e1c291d5e8bc56ca11b596`.
+- Next: test the adapter against real authored region interiors, boundaries, Forest/Sanctuary transition and the Forest–Kingdom bridge; then decide between exact polygon clipping and a finer adaptive grid before any runtime mesh integration.
