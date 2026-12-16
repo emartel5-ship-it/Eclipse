@@ -428,3 +428,6 @@ Build the new world around the working player and gameplay systems. Replace the 
 - GitHub Actions run `49817860465` for commit `cef4c7a2c49aa7d8e604f41473c9f386912aa0d1` passed all 63 Node tests and the Vite production build.
 - This is still a geometry primitive, not final terrain ownership. The Forest/Sanctuary corridor requires a precise partition consistent with the current 50% transition-progress ownership threshold. No runtime or player systems were changed.
 - Next: define and test the exact transition ownership polygon, then assemble region-specific non-overlapping polygon pieces while retaining the explicit Forest–Kingdom road bridge.
+
+
+- Added further regression coverage for clockwise/counter-clockwise convex subtraction and convexity of emitted pieces. GitHub Actions run `49818137776` for commit `73298f3c1dde564cf59de0639d0866bb1ad7e83e` passed all 64 Node tests and the Vite production build.
