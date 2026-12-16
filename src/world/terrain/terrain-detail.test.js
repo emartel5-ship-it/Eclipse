@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { sampleAuthoredTerrainDetail } from "./terrain-detail.js";
+
+test("terrain detail is deterministic and rejects unknown regions or invalid coordinates", () => {
+  const first = sampleAuthoredTerrainDetail("ancient-forest", -1420, 80);
+  const second = sampleAuthoredTerrainDetail("ancient-forest", -1420, 80);
+  assert.equal(first, second);
+  assert.equal(sampleAuthoredTerrainDetail("unknown-region", 0, 0), null);
+  assert.equal(sampleAuthoredTerrainDetail("highlands", NaN, 0), null);
+  assert.equal(sampleAuthoredTerrainDetail(null, 0, 0), null);
+});
+
+test("Ancient Forest detail adds gentle rolling relief and a local landmark hummock", () => {
+  const elder = sampleAuthoredTerrainDetail("ancient-forest", -1420, 80);
+  const far = sampleAuthoredTerrainDetail("ancient-forest", -1900, 1450);
+  const mossfall = sampleAuthoredTerrainDetail("ancient-forest", -520, 80);
+  assert.ok(elder > far + 2);
+  assert.ok(mossfall < sampleAuthoredTerrainDetail("ancient-forest", -700, 80));
+  assert.ok(Math.abs(far) < 1.2);
+});
+
+test("Highlands detail strengthens the authored mountain spine and carves the pass saddle", () => {
+  const ridge = sampleAuthoredTerrainDetail("highlands", 1080, -1510);
+  const offRidge = sampleAuthoredTerrainDetail("highlands", 1080, -1200);
+  const pass = sampleAuthoredTerrainDetail("highlands", 520, -780);
+  assert.ok(ridge > 20);
+  assert.ok(ridge > offRidge + 15);
+  assert.ok(pass < 0);
+});
+
+test("Forgotten Kingdom detail raises Crownkeep and deepens Sunken Courtyard", () => {
+  const keep = sampleAuthoredTerrainDetail("forgotten-kingdom", 1510, 1320);
+  const courtyard = sampleAuthoredTerrainDetail("forgotten-kingdom", 280, 1280);
+  const village = sampleAuthoredTerrainDetail("forgotten-kingdom", 720, 780);
+  assert.ok(keep > 10);
+  assert.ok(courtyard < -8);
+  assert.ok(village > 2);
+});
+
+test("Eclipse Sanctuary detail shapes the sanctum shelf and Moonwell hollow", () => {
+  const sanctum = sampleAuthoredTerrainDetail("eclipse-sanctuary", -880, -1210);
+  const moonwell = sampleAuthoredTerrainDetail("eclipse-sanctuary", -430, -1050);
+  const outer = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1600, -1800);
+  assert.ok(sanctum > 7);
+  assert.ok(moonwell < -9);
+  assert.ok(Math.abs(outer) < 1);
+});
+
+test("landform detail changes smoothly over small world-space steps", () => {
+  const samples = [
+    ["ancient-forest", -1420, 80],
+    ["highlands", 1080, -1510],
+    ["forgotten-kingdom", 1510, 1320],
+    ["eclipse-sanctuary", -880, -1210]
+  ];
+  for (const [regionId, x, z] of samples) {
+    const center = sampleAuthoredTerrainDetail(regionId, x, z);
+    const east = sampleAuthoredTerrainDetail(regionId, x + 0.25, z);
+    const south = sampleAuthoredTerrainDetail(regionId, x, z + 0.25);
+    assert.ok(Math.abs(east - center) < 0.2, regionId + " east continuity");
+    assert.ok(Math.abs(south - center) < 0.2, regionId + " south continuity");
+  }
+});
