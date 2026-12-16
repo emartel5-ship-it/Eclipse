@@ -261,3 +261,52 @@ test("adjacent trail and bridge material strips share exact landing vertices", (
     );
   }
 });
+
+test("shoulder strips use smooth intermediate terrain samples at one-metre spacing", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  const expectedColumns = Math.ceil(
+    HIGHLANDS_APPROACH_SURFACE.shoulderWidth /
+    1
+  ) + 1;
+  for (const strip of data.shoulderStrips) {
+    assert.equal(strip.columns, expectedColumns);
+    assert.equal(
+      strip.triangleCount,
+      (strip.vertexCount / strip.columns - 1) *
+      (strip.columns - 1) * 2
+    );
+    const firstSectionIndex = data.sections.findIndex(section =>
+      section.id === strip.startPointId
+    );
+    const lastSectionIndex = data.sections.findIndex(section =>
+      section.id === strip.endPointId
+    );
+    assert.ok(firstSectionIndex >= 0 && lastSectionIndex > firstSectionIndex);
+    for (let row = 0; row <= lastSectionIndex - firstSectionIndex; row++) {
+      const section = data.sections[firstSectionIndex + row];
+      const shoulder = section.shoulders[strip.side];
+      const rowOffset = row * strip.columns * 3;
+      const first = strip.vertices.slice(rowOffset, rowOffset + 3);
+      const lastOffset = rowOffset + (strip.columns - 1) * 3;
+      const last = strip.vertices.slice(lastOffset, lastOffset + 3);
+      assert.deepEqual(first, [
+        section[strip.side].x,
+        section[strip.side].y,
+        section[strip.side].z
+      ]);
+      assert.deepEqual(last, [
+        shoulder.x,
+        shoulder.terrainHeight,
+        shoulder.z
+      ]);
+      for (let column = 1; column < strip.columns; column++) {
+        const previous = rowOffset + (column - 1) * 3;
+        const current = rowOffset + column * 3;
+        const dx = strip.vertices[current] - strip.vertices[previous];
+        const dz = strip.vertices[current + 2] - strip.vertices[previous + 2];
+        assert.ok(Math.hypot(dx, dz) <= 1 + 1e-9);
+      }
+    }
+  }
+});
