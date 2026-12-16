@@ -1,0 +1,104 @@
+import { buildHighlandsApproachSurfaceData } from "./highlands-approach-surface.js";
+
+/** Repeated timber deck boards for the Mossfall ravine bridge. */
+export const HIGHLANDS_BRIDGE_DECK = Object.freeze({
+  plankSpacing: 0.42,
+  plankLength: 0.34,
+  plankThickness: 0.08,
+  plankEndInset: 0.04
+});
+
+function normalsFor(vertices, indices) {
+  const normals = new Array(vertices.length).fill(0);
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i] * 3;
+    const b = indices[i + 1] * 3;
+    const c = indices[i + 2] * 3;
+    const ab = [vertices[b]-vertices[a],vertices[b+1]-vertices[a+1],vertices[b+2]-vertices[a+2]];
+    const ac = [vertices[c]-vertices[a],vertices[c+1]-vertices[a+1],vertices[c+2]-vertices[a+2]];
+    const n = [ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]];
+    for (const v of [a,b,c]) { normals[v]+=n[0]; normals[v+1]+=n[1]; normals[v+2]+=n[2]; }
+  }
+  for (let i=0;i<normals.length;i+=3) {
+    const length=Math.hypot(normals[i],normals[i+1],normals[i+2]);
+    if (length>1e-12) { normals[i]/=length; normals[i+1]/=length; normals[i+2]/=length; }
+    else normals[i+1]=1;
+  }
+  return Object.freeze(normals);
+}
+
+function makePlank(sectionA, sectionB, t, config) {
+  const lerp=(a,b)=>a+(b-a)*t;
+  const point=(side)=>({
+    x:lerp(sectionA[side].x,sectionB[side].x),
+    y:lerp(sectionA[side].y,sectionB[side].y),
+    z:lerp(sectionA[side].z,sectionB[side].z)
+  });
+  const left=point("left"), right=point("right");
+  const center=point("center");
+  const dx=sectionB.center.x-sectionA.center.x;
+  const dz=sectionB.center.z-sectionA.center.z;
+  const length=Math.hypot(dx,dz);
+  if (!(length>1e-9)) return null;
+  const tx=dx/length, tz=dz/length;
+  const half=config.plankLength/2;
+  const start={x:center.x-tx*half,y:center.y,z:center.z-tz*half};
+  const end={x:center.x+tx*half,y:center.y,z:center.z+tz*half};
+  const bottom=config.plankThickness;
+  const vertices=[
+    start.x+(left.x-center.x),left.y,start.z+(left.z-center.z),
+    start.x+(right.x-center.x),right.y,start.z+(right.z-center.z),
+    end.x+(right.x-center.x),right.y,end.z+(right.z-center.z),
+    end.x+(left.x-center.x),left.y,end.z+(left.z-center.z)
+  ];
+  const top=vertices.slice();
+  const lower=[];
+  for(let i=0;i<top.length;i+=3) lower.push(top[i],top[i+1]-bottom,top[i+2]);
+  const all=[...top,...lower];
+  const indices=[
+    0,1,2,0,2,3, 4,6,5,4,7,6,
+    0,4,5,0,5,1, 1,5,6,1,6,2,
+    2,6,7,2,7,3, 3,7,4,3,4,0
+  ];
+  return Object.freeze({
+    vertices:Object.freeze(all),indices:Object.freeze(indices),
+    normals:normalsFor(all,indices),vertexCount:8,triangleCount:12,
+    center:Object.freeze(center),width:Math.hypot(right.x-left.x,right.z-left.z)
+  });
+}
+
+/**
+ * Builds separate, evenly spaced board meshes only across consecutive bridge sections.
+ * Geometry is renderer-independent; it is not attached to the live scene.
+ */
+export function buildHighlandsBridgeDeckData(surfaceData=buildHighlandsApproachSurfaceData()) {
+  if(!surfaceData||!Array.isArray(surfaceData.sections)) return null;
+  const sections=surfaceData.sections.filter(section=>section.surface==="bridge");
+  if(sections.length<2) return null;
+  const config=HIGHLANDS_BRIDGE_DECK;
+  const planks=[];
+  let distance=0;
+  for(let i=1;i<sections.length;i++) {
+    const a=sections[i-1],b=sections[i];
+    const segment=Math.hypot(b.center.x-a.center.x,b.center.z-a.center.z);
+    if(!(segment>1e-9)) return null;
+    const first=distance;
+    const last=distance+segment;
+    let target=Math.ceil((first+1e-9)/config.plankSpacing)*config.plankSpacing;
+    while(target<=last+1e-9) {
+      const t=(target-first)/segment;
+      const plank=makePlank(a,b,t,config);
+      if(!plank) return null;
+      planks.push(plank);
+      target+=config.plankSpacing;
+    }
+    distance=last;
+  }
+  if(planks.length===0) return null;
+  return Object.freeze({
+    routeId:surfaceData.routeId,
+    planks:Object.freeze(planks),
+    plankCount:planks.length,
+    totalLength:distance
+  });
+}
