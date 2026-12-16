@@ -4,6 +4,7 @@ import { ANCIENT_FOREST_TERRAIN } from "./ancient-forest-heightmap.js";
 import { HIGHLANDS_TERRAIN } from "./highlands-heightmap.js";
 import { FORGOTTEN_KINGDOM_TERRAIN } from "./forgotten-kingdom-heightmap.js";
 import { ECLIPSE_SANCTUARY_TERRAIN } from "./eclipse-sanctuary-heightmap.js";
+import { sampleAuthoredTerrainDetail } from "./terrain-detail.js";
 
 /**
  * The four fixed, hand-authored surface heightmaps.
@@ -39,21 +40,30 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   // Heightmap coordinates are centred locally; convert from world space.
   const localX = worldX - terrain.centerX;
   const localZ = worldZ - terrain.centerZ;
-  const terrainHeight = sampleTerrainHeight(
+  const baseHeightmapHeight = sampleTerrainHeight(
     terrain.heightmap,
     localX,
     localZ,
     { width: terrain.width, depth: terrain.depth }
   );
+  const terrainDetailHeight = sampleAuthoredTerrainDetail(
+    region.id,
+    worldX,
+    worldZ
+  );
 
-  if (!Number.isFinite(terrainHeight)) return null;
+  if (!Number.isFinite(baseHeightmapHeight) ||
+      !Number.isFinite(terrainDetailHeight)) return null;
 
+  const terrainHeight = baseHeightmapHeight + terrainDetailHeight;
   return Object.freeze({
     worldX,
     worldZ,
     regionId: region.id,
     terrainHeight,
-    heightSource: "authored-heightmap"
+    baseHeightmapHeight,
+    terrainDetailHeight,
+    heightSource: "authored-heightmap+landform-detail"
   });
 }
 
