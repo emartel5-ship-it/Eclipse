@@ -60,11 +60,20 @@ export function densifyHighlandsApproachRoute(
     const regionId = a.regionId;
     for (let step = 1; step < steps; step++) {
       const t = step / steps;
+      const x = a.x + (b.x - a.x) * t;
+      const z = a.z + (b.z - a.z) * t;
+      const owner = findSurfaceRegionAt(x, z);
+      const regionId = owner?.id ?? null;
+      const surface = regionId === "ancient-forest"
+        ? "forest-trail"
+        : regionId === "highlands"
+          ? "highland-trail"
+          : "bridge";
       points.push(Object.freeze({
-        id: `${a.id}--${b.id}--${step}-of-${steps}`,
-        x: a.x + (b.x - a.x) * t,
-        z: a.z + (b.z - a.z) * t,
-        surface: segmentSurface,
+        id: \${a.id}--\${b.id}--\${step}-of-\${steps},
+        x,
+        z,
+        surface,
         regionId
       }));
     }
