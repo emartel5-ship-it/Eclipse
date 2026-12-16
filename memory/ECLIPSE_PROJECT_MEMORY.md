@@ -381,3 +381,11 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Added tests for adaptive refinement, mixed ownership rejection at the refined edge, and depth validation.
 - Commits: implementation `dd7534c35d0984f878316981a90b34ab393f2515`; tests `e9fe8886bd551540a0ceb369e4cf99e34eb07cc4`.
 - This reduces coarse boundary gaps but is not exact polygon clipping. It does not guarantee watertight topology or remove every edge gap. Keep disconnected from the live renderer/player until CI and visual topology review pass.
+
+
+## Adaptive terrain refinement regression verified (2026-12-16)
+
+- Corrected the adaptive-grid test to reflect its intended behavior: when one parent shoulder probe is unresolved but all four child cells are fully grounded, refinement recovers four valid child cells rather than rejecting the whole parent.
+- Renamed the boundary test to accurately describe its conservative behavior: homogeneous children are retained while children touching a detected ownership boundary are rejected. This does not mean both region sides are always emitted.
+- GitHub Actions run `49804320081` for commit `ab64e03e829516f053cddaac1ec07945c5b7c7b4` completed successfully: all 43 Node tests passed and the Vite production build passed.
+- This is automated test/build verification only. The terrain grid is still not connected to the visible game; browser preview, visual seams, and gameplay have not been tested.
