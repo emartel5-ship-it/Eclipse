@@ -131,3 +131,12 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Proposed a connected-world route network using the Forest as the hub: Forest ↔ Kingdom road, Forest ↔ Highlands mountain pass, and Forest ↔ Sanctuary transition. Optional direct Highlands ↔ Sanctuary saddle; no first-pass direct Kingdom ↔ Sanctuary connection.
 - The Forest / Sanctuary overlap is currently assigned to Forest by array order in the boundary helper. This is deterministic but not an approved artistic decision; resolve that overlap deliberately before clipping terrain.
 - Design/documentation only. No polygon coordinates, heightmaps, runtime code, or gameplay systems changed.
+
+
+## Authored Forest / Sanctuary transition (2026-12-15)
+
+- Added `world/terrain/region-transitions.js` with a fixed world-space corridor following the existing Ranger's Clearing → Eclipse Sanctum route through the actual Ancient Forest / Eclipse Sanctuary polygon overlap.
+- The corridor has an authored centerline and 170 m half-width. `getForestSanctuaryTransitionAt(x, z)` returns smooth Forest/Sanctuary blend weights and distance to the centerline for points inside the corridor.
+- Updated `world/terrain/region-boundaries.js`: within the overlap, Forest owns the Forest-side half of the corridor, Sanctuary owns the Sanctuary-side half, and the remaining overlap belongs to Sanctuary. Other overlaps retain the previous deterministic source order.
+- Added regression tests for both sides of the corridor and the Sanctuary-owned overlap outside it.
+- These helpers remain disconnected from terrain meshes and player ground-height sampling. When terrain is integrated, rendering and surface queries must use the same transition result. No `main.js`, prototype map, or approved gameplay system changed.
