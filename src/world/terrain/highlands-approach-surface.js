@@ -68,7 +68,7 @@ export function densifyHighlandsApproachRoute(
           ? "highland-trail"
           : "bridge";
       points.push(Object.freeze({
-        id: \${a.id}--\${b.id}--\${step}-of-\${steps},
+        id: `${a.id}--${b.id}--${step}-of-${steps}`,
         x,
         z,
         surface,
