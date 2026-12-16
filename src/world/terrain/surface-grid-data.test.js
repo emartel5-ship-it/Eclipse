@@ -59,7 +59,7 @@ test("allows an explicitly authored road bridge across unassigned base terrain",
   assert.deepEqual(result.emittedDomains, ["route:forest-to-old-village"]);
 });
 
-test("subdivides and rejects shoulder cells when elevation remains unresolved", () => {
+test("refines a single unresolved shoulder probe into four grounded child cells", () => {
   let calls = 0;
   const result = buildConservativeSurfaceGridData({
     bounds,
@@ -75,8 +75,8 @@ test("subdivides and rejects shoulder cells when elevation remains unresolved", 
   });
 
   assert.equal(calls, 45);
-  assert.equal(result.acceptedCells, 0);
-  assert.equal(result.rejectedCells, 4);
+  assert.equal(result.acceptedCells, 4);
+  assert.equal(result.rejectedCells, 0);
   assert.equal(result.subdividedCells, 1);
   assert.equal(result.visitedCells, 5);
 });
