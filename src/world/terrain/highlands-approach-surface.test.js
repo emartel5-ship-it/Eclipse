@@ -4,6 +4,7 @@ import {
   HIGHLANDS_APPROACH_ROUTE,
   getHighlandsApproachElevationProfile
 } from "./highlands-approach-route.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 import {
   HIGHLANDS_APPROACH_SURFACE,
   HIGHLANDS_APPROACH_SAMPLE_SPACING,
@@ -224,4 +225,18 @@ test("surface builder rejects malformed supplied elevation profiles", () => {
     HIGHLANDS_APPROACH_ROUTE,
     [{ height: 1 }]
   ), null);
+});
+
+
+test("default dense trail sections conform to the authoritative terrain sampler", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  const trailSections = data.sections.filter(section => section.surface !== "bridge");
+  assert.ok(trailSections.length > 20);
+  for (const section of trailSections) {
+    const terrain = sampleFixedTerrainAt(section.center.x, section.center.z);
+    assert.ok(terrain);
+    assert.ok(Math.abs(section.center.y - terrain.terrainHeight) < 1e-9,
+      `section ${section.id} should use its exact terrain sample`);
+  }
 });
