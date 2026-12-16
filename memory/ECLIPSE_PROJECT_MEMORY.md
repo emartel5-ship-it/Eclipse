@@ -289,3 +289,17 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Commits: route helper `16b162d97c827e3b77a21219d411a762cc16b2e2`; boundary precision correction `a1720d3396acff21588f25f28b8c59189eb3583a`; tests `c52ef3e3268270d40f0490167aadabefb532e707`.
 - This remains fixed design/query data only. No heightmaps, terrain meshes, `main.js`, current prototype map, or approved gameplay systems changed. Node tests and StackBlitz preview have not been run.
 - Next: review the authored route profile and corridor behavior, then design the terrain-height adjustment across the road/shoulder cross-section before integrating a terrain renderer or player ground sampler.
+
+
+
+## Forest–Kingdom road cross-section (2026-12-15)
+
+- Added `src/world/terrain/region-route-cross-section.js`.
+- First-pass road profile uses a subtle fixed 2% crossfall from centerline to each edge for drainage. The road elevation is based on the route's authored centerline height.
+- The 12 m road transitions across the 12 m shoulder on each side using a smoothstep blend to a base-terrain height supplied by the future authoritative terrain sampler.
+- If no base-terrain height is supplied, the shoulder result is explicitly unresolved (`surfaceHeight: null`); the module does not guess or silently flatten the shoulder.
+- The helper reuses the existing road corridor mask and adds no rendering or runtime integration.
+- Added `src/world/terrain/region-route-cross-section.test.js` covering road crossfall, shoulder blend, missing base height, and invalid/outside input.
+- Commits: module `8228cac32fa75bd6cc5abbcd81ead70568b35e85`; tests `c42aa3689c19d103b70bfc878a31c520f2a89874`.
+- No heightmaps, terrain meshes, `main.js`, prototype map, or approved gameplay systems were changed. Tests and StackBlitz preview have not been run.
+- Next: define a shared fixed-terrain sampling layer that resolves region ownership and returns base height, so the road shoulder can be evaluated consistently by future terrain rendering and player ground sampling.
