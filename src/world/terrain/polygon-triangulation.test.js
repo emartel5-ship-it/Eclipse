@@ -58,3 +58,41 @@ test("rejects malformed, degenerate, repeated-edge and self-intersecting outline
   assert.throws(() => triangulateSimplePolygon([[0, 0], [2, 2], [0, 2], [2, 0]]), /non-zero|self-intersect/);
   assert.throws(() => triangulateSimplePolygon([[0, 0], [1, 1], [2, 2]]), /non-zero/);
 });
+
+
+import { WORLD_REGIONS } from "./world-layout.js";
+
+function polygonArea(outline) {
+  let twiceArea = 0;
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i];
+    const b = outline[(i + 1) % outline.length];
+    twiceArea += a[0] * b[1] - b[0] * a[1];
+  }
+  return twiceArea / 2;
+}
+
+test("all authored surface-region outlines are simple and triangulatable", () => {
+  const surfaceRegions = WORLD_REGIONS.filter(region =>
+    !region.underground && Array.isArray(region.outline)
+  );
+
+  assert.equal(surfaceRegions.length, 4);
+
+  for (const region of surfaceRegions) {
+    const result = triangulateSimplePolygon(region.outline);
+    assert.equal(
+      result.indices.length,
+      (region.outline.length - 2) * 3,
+      region.id
+    );
+    assert.ok(
+      Math.abs(Math.abs(result.signedArea) - Math.abs(polygonArea(region.outline))) < 1e-7,
+      region.id
+    );
+    assert.ok(
+      Math.abs(sumTriangleArea(region.outline, result.indices) - Math.abs(result.signedArea)) < 1e-7,
+      region.id
+    );
+  }
+});
