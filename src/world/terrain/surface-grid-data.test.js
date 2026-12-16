@@ -21,6 +21,14 @@ test("emits two triangles for a fully grounded single-region cell", () => {
   assert.equal(result.indices.length, 6);
   assert.deepEqual(result.emittedDomains, ["terrain:forest"]);
   assert.ok(result.positions.every(Number.isFinite));
+  assert.equal(result.normals.length, result.positions.length);
+  assert.ok(result.normals.every(Number.isFinite));
+  for (let i = 0; i < result.normals.length; i += 3) {
+    assert.ok(Math.abs(Math.hypot(
+      result.normals[i], result.normals[i + 1], result.normals[i + 2]
+    ) - 1) < 1e-9);
+    assert.ok(result.normals[i + 1] > 0, "terrain normals must face upward");
+  }
 });
 
 test("rejects a cell whose probes cross a region ownership boundary", () => {
@@ -200,6 +208,14 @@ test("adjacent cells share indexed vertices to reduce mesh size and smooth norma
   assert.equal(result.indices.length, 24);
   assert.equal(result.positions.length, 27);
   assert.equal(result.colors.length, 27);
+  assert.equal(result.normals.length, 27);
+
+  const expectedNormalLength = Math.hypot(0.1, 1, 0.2);
+  for (let i = 0; i < result.normals.length; i += 3) {
+    assert.ok(Math.abs(result.normals[i] - (-0.1 / expectedNormalLength)) < 1e-9);
+    assert.ok(Math.abs(result.normals[i + 1] - (1 / expectedNormalLength)) < 1e-9);
+    assert.ok(Math.abs(result.normals[i + 2] - (-0.2 / expectedNormalLength)) < 1e-9);
+  }
 
   const vertices = [];
   for (let i = 0; i < result.positions.length; i += 3) {
