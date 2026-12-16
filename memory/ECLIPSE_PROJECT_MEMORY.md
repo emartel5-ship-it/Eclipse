@@ -389,3 +389,12 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Renamed the boundary test to accurately describe its conservative behavior: homogeneous children are retained while children touching a detected ownership boundary are rejected. This does not mean both region sides are always emitted.
 - GitHub Actions run `49804320081` for commit `ab64e03e829516f053cddaac1ec07945c5b7c7b4` completed successfully: all 43 Node tests passed and the Vite production build passed.
 - This is automated test/build verification only. The terrain grid is still not connected to the visible game; browser preview, visual seams, and gameplay have not been tested.
+
+
+## Simple polygon triangulation foundation (2026-12-16)
+
+- Added `world/terrain/polygon-triangulation.js`, a deterministic ear-clipping triangulator for finite, simple X/Z polygons. It validates adjacent duplicate vertices, zero-area outlines, and self-intersections, and returns immutable triangle indices referencing the original outline.
+- Added tests for convex and concave polygons, both winding directions, area preservation, and malformed/degenerate outlines.
+- This is a geometry foundation only. It does not clip overlapping region ownership, split polygons at route corridors, create terrain meshes, or connect to the runtime. Do not treat it as complete boundary clipping.
+- GitHub Actions run `49804596731` passed the full Node test suite and Vite production build for the triangulation source/tests (`4bb4dcb` / `dbe4b1b`).
+- Next: audit triangulation against each actual authored `WORLD_REGIONS` outline, then design clipping/ownership subtraction separately before emitting terrain triangles.
