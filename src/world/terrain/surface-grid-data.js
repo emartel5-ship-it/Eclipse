@@ -58,6 +58,8 @@ export function buildConservativeSurfaceGridData({
   const positions = [];
   const indices = [];
   const colors = sampleStyle ? [] : null;
+  const colorSampleCounts = sampleStyle ? [] : null;
+  const vertexIndices = new Map();
   const emittedDomains = new Set();
   let acceptedCells = 0;
   let rejectedCells = 0;
@@ -110,9 +112,26 @@ export function buildConservativeSurfaceGridData({
       southEast.surface.surfaceHeight - northEast.surface.surfaceHeight
     ) / (2 * cellDepthMeters);
     const slope = Math.hypot(gradientX, gradientZ);
-    const first = positions.length / 3;
+    const cellVertexIndices = [];
     for (const corner of corners) {
-      positions.push(corner.x, corner.surface.surfaceHeight, corner.z);
+      const vertexKey = domain + "|" +
+        corner.x.toPrecision(12) + "|" + corner.z.toPrecision(12);
+      let vertexIndex = vertexIndices.get(vertexKey);
+      if (vertexIndex === undefined) {
+        vertexIndex = positions.length / 3;
+        vertexIndices.set(vertexKey, vertexIndex);
+        positions.push(corner.x, corner.surface.surfaceHeight, corner.z);
+        if (colors) {
+          colors.push(0, 0, 0);
+          colorSampleCounts.push(0);
+        }
+      } else {
+        const existingHeight = positions[vertexIndex * 3 + 1];
+        if (Math.abs(existingHeight - corner.surface.surfaceHeight) > 1e-5) {
+          throw new Error("Shared terrain vertex received inconsistent surface heights.");
+        }
+      }
+
       if (colors) {
         const style = sampleStyle({
           surface: corner.surface,
@@ -125,11 +144,20 @@ export function buildConservativeSurfaceGridData({
             !color.every(channel => Number.isFinite(channel) && channel >= 0 && channel <= 1)) {
           throw new Error("Surface grid style must provide a valid linear RGB color.");
         }
-        colors.push(color[0], color[1], color[2]);
+        const colorOffset = vertexIndex * 3;
+        colors[colorOffset] += color[0];
+        colors[colorOffset + 1] += color[1];
+        colors[colorOffset + 2] += color[2];
+        colorSampleCounts[vertexIndex]++;
       }
+      cellVertexIndices.push(vertexIndex);
     }
+    const [northWestIndex, northEastIndex, southEastIndex, southWestIndex] = cellVertexIndices;
     // Consistent top-facing winding for a Y-up renderer.
-    indices.push(first, first + 3, first + 1, first + 1, first + 3, first + 2);
+    indices.push(
+      northWestIndex, southWestIndex, northEastIndex,
+      northEastIndex, southWestIndex, southEastIndex
+    );
     acceptedCells++;
     emittedDomains.add(domain);
   }
@@ -141,6 +169,16 @@ export function buildConservativeSurfaceGridData({
       const x0 = bounds.minX + (bounds.maxX - bounds.minX) * column / columns;
       const x1 = bounds.minX + (bounds.maxX - bounds.minX) * (column + 1) / columns;
       visitCell(x0, x1, z0, z1, 0);
+    }
+  }
+
+  if (colors) {
+    for (let vertex = 0; vertex < colorSampleCounts.length; vertex++) {
+      const count = colorSampleCounts[vertex];
+      const offset = vertex * 3;
+      colors[offset] /= count;
+      colors[offset + 1] /= count;
+      colors[offset + 2] /= count;
     }
   }
 
