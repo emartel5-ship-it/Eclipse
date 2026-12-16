@@ -64,3 +64,27 @@ test("numeric surface query returns null for ungrounded locations", () => {
     sampleFixedWorldSurfaceAt(-1120, 520).surfaceHeight
   );
 });
+
+
+test("every authored Forest–Kingdom route control point resolves to its fixed road height", () => {
+  for (const point of FOREST_KINGDOM_ROUTE.points) {
+    const surface = sampleFixedWorldSurfaceAt(point.x, point.z);
+    assert.ok(surface, point.id);
+    assert.equal(surface.surfaceType, "road", point.id);
+    assert.equal(surface.routeId, FOREST_KINGDOM_ROUTE.id, point.id);
+    assert.ok(Math.abs(surface.surfaceHeight - point.height) < 1e-8, point.id);
+    assert.equal(surface.heightSource, "authored-road-profile", point.id);
+  }
+});
+
+test("the authored bridge control remains grounded while its base terrain stays absent", () => {
+  const bridge = FOREST_KINGDOM_ROUTE.points.find(point => point.id === "gap-center");
+  assert.ok(bridge);
+  assert.equal(sampleFixedTerrainAt(bridge.x, bridge.z), null);
+  const surface = sampleFixedWorldSurfaceAt(bridge.x, bridge.z);
+  assert.equal(surface.surfaceType, "road");
+  assert.equal(surface.surfaceHeight, bridge.height);
+  assert.equal(surface.baseTerrainHeight, null);
+  assert.equal(surface.regionId, null);
+  assert.equal(surface.heightSource, "authored-road-profile");
+});
