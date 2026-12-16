@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildConservativeSurfaceGridData } from "./surface-grid-data.js";
+
+const bounds = { minX: 0, maxX: 20, minZ: 0, maxZ: 20 };
+
+test("emits two triangles for a fully grounded single-region cell", () => {
+  const result = buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 20,
+    sampleSurface: (x, z) => ({
+      surfaceType: "terrain",
+      regionId: "forest",
+      surfaceHeight: x * 0.1 + z * 0.2
+    })
+  });
+
+  assert.equal(result.acceptedCells, 1);
+  assert.equal(result.rejectedCells, 0);
+  assert.equal(result.positions.length, 12);
+  assert.equal(result.indices.length, 6);
+  assert.deepEqual(result.emittedDomains, ["terrain:forest"]);
+  assert.ok(result.positions.every(Number.isFinite));
+});
+
+test("rejects a cell whose probes cross a region ownership boundary", () => {
+  const result = buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 20,
+    sampleSurface: x => ({
+      surfaceType: "terrain",
+      regionId: x < 10 ? "forest" : "kingdom",
+      surfaceHeight: 5
+    })
+  });
+
+  assert.equal(result.acceptedCells, 0);
+  assert.equal(result.rejectedCells, 1);
+  assert.equal(result.indices.length, 0);
+});
+
+test("allows an explicitly authored road bridge across unassigned base terrain", () => {
+  const result = buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 20,
+    sampleSurface: () => ({
+      surfaceType: "road",
+      routeId: "forest-to-old-village",
+      regionId: null,
+      baseTerrainHeight: null,
+      surfaceHeight: 23.5,
+      heightSource: "authored-road-profile"
+    })
+  });
+
+  assert.equal(result.acceptedCells, 1);
+  assert.deepEqual(result.emittedDomains, ["route:forest-to-old-village"]);
+});
+
+test("rejects a shoulder cell when even one probe has unresolved elevation", () => {
+  let calls = 0;
+  const result = buildConservativeSurfaceGridData({
+    bounds,
+    cellSize: 20,
+    sampleSurface: () => {
+      calls++;
+      return {
+        surfaceType: "shoulder",
+        routeId: "forest-to-old-village",
+        surfaceHeight: calls === 5 ? null : 23
+      };
+    }
+  });
+
+  assert.equal(calls, 9);
+  assert.equal(result.acceptedCells, 0);
+  assert.equal(result.rejectedCells, 1);
+});
+
+test("subdivides the requested bounds without exceeding them", () => {
+  const result = buildConservativeSurfaceGridData({
+    bounds: { minX: -5, maxX: 6, minZ: 10, maxZ: 21 },
+    cellSize: 6,
+    sampleSurface: () => ({ surfaceType: "terrain", regionId: "a", surfaceHeight: 0 })
+  });
+
+  assert.equal(result.columns, 2);
+  assert.equal(result.rows, 2);
+  assert.equal(result.acceptedCells, 4);
+  const xs = result.positions.filter((_, index) => index % 3 === 0);
+  const zs = result.positions.filter((_, index) => index % 3 === 2);
+  assert.ok(Math.min(...xs) >= -5 && Math.max(...xs) <= 6);
+  assert.ok(Math.min(...zs) >= 10 && Math.max(...zs) <= 21);
+});
+
+test("rejects malformed input and oversized grids", () => {
+  assert.throws(() => buildConservativeSurfaceGridData({
+    bounds, cellSize: 0, sampleSurface: () => null
+  }));
+  assert.throws(() => buildConservativeSurfaceGridData({
+    bounds, cellSize: 1, sampleSurface: null
+  }));
+  assert.throws(() => buildConservativeSurfaceGridData({
+    bounds: { minX: 0, maxX: 1000, minZ: 0, maxZ: 1000 },
+    cellSize: 1,
+    sampleSurface: () => null
+  }), /safety limit/);
+});
