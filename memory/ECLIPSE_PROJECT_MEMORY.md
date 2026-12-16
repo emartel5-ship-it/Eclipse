@@ -316,3 +316,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - This remains a standalone foundation. It is not connected to `main.js`, terrain mesh construction, the road cross-section, or player ground sampling. The temporary playable map and all approved character/gameplay systems remain unchanged.
 - Tests and StackBlitz preview have not been run in this environment. Run `node --test src/world/terrain/fixed-terrain-sampler.test.js` when a Node-capable terminal is available.
 - Next: use the sampler as the one base-height source for road shoulder queries and plan a clipped terrain mesh that follows the same polygon ownership. Do not integrate into the running prototype until mesh masking and player ground sampling can share these exact rules.
+
+
+## Unified fixed-world surface query (2026-12-15)
+
+- Added `world/terrain/fixed-world-surface-sampler.js` as a shared query layer over the authoritative fixed-terrain sampler and the authored Forest–Kingdom road corridor/cross-section.
+- `sampleFixedWorldSurfaceAt(x,z)` gives road overlays priority, returns base terrain elsewhere, and uses the same base height for shoulder blending. It preserves a null shoulder elevation when the surrounding base terrain is unavailable, including the polygon gap bridged by the authored road.
+- `sampleFixedWorldSurfaceHeight(x,z)` provides a numeric-only interface suitable for future mesh and player ground-sampling callers. This is not yet connected to either runtime path.
+- Added `world/terrain/fixed-world-surface-sampler.test.js` for base-terrain passthrough, road overlay precedence, shoulder blending, missing-base gap behavior, invalid coordinates, and numeric-query consistency.
+- Commits: implementation `8a895ed3b0485867676a588fbdabda968c27423d`; initial tests `98b030bc6df744281f4ccc73c958896d4a0b7478`; strengthened gap regression `b7d4d98e338dcfc96d3a3e8d1699f37db46ae2e7`.
+- Node tests were not executable through the available GitHub connector in this session; no test pass is claimed. StackBlitz/browser preview was not run. The existing prototype and all player/gameplay systems remain untouched.
+- Next: run the terrain-focused Node test files in a Node-capable checkout, correct any failures, then design a clipped/region-owned mesh builder that consumes this exact surface sampler rather than a separate height calculation.
