@@ -92,7 +92,60 @@ function makeBeam(points, width, depth) {
   });
 }
 
-/** Builds two lengthwise girders and regularly spaced cross-beams. */
+
+function makeSegmentBeam(start, end, width, depth) {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const dz = end.z - start.z;
+  const length = Math.hypot(dx, dy, dz);
+  if (!(length > 1e-9)) return null;
+  const axis = { x: dx / length, y: dy / length, z: dz / length };
+  const reference = Math.abs(axis.y) < 0.9
+    ? { x: 0, y: 1, z: 0 }
+    : { x: 1, y: 0, z: 0 };
+  const sideA = {
+    x: axis.y * reference.z - axis.z * reference.y,
+    y: axis.z * reference.x - axis.x * reference.z,
+    z: axis.x * reference.y - axis.y * reference.x
+  };
+  const sideLength = Math.hypot(sideA.x, sideA.y, sideA.z);
+  sideA.x /= sideLength;
+  sideA.y /= sideLength;
+  sideA.z /= sideLength;
+  const sideB = {
+    x: axis.y * sideA.z - axis.z * sideA.y,
+    y: axis.z * sideA.x - axis.x * sideA.z,
+    z: axis.x * sideA.y - axis.y * sideA.x
+  };
+  const vertices = [];
+  for (const point of [start, end]) {
+    for (const a of [-1, 1]) {
+      for (const b of [-1, 1]) {
+        vertices.push(
+          point.x + sideA.x * width * 0.5 * a + sideB.x * depth * 0.5 * b,
+          point.y + sideA.y * width * 0.5 * a + sideB.y * depth * 0.5 * b,
+          point.z + sideA.z * width * 0.5 * a + sideB.z * depth * 0.5 * b
+        );
+      }
+    }
+  }
+  const indices = [];
+  for (let side = 0; side < 4; side++) {
+    const next = (side + 1) % 4;
+    indices.push(side, next, side + 4, next, next + 4, side + 4);
+  }
+  return Object.freeze({
+    vertices: Object.freeze(vertices),
+    indices: Object.freeze(indices),
+    normals: buildNormals(vertices, indices),
+    vertexCount: 8,
+    triangleCount: 8,
+    length,
+    width,
+    depth
+  });
+}
+\n/** Builds two lengthwise girders and regularly spaced cross-beams. */
 export function buildHighlandsBridgeSupportData(surfaceData = buildHighlandsApproachSurfaceData()) {
   if (!surfaceData || !Array.isArray(surfaceData.sections)) return null;
   const bridgeSections = surfaceData.sections.filter(section => section.surface === "bridge");
@@ -161,11 +214,41 @@ export function buildHighlandsBridgeSupportData(surfaceData = buildHighlandsAppr
   );
   if (crossBeams.some(beam => !beam)) return null;
 
+  const braceNodes = bridgeSections.map((section, index) => {
+    const tangent = tangentAt(index);
+    if (!tangent) return null;
+    const lateralX = -tangent.z;
+    const lateralZ = tangent.x;
+    const y = section.center.y - config.deckClearance - config.girderDepth / 2;
+    return Object.freeze({
+      left: Object.freeze({
+        x: section.center.x - lateralX * config.girderOffset,
+        y,
+        z: section.center.z - lateralZ * config.girderOffset
+      }),
+      right: Object.freeze({
+        x: section.center.x + lateralX * config.girderOffset,
+        y,
+        z: section.center.z + lateralZ * config.girderOffset
+      })
+    });
+  });
+  if (braceNodes.some(node => !node)) return null;
+  const diagonalBraces = [];
+  for (let i = 0; i < braceNodes.length - 1; i++) {
+    diagonalBraces.push(
+      makeSegmentBeam(braceNodes[i].left, braceNodes[i + 1].right, 0.14, 0.14),
+      makeSegmentBeam(braceNodes[i].right, braceNodes[i + 1].left, 0.14, 0.14)
+    );
+  }
+  if (diagonalBraces.some(beam => !beam)) return null;
+
   return Object.freeze({
     routeId: surfaceData.routeId,
     girders: Object.freeze(girderRuns),
     crossBeams: Object.freeze(crossBeams),
     crossBeamStations: Object.freeze(crossBeamPoints),
+    diagonalBraces: Object.freeze(diagonalBraces),
     bridgeSectionCount: bridgeSections.length
   });
 }
