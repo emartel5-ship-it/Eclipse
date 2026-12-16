@@ -233,6 +233,7 @@ export function buildHighlandsApproachSurfaceData(
   return Object.freeze({
     routeId: route.id,
     sections,
-    strips: Object.freeze(strips)
+    strips: Object.freeze(strips),
+    shoulderStrips: buildResolvedShoulderStrips(sections)
   });
 }
