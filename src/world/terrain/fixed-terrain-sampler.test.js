@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { WORLD_LANDMARKS } from "./world-layout.js";
+import { sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
+
+test("every authored surface landmark receives a finite height from its own region", () => {
+  for (const landmark of WORLD_LANDMARKS) {
+    if (landmark.region === "deep-below") continue;
+    const sample = sampleFixedTerrainAt(landmark.x, landmark.z);
+    assert.ok(sample, landmark.id);
+    assert.equal(sample.regionId, landmark.region, landmark.id);
+    assert.ok(Number.isFinite(sample.terrainHeight), landmark.id);
+    assert.equal(sample.heightSource, "authored-heightmap");
+  }
+});
+
+test("world coordinates are converted relative to each heightmap centre", () => {
+  const cases = [
+    { x: -1120, z: 520, regionId: "ancient-forest" },
+    { x: 1120, z: -1510, regionId: "highlands" },
+    { x: 720, z: 780, regionId: "forgotten-kingdom" },
+    { x: -880, z: -1210, regionId: "eclipse-sanctuary" }
+  ];
+
+  for (const point of cases) {
+    const sample = sampleFixedTerrainAt(point.x, point.z);
+    assert.equal(sample?.regionId, point.regionId);
+    assert.ok(Number.isFinite(sample?.terrainHeight));
+    assert.equal(sample.worldX, point.x);
+    assert.equal(sample.worldZ, point.z);
+  }
+});
+
+test("Forest / Sanctuary overlap uses the same deterministic transition ownership", () => {
+  const forestSide = sampleFixedTerrainAt(-978, -510);
+  const sanctuarySide = sampleFixedTerrainAt(-950, -670);
+  const sanctuaryOverlap = sampleFixedTerrainAt(-1300, -660);
+
+  assert.equal(forestSide?.regionId, "ancient-forest");
+  assert.equal(sanctuarySide?.regionId, "eclipse-sanctuary");
+  assert.equal(sanctuaryOverlap?.regionId, "eclipse-sanctuary");
+  assert.ok(Number.isFinite(forestSide?.terrainHeight));
+  assert.ok(Number.isFinite(sanctuarySide?.terrainHeight));
+  assert.ok(Number.isFinite(sanctuaryOverlap?.terrainHeight));
+});
+
+test("unassigned space and points outside heightmap coverage return null", () => {
+  assert.equal(sampleFixedTerrainAt(1990, 1990), null);
+  assert.equal(sampleFixedTerrainAt(-1990, -1990), null);
+  assert.equal(sampleFixedTerrainAt(100, -500), null);
+});
+
+test("invalid coordinates return null and height-only query is consistent", () => {
+  assert.equal(sampleFixedTerrainAt(Number.NaN, 0), null);
+  assert.equal(sampleFixedTerrainAt(0, Infinity), null);
+  const sample = sampleFixedTerrainAt(-1120, 520);
+  assert.equal(
+    sampleFixedTerrainHeight(-1120, 520),
+    sample.terrainHeight
+  );
+  assert.equal(sampleFixedTerrainHeight(Number.NaN, 0), null);
+});
