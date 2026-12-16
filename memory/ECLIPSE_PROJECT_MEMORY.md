@@ -438,3 +438,14 @@ Build the new world around the working player and gameplay systems. Replace the 
 - Added tests for transition centerline weights, corridor edge inclusion, points outside the corridor, malformed input, and the surface ownership switch immediately before/at/after 50% path progress.
 - GitHub Actions run `49818417790` for commit `f87ed9cae4b14971115e7b42d147dfb979504a4c` passed all 68 Node tests and the Vite production build.
 - Current transition logic is now better characterized by tests, but no exact buffered-corridor polygon or ownership-clipped terrain mesh has been produced. Keep the new geometry disconnected from the live game.
+
+
+## Exact exclusive region geometry foundation (2026-12-16)
+
+- Added `src/world/terrain/region-ownership-geometry.js` exporting `buildExclusiveRegionGeometry()`. It computes each surface region's exclusive pieces by subtracting all other authored surface regions, and records every positive-area overlap as a separate unresolved pair.
+- The builder guards per-region fragment counts, validates options, and explicitly rejects triple overlaps until a full multi-region planar arrangement exists.
+- For the current authored world, the intended result is four exclusive region records plus one unresolved Ancient Forest / Eclipse Sanctuary overlap. The overlap is preserved as geometry instead of guessed into either region. The existing nearest-centreline/50%-progress transition still needs an exact geometric representation before the overlap can be assigned and meshed.
+- Added `region-ownership-geometry.test.js` covering total area reconstruction, exclusive-piece containment, overlap preservation, invalid limits, and triple-overlap rejection.
+- Commits: implementation `6afc25c16cdb148864ac429506724ebb600a1a5f`; tests `010444303227824620b0f986f5edf34b1588540e`.
+- GitHub Actions run `49821323532` passed for the implementation commit (test and build steps succeeded). The follow-up test commit run `49821375057` was still in progress at the time of this note; do not claim its final status until checked.
+- No runtime mesh, player ground sampler, `main.js`, temporary prototype map, or approved gameplay system was changed. Keep this helper disconnected from the live renderer until transition ownership is resolved exactly and mesh/player sampling share the same ownership rules.
