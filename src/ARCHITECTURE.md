@@ -176,3 +176,14 @@ Do not split these merely to reduce the line count. Further extraction would req
 - Shoulder elevation deliberately remains unresolved unless the future shared terrain sampler supplies a finite base height. This avoids inventing terrain elevations or creating a hidden seam.
 - Added `world/terrain/region-route-cross-section.test.js` for crossfall, shoulder blending, unresolved-base behavior, and invalid/outside inputs.
 - Design/query code only: no heightmaps, meshes, `main.js`, prototype map, or approved player/gameplay systems changed. Tests and StackBlitz preview have not been run.
+
+
+## Shared fixed-terrain sampler (2026-12-15)
+
+- Added `world/terrain/fixed-terrain-sampler.js` as the first shared world-space height query for the four authored surface heightmaps.
+- `sampleFixedTerrainAt(worldX, worldZ)` first asks `region-boundaries.js` for the authoritative surface owner, then converts world coordinates to that heightmap's local centered coordinates and reuses `sampleTerrainHeight` for bilinear interpolation.
+- The query returns the selected region ID, world position, base terrain height, and source label. Invalid coordinates, unassigned world space, missing terrain data, or out-of-rectangle samples return `null`; it never averages overlapping heightmaps or invents terrain.
+- `sampleFixedTerrainHeight` is a convenience wrapper for callers needing only the numeric base elevation.
+- Added `world/terrain/fixed-terrain-sampler.test.js` for all surface landmarks, world-to-local conversion, Forest/Sanctuary ownership, outside-world behavior, invalid inputs, and the height-only wrapper.
+- This is a standalone query foundation. It is not imported by `main.js`, does not render terrain or roads, and does not change the temporary map or any approved player/gameplay systems.
+- Tests and StackBlitz preview have not been run in this environment. Run `node --test src/world/terrain/fixed-terrain-sampler.test.js` when a Node-capable terminal is available.
