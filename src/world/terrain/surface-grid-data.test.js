@@ -19,6 +19,7 @@ test("emits two triangles for a fully grounded single-region cell", () => {
   assert.equal(result.rejectedCells, 0);
   assert.equal(result.positions.length, 12);
   assert.equal(result.indices.length, 6);
+  assert.equal(result.boundaryEdgeCount, 4);
   assert.deepEqual(result.emittedDomains, ["terrain:forest"]);
   assert.ok(result.positions.every(Number.isFinite));
   assert.equal(result.normals.length, result.positions.length);
@@ -209,6 +210,7 @@ test("adjacent cells share indexed vertices to reduce mesh size and smooth norma
   assert.equal(result.positions.length, 27);
   assert.equal(result.colors.length, 27);
   assert.equal(result.normals.length, 27);
+  assert.equal(result.boundaryEdgeCount, 8, "only the outer perimeter should remain open");
 
   const expectedNormalLength = Math.hypot(0.1, 1, 0.2);
   for (let i = 0; i < result.normals.length; i += 3) {
