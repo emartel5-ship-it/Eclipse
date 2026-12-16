@@ -48,8 +48,18 @@ test("overlapping polygons retain every match and select a stable owner", () => 
     "ancient-forest",
     "eclipse-sanctuary"
   ]);
-  assert.equal(first.regionId, "ancient-forest");
+  assert.equal(first.regionId, "eclipse-sanctuary");
   assert.equal(first.overlap, true);
+});
+
+test("Forest / Sanctuary ownership follows the authored transition corridor", () => {
+  const forestSide = getRegionMaskAt(-985, -460);
+  const sanctuarySide = getRegionMaskAt(-945, -710);
+  const outsideCorridor = getRegionMaskAt(-1300, -660);
+
+  assert.equal(forestSide.regionId, "ancient-forest");
+  assert.equal(sanctuarySide.regionId, "eclipse-sanctuary");
+  assert.equal(outsideCorridor.regionId, "eclipse-sanctuary");
 });
 
 test("polygon edges count as inside and ownership is deterministic", () => {
