@@ -294,3 +294,10 @@ Do not split these merely to reduce the line count. Further extraction would req
 
 
 - Additional winding/convexity regression coverage was added for convex subtraction. GitHub Actions run `49818137776` for commit `73298f3c1dde564cf59de0639d0866bb1ad7e83e` passed all 64 Node tests and the Vite production build.
+
+
+## Forest / Sanctuary transition regression coverage (2026-12-16)
+
+- Added `region-transitions.test.js` to verify authored centreline progress (0, 0.5, 1), inclusive corridor half-width, outside-corridor rejection, invalid input handling, and the surface-owner switch at the 50% progress threshold.
+- GitHub Actions run `49818417790` for commit `f87ed9cae4b14971115e7b42d147dfb979504a4c` passed all 68 Node tests and the Vite production build.
+- The tests confirm the current transition rule but do not turn its curved buffer and progress boundary into a clipped mesh polygon. Keep runtime integration deferred until that geometry is represented without changing ownership semantics.
