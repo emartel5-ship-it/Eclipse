@@ -245,3 +245,11 @@ Do not split these merely to reduce the line count. Further extraction would req
 - The renderer-independent surface-grid builder now subdivides mixed-ownership cells once by default, retaining grounded child cells while rejecting unresolved children. Optional depth is bounded to 0–2 and total visited cells to 80,000.
 - Diagnostics expose accepted/rejected/subdivided/visited cell counts. This is a conservative improvement only; it is not exact polygon clipping and does not guarantee watertight region seams.
 - Automated CI must pass before further integration. The mesh remains disconnected from the live game.
+
+
+## Adaptive refinement test behavior and verification (2026-12-16)
+
+- Mixed-domain cells are subdivided into four children up to the configured depth. A parent probe that is unresolved does not automatically make all child cells invalid: if each child independently has nine finite, same-domain probes, it can be emitted safely.
+- Regression coverage now verifies recovery of four grounded child cells from one unresolved parent shoulder probe, and verifies that ownership-boundary children remain conservatively rejected.
+- GitHub Actions run `49804320081` passed all 43 Node tests and the Vite production build for source commit `ab64e03e829516f053cddaac1ec07945c5b7c7b4`.
+- This does not prove exact polygon clipping, watertight seams, visual quality, or runtime behavior. Keep the terrain grid disconnected from `main.js` until topology is reviewed.
