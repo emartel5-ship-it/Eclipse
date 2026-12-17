@@ -7,6 +7,7 @@ import {
   getAncientForestPlacementPlan,
   isAncientForestWorldPoint
 } from "./ancient-forest-placement.js";
+import { ANCIENT_FOREST_ASSET_MANIFEST } from "./ancient-forest-asset-manifest.js";
 
 const forestBounds = { minX: -1950, maxX: -100, minZ: -720, maxZ: 1450 };
 
@@ -99,4 +100,18 @@ test("chunk-local instance caps remain hard limits after coverage allocation", (
   const plan = getAncientForestPlacementPlan(forestBounds, { maxInstances: 17 });
   assert.ok(plan.instanceBudget <= 17);
   assert.ok(plan.zones.every(zone => zone.budget <= 17));
+});
+
+
+test("every authored forest placement and hero site references a canonical model slot", () => {
+  const assetIds = new Set(Object.keys(ANCIENT_FOREST_ASSET_MANIFEST));
+  for (const assets of Object.values(FOREST_ASSET_ROLES)) {
+    for (const assetId of assets) assert.ok(assetIds.has(assetId), `Missing model slot: ${assetId}`);
+  }
+  for (const zone of ANCIENT_FOREST_PLACEMENT_ZONES) {
+    for (const assetId of zone.species) assert.ok(assetIds.has(assetId), `Missing zone model slot: ${assetId}`);
+  }
+  for (const site of ANCIENT_FOREST_HERO_SITES) {
+    assert.ok(assetIds.has(site.asset), `Missing hero-site model slot: ${site.asset}`);
+  }
 });
