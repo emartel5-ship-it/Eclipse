@@ -94,6 +94,14 @@ test("real Ancient Forest adds a separate northern Rootwood ridge", () => {
   assert.ok(ridge > flank + 3);
 });
 
+test("Highlands western buttress carries the massif down toward the foothills", () => {
+  const ridge = sampleAuthoredTerrainDetail("highlands", 500, -1400);
+  const flank = sampleAuthoredTerrainDetail("highlands", 300, -1400);
+  const nearby = sampleAuthoredTerrainDetail("highlands", 505, -1395);
+  assert.ok(ridge > flank + 4);
+  assert.ok(Math.abs(nearby - ridge) < 2);
+});
+
 test("real Highlands add a distinct eastern spur and glacial valley", () => {
   const spur = sampleAuthoredTerrainDetail("highlands", 1450, -1370);
   const spurFlank = sampleAuthoredTerrainDetail("highlands", 1450, -1160);
