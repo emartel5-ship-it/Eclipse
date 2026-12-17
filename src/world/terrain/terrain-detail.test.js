@@ -118,6 +118,14 @@ test("Highlands eastern buttress carries the ridge into the lower mountain shoul
   assert.ok(Math.abs(nearby - crest) < 2);
 });
 
+test("Highlands eastern cirque has a raised horseshoe rim around a sheltered bowl", () => {
+  const rim = sampleAuthoredTerrainDetail("highlands", 1540, -720);
+  const bowl = sampleAuthoredTerrainDetail("highlands", 1620, -930);
+  const nearbyRim = sampleAuthoredTerrainDetail("highlands", 1545, -715);
+  assert.ok(rim > bowl + 12);
+  assert.ok(Math.abs(nearbyRim - rim) < 2);
+});
+
 test("real Highlands add a distinct eastern spur and glacial valley", () => {
   const spur = sampleAuthoredTerrainDetail("highlands", 1450, -1370);
   const spurFlank = sampleAuthoredTerrainDetail("highlands", 1450, -1160);
