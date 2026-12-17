@@ -212,7 +212,7 @@ test("Forest–Kingdom connector has continuous sampled terrain from both author
   const samples = [];
   for (let step = 0; step <= 30; step++) {
     const progress = step / 30;
-    const z = 290 + (1100 - 290) * progress;
+    const z = 300 + (1100 - 300) * progress;
     const boundaryX = z < 350
       ? 2.5 * z - 725
       : 150 - (z - 350) / 15;
