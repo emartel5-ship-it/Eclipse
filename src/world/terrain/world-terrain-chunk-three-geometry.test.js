@@ -42,6 +42,12 @@ test("Three.js adapter welds shared vertices for continuous terrain normals", ()
   assert.equal(geometry.getAttribute("blendWeight").count, 9);
   assert.equal(geometry.getAttribute("blendMaterialIndex").getX(0), 1);
   assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(0) - 0.35) < 1e-6);
+  for (let vertex = 0; vertex < 3; vertex++) {
+    assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(vertex) - 0.35) < 1e-6);
+  }
+  for (let vertex = 3; vertex < 6; vertex++) {
+    assert.equal(geometry.getAttribute("blendWeight").getX(vertex), 0);
+  }
   assert.equal(geometry.index.count, 9);
   assert.deepEqual(materialPairs, [
     { materialId: "forest-floor", blendMaterialId: "forest-moss" },
@@ -100,6 +106,10 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
     materials: [forestMaterial, rockMaterial, mossMaterial],
     materialIndexById: { "forest-floor": 0, rock: 1, "forest-moss": 2 }
   };
+  let sharedBaseDisposals = 0;
+  for (const material of [forestMaterial, rockMaterial, mossMaterial]) {
+    material.addEventListener("dispose", () => sharedBaseDisposals++);
+  }
   const mesh = createWorldTerrainChunkMesh(makeMeshData(), materialSet);
   assert.equal(mesh.isMesh, true);
   assert.equal(mesh.material.length, 3);
@@ -127,6 +137,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   assert.equal(shader.uniforms.terrainBlendOffset.value, mossTexture.offset);
 
   disposeWorldTerrainChunkMesh(mesh);
+  assert.equal(sharedBaseDisposals, 0, "chunk cleanup must not dispose shared base materials");
   forestMaterial.dispose();
   rockMaterial.dispose();
   mossMaterial.dispose();
