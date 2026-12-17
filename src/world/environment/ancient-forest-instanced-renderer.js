@@ -9,6 +9,7 @@ function isValidInstance(instance) {
   return instance &&
     Number.isFinite(instance.x) &&
     Number.isFinite(instance.z) &&
+    (instance.y === undefined || Number.isFinite(instance.y)) &&
     Number.isFinite(instance.rotationY) &&
     Number.isFinite(instance.scale) &&
     instance.scale > 0 &&
@@ -98,7 +99,7 @@ export function createAncientForestInstancedGroup(
 
       for (let index = 0; index < instances.length; index++) {
         const item = instances[index];
-        instanceTransform.position.set(item.x, 0, item.z);
+        instanceTransform.position.set(item.x, item.y ?? 0, item.z);
         instanceTransform.rotation.set(0, item.rotationY, 0);
         instanceTransform.scale.setScalar(item.scale);
         instanceTransform.updateMatrix();
