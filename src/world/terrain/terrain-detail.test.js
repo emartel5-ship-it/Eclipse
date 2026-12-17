@@ -47,6 +47,33 @@ test("Eclipse Sanctuary detail shapes the sanctum shelf and Moonwell hollow", ()
   assert.ok(Math.abs(outer) < 1);
 });
 
+test("real Ancient Forest landforms define secondary ridges and a connected river valley", () => {
+  const westernRidge = sampleAuthoredTerrainDetail("ancient-forest", -1320, 410);
+  const ridgeFlank = sampleAuthoredTerrainDetail("ancient-forest", -1320, 650);
+  const riverValley = sampleAuthoredTerrainDetail("ancient-forest", -760, 1120);
+  const valleyFlank = sampleAuthoredTerrainDetail("ancient-forest", -880, 1120);
+  assert.ok(westernRidge > ridgeFlank + 4);
+  assert.ok(riverValley < valleyFlank);
+});
+
+test("real Highlands add a distinct eastern spur and glacial valley", () => {
+  const spur = sampleAuthoredTerrainDetail("highlands", 1450, -1370);
+  const spurFlank = sampleAuthoredTerrainDetail("highlands", 1450, -1160);
+  const valley = sampleAuthoredTerrainDetail("highlands", 900, -1190);
+  const valleyFlank = sampleAuthoredTerrainDetail("highlands", 900, -1000);
+  assert.ok(spur > spurFlank + 5);
+  assert.ok(valley < valleyFlank - 4);
+});
+
+test("real Kingdom and Sanctuary add secondary terrain structure beyond landmark bumps", () => {
+  const escarpment = sampleAuthoredTerrainDetail("forgotten-kingdom", 410, 620);
+  const escarpmentFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 650, 620);
+  const sanctuaryRim = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1010, -730);
+  const sanctuaryInterior = sampleAuthoredTerrainDetail("eclipse-sanctuary", -650, -1080);
+  assert.ok(escarpment > escarpmentFlank + 2);
+  assert.ok(sanctuaryRim > sanctuaryInterior + 4);
+});
+
 test("landform detail changes smoothly over small world-space steps", () => {
   const samples = [
     ["ancient-forest", -1420, 80],
