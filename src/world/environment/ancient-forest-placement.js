@@ -32,9 +32,9 @@ export const ANCIENT_FOREST_PLACEMENT_ZONES = Object.freeze(zones.map(zone =>
 
 export const ANCIENT_FOREST_HERO_SITES = Object.freeze([
   Object.freeze({ id: "elder-tree-site", asset: "hero_tree", x: -1420, z: 80, landmarkId: "elder-tree", keepClearRadius: 34 }),
-  Object.freeze({ id: "ranger-camp-site", asset: "camp_ruin_set", x: -1120, z: 520, landmarkId: "ranger-clearing", keepClearRadius: 22 }),
+  Object.freeze({ id: "ranger-camp-site", asset: "ruin_set", x: -1120, z: 520, landmarkId: "ranger-clearing", keepClearRadius: 22 }),
   Object.freeze({ id: "mossfall-rockwork-site", asset: "waterfall_rockwork", x: -520, z: 80, landmarkId: "mossfall", keepClearRadius: 28 }),
-  Object.freeze({ id: "marsh-heart-site", asset: "wetland_landmark", x: -360, z: 760, landmarkId: "whispering-marsh", keepClearRadius: 24 })
+  Object.freeze({ id: "marsh-heart-site", asset: "marsh_heart", x: -360, z: 760, landmarkId: "whispering-marsh", keepClearRadius: 24 })
 ]);
 
 const forestRegion = WORLD_REGIONS.find(region => region.id === "ancient-forest");
