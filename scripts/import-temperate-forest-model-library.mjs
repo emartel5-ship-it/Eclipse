@@ -103,6 +103,8 @@ function makeCatalogSource(assets) {
       sourceUrl: asset.url,
       license: "CC0-1.0",
       aiGenerated: asset.aiGenerated === true,
+      artDirectionTier: "candidate",
+      artDirectionReview: "unreviewed",
       triangles: asset.stats.triangles,
       bytes: asset.stats.fileSize
     };

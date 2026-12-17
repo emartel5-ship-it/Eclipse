@@ -62,3 +62,22 @@ That gives **168 imported source models in total**, including **118 distinct mod
 ## Additional groundcover batch
 
 A further three Poly Haven CC0 models are queued for verified import: Shrub Sorrel 01, Weed Plant 02 and Dandelion 01. They add distinct leaf silhouettes and flowering groundcover rather than more near-identical canopy trees. The importer now prefers 1K glTF exports for new Poly Haven models to limit transfer size and runtime texture cost. They are added to selected temperate woodland and clearing palettes only; the full source inventory is not loaded into every chunk.
+
+
+## Realism review and Poly Haven tree audit
+
+The 108-model 3DAssets.dev collection is now explicitly tagged in the generated catalog as **candidate / unreviewed**. Its AI-generated provenance remains visible. These models may support early ecology prototyping, but none is counted as visually approved final art until its actual silhouette, materials and textures have been inspected in context.
+
+A first source audit of Poly Haven's temperate conifers found six promising candidates: Fir Tree 01, Pine Tree 01, Fir Sapling, Pine Sapling Small, Pine Sapling Medium and Fir Sapling Medium. Their models are handcrafted and CC0, but several are extremely dense and their full source downloads are large. They are recorded separately in `polyhaven-forest-tree-candidates.js`; none is marked runtime-ready or inserted into the live forest placement system.
+
+The next technical gate is to obtain the glTF exports, inspect their lower LODs and texture dependencies, generate browser-friendly variants where the license and source structure permit, and measure draw calls, memory and frame time before approving any broad placement. High-detail originals should be reserved for close-up/hero use only if profiling supports them.
+
+Poly Haven tree source pages:
+- https://polyhaven.com/a/fir_tree_01
+- https://polyhaven.com/a/pine_tree_01
+- https://polyhaven.com/a/fir_sapling
+- https://polyhaven.com/a/pine_sapling_small
+- https://polyhaven.com/a/pine_sapling_medium
+- https://polyhaven.com/a/fir_sapling_medium
+
+Poly Haven license: https://polyhaven.com/license (CC0).
