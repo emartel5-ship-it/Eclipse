@@ -63,6 +63,20 @@ test("invalid coordinates return null and height-only query is consistent", () =
 });
 
 
+test("Highlands fixed sampler includes the authored western buttress in real terrain heights", () => {
+  const ridge = sampleFixedTerrainAt(500, -1400);
+  const nearby = sampleFixedTerrainAt(505, -1395);
+  assert.equal(ridge?.regionId, "highlands");
+  assert.equal(nearby?.regionId, "highlands");
+  assert.ok(Number.isFinite(ridge.terrainHeight));
+  assert.ok(Number.isFinite(ridge.terrainDetailHeight));
+  assert.ok(Math.abs(
+    ridge.terrainHeight - ridge.baseHeightmapHeight - ridge.terrainDetailHeight
+  ) < 1e-9);
+  assert.ok(Math.abs(nearby.terrainHeight - ridge.terrainHeight) < 4,
+    "the buttress should remain continuous over a five-metre step");
+});
+
 test("fixed terrain combines broad heightmap elevation with authored local landform detail", () => {
   for (const point of [
     { x: -1420, z: 80, regionId: "ancient-forest" },
