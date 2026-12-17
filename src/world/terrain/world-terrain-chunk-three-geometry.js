@@ -5,6 +5,14 @@ import {
   Uint32BufferAttribute
 } from "three";
 
+function replaceShaderChunk(source, chunkName, injectedSource) {
+  const include = "#include <" + chunkName + ">";
+  if (!source.includes(include)) {
+    throw new Error("Terrain blend shader is missing Three.js chunk: " + chunkName);
+  }
+  return source.replace(include, include + "\\n" + injectedSource);
+}
+
 function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
   if (typeof primaryMaterial?.clone !== "function" || !secondaryMaterial) {
     throw new Error("Terrain blend materials require cloneable primary and loaded secondary materials.");
@@ -44,12 +52,10 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     const vertexAssignments = needsBlendUv
       ? "vTerrainBlendWeight = blendWeight;\nvTerrainBlendUv = uv;"
       : "vTerrainBlendWeight = blendWeight;";
-    shader.vertexShader = shader.vertexShader.replace(
-      "#include <common>",
-      "#include <common>\n" + vertexDeclarations
-    ).replace(
-      "#include <begin_vertex>",
-      "#include <begin_vertex>\n" + vertexAssignments
+    shader.vertexShader = replaceShaderChunk(
+      replaceShaderChunk(shader.vertexShader, "common", vertexDeclarations),
+      "begin_vertex",
+      vertexAssignments
     );
 
     const fragmentDeclarations = [
@@ -60,19 +66,22 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     const blendExpression = secondaryMap
       ? "vec4 terrainBlendTexel = texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset);\nvec3 terrainBlendRgb = terrainBlendTexel.rgb * terrainBlendColor;\n"
       : "vec3 terrainBlendRgb = terrainBlendColor;\n";
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <common>",
-      "#include <common>\nuniform vec3 terrainBlendColor;\nuniform vec3 terrainPrimaryColor;\nuniform float terrainSecondaryRoughness;\nuniform bool terrainPrimaryHasMap;\nuniform bool terrainBlendHasMap;\nuniform bool terrainBlendHasRoughnessMap;\nvarying float vTerrainBlendWeight;\n" + fragmentDeclarations
-    ).replace(
-      "#include <map_fragment>",
-      "#include <map_fragment>\nif (!terrainPrimaryHasMap) diffuseColor.rgb = terrainPrimaryColor;\n" +
-        blendExpression +
-        "diffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
-    ).replace(
-      "#include <roughnessmap_fragment>",
-      "#include <roughnessmap_fragment>\nfloat terrainBlendRoughnessValue = terrainSecondaryRoughness;\n" +
+    shader.fragmentShader = replaceShaderChunk(
+      replaceShaderChunk(
+        replaceShaderChunk(
+          shader.fragmentShader,
+          "common",
+          "uniform vec3 terrainBlendColor;\\nuniform vec3 terrainPrimaryColor;\\nuniform float terrainSecondaryRoughness;\\nuniform bool terrainPrimaryHasMap;\\nuniform bool terrainBlendHasMap;\\nuniform bool terrainBlendHasRoughnessMap;\\nvarying float vTerrainBlendWeight;\\n" + fragmentDeclarations
+        ),
+        "map_fragment",
+        "if (!terrainPrimaryHasMap) diffuseColor.rgb = terrainPrimaryColor;\\n" +
+          blendExpression +
+          "diffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
+      ),
+      "roughnessmap_fragment",
+      "float terrainBlendRoughnessValue = terrainSecondaryRoughness;\\n" +
         (secondaryRoughnessMap
-          ? "terrainBlendRoughnessValue *= texture2D(terrainBlendRoughnessMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).g;\n"
+          ? "terrainBlendRoughnessValue *= texture2D(terrainBlendRoughnessMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).g;\\n"
           : "") +
         "roughnessFactor = mix(roughnessFactor, terrainBlendRoughnessValue, clamp(vTerrainBlendWeight, 0.0, 1.0));"
     );
