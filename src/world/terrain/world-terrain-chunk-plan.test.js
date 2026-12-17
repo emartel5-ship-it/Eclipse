@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { WORLD_REGIONS, WORLD_SIZE } from "./world-layout.js";
+import {
+  buildWorldTerrainChunkPlan,
+  WORLD_TERRAIN_CHUNK_SIZE
+} from "./world-terrain-chunk-plan.js";
+
+test("complete world terrain plan covers every surface region with bounded chunks", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const surfaceRegions = WORLD_REGIONS.filter(region => !region.underground);
+
+  assert.equal(plan.regionCount, 4);
+  assert.equal(plan.chunkSize, WORLD_TERRAIN_CHUNK_SIZE);
+  assert.ok(plan.chunkCount > 0);
+  assert.deepEqual(Object.keys(plan.countsByRegion).sort(),
+    surfaceRegions.map(region => region.id).sort());
+
+  for (const region of surfaceRegions) {
+    assert.ok(plan.countsByRegion[region.id] > 0);
+    const regionChunks = plan.chunks.filter(chunk => chunk.regionId === region.id);
+    for (const [x, z] of region.outline) {
+      assert.ok(regionChunks.some(chunk =>
+        x >= chunk.bounds.minX - 1e-9 &&
+        x <= chunk.bounds.maxX + 1e-9 &&
+        z >= chunk.bounds.minZ - 1e-9 &&
+        z <= chunk.bounds.maxZ + 1e-9
+      ), region.id + " outline vertex is not covered by a terrain chunk");
+    }
+  }
+
+  for (const chunk of plan.chunks) {
+    assert.ok(chunk.bounds.minX >= WORLD_SIZE.minX);
+    assert.ok(chunk.bounds.maxX <= WORLD_SIZE.maxX);
+    assert.ok(chunk.bounds.minZ >= WORLD_SIZE.minZ);
+    assert.ok(chunk.bounds.maxZ <= WORLD_SIZE.maxZ);
+    assert.ok(chunk.bounds.maxX - chunk.bounds.minX > 0);
+    assert.ok(chunk.bounds.maxZ - chunk.bounds.minZ > 0);
+    assert.ok(chunk.bounds.maxX - chunk.bounds.minX <= WORLD_TERRAIN_CHUNK_SIZE);
+    assert.ok(chunk.bounds.maxZ - chunk.bounds.minZ <= WORLD_TERRAIN_CHUNK_SIZE);
+    assert.ok(chunk.clipPolygon.length >= 3);
+  }
+});
+
+test("world terrain chunk plan is deterministic and contains no duplicate IDs", () => {
+  const first = buildWorldTerrainChunkPlan();
+  const second = buildWorldTerrainChunkPlan();
+  assert.deepEqual(first.chunks.map(chunk => chunk.id), second.chunks.map(chunk => chunk.id));
+  assert.equal(new Set(first.chunks.map(chunk => chunk.id)).size, first.chunkCount);
+});
+
+test("world terrain chunk plan supports alternate safe chunk sizes", () => {
+  const plan = buildWorldTerrainChunkPlan({ chunkSize: 128 });
+  assert.equal(plan.chunkSize, 128);
+  assert.ok(plan.chunkCount > 0);
+  assert.ok(plan.chunkCount > buildWorldTerrainChunkPlan().chunkCount);
+  assert.throws(() => buildWorldTerrainChunkPlan({ chunkSize: 32 }), /chunkSize/);
+  assert.throws(() => buildWorldTerrainChunkPlan({ chunkSize: 1024 }), /chunkSize/);
+});

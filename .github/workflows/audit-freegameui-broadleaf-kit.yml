@@ -1,0 +1,38 @@
+name: Audit Free Game 3D Assets tree kits
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit-freegameui-broadleaf-kit.mjs"
+      - "src/world/environment/freegameui-glb-audit.js"
+      - ".github/workflows/audit-freegameui-broadleaf-kit.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ECLIPSE
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inspect the public GLB package
+        run: node scripts/audit-freegameui-broadleaf-kit.mjs
+      - name: Commit the generated audit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/freegameui-tree-kit-audit.json public/assets/models/forest/candidates/*.glb
+          if git diff --cached --quiet; then
+            echo "No audit report changes."
+            exit 0
+          fi
+          git commit -m "Record Free Game 3D tree kit audits"
+          git push origin HEAD:main

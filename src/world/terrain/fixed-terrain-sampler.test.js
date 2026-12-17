@@ -1,0 +1,208 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { WORLD_LANDMARKS, WORLD_REGIONS } from "./world-layout.js";
+import { FOREST_SANCTUARY_TRANSITION } from "./region-transitions.js";
+import { sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
+import { sampleTerrainHeight } from "./terrain-grid.js";
+
+test("every authored surface landmark receives a finite height from its own region", () => {
+  for (const landmark of WORLD_LANDMARKS) {
+    if (landmark.region === "deep-below") continue;
+    const sample = sampleFixedTerrainAt(landmark.x, landmark.z);
+    assert.ok(sample, landmark.id);
+    assert.equal(sample.regionId, landmark.region, landmark.id);
+    assert.ok(Number.isFinite(sample.terrainHeight), landmark.id);
+    assert.equal(sample.heightSource, "authored-heightmap+landform-detail");
+  }
+});
+
+test("world coordinates are converted relative to each heightmap centre", () => {
+  const cases = [
+    { x: -1120, z: 520, regionId: "ancient-forest" },
+    { x: 1120, z: -1510, regionId: "highlands" },
+    { x: 720, z: 780, regionId: "forgotten-kingdom" },
+    { x: -880, z: -1210, regionId: "eclipse-sanctuary" }
+  ];
+
+  for (const point of cases) {
+    const sample = sampleFixedTerrainAt(point.x, point.z);
+    assert.equal(sample?.regionId, point.regionId);
+    assert.ok(Number.isFinite(sample?.terrainHeight));
+    assert.equal(sample.worldX, point.x);
+    assert.equal(sample.worldZ, point.z);
+  }
+});
+
+test("Forest / Sanctuary overlap uses the same deterministic transition ownership", () => {
+  const forestSide = sampleFixedTerrainAt(-978, -510);
+  const sanctuarySide = sampleFixedTerrainAt(-950, -670);
+  const sanctuaryOverlap = sampleFixedTerrainAt(-1300, -660);
+
+  assert.equal(forestSide?.regionId, "ancient-forest");
+  assert.equal(sanctuarySide?.regionId, "eclipse-sanctuary");
+  assert.equal(sanctuaryOverlap?.regionId, "eclipse-sanctuary");
+  assert.ok(Number.isFinite(forestSide?.terrainHeight));
+  assert.ok(Number.isFinite(sanctuarySide?.terrainHeight));
+  assert.ok(Number.isFinite(sanctuaryOverlap?.terrainHeight));
+});
+
+test("unassigned space and points outside heightmap coverage return null", () => {
+  assert.equal(sampleFixedTerrainAt(1990, 1990), null);
+  assert.equal(sampleFixedTerrainAt(-1990, -1990), null);
+});
+
+test("invalid coordinates return null and height-only query is consistent", () => {
+  assert.equal(sampleFixedTerrainAt(Number.NaN, 0), null);
+  assert.equal(sampleFixedTerrainAt(0, Infinity), null);
+  const sample = sampleFixedTerrainAt(-1120, 520);
+  assert.equal(
+    sampleFixedTerrainHeight(-1120, 520),
+    sample.terrainHeight
+  );
+  assert.equal(sampleFixedTerrainHeight(Number.NaN, 0), null);
+});
+
+
+test("fixed terrain combines broad heightmap elevation with authored local landform detail", () => {
+  for (const point of [
+    { x: -1420, z: 80, regionId: "ancient-forest" },
+    { x: 1080, z: -1510, regionId: "highlands" },
+    { x: 1510, z: 1320, regionId: "forgotten-kingdom" },
+    { x: -880, z: -1210, regionId: "eclipse-sanctuary" }
+  ]) {
+    const sample = sampleFixedTerrainAt(point.x, point.z);
+    assert.equal(sample.regionId, point.regionId);
+    assert.ok(Number.isFinite(sample.baseHeightmapHeight));
+    assert.ok(Number.isFinite(sample.terrainDetailHeight));
+    assert.ok(Math.abs(
+      sample.terrainHeight -
+      (sample.baseHeightmapHeight + sample.terrainDetailHeight)
+    ) < 1e-9);
+    assert.equal(sample.heightSource, "authored-heightmap+landform-detail");
+  }
+});
+
+
+test("bilinear height sampling rejects non-finite coordinates and malformed height data", () => {
+  const grid = [[0, 10], [20, 30]];
+  const dimensions = { width: 100, depth: 100 };
+
+  assert.equal(sampleTerrainHeight(grid, NaN, 0, dimensions), null);
+  assert.equal(sampleTerrainHeight(grid, 0, Infinity, dimensions), null);
+  assert.equal(sampleTerrainHeight([[0, NaN], [20, 30]], 0, 0, dimensions), null);
+  assert.equal(sampleTerrainHeight([[0, 10], [20]], 0, 0, dimensions), null);
+  assert.equal(sampleTerrainHeight(grid, 0, 0, { width: 0, depth: 100 }), null);
+});
+
+test("bilinear height sampling preserves interpolation and inclusive outer edges", () => {
+  const grid = [[0, 10], [20, 30]];
+  const dimensions = { width: 100, depth: 100 };
+
+  assert.equal(sampleTerrainHeight(grid, 0, 0, dimensions), 15);
+  assert.equal(sampleTerrainHeight(grid, -50, -50, dimensions), 0);
+  assert.equal(sampleTerrainHeight(grid, 50, 50, dimensions), 30);
+  assert.equal(sampleTerrainHeight(grid, 51, 0, dimensions), null);
+});
+
+
+test("all authored surface-region outlines are covered by finite terrain samples", () => {
+  const surfaceRegions = WORLD_REGIONS.filter(region => !region.underground);
+
+  for (const region of surfaceRegions) {
+    for (let i = 0; i < region.outline.length; i++) {
+      const a = region.outline[i];
+      const b = region.outline[(i + 1) % region.outline.length];
+
+      for (const t of [0, 0.25, 0.5, 0.75]) {
+        const x = a[0] + (b[0] - a[0]) * t;
+        const z = a[1] + (b[1] - a[1]) * t;
+        const sample = sampleFixedTerrainAt(x, z);
+
+        assert.ok(sample, region.id + " boundary edge " + i + " at " + t);
+        assert.ok(Number.isFinite(sample.terrainHeight),
+          region.id + " finite boundary height at edge " + i);
+      }
+    }
+  }
+});
+
+test("height samples remain finite across a regular interior lattice in every region", () => {
+  const surfaceRegions = WORLD_REGIONS.filter(region => !region.underground);
+
+  for (const region of surfaceRegions) {
+    const xs = region.outline.map(point => point[0]);
+    const zs = region.outline.map(point => point[1]);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minZ = Math.min(...zs);
+    const maxZ = Math.max(...zs);
+    let covered = 0;
+
+    for (let row = 0; row <= 24; row++) {
+      for (let column = 0; column <= 24; column++) {
+        const x = minX + (maxX - minX) * column / 24;
+        const z = minZ + (maxZ - minZ) * row / 24;
+        const sample = sampleFixedTerrainAt(x, z);
+        if (!sample) continue;
+        assert.ok(Number.isFinite(sample.terrainHeight), region.id);
+        covered++;
+      }
+    }
+
+    assert.ok(covered > 0, region.id + " must contain sampled terrain");
+  }
+});
+
+
+test("Forest / Sanctuary corridor blends both heightfields with its authored weights", () => {
+  const [start, middle, end] = [
+    [-978, -500],
+    [-964, -590],
+    [-950, -680]
+  ];
+  const startSample = sampleFixedTerrainAt(...start);
+  const middleSample = sampleFixedTerrainAt(...middle);
+  const endSample = sampleFixedTerrainAt(...end);
+
+  assert.ok(startSample.transition);
+  assert.ok(middleSample.transition);
+  assert.ok(endSample.transition);
+  assert.equal(startSample.transition.toWeight, 0);
+  assert.ok(Math.abs(middleSample.transition.toWeight - 0.5) < 1e-8);
+  assert.equal(endSample.transition.toWeight, 1);
+  for (const sample of [startSample, middleSample, endSample]) {
+    assert.ok(Number.isFinite(sample.terrainHeight));
+    assert.equal(
+      sample.terrainHeight,
+      sample.baseHeightmapHeight + sample.terrainDetailHeight
+    );
+    assert.equal(sample.heightSource,
+      "authored-heightmaps+blended-landform-detail");
+  }
+});
+
+test("Forest / Sanctuary transition heights change continuously along the corridor", () => {
+  const [start, end] = [
+    FOREST_SANCTUARY_TRANSITION.centerline[0],
+    FOREST_SANCTUARY_TRANSITION.centerline.at(-1)
+  ];
+  let previous = null;
+  let maximumStep = 0;
+
+  for (let i = 0; i <= 100; i++) {
+    const t = i / 100;
+    const x = start[0] + (end[0] - start[0]) * t;
+    const z = start[1] + (end[1] - start[1]) * t;
+    const sample = sampleFixedTerrainAt(x, z);
+    assert.ok(sample, "corridor sample " + i);
+    if (previous !== null) {
+      maximumStep = Math.max(maximumStep,
+        Math.abs(sample.terrainHeight - previous));
+    }
+    previous = sample.terrainHeight;
+  }
+
+  assert.ok(Number.isFinite(maximumStep));
+  assert.ok(maximumStep < 5,
+    "transition should not introduce a sudden elevation jump");
+});

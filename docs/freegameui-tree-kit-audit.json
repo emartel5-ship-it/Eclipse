@@ -1,0 +1,256 @@
+{
+  "auditedAt": "2026-12-17T17:51:22.341Z",
+  "policy": {
+    "license": "CC0-1.0",
+    "maxPackageBytes": 16777216,
+    "allAssetsCandidateOnly": true,
+    "bundledKitsCountAsOneSourceAssetEach": true
+  },
+  "totalDownloadedBytes": 30173556,
+  "kits": [
+    {
+      "source": {
+        "name": "Nature Tree Broadleaf Kit",
+        "page": "https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit",
+        "downloadUrl": "https://3d-api.freegameui.net/files/models/nature-tree-broadleaf-kit/6f8b22f2369f/glb.glb?dl=1",
+        "license": "CC0-1.0",
+        "claimedSpecies": [
+          "oak",
+          "beech",
+          "linden",
+          "birch"
+        ],
+        "ecologicalFit": "strong-temperate-broadleaf",
+        "published": {
+          "bytes": 8808038.4,
+          "triangles": 9201,
+          "meshes": 12,
+          "materials": 5,
+          "textures": 15
+        },
+        "distinctSourceModelCount": 1,
+        "note": "One bundled GLB source kit. The listed tree forms are not counted as separate imported source models."
+      },
+      "download": {
+        "bytes": 8770844,
+        "maxAllowedBytes": 16777216,
+        "withinBudget": true,
+        "format": "GLB 2.0",
+        "version": 2,
+        "meshCount": 12,
+        "meshNodeCount": 12,
+        "meshNodeNames": [
+          "TBE_Branches",
+          "TBE_Foliage",
+          "TBE_Trunk",
+          "TBI_Branches",
+          "TBI_Foliage",
+          "TBI_Trunk",
+          "TLI_Branches",
+          "TLI_Foliage",
+          "TLI_Trunk",
+          "TOK_Branches",
+          "TOK_Foliage",
+          "TOK_Trunk"
+        ],
+        "materialCount": 5,
+        "textureCount": 15,
+        "imageCount": 15,
+        "sceneCount": 1,
+        "triangleCount": 9198,
+        "externalUris": []
+      },
+      "assetPath": "/assets/models/forest/candidates/freegameui-broadleaf-tree-kit.glb",
+      "runtimeDecision": "candidate-only",
+      "approval": {
+        "sourcePreviewReview": "preview inspected; in-engine review still required",
+        "geometryReview": "container inspected; individual mesh topology and LODs not yet reviewed",
+        "runtimeProfiling": "not performed",
+        "assetStoredInProject": true,
+        "enabledForPlacement": false
+      }
+    },
+    {
+      "source": {
+        "name": "Nature Tree Conifer Kit",
+        "page": "https://3d.freegameui.net/en/models/nature-tree-conifer-kit",
+        "downloadUrl": "https://3d-api.freegameui.net/files/models/nature-tree-conifer-kit/d13d4372d8cf/glb.glb?dl=1",
+        "license": "CC0-1.0",
+        "claimedSpecies": [
+          "spruce",
+          "Scots pine",
+          "fir"
+        ],
+        "ecologicalFit": "strong-temperate-conifer",
+        "published": {
+          "bytes": 7444889.6,
+          "triangles": 7018,
+          "meshes": 9,
+          "materials": 4,
+          "textures": 12
+        },
+        "distinctSourceModelCount": 1,
+        "note": "One bundled GLB source kit. The listed tree forms are not counted as separate imported source models."
+      },
+      "download": {
+        "bytes": 7456444,
+        "maxAllowedBytes": 16777216,
+        "withinBudget": true,
+        "format": "GLB 2.0",
+        "version": 2,
+        "meshCount": 9,
+        "meshNodeCount": 9,
+        "meshNodeNames": [
+          "CFI_Branches",
+          "CFI_Foliage",
+          "CFI_Trunk",
+          "CPS_Branches",
+          "CPS_Foliage",
+          "CPS_Trunk",
+          "CSP_Branches",
+          "CSP_Foliage",
+          "CSP_Trunk"
+        ],
+        "materialCount": 4,
+        "textureCount": 12,
+        "imageCount": 12,
+        "sceneCount": 1,
+        "triangleCount": 7018,
+        "externalUris": []
+      },
+      "assetPath": "/assets/models/forest/candidates/freegameui-conifer-tree-kit.glb",
+      "runtimeDecision": "candidate-only",
+      "approval": {
+        "sourcePreviewReview": "source listing inspected; visual in-engine review still required",
+        "geometryReview": "container inspected; individual mesh topology and LODs not yet reviewed",
+        "runtimeProfiling": "not performed",
+        "assetStoredInProject": true,
+        "enabledForPlacement": false
+      }
+    },
+    {
+      "source": {
+        "name": "Nature Tree Cherry Kit",
+        "page": "https://3d.freegameui.net/en/models/nature-tree-cherry-kit",
+        "downloadUrl": "https://3d-api.freegameui.net/files/models/nature-tree-cherry-kit/da89a97d68ac/glb.glb?dl=1",
+        "license": "CC0-1.0",
+        "claimedSpecies": [
+          "Somei Yoshino cherry",
+          "weeping cherry",
+          "double-flowered cherry",
+          "mountain cherry"
+        ],
+        "ecologicalFit": "ornamental-or-special-grove-only",
+        "published": {
+          "bytes": 4928307.2,
+          "triangles": 20617,
+          "meshes": 12,
+          "materials": 5,
+          "textures": 6
+        },
+        "distinctSourceModelCount": 1,
+        "note": "One bundled GLB source kit. The listed tree forms are not counted as separate imported source models."
+      },
+      "download": {
+        "bytes": 4928076,
+        "maxAllowedBytes": 16777216,
+        "withinBudget": true,
+        "format": "GLB 2.0",
+        "version": 2,
+        "meshCount": 12,
+        "meshNodeCount": 12,
+        "meshNodeNames": [
+          "CSM_Branches",
+          "CSM_Foliage",
+          "CSM_Trunk",
+          "CSW_Branches",
+          "CSW_Foliage",
+          "CSW_Trunk",
+          "CSY_Branches",
+          "CSY_Foliage",
+          "CSY_Trunk",
+          "CSYAE_Branches",
+          "CSYAE_Foliage",
+          "CSYAE_Trunk"
+        ],
+        "materialCount": 5,
+        "textureCount": 15,
+        "imageCount": 6,
+        "sceneCount": 1,
+        "triangleCount": 20617,
+        "externalUris": []
+      },
+      "assetPath": "/assets/models/forest/candidates/freegameui-cherry-tree-kit.glb",
+      "runtimeDecision": "candidate-only",
+      "approval": {
+        "sourcePreviewReview": "source listing inspected; visual in-engine review still required",
+        "geometryReview": "container inspected; individual mesh topology and LODs not yet reviewed",
+        "runtimeProfiling": "not performed",
+        "assetStoredInProject": true,
+        "enabledForPlacement": false
+      }
+    },
+    {
+      "source": {
+        "name": "Nature Tree Seasonal Kit",
+        "page": "https://3d.freegameui.net/en/models/nature-tree-seasonal-kit",
+        "downloadUrl": "https://3d-api.freegameui.net/files/models/nature-tree-seasonal-kit/138766eb7da3/glb.glb?dl=1",
+        "license": "CC0-1.0",
+        "claimedSpecies": [
+          "cherry blossom",
+          "Japanese maple",
+          "ginkgo",
+          "weeping willow"
+        ],
+        "ecologicalFit": "selective-ornamental-and-river-edge",
+        "published": {
+          "bytes": 9017753.6,
+          "triangles": 9321,
+          "meshes": 12,
+          "materials": 5,
+          "textures": 15
+        },
+        "distinctSourceModelCount": 1,
+        "note": "One bundled GLB source kit. The listed tree forms are not counted as separate imported source models."
+      },
+      "download": {
+        "bytes": 9018192,
+        "maxAllowedBytes": 16777216,
+        "withinBudget": true,
+        "format": "GLB 2.0",
+        "version": 2,
+        "meshCount": 12,
+        "meshNodeCount": 12,
+        "meshNodeNames": [
+          "TCH_Branches",
+          "TCH_Foliage",
+          "TCH_Trunk",
+          "TGI_Branches",
+          "TGI_Foliage",
+          "TGI_Trunk",
+          "TMA_Branches",
+          "TMA_Foliage",
+          "TMA_Trunk",
+          "TWI_Branches",
+          "TWI_Foliage",
+          "TWI_Trunk"
+        ],
+        "materialCount": 5,
+        "textureCount": 15,
+        "imageCount": 15,
+        "sceneCount": 1,
+        "triangleCount": 9321,
+        "externalUris": []
+      },
+      "assetPath": "/assets/models/forest/candidates/freegameui-seasonal-tree-kit.glb",
+      "runtimeDecision": "candidate-only",
+      "approval": {
+        "sourcePreviewReview": "source listing inspected; visual in-engine review still required",
+        "geometryReview": "container inspected; individual mesh topology and LODs not yet reviewed",
+        "runtimeProfiling": "not performed",
+        "assetStoredInProject": true,
+        "enabledForPlacement": false
+      }
+    }
+  ]
+}

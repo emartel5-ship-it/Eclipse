@@ -1,0 +1,230 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ANCIENT_FOREST_PLACEMENT_ZONES } from "./ancient-forest-placement.js";
+import { getAncientForestAssetDefinition } from "./ancient-forest-asset-manifest.js";
+import { getAncientForestInstancePlan, getAncientForestRoleSpacing } from "./ancient-forest-instance-plan.js";
+
+const elder = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "elder-grove");
+const elderBounds = {
+  minX: elder.center[0] - elder.radius,
+  maxX: elder.center[0] + elder.radius,
+  minZ: elder.center[1] - elder.radius,
+  maxZ: elder.center[1] + elder.radius
+};
+
+test("instance plan is deterministic and returns renderer-independent model slots", () => {
+  const first = getAncientForestInstancePlan(elderBounds);
+  const second = getAncientForestInstancePlan(elderBounds);
+  assert.deepEqual(first, second);
+  assert.ok(first.instanceCount > 0);
+  assert.ok(first.instances.every(item => typeof item.assetId === "string" && item.assetId.length > 0));
+  assert.ok(first.instances.every(item => Number.isFinite(item.y)));
+  assert.ok(first.instances.every(item => Number.isFinite(item.rotationY) && item.scale > 0 && item.scale < 2));
+});
+
+test("unreviewed AI-generated candidates are excluded from default forest placement", () => {
+  const approvedPlan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 160,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 12
+  });
+  assert.ok(approvedPlan.instanceCount > 0);
+  assert.ok(approvedPlan.instances.every(item =>
+    getAncientForestAssetDefinition(item.assetId)?.artDirectionReview !== "unreviewed"
+  ));
+
+  const developmentPlan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 160,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 12,
+    allowUnreviewedCandidates: true
+  });
+  assert.ok(developmentPlan.instances.some(item =>
+    getAncientForestAssetDefinition(item.assetId)?.artDirectionReview === "unreviewed"
+  ));
+});
+
+test("instances stay inside their requested chunk and authored forest boundary", () => {
+  const chunk = { minX: -1450, maxX: -1390, minZ: 50, maxZ: 110 };
+  const plan = getAncientForestInstancePlan(chunk);
+  assert.ok(plan.instances.every(item =>
+    item.x >= chunk.minX && item.x <= chunk.maxX && item.z >= chunk.minZ && item.z <= chunk.maxZ
+  ));
+  for (const item of plan.instances) {
+    const zone = ANCIENT_FOREST_PLACEMENT_ZONES.find(candidate => candidate.id === item.zoneId);
+    assert.ok(zone);
+    assert.ok(Math.hypot(item.x - zone.center[0], item.z - zone.center[1]) <= zone.radius);
+  }
+});
+
+test("zone spacing and hero-site exclusion are respected", () => {
+  const plan = getAncientForestInstancePlan(elderBounds);
+  for (let i = 0; i < plan.instances.length; i++) {
+    const a = plan.instances[i];
+    assert.ok(Math.hypot(a.x - (-1420), a.z - 80) >= 34);
+    for (let j = i + 1; j < plan.instances.length; j++) {
+      const b = plan.instances[j];
+      if (a.zoneId === b.zoneId) {
+        const required = Math.max(
+          getAncientForestRoleSpacing(a.role, elder.minSpacing),
+          getAncientForestRoleSpacing(b.role, elder.minSpacing)
+        );
+        assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= required - 1e-8);
+      }
+    }
+  }
+});
+
+test("instance caps and invalid inputs fail safely", () => {
+  assert.ok(getAncientForestInstancePlan(elderBounds, { maxInstances: 7 }).instanceCount <= 7);
+  assert.equal(getAncientForestInstancePlan(elderBounds, { maxInstances: 0 }).instanceCount, 0);
+  assert.equal(getAncientForestInstancePlan(null).instanceCount, 0);
+  assert.equal(getAncientForestInstancePlan({ minX: 5, maxX: 1, minZ: 0, maxZ: 1 }).instanceCount, 0);
+});
+
+
+test("chunk model diversity is capped for Chromebook-friendly loading", () => {
+  const plan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 90,
+    maxUniqueAssets: 5,
+    maxSpeciesPerZone: 3
+  });
+  const uniqueIds = new Set(plan.instances.map(item => item.assetId));
+  assert.ok(plan.instanceCount > 0);
+  assert.ok(uniqueIds.size <= 5);
+  assert.ok(plan.instances.every(item => item.assetId.startsWith("ecology_") ||
+    item.assetId === "fern_cluster" || item.assetId.startsWith("shrub_") ||
+    item.assetId.startsWith("tree_stump_") || item.assetId === "single_root" ||
+    item.assetId === "nettle_plant" || item.assetId === "periwinkle_plant"));
+  assert.ok(getAncientForestInstancePlan(elderBounds, { maxUniqueAssets: 0 }).instanceCount === 0);
+});
+
+
+test("each planned instance reports the actual imported model role", () => {
+  const plan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 120,
+    maxUniqueAssets: 8,
+    maxSpeciesPerZone: 8
+  });
+  assert.ok(plan.instanceCount > 0);
+  for (const instance of plan.instances) {
+    assert.equal(instance.role, getAncientForestAssetDefinition(instance.assetId)?.role,
+      instance.assetId + " must retain its catalog role");
+  }
+});
+
+
+test("forest understory and groundcover can layer much more densely than canopy trees", () => {
+  assert.ok(getAncientForestRoleSpacing("groundcover", 15) < 2.5);
+  assert.ok(getAncientForestRoleSpacing("understory", 15) < 7);
+  assert.ok(getAncientForestRoleSpacing("canopy", 15) >= 21);
+  assert.ok(getAncientForestRoleSpacing("deadwood", 15) < getAncientForestRoleSpacing("canopy", 15));
+});
+
+
+test("overlapping ecological zones use role-aware spacing across zone boundaries", () => {
+  const forestBounds = { minX: -1950, maxX: -100, minZ: -720, maxZ: 1450 };
+  const plan = getAncientForestInstancePlan(forestBounds, {
+    maxInstances: 1000,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 8
+  });
+  const spacingByZone = new Map(ANCIENT_FOREST_PLACEMENT_ZONES.map(zone => [zone.id, zone.minSpacing]));
+  const crossZonePairs = [];
+  for (let i = 0; i < plan.instances.length; i++) {
+    const a = plan.instances[i];
+    for (let j = i + 1; j < plan.instances.length; j++) {
+      const b = plan.instances[j];
+      if (a.zoneId === b.zoneId) continue;
+      const required = Math.max(
+        getAncientForestRoleSpacing(a.role, spacingByZone.get(a.zoneId)),
+        getAncientForestRoleSpacing(b.role, spacingByZone.get(b.zoneId))
+      );
+      const distance = Math.hypot(a.x - b.x, a.z - b.z);
+      assert.ok(distance >= required - 1e-8,
+        `${a.role}/${b.role} cross-zone pair is too close: ${distance}m < ${required}m`);
+      crossZonePairs.push([a, b, distance, required]);
+    }
+  }
+  assert.ok(crossZonePairs.length > 0, "the full forest query should include overlapping ecological zones");
+});
+
+
+test("instance generation respects each zone's authored density target", () => {
+  const plan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 500,
+    maxUniqueAssets: 20,
+    maxSpeciesPerZone: 12
+  });
+  const elderInstances = plan.instances.filter(item => item.zoneId === "elder-grove");
+  assert.ok(elderInstances.length > 0);
+  assert.ok(elderInstances.length <= Math.floor(elder.maxInstances * elder.density));
+});
+
+
+test("zone ecology roles constrain which imported models can be placed", () => {
+  const bounds = { minX: -1950, maxX: -100, minZ: -720, maxZ: 1450 };
+  const plan = getAncientForestInstancePlan(bounds, {
+    maxInstances: 1000,
+    maxUniqueAssets: 32,
+    maxSpeciesPerZone: 16
+  });
+  assert.ok(plan.instanceCount > 0);
+  for (const instance of plan.instances) {
+    const zone = ANCIENT_FOREST_PLACEMENT_ZONES.find(candidate => candidate.id === instance.zoneId);
+    assert.ok(zone, "every instance must belong to an authored ecology zone");
+    assert.ok(zone.roles.includes(instance.role),
+      instance.assetId + " has role " + instance.role + " which is not authored for " + zone.id);
+  }
+});
+
+
+test("authored zones preserve available ecological role diversity", () => {
+  const clearing = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "ranger-clearing");
+  const bounds = {
+    minX: clearing.center[0] - clearing.radius,
+    maxX: clearing.center[0] + clearing.radius,
+    minZ: clearing.center[1] - clearing.radius,
+    maxZ: clearing.center[1] + clearing.radius
+  };
+  const plan = getAncientForestInstancePlan(bounds, {
+    maxInstances: 160,
+    maxUniqueAssets: 16,
+    maxSpeciesPerZone: 12
+  });
+  const roles = new Set(plan.instances.map(instance => instance.role));
+  assert.ok(roles.has("understory"));
+  assert.ok(roles.has("groundcover"));
+  assert.ok(plan.instances.every(instance => clearing.roles.includes(instance.role)));
+});
+
+
+test("role-specific scale variation keeps canopy stable and forest-floor plants diverse", () => {
+  const plan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 180,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 12,
+    allowUnreviewedCandidates: true
+  });
+  const ranges = {
+    canopy: [0.9, 1.1],
+    understory: [0.76, 1.24],
+    wetland: [0.78, 1.22],
+    groundcover: [0.62, 1.38],
+    deadwood: [0.82, 1.18],
+    rock: [0.78, 1.22],
+    habitat: [0.82, 1.18],
+    landmark: [0.94, 1.06]
+  };
+  assert.ok(plan.instanceCount > 0);
+  for (const instance of plan.instances) {
+    const [min, max] = ranges[instance.role] ?? [0.8, 1.2];
+    assert.ok(instance.scale >= min && instance.scale <= max,
+      instance.role + " scale " + instance.scale + " is outside [" + min + ", " + max + "]");
+  }
+  const groundcover = plan.instances.filter(item => item.role === "groundcover");
+  if (groundcover.length > 1) {
+    assert.ok(new Set(groundcover.map(item => item.scale)).size > 1,
+      "groundcover instances should not all share one scale");
+  }
+});
