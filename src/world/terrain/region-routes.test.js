@@ -6,6 +6,7 @@ import {
   sampleAuthoredRouteAtDistance,
   getAuthoredRouteCorridorAt
 } from "./region-routes.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 test("Forest to Old Village route has fixed authored control points", () => {
   assert.equal(FOREST_KINGDOM_ROUTE.id, "forest-to-old-village");
@@ -15,19 +16,39 @@ test("Forest to Old Village route has fixed authored control points", () => {
   assert.ok(Object.isFrozen(FOREST_KINGDOM_ROUTE.points));
 });
 
-test("route length is positive and endpoint sampling is stable", () => {
+test("route length is positive and endpoint heights match current fixed terrain", () => {
   const length = getAuthoredRouteLength();
   assert.ok(length > 0);
   const start = sampleAuthoredRouteAtDistance(0);
   const end = sampleAuthoredRouteAtDistance(length);
+  const startTerrain = sampleFixedTerrainAt(-1120, 520);
+  const endTerrain = sampleFixedTerrainAt(720, 780);
   assert.deepEqual(
     { x: start.x, z: start.z, height: start.height },
-    { x: -1120, z: 520, height: 29.21 }
+    { x: -1120, z: 520, height: startTerrain.terrainHeight }
   );
   assert.deepEqual(
     { x: end.x, z: end.z, height: end.height },
-    { x: 720, z: 780, height: 63.35 }
+    { x: 720, z: 780, height: endTerrain.terrainHeight }
   );
+});
+
+test("every terrain route control follows the current fixed-world elevation sampler", () => {
+  for (const point of FOREST_KINGDOM_ROUTE.points) {
+    assert.ok(Number.isFinite(point.height), point.id);
+    if (point.id === "gap-center") {
+      assert.equal(point.source, "interpolated-terrain-transition");
+      const before = FOREST_KINGDOM_ROUTE.points[4];
+      const after = FOREST_KINGDOM_ROUTE.points[6];
+      assert.ok(point.height >= Math.min(before.height, after.height));
+      assert.ok(point.height <= Math.max(before.height, after.height));
+      continue;
+    }
+    const terrain = sampleFixedTerrainAt(point.x, point.z);
+    assert.ok(terrain, point.id);
+    assert.ok(Math.abs(point.height - terrain.terrainHeight) < 1e-9, point.id);
+    assert.equal(point.source, terrain.heightSource, point.id);
+  }
 });
 
 test("route sampling clamps negative distances to its start", () => {
