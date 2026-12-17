@@ -104,3 +104,20 @@ test("landform detail changes smoothly over small world-space steps", () => {
     assert.ok(Math.abs(south - center) < 0.2, regionId + " south continuity");
   }
 });
+
+
+test("regional macro relief creates broad terrain masses rather than isolated detail bumps", () => {
+  const forestMass = sampleAuthoredTerrainDetail("ancient-forest", -1640, 360);
+  const forestFlank = sampleAuthoredTerrainDetail("ancient-forest", -1640, 820);
+  const highlandMass = sampleAuthoredTerrainDetail("highlands", 1080, -1510);
+  const highlandFlank = sampleAuthoredTerrainDetail("highlands", 1080, -1120);
+  const kingdomTableland = sampleAuthoredTerrainDetail("forgotten-kingdom", 1510, 1320);
+  const kingdomApproach = sampleAuthoredTerrainDetail("forgotten-kingdom", 650, 760);
+  const sanctuaryBasin = sampleAuthoredTerrainDetail("eclipse-sanctuary", -900, -1080);
+  const sanctuaryOuter = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1450, -1450);
+
+  assert.ok(forestMass > forestFlank + 3);
+  assert.ok(highlandMass > highlandFlank + 12);
+  assert.ok(kingdomTableland > kingdomApproach + 5);
+  assert.ok(sanctuaryBasin < sanctuaryOuter - 3);
+});
