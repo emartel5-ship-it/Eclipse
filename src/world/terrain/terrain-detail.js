@@ -53,6 +53,9 @@ const HIGHLANDS_EASTERN_SPUR = Object.freeze([
   [930, -1770], [1190, -1580], [1450, -1370], [1710, -1120],
   [1880, -850]
 ]);
+const HIGHLANDS_EASTERN_BUTTRESS = Object.freeze([
+  [1660, -1320], [1640, -1120], [1580, -900], [1450, -700]
+]);
 const HIGHLANDS_WESTERN_BUTTRESS = Object.freeze([
   [390, -1710], [470, -1490], [590, -1280], [730, -1080]
 ]);
@@ -145,6 +148,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northernSpur = 9 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHERN_SPUR), 100
       );
+      // The eastern buttress carries the ridge down into the lower mountain
+      // shoulders, avoiding a thin crest that abruptly ends above the valley.
+      const easternButtress = 8 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_BUTTRESS), 112
+      );
       const easternSpur = 13 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
       );
@@ -158,7 +166,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       return mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
-        westernButtress + northernSpur + easternSpur +
+        westernButtress + northernSpur + easternButtress + easternSpur +
         glacialValley + northwatchShoulder + brokenPassSaddle;
     }
 
