@@ -99,3 +99,37 @@ test("temperate model candidates and stylized accents remain separate collection
     assert.equal(ANCIENT_FOREST_ASSET_MANIFEST[assetId]?.status, "imported");
   }
 });
+
+function readGlbTriangleCount(bytes) {
+  assert.equal(bytes.subarray(0, 4).toString(), "glTF");
+  assert.equal(bytes.readUInt32LE(4), 2, "GLB container must use version 2");
+  const jsonLength = bytes.readUInt32LE(12);
+  const jsonType = bytes.readUInt32LE(16);
+  assert.equal(jsonType, 0x4E4F534A, "first GLB chunk must contain JSON");
+  const document = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString("utf8").replace(/\\0+$/g, ""));
+  let triangles = 0;
+  for (const mesh of document.meshes ?? []) {
+    for (const primitive of mesh.primitives ?? []) {
+      const mode = primitive.mode ?? 4;
+      if (mode < 4 || mode > 6) continue;
+      const accessorIndex = primitive.indices ?? primitive.attributes?.POSITION;
+      const accessor = document.accessors?.[accessorIndex];
+      assert.ok(accessor && Number.isInteger(accessor.count),
+        "every triangle primitive must expose an index or position accessor count");
+      if (mode === 4) triangles += Math.floor(accessor.count / 3);
+      else triangles += Math.max(0, accessor.count - 2);
+    }
+  }
+  return triangles;
+}
+
+test("temperate candidate triangle metadata matches the actual GLB geometry", async () => {
+  for (const [assetId, definition] of Object.entries(TEMPERATE_FOREST_MODEL_CATALOG)) {
+    const modelPath = path.resolve(publicRoot, definition.path.replace(/^\\//, ""));
+    const bytes = await readFile(modelPath);
+    const actualTriangles = readGlbTriangleCount(bytes);
+    assert.ok(actualTriangles > 0, assetId + " must contain triangle geometry");
+    assert.equal(actualTriangles, definition.triangles,
+      assetId + " triangle metadata must match the GLB primitive accessors");
+  }
+});
