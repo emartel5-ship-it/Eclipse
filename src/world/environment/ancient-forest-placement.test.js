@@ -22,6 +22,14 @@ test("forest placement is authored, deterministic, and has distinct ecological r
   assert.ok(first.zones.some(zone => zone.biome === "clearing"));
   assert.ok(first.heroSites.length >= 3);
   assert.ok(FOREST_ASSET_ROLES.canopy.includes("ancient_broadleaf_a"));
+  const rangerZone = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "ranger-clearing");
+  for (const assetId of [
+    "fern_cluster", "shrub_02", "shrub_03", "shrub_04",
+    "tree_stump_01", "tree_stump_02", "single_root",
+    "nettle_plant", "periwinkle_plant"
+  ]) {
+    assert.ok(rangerZone.species.includes(assetId), `Ranger's Clearing should use imported model ${assetId}`);
+  }
 });
 
 test("chunk queries include intersecting envelopes and exclude distant zones and hero sites", () => {
