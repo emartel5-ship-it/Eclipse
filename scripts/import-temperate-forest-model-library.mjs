@@ -12,14 +12,14 @@ const MAX_FILE_BYTES = 1024 * 1024;
 const MAX_MODEL_TRIANGLES = 25000;
 
 function classifyRole(asset) {
-  const text = (asset.title + " " + (asset.summary ?? "")).toLowerCase();
-  if (/\b(rock|boulder|stone|cliff|crag|outcrop|cobble|scree)\b/.test(text)) return "rock";
-  if (/\b(log|root|stump|trunk|branch|deadwood|fallen|woodpile|brash|bark slab|snag)\b/.test(text)) return "deadwood";
-  if (/\b(anthill|badger|soil scrape|earth bank|woodland pool)\b/.test(text)) return "habitat";
-  if (/\b(willow|alder|reed|sedge|marsh|bog|wetland|river|waterside)\b/.test(text)) return "wetland";
-  if (/\b(shrub|bush|hazel|holly|sapling|seedling|coppice|young|understorey|understory|thicket|scrub|juniper|bilberry|blackthorn|dogwood|hawthorn|gorse|heather|rhododendron|dog rose|elder)\b/.test(text)) return "understory";
-  if (/\b(tree|oak|beech|birch|ash|cherry|chestnut|maple|fir|larch|spruce|pine|yew|rowan|sycamore|aspen|lime|hornbeam)\b/.test(text)) return "canopy";
-  if (/\b(fern|grass|moss|mushroom|fung|chanterelle|agaric|morel|puffball|inkcap|turkeytail|flower|plant|litter|leaf|leaves|groundcover|herb|bramble|nettle|bluebell|parsley|foxglove|willowherb|garlic|anemone|earthstar|carpet|clump|mound)\b/.test(text)) return "groundcover";
+  const title = asset.title.toLowerCase();
+  if (/\b(rock|boulder|stone|cliff|crag|outcrop|cobble|scree)\b/.test(title)) return "rock";
+  if (/\b(log|root|stump|trunk|branch|deadwood|fallen|woodpile|brash|bark|snag|stool cut)\b/.test(title)) return "deadwood";
+  if (/\b(anthill|badger|soil scrape|earth bank|woodland pool)\b/.test(title)) return "habitat";
+  if (/\b(willow|alder|reed|sedge|marsh|bog|wetland|river)\b/.test(title)) return "wetland";
+  if (/\b(shrub|bush|hazel|holly|sapling|seedling|coppice|young|understorey|understory|thicket|scrub|juniper|bilberry|blackthorn|dogwood|hawthorn|gorse|heather|rhododendron|dog rose|elder)\b/.test(title)) return "understory";
+  if (/\b(tree|oak|beech|birch|ash|cherry|chestnut|maple|fir|larch|spruce|pine|yew|rowan|sycamore|aspen|lime|hornbeam)\b/.test(title)) return "canopy";
+  if (/\b(fern|bracken|grass|moss|mushroom|fung|chanterelle|agaric|morel|penny bun|puffball|inkcap|turkeytail|flower|plant|litter|leaf|leaves|herb|ivy|bluebell|parsley|foxglove|nettle|willowherb|garlic|anemone|earthstar|carpet|clump|mound)\b/.test(title)) return "groundcover";
   return "habitat";
 }
 function safeSlug(value) {
