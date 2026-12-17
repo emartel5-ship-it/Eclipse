@@ -96,7 +96,7 @@ export function buildForestKingdomRoadSurfaceData({
       rightX, rightHeight, rightZ
     );
     const v = distance / 8;
-    uvs.push(0, v, 0.5, v, 1, v);
+    uvs.push(0, v, halfWidth, v, halfWidth * 2, v);
     stations.push(Object.freeze({
       distance,
       x: center.x,
