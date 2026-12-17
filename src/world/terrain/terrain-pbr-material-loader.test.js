@@ -26,11 +26,12 @@ function makeTexture() {
 test("unimported terrain definitions create safe palette materials without network loads", async () => {
   let loadCount = 0;
   const materialSet = await createTerrainPbrMaterialSet({
+    materialDefinitions: getAllTerrainMaterialDefinitions().filter(item => item.textureStatus === "not-imported"),
     textureLoader: { async loadAsync() { loadCount++; throw new Error("must not load"); } }
   });
   assert.equal(loadCount, 0);
-  assert.equal(materialSet.materials.length, 17);
-  assert.equal(materialSet.materialIds.length, 17);
+  assert.equal(materialSet.materials.length, 13);
+  assert.equal(materialSet.materialIds.length, 13);
   assert.ok(materialSet.materials.every(material => material.isMeshStandardMaterial));
   assert.equal(materialSet.materialIndexById["forest-floor"], 0);
   disposeTerrainPbrMaterialSet(materialSet);

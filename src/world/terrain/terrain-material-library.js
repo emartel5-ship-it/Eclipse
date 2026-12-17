@@ -46,7 +46,7 @@ const MATERIAL_LIBRARY = Object.freeze(Object.fromEntries(
       source: importedSet?.source ?? null,
       sourceUrl: importedSet?.sourceUrl ?? null,
       license: importedSet?.license ?? null,
-      maps: importedSet?.maps ?? makeReservedTextureMapSet(textureSetId),
+      maps: Object.freeze({ ...(importedSet?.maps ?? makeReservedTextureMapSet(textureSetId)) }),
       uv: Object.freeze({
         worldSpace: true,
         tileMeters,
