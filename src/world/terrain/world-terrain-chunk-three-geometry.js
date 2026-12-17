@@ -58,7 +58,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       needsBlendUv ? "uniform vec2 terrainBlendRepeat;\nuniform vec2 terrainBlendOffset;\nvarying vec2 vTerrainBlendUv;" : ""
     ].filter(Boolean).join("\n");
     const blendExpression = secondaryMap
-      ? "vec4 terrainBlendTexel = texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset);\nvec3 terrainBlendRgb = mapTexelToLinear(terrainBlendTexel).rgb * terrainBlendColor;\n"
+      ? "vec4 terrainBlendTexel = texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset);\nvec3 terrainBlendRgb = terrainBlendTexel.rgb * terrainBlendColor;\n"
       : "vec3 terrainBlendRgb = terrainBlendColor;\n";
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <common>",
