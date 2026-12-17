@@ -73,6 +73,7 @@ export function createWorldTerrainRuntime(scene, {
   const ownedMaterialSet = materialSet ?? makeMaterialSet();
   const loaded = new Map();
   const built = new Set();
+  const failed = new Set();
   let desiredKeys = [];
   let desiredChunks = [];
   let lastCellKey = null;
@@ -117,20 +118,21 @@ export function createWorldTerrainRuntime(scene, {
       const desiredSet = new Set(desiredKeys);
       for (const [key, mesh] of loaded) {
         if (!desiredSet.has(key)) {
-          scene.remove(mesh); mesh.geometry.dispose(); loaded.delete(key); built.delete(key);
+          scene.remove(mesh); mesh.geometry.dispose(); loaded.delete(key); built.delete(key); failed.delete(key);
         }
       }
       for (const key of [...built]) if (!desiredSet.has(key)) built.delete(key);
+      for (const key of [...failed]) if (!desiredSet.has(key)) failed.delete(key);
     }
     // One chunk per frame: avoid a large synchronous terrain build on Chromebook.
-    const next = desiredChunks.find(chunk => !built.has(chunk.id));
+    const next = desiredChunks.find(chunk => !built.has(chunk.id) && !failed.has(chunk.id));
     if (next) {
       built.add(next.id);
       try {
         const mesh = buildChunk(next);
         if (mesh) loaded.set(next.id, mesh);
       } catch (error) {
-        built.delete(next.id);
+        failed.add(next.id);
         console.error("ECLIPSE terrain chunk failed:", next.id, error);
       }
     }
@@ -141,7 +143,8 @@ export function createWorldTerrainRuntime(scene, {
     return Object.freeze({
       loadedChunks: loaded.size,
       desiredChunks: desiredKeys.length,
-      queuedChunks: desiredKeys.filter(key => !built.has(key)).length,
+      queuedChunks: desiredKeys.filter(key => !built.has(key) && !failed.has(key)).length,
+      failedChunks: desiredKeys.filter(key => failed.has(key)).length,
       maxActiveChunks,
       chunkSize,
       sampleSpacing,
