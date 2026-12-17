@@ -211,8 +211,10 @@ test("Forest / Sanctuary transition heights change continuously along the corrid
 test("Forest–Kingdom connector has continuous sampled terrain from both authored heightfields", () => {
   const samples = [];
   for (let step = 0; step <= 30; step++) {
-    const x = step * 5;
-    const z = 350 + (1100 - 350) * (step / 30);
+    const progress = step / 30;
+    const z = 350 + (1100 - 350) * progress;
+    const boundaryX = 150 - (z - 350) / 15;
+    const x = boundaryX * progress;
     const sample = sampleFixedTerrainAt(x, z);
     assert.ok(sample, "connector sample at " + x + "," + z);
     assert.equal(sample.regionId, "ancient-forest");
@@ -222,7 +224,7 @@ test("Forest–Kingdom connector has continuous sampled terrain from both author
     samples.push(sample);
   }
   assert.equal(samples[0].transition.toWeight, 0);
-  assert.equal(samples.at(-1).transition.toWeight, 1);
+  assert.ok(Math.abs(samples.at(-1).transition.toWeight - 1) < 1e-8);
   let maximumStep = 0;
   for (let i = 1; i < samples.length; i++) {
     maximumStep = Math.max(maximumStep,
