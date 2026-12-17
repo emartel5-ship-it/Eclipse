@@ -9,6 +9,7 @@ import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHei
 import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
+import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
@@ -102,7 +103,55 @@ if (!forestRiverData.empty) {
   riverMesh.renderOrder = 2;
   riverMesh.receiveShadow = false;
   riverMesh.castShadow = false;
+
   scene.add(riverMesh);
+}
+
+// Mossfall's waterfall is generated from the actual downhill break sampled
+// along the authored tributary. No drop means no fabricated waterfall mesh.
+const mossfallWaterfallData = buildMossfallWaterfallData();
+if (!mossfallWaterfallData.empty) {
+  const waterfallGeometry = new THREE.BufferGeometry();
+  const waterfallPositions = [];
+  for (let i = 0; i < mossfallWaterfallData.positions.length; i += 3) {
+    const worldX = mossfallWaterfallData.positions[i];
+    const worldY = mossfallWaterfallData.positions[i + 1];
+    const worldZ = mossfallWaterfallData.positions[i + 2];
+    const scenePoint = worldToSceneCoordinates(worldX, worldZ);
+    waterfallPositions.push(
+      scenePoint.x,
+      worldHeightToSceneHeight(worldY),
+      scenePoint.z
+    );
+  }
+  waterfallGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(waterfallPositions, 3)
+  );
+  waterfallGeometry.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(mossfallWaterfallData.uvs, 2)
+  );
+  waterfallGeometry.setIndex(mossfallWaterfallData.indices);
+  waterfallGeometry.computeVertexNormals();
+  waterfallGeometry.computeBoundingBox();
+  waterfallGeometry.computeBoundingSphere();
+
+  const waterfallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x91c7c8,
+    roughness: 0.16,
+    metalness: 0.02,
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const waterfallMesh = new THREE.Mesh(waterfallGeometry, waterfallMaterial);
+  waterfallMesh.name = "ECLIPSE Mossfall waterfall";
+  waterfallMesh.renderOrder = 3;
+  waterfallMesh.castShadow = false;
+  waterfallMesh.receiveShadow = false;
+  scene.add(waterfallMesh);
 }
 
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
