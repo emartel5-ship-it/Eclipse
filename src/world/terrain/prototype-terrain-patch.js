@@ -9,10 +9,10 @@ import {
 /**
  * Builds a bounded, renderable terrain patch around Ranger's Clearing.
  * Geometry is generated in authored world space, then translated into the
- * prototype's local coordinate frame. The helper is not yet added to main.js.
+ * prototype's local coordinate frame. The live scene uses this patch.
  */
 export function buildPrototypeTerrainPatchMesh({
-  halfExtent = 96,
+  halfExtent = 256,
   cellSize = 8,
   maxSubdivisionDepth = 1,
   material = null,
@@ -68,6 +68,9 @@ export function buildPrototypeTerrainPatchMesh({
   mesh.userData.worldBounds = Object.freeze(bounds);
   mesh.userData.localOrigin = Object.freeze({ x: 0, z: 0 });
   mesh.userData.cellSize = cellSize;
+  mesh.userData.halfExtent = halfExtent;
+  mesh.userData.worldWidth = halfExtent * 2;
+  mesh.userData.worldDepth = halfExtent * 2;
   mesh.userData.acceptedCells = worldGrid.acceptedCells;
   mesh.userData.rejectedCells = worldGrid.rejectedCells;
   mesh.userData.emittedDomains = worldGrid.emittedDomains;
