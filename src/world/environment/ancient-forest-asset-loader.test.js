@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Group } from "three";
-import { loadAncientForestAssetCatalog } from "./ancient-forest-asset-loader.js";
+import { Group, Mesh, BoxGeometry, MeshBasicMaterial } from "three";
+import {
+  extractNamedModelGroup,
+  loadAncientForestAssetCatalog
+} from "./ancient-forest-asset-loader.js";
 
 test("pending assets are reported without attempting fake or placeholder loads", async () => {
   let loadCount = 0;
@@ -18,6 +21,35 @@ test("pending assets are reported without attempting fake or placeholder loads",
   ]);
 });
 
+test("unreviewed tree kits are excluded from normal runtime loads", async () => {
+  let loadCount = 0;
+  const result = await loadAncientForestAssetCatalog(
+    ["freegameui_broadleaf_kit", "freegameui_conifer_kit"],
+    { loadModel: async () => { loadCount++; return { scene: new Group() }; } }
+  );
+  assert.equal(loadCount, 0);
+  assert.deepEqual(result.excludedAssetIds, [
+    "freegameui_broadleaf_kit",
+    "freegameui_conifer_kit"
+  ]);
+  assert.deepEqual(result.missingAssetIds, []);
+});
+
+test("candidate tree kits can be loaded only through explicit review override", async () => {
+  let loadCount = 0;
+  const scene = new Group();
+  const result = await loadAncientForestAssetCatalog(
+    ["freegameui_broadleaf_kit"],
+    {
+      allowUnreviewedCandidates: true,
+      loadModel: async () => { loadCount++; return { scene }; }
+    }
+  );
+  assert.equal(loadCount, 1);
+  assert.equal(result.catalog.get("freegameui_broadleaf_kit"), scene);
+  assert.deepEqual(result.excludedAssetIds, []);
+});
+
 test("loader validates its input and loader function", async () => {
   await assert.rejects(
     loadAncientForestAssetCatalog("ancient_broadleaf_a"),
@@ -26,6 +58,10 @@ test("loader validates its input and loader function", async () => {
   await assert.rejects(
     loadAncientForestAssetCatalog([], { loadModel: null }),
     /loader function/
+  );
+  await assert.rejects(
+    loadAncientForestAssetCatalog([], { allowUnreviewedCandidates: 1 }),
+    /boolean/
   );
 });
 
@@ -38,7 +74,6 @@ test("catalog returns an isolated map and stable requested IDs", async () => {
   assert.equal(result.catalog.size, 0);
   assert.ok(Object.isFrozen(result));
 });
-
 
 test("successful GLTF scenes are reused across chunk catalog requests", async () => {
   let loadCount = 0;
@@ -71,4 +106,32 @@ test("failed GLTF loads are not cached and can be retried", async () => {
   assert.equal(first.failedAssets.length, 1);
   assert.equal(second.loadedAssetIds[0], "fern_cluster");
   assert.equal(loadCount, 2);
+});
+
+test("named tree-form extraction preserves world transforms and shares source geometry", () => {
+  const scene = new Group();
+  scene.position.set(5, 0, 2);
+  const tree = new Group();
+  tree.position.set(0, 3, 0);
+  scene.add(tree);
+  const mesh = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+  mesh.name = "TOK_Trunk";
+  mesh.position.set(1, 0, 0);
+  tree.add(mesh);
+  const unrelated = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+  unrelated.name = "TBE_Foliage";
+  scene.add(unrelated);
+
+  const extracted = extractNamedModelGroup(scene, "TOK");
+  assert.ok(extracted);
+  assert.equal(extracted.name, "TOK");
+  assert.equal(extracted.children.length, 1);
+  assert.equal(extracted.children[0].geometry, mesh.geometry);
+  assert.equal(extracted.children[0].material, mesh.material);
+  assert.deepEqual(
+    extracted.children[0].getWorldPosition(new (await import("three")).Vector3()).toArray(),
+    [6, 3, 2]
+  );
+  assert.equal(extractNamedModelGroup(scene, "MISSING"), null);
+  assert.equal(extractNamedModelGroup(scene, "bad-prefix"), null);
 });
