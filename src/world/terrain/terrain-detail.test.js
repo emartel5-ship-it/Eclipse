@@ -198,3 +198,21 @@ test("regional macro relief creates broad terrain masses rather than isolated de
   assert.ok(kingdomTableland > kingdomApproach + 5);
   assert.ok(sanctuaryBasin < sanctuaryOuter - 3);
 });
+
+
+test("Ancient Forest gains a connected western tributary valley and eastern ridge", () => {
+  const tributary = sampleAuthoredTerrainDetail("ancient-forest", -1320, 700);
+  const tributaryBank = sampleAuthoredTerrainDetail("ancient-forest", -1320, 560);
+  const ridge = sampleAuthoredTerrainDetail("ancient-forest", -390, 730);
+  const ridgeFlank = sampleAuthoredTerrainDetail("ancient-forest", -390, 500);
+  assert.ok(tributary < tributaryBank - 1.5);
+  assert.ok(ridge > ridgeFlank + 2.5);
+});
+
+test("Forgotten Kingdom southern ridge forms a broad connected landform", () => {
+  const crest = sampleAuthoredTerrainDetail("forgotten-kingdom", 1050, 1660);
+  const flank = sampleAuthoredTerrainDetail("forgotten-kingdom", 1050, 1400);
+  const nearby = sampleAuthoredTerrainDetail("forgotten-kingdom", 1055, 1665);
+  assert.ok(crest > flank + 3);
+  assert.ok(Math.abs(nearby - crest) < 2);
+});
