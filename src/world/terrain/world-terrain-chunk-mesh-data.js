@@ -107,7 +107,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
     terrainSampleRequests++;
     const key = worldX + "|" + worldZ;
     if (terrainSampleCache.has(key)) return terrainSampleCache.get(key);
-    const sample = sampleAt(worldX, worldZ);
+    const sample = sampleFixedTerrainAt(worldX, worldZ);
     terrainSampleCache.set(key, sample);
     return sample;
   };
@@ -183,7 +183,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
 
           const baseIndex = positions.length / 3;
           for (const [worldX, worldZ] of triangle) {
-            const sample = sampleFixedTerrainAt(worldX, worldZ);
+            const sample = sampleAt(worldX, worldZ);
             if (!sample) {
               throw new Error("Terrain mesh vertex lies outside the fixed world heightfield.");
             }
