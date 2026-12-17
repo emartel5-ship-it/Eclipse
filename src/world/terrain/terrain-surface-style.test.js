@@ -118,7 +118,7 @@ test("Kingdom and Sanctuary steep ground fade into exposed stone", () => {
   assert.equal(kingdomCliff.materialId, "kingdom-weathered-rock");
   assert.equal(kingdomCliff.blendMaterialId, null);
   assert.equal(kingdomCliff.blendWeight, 0);
-  assert.equal(sanctuaryTransition.blendMaterialId, "sanctuary-stone");
+  assert.equal(sanctuaryTransition.blendMaterialId, "sanctuary-ground");
   assert.ok(sanctuaryTransition.blendWeight > 0 && sanctuaryTransition.blendWeight < 1);
 });
 
