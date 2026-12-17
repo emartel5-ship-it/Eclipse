@@ -14,7 +14,9 @@ function makeMeshData() {
     ],
     uvs: [0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 2, 1, 2, 2],
     indices: [0, 1, 2, 3, 4, 5, 6, 7, 8],
-    triangleMaterialIds: ["forest-floor", "forest-floor", "rock"]
+    triangleMaterialIds: ["forest-floor", "forest-floor", "rock"],
+    triangleBlendMaterialIds: ["forest-moss", null, "forest-floor"],
+    triangleBlendWeights: [0.35, 0, 0.6]
   };
 }
 
@@ -22,10 +24,15 @@ test("Three.js adapter welds shared vertices for continuous terrain normals", ()
   const result = createWorldTerrainChunkBufferGeometry(makeMeshData());
   const { geometry, materialIds } = result;
   assert.deepEqual(materialIds, ["forest-floor", "rock"]);
-  assert.equal(geometry.getAttribute("position").count, 6);
-  assert.equal(geometry.getAttribute("uv").count, 6);
-  assert.equal(geometry.getAttribute("uv2").count, 6);
-  assert.equal(geometry.getAttribute("normal").count, 6);
+  assert.equal(geometry.getAttribute("position").count, 9);
+  assert.equal(geometry.getAttribute("uv").count, 9);
+  assert.equal(geometry.getAttribute("uv2").count, 9);
+  assert.equal(geometry.getAttribute("normal").count, 9);
+  assert.deepEqual(result.blendMaterialIds, ["forest-floor", "forest-moss"]);
+  assert.equal(geometry.getAttribute("blendMaterialIndex").count, 9);
+  assert.equal(geometry.getAttribute("blendWeight").count, 9);
+  assert.equal(geometry.getAttribute("blendMaterialIndex").getX(0), 1);
+  assert.equal(geometry.getAttribute("blendWeight").getX(0), 0.35);
   assert.equal(geometry.index.count, 9);
   assert.deepEqual(geometry.groups, [
     { start: 0, count: 6, materialIndex: 0 },

@@ -26,6 +26,14 @@ test("world chunk mesh data contains finite sampled geometry and world-space UVs
   assert.equal(mesh.uvs.length, mesh.vertexCount * 2);
   assert.equal(mesh.indices.length, mesh.triangleCount * 3);
   assert.equal(mesh.triangleMaterialIds.length, mesh.triangleCount);
+  assert.equal(mesh.triangleBlendMaterialIds.length, mesh.triangleCount);
+  assert.equal(mesh.triangleBlendWeights.length, mesh.triangleCount);
+  assert.ok(mesh.triangleBlendWeights.every(weight =>
+    Number.isFinite(weight) && weight >= 0 && weight <= 1
+  ));
+  assert.ok(mesh.triangleBlendMaterialIds.every((id, index) =>
+    id === null ? mesh.triangleBlendWeights[index] === 0 : typeof id === "string"
+  ));
   assert.ok(mesh.coveredArea > 0);
   assert.ok(mesh.positions.every(Number.isFinite));
   assert.ok(mesh.uvs.every(Number.isFinite));
