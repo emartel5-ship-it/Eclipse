@@ -259,3 +259,19 @@ test("Forest–Kingdom road transition control has real terrain beneath it", () 
   assert.ok(Number.isFinite(sample.terrainHeight));
   assert.ok(sample.transition);
 });
+
+test("Highlands fixed terrain preserves the high summit above its glacial valley", () => {
+  const summit = sampleFixedTerrainAt(1120, -1510);
+  const valley = sampleFixedTerrainAt(900, -1190);
+  const nearbySummit = sampleFixedTerrainAt(1125, -1505);
+
+  assert.equal(summit?.regionId, "highlands");
+  assert.equal(valley?.regionId, "highlands");
+  assert.ok(Number.isFinite(summit?.terrainHeight));
+  assert.ok(Number.isFinite(valley?.terrainHeight));
+  assert.ok(summit.terrainHeight > valley.terrainHeight + 80,
+    "Northwatch should remain clearly above the glacial trough");
+  assert.ok(Math.abs(
+    nearbySummit.terrainHeight - summit.terrainHeight
+  ) < 5, "the summit surface should remain continuous over a five-metre step");
+});
