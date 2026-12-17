@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  ANCIENT_FOREST_HERO_SITES,
+  ANCIENT_FOREST_PLACEMENT_ZONES,
+  FOREST_ASSET_ROLES,
+  getAncientForestPlacementPlan,
+  isAncientForestWorldPoint
+} from "./ancient-forest-placement.js";
+
+const forestBounds = { minX: -1950, maxX: -100, minZ: -720, maxZ: 1450 };
+
+test("forest placement is authored, deterministic, and has distinct ecological roles", () => {
+  const first = getAncientForestPlacementPlan(forestBounds);
+  const second = getAncientForestPlacementPlan(forestBounds);
+  assert.deepEqual(first, second);
+  assert.ok(first.zones.length >= 8);
+  assert.ok(first.zones.some(zone => zone.biome === "wetland"));
+  assert.ok(first.zones.some(zone => zone.biome === "riverbank"));
+  assert.ok(first.zones.some(zone => zone.biome === "ancient-grove"));
+  assert.ok(first.zones.some(zone => zone.biome === "clearing"));
+  assert.ok(first.heroSites.length >= 3);
+  assert.ok(FOREST_ASSET_ROLES.canopy.includes("ancient_broadleaf_a"));
+});
+
+test("chunk queries include intersecting envelopes and exclude distant zones and hero sites", () => {
+  const plan = getAncientForestPlacementPlan({ minX: -1450, maxX: -1390, minZ: 50, maxZ: 110 });
+  assert.ok(plan.zones.some(zone => zone.id === "elder-grove"));
+  assert.ok(plan.heroSites.some(site => site.id === "elder-tree-site"));
+  assert.ok(!plan.zones.some(zone => zone.id === "whispering-marsh"));
+});
+
+test("instance budgets are capped globally and each zone retains its authored cap", () => {
+  for (const cap of [0, 1, 25, 100, 400]) {
+    const plan = getAncientForestPlacementPlan(forestBounds, { maxInstances: cap });
+    assert.ok(plan.instanceBudget <= cap);
+    assert.equal(plan.instanceBudget, plan.zones.reduce((sum, zone) => sum + zone.budget, 0));
+    assert.ok(plan.zones.every(zone => zone.budget <= zone.maxInstances));
+  }
+});
+
+test("major hero sites are deliberately separated and have explicit vegetation keep-clear radii", () => {
+  assert.ok(ANCIENT_FOREST_HERO_SITES.every(site => site.keepClearRadius >= 20));
+  for (let i = 0; i < ANCIENT_FOREST_HERO_SITES.length; i++) {
+    for (let j = i + 1; j < ANCIENT_FOREST_HERO_SITES.length; j++) {
+      const a = ANCIENT_FOREST_HERO_SITES[i];
+      const b = ANCIENT_FOREST_HERO_SITES[j];
+      assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 80);
+    }
+  }
+  assert.ok(ANCIENT_FOREST_PLACEMENT_ZONES.every(zone => zone.minSpacing >= 8));
+});
+
+test("forest boundary checks reject non-finite and outside points", () => {
+  assert.equal(isAncientForestWorldPoint(-1420, 80), true);
+  assert.equal(isAncientForestWorldPoint(1500, 1300), false);
+  assert.equal(isAncientForestWorldPoint(NaN, 0), false);
+});
+
+test("invalid chunk bounds and budgets return an empty safe plan", () => {
+  assert.equal(getAncientForestPlacementPlan(null).instanceBudget, 0);
+  assert.equal(getAncientForestPlacementPlan({ minX: 5, maxX: 1, minZ: 0, maxZ: 1 }).zones.length, 0);
+  assert.equal(getAncientForestPlacementPlan(forestBounds, { maxInstances: -1 }).instanceBudget, 0);
+});
