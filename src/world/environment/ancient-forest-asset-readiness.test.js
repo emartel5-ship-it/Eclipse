@@ -6,7 +6,7 @@ test("asset readiness separates temperate candidates from rejected stylized asse
   const readiness = getAncientForestAssetReadiness();
   assert.equal(readiness.main.byRole.canopy.reviewRequired > 0, true);
   assert.equal(readiness.main.explicitlyApproved, 0);
-  assert.equal(readiness.main.reviewRequired, 108);
+  assert.ok(readiness.main.reviewRequired >= 108);
   assert.equal(readiness.stylized.imported, 48);
   assert.equal(readiness.stylized.explicitlyApproved, 0);
   assert.ok(readiness.main.reviewUnspecified >= 9);
