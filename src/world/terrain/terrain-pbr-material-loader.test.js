@@ -63,7 +63,7 @@ test("imported PBR maps load with correct color spaces and world-metre tiling", 
   assert.equal(material.map.wrapT, RepeatWrapping);
   assert.equal(material.map.repeat.x, definition.uv.repeatPerMeter);
   assert.equal(material.map.repeat.y, definition.uv.repeatPerMeter);
-  assert.ok(material.needsUpdate);
+  assert.ok(material.version > 0);
 
   disposeTerrainPbrMaterialSet(materialSet);
   assert.ok(loaded.every(entry => entry.texture.disposed));
