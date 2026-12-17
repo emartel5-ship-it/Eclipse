@@ -129,7 +129,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternSpur = 13 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
       );
-      const glacialValley = -17 * gaussian(
+      // Keep the glacial trough visibly lower than the surrounding massif,
+      // even where the broad summit shoulders approach the valley corridor.
+      const glacialValley = -34 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 105
       );
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
