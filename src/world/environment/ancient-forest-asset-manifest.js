@@ -42,7 +42,7 @@ export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
   freegameui_broadleaf_kit: Object.freeze({
     path: "/assets/models/forest/candidates/freegameui-broadleaf-kit.glb",
     role: "canopy",
-    status: "imported",
+    status: "pending",
     title: "Nature Tree Broadleaf Kit (oak, beech, linden, birch forms)",
     source: "Free Game 3D Assets",
     sourceUrl: "https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit",

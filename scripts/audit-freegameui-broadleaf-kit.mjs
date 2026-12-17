@@ -6,7 +6,6 @@ const SOURCE_PAGE = "https://3d.freegameui.net/en/models/nature-tree-broadleaf-k
 const DOWNLOAD_URL = "https://3d-api.freegameui.net/files/models/nature-tree-broadleaf-kit/6f8b22f2369f/glb.glb?dl=1";
 const OUTPUT = path.join(process.cwd(), "docs/freegameui-broadleaf-kit-audit.json");
 const ASSET_OUTPUT = path.join(process.cwd(), "public/assets/models/forest/candidates/freegameui-broadleaf-kit.glb");
-const ASSET_OUTPUT = path.join(process.cwd(), "public/assets/models/forest/candidates/freegameui-broadleaf-kit.glb");
 const MAX_BYTES = 16 * 1024 * 1024;
 
 const response = await fetch(DOWNLOAD_URL, {
