@@ -135,3 +135,25 @@ test("each forest zone uses a curated, imported ecology palette", () => {
   assert.ok(ANCIENT_FOREST_PLACEMENT_ZONES.every(zone => zone.species.every(id => !id.startsWith("accent_"))),
     "the stylized accent library must stay out of the main temperate forest palettes");
 });
+
+
+test("expanded forest sectors cover previously underserved western, northern and southern areas", () => {
+  const ids = new Set(ANCIENT_FOREST_PLACEMENT_ZONES.map(zone => zone.id));
+  for (const id of [
+    "western-pine-slope",
+    "north-birch-hollow",
+    "north-east-root-canopy",
+    "eastern-river-wood",
+    "south-west-oldwood",
+    "southern-beechwood",
+    "south-river-wetwood"
+  ]) assert.ok(ids.has(id), `missing authored sector: ${id}`);
+
+  const added = ANCIENT_FOREST_PLACEMENT_ZONES.filter(zone => [
+    "western-pine-slope","north-birch-hollow","north-east-root-canopy",
+    "eastern-river-wood","south-west-oldwood","southern-beechwood","south-river-wetwood"
+  ].includes(zone.id));
+  assert.equal(added.length, 7);
+  assert.ok(added.every(zone => zone.maxInstances >= 90 && zone.species.length >= 6));
+  assert.ok(added.every(zone => zone.radius >= 130 && zone.radius <= 185));
+});
