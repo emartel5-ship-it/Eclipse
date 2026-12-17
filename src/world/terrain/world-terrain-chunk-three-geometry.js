@@ -12,10 +12,11 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
   const material = primaryMaterial.clone();
   const primaryMap = primaryMaterial.map ?? null;
   const secondaryMap = secondaryMaterial.map ?? null;
+  const secondaryRoughnessMap = secondaryMaterial.roughnessMap ?? null;
   const secondaryColor = secondaryMaterial.color ?? primaryMaterial.color;
   const primaryColor = primaryMaterial.color;
   const repeat = secondaryMap?.repeat ?? { x: 1, y: 1 };
-  const offset = secondaryMap?.offset ?? { x: 0, y: 0 };
+  const offset = secondaryMap?.offset ?? secondaryRoughnessMap?.offset ?? { x: 0, y: 0 };
 
   // A secondary map enables UV attributes even when the primary surface only
   // has a palette color. Restore that palette before applying the blend.
@@ -25,16 +26,22 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     shader.uniforms.terrainPrimaryColor = { value: primaryColor };
     shader.uniforms.terrainPrimaryHasMap = { value: Boolean(primaryMap) };
     shader.uniforms.terrainBlendHasMap = { value: Boolean(secondaryMap) };
-    if (secondaryMap) {
+    shader.uniforms.terrainSecondaryRoughness = { value: secondaryMaterial.roughness ?? 1 };
+    shader.uniforms.terrainBlendHasRoughnessMap = { value: Boolean(secondaryRoughnessMap) };
+    if (secondaryRoughnessMap) {
+      shader.uniforms.terrainBlendRoughnessMap = { value: secondaryRoughnessMap };
+    }
+    if (secondaryMap || secondaryRoughnessMap) {
       shader.uniforms.terrainBlendMap = { value: secondaryMap };
       shader.uniforms.terrainBlendRepeat = { value: repeat };
       shader.uniforms.terrainBlendOffset = { value: offset };
     }
 
-    const vertexDeclarations = secondaryMap
+    const needsBlendUv = Boolean(secondaryMap || secondaryRoughnessMap);
+    const vertexDeclarations = needsBlendUv
       ? "attribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec2 vTerrainBlendUv;"
       : "attribute float blendWeight;\nvarying float vTerrainBlendWeight;";
-    const vertexAssignments = secondaryMap
+    const vertexAssignments = needsBlendUv
       ? "vTerrainBlendWeight = blendWeight;\nvTerrainBlendUv = uv;"
       : "vTerrainBlendWeight = blendWeight;";
     shader.vertexShader = shader.vertexShader.replace(
@@ -45,24 +52,35 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "#include <begin_vertex>\n" + vertexAssignments
     );
 
-    const fragmentDeclarations = secondaryMap
-      ? "uniform sampler2D terrainBlendMap;\nuniform vec2 terrainBlendRepeat;\nuniform vec2 terrainBlendOffset;\nvarying vec2 vTerrainBlendUv;"
-      : "";
+    const fragmentDeclarations = [
+      secondaryMap ? "uniform sampler2D terrainBlendMap;" : "",
+      secondaryRoughnessMap ? "uniform sampler2D terrainBlendRoughnessMap;" : "",
+      needsBlendUv ? "uniform vec2 terrainBlendRepeat;\nuniform vec2 terrainBlendOffset;\nvarying vec2 vTerrainBlendUv;" : ""
+    ].filter(Boolean).join("\n");
     const blendExpression = secondaryMap
-      ? "vec3 terrainBlendRgb = texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).rgb * terrainBlendColor;\n"
+      ? "vec4 terrainBlendTexel = texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset);\nvec3 terrainBlendRgb = mapTexelToLinear(terrainBlendTexel).rgb * terrainBlendColor;\n"
       : "vec3 terrainBlendRgb = terrainBlendColor;\n";
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <common>",
-      "#include <common>\nuniform vec3 terrainBlendColor;\nuniform vec3 terrainPrimaryColor;\nuniform bool terrainPrimaryHasMap;\nuniform bool terrainBlendHasMap;\nvarying float vTerrainBlendWeight;\n" + fragmentDeclarations
+      "#include <common>\nuniform vec3 terrainBlendColor;\nuniform vec3 terrainPrimaryColor;\nuniform float terrainSecondaryRoughness;\nuniform bool terrainPrimaryHasMap;\nuniform bool terrainBlendHasMap;\nuniform bool terrainBlendHasRoughnessMap;\nvarying float vTerrainBlendWeight;\n" + fragmentDeclarations
     ).replace(
       "#include <map_fragment>",
       "#include <map_fragment>\nif (!terrainPrimaryHasMap) diffuseColor.rgb = terrainPrimaryColor;\n" +
         blendExpression +
         "diffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
+    ).replace(
+      "#include <roughnessmap_fragment>",
+      "#include <roughnessmap_fragment>\nfloat terrainSecondaryRoughness = terrainSecondaryRoughness;\n" +
+        (secondaryRoughnessMap
+          ? "terrainSecondaryRoughness *= texture2D(terrainBlendRoughnessMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).g;\n"
+          : "") +
+        "roughnessFactor = mix(roughnessFactor, terrainSecondaryRoughness, clamp(vTerrainBlendWeight, 0.0, 1.0));"
     );
   };
   material.customProgramCacheKey = () =>
-    "eclipse-terrain-surface-blend-v1:" + (secondaryMap ? "textured" : "palette");
+    "eclipse-terrain-surface-blend-v2:" +
+    (secondaryMap ? "albedo" : "palette") + ":" +
+    (secondaryRoughnessMap ? "roughness-map" : "roughness-constant");
   material.userData = { ...(material.userData ?? {}), eclipseTerrainBlend: true };
   material.needsUpdate = true;
   return material;
