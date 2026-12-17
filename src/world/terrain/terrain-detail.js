@@ -151,7 +151,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const outerRimRidge = 7.5 * gaussian(outerRimDistance, 92);
       // The sanctuary sits inside a broad enclosed basin, not merely a set
       // of isolated landmark bumps.
-      const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -10);
+      const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -14);
       const innerApproach = -3.8 * gaussian(
         Math.hypot(worldX + 650, worldZ + 1080), 185
       );
