@@ -61,7 +61,8 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
         "diffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
     );
   };
-  material.customProgramCacheKey = () => "eclipse-terrain-surface-blend-v1";
+  material.customProgramCacheKey = () =>
+    "eclipse-terrain-surface-blend-v1:" + (secondaryMap ? "textured" : "palette");
   material.userData = { ...(material.userData ?? {}), eclipseTerrainBlend: true };
   material.needsUpdate = true;
   return material;
