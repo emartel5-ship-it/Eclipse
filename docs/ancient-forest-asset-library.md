@@ -54,9 +54,9 @@ A second 48-model CC0 nature kit is imported separately: 20 tree/stump forms, 8 
 
 - **108** individual models in the main temperate-ecology collection: 76 currently classified as canopy, understory, wetland or groundcover, with the remainder assigned to deadwood, rock or habitat dressing.
 - **48** individual models in the separate stylized accent collection: 33 currently classified as canopy, understory or groundcover; the rest are deadwood, rocks or habitat details.
-- **9** Poly Haven models: 6 vegetation models and 3 deadwood/root models.
+- **12** Poly Haven models: 9 vegetation models and 3 deadwood/root models.
 
-That gives **165 imported source models in total**, including **115 distinct models assigned to vegetation roles**. The 48-model accent collection remains separate from the main ecology palette so its chunkier, more saturated look is not scattered randomly through the primary biomes.
+That gives **168 imported source models in total**, including **118 distinct models assigned to vegetation roles**. The 48-model accent collection remains separate from the main ecology palette so its chunkier, more saturated look is not scattered randomly through the primary biomes.
 
 
 ## Additional groundcover batch
