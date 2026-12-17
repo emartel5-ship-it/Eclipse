@@ -33,7 +33,10 @@ test("unimported terrain definitions create safe palette materials without netwo
   assert.equal(materialSet.materials.length, 13);
   assert.equal(materialSet.materialIds.length, 13);
   assert.ok(materialSet.materials.every(material => material.isMeshStandardMaterial));
-  assert.equal(materialSet.materialIndexById["forest-floor"], 0);
+  assert.equal(materialSet.materialIndexById["forest-floor"], undefined);
+  assert.ok(materialSet.materialIds.every(id =>
+    getAllTerrainMaterialDefinitions().find(item => item.id === id)?.textureStatus === "not-imported"
+  ));
   disposeTerrainPbrMaterialSet(materialSet);
 });
 
