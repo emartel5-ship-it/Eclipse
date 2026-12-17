@@ -53,6 +53,10 @@ const HIGHLANDS_EASTERN_SPUR = Object.freeze([
   [930, -1770], [1190, -1580], [1450, -1370], [1710, -1120],
   [1880, -850]
 ]);
+const HIGHLANDS_EASTERN_CIRQUE_RIM = Object.freeze([
+  [1380, -920], [1430, -800], [1540, -720], [1670, -700],
+  [1790, -780], [1850, -900]
+]);
 const HIGHLANDS_EASTERN_BUTTRESS = Object.freeze([
   [1660, -1320], [1640, -1120], [1580, -900], [1450, -700]
 ]);
@@ -156,6 +160,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternSpur = 13 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
       );
+      // A broad horseshoe headwall and sheltered hollow add an eroded
+      // cirque form to the eastern massif instead of another isolated peak.
+      const easternCirqueRim = 9 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_CIRQUE_RIM), 82
+      );
+      const easternCirqueBowl = radial(worldX, worldZ, 1620, -930, 130, -11);
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where the broad summit shoulders approach the valley corridor.
       const glacialValley = -34 * gaussian(
@@ -167,7 +177,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtress + northernSpur + easternButtress + easternSpur +
-        glacialValley + northwatchShoulder + brokenPassSaddle;
+        easternCirqueRim + easternCirqueBowl + glacialValley + northwatchShoulder + brokenPassSaddle;
     }
 
     case "forgotten-kingdom": {
