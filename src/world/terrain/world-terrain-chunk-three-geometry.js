@@ -10,29 +10,55 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     throw new Error("Terrain blend materials require cloneable primary and loaded secondary materials.");
   }
   const material = primaryMaterial.clone();
+  const primaryMap = primaryMaterial.map ?? null;
   const secondaryMap = secondaryMaterial.map ?? null;
   const secondaryColor = secondaryMaterial.color ?? primaryMaterial.color;
+  const primaryColor = primaryMaterial.color;
   const repeat = secondaryMap?.repeat ?? { x: 1, y: 1 };
   const offset = secondaryMap?.offset ?? { x: 0, y: 0 };
+
+  // A secondary map enables UV attributes even when the primary surface only
+  // has a palette color. Restore that palette before applying the blend.
+  if (!primaryMap && secondaryMap) material.map = secondaryMap;
   material.onBeforeCompile = shader => {
-    shader.uniforms.terrainBlendMap = { value: secondaryMap };
     shader.uniforms.terrainBlendColor = { value: secondaryColor };
-    shader.uniforms.terrainBlendRepeat = { value: repeat };
-    shader.uniforms.terrainBlendOffset = { value: offset };
+    shader.uniforms.terrainPrimaryColor = { value: primaryColor };
+    shader.uniforms.terrainPrimaryHasMap = { value: Boolean(primaryMap) };
     shader.uniforms.terrainBlendHasMap = { value: Boolean(secondaryMap) };
+    if (secondaryMap) {
+      shader.uniforms.terrainBlendMap = { value: secondaryMap };
+      shader.uniforms.terrainBlendRepeat = { value: repeat };
+      shader.uniforms.terrainBlendOffset = { value: offset };
+    }
+
+    const vertexDeclarations = secondaryMap
+      ? "attribute float blendWeight;\\nvarying float vTerrainBlendWeight;\\nvarying vec2 vTerrainBlendUv;"
+      : "attribute float blendWeight;\\nvarying float vTerrainBlendWeight;";
+    const vertexAssignments = secondaryMap
+      ? "vTerrainBlendWeight = blendWeight;\\nvTerrainBlendUv = uv;"
+      : "vTerrainBlendWeight = blendWeight;";
     shader.vertexShader = shader.vertexShader.replace(
       "#include <common>",
-      "#include <common>\nattribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec2 vTerrainBlendUv;"
+      "#include <common>\\n" + vertexDeclarations
     ).replace(
       "#include <begin_vertex>",
-      "#include <begin_vertex>\nvTerrainBlendWeight = blendWeight;\nvTerrainBlendUv = uv;"
+      "#include <begin_vertex>\\n" + vertexAssignments
     );
+
+    const fragmentDeclarations = secondaryMap
+      ? "uniform sampler2D terrainBlendMap;\\nuniform vec2 terrainBlendRepeat;\\nuniform vec2 terrainBlendOffset;\\nvarying vec2 vTerrainBlendUv;"
+      : "";
+    const blendExpression = secondaryMap
+      ? "vec3 terrainBlendRgb = texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).rgb * terrainBlendColor;\\n"
+      : "vec3 terrainBlendRgb = terrainBlendColor;\\n";
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <common>",
-      "#include <common>\nuniform sampler2D terrainBlendMap;\nuniform vec3 terrainBlendColor;\nuniform vec2 terrainBlendRepeat;\nuniform vec2 terrainBlendOffset;\nuniform bool terrainBlendHasMap;\nvarying float vTerrainBlendWeight;\nvarying vec2 vTerrainBlendUv;"
+      "#include <common>\\nuniform vec3 terrainBlendColor;\\nuniform vec3 terrainPrimaryColor;\\nuniform bool terrainPrimaryHasMap;\\nuniform bool terrainBlendHasMap;\\nvarying float vTerrainBlendWeight;\\n" + fragmentDeclarations
     ).replace(
       "#include <map_fragment>",
-      "#include <map_fragment>\nvec3 terrainBlendRgb = terrainBlendColor;\nif (terrainBlendHasMap) { terrainBlendRgb *= texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).rgb; }\ndiffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
+      "#include <map_fragment>\\nif (!terrainPrimaryHasMap) diffuseColor.rgb = terrainPrimaryColor;\\n" +
+        blendExpression +
+        "diffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
     );
   };
   material.customProgramCacheKey = () => "eclipse-terrain-surface-blend-v1";
