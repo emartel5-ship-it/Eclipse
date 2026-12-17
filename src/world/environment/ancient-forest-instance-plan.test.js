@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ANCIENT_FOREST_PLACEMENT_ZONES } from "./ancient-forest-placement.js";
+import { getAncientForestInstancePlan } from "./ancient-forest-instance-plan.js";
+
+const elder = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "elder-grove");
+const elderBounds = {
+  minX: elder.center[0] - elder.radius,
+  maxX: elder.center[0] + elder.radius,
+  minZ: elder.center[1] - elder.radius,
+  maxZ: elder.center[1] + elder.radius
+};
+
+test("instance plan is deterministic and returns renderer-independent model slots", () => {
+  const first = getAncientForestInstancePlan(elderBounds);
+  const second = getAncientForestInstancePlan(elderBounds);
+  assert.deepEqual(first, second);
+  assert.ok(first.instanceCount > 0);
+  assert.ok(first.instances.every(item => typeof item.assetId === "string" && item.assetId.length > 0));
+  assert.ok(first.instances.every(item => Number.isFinite(item.rotationY) && item.scale >= 0.82 && item.scale <= 1.18));
+});
+
+test("instances stay inside their requested chunk and authored forest boundary", () => {
+  const chunk = { minX: -1450, maxX: -1390, minZ: 50, maxZ: 110 };
+  const plan = getAncientForestInstancePlan(chunk);
+  assert.ok(plan.instances.every(item =>
+    item.x >= chunk.minX && item.x <= chunk.maxX && item.z >= chunk.minZ && item.z <= chunk.maxZ
+  ));
+  assert.ok(plan.instances.every(item => Math.hypot(item.x - elder.center[0], item.z - elder.center[1]) <= elder.radius));
+});
+
+test("zone spacing and hero-site exclusion are respected", () => {
+  const plan = getAncientForestInstancePlan(elderBounds);
+  for (let i = 0; i < plan.instances.length; i++) {
+    const a = plan.instances[i];
+    assert.ok(Math.hypot(a.x - (-1420), a.z - 80) >= 34);
+    for (let j = i + 1; j < plan.instances.length; j++) {
+      const b = plan.instances[j];
+      if (a.zoneId === b.zoneId) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= elder.minSpacing);
+    }
+  }
+});
+
+test("instance caps and invalid inputs fail safely", () => {
+  assert.ok(getAncientForestInstancePlan(elderBounds, { maxInstances: 7 }).instanceCount <= 7);
+  assert.equal(getAncientForestInstancePlan(elderBounds, { maxInstances: 0 }).instanceCount, 0);
+  assert.equal(getAncientForestInstancePlan(null).instanceCount, 0);
+  assert.equal(getAncientForestInstancePlan({ minX: 5, maxX: 1, minZ: 0, maxZ: 1 }).instanceCount, 0);
+});
