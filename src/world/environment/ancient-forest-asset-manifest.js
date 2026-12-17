@@ -1,0 +1,34 @@
+/**
+ * Canonical model-file slots for the Ancient Forest.
+ *
+ * Files are intentionally listed as pending until real, license-checked GLB
+ * assets are imported. Keeping this manifest separate prevents placeholder
+ * geometry from being mistaken for finished art.
+ */
+export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
+  ancient_broadleaf_a: Object.freeze({ path: "/assets/models/forest/ancient-broadleaf-a.glb", role: "canopy", status: "pending" }),
+  ancient_broadleaf_b: Object.freeze({ path: "/assets/models/forest/ancient-broadleaf-b.glb", role: "canopy", status: "pending" }),
+  old_growth_conifer: Object.freeze({ path: "/assets/models/forest/old-growth-conifer.glb", role: "canopy", status: "pending" }),
+  river_willow: Object.freeze({ path: "/assets/models/forest/river-willow.glb", role: "canopy", status: "pending" }),
+  fern_cluster: Object.freeze({ path: "/assets/models/forest/fern-cluster.glb", role: "understory", status: "pending" }),
+  moss_boulder: Object.freeze({ path: "/assets/models/forest/moss-boulder.glb", role: "understory", status: "pending" }),
+  fallen_log: Object.freeze({ path: "/assets/models/forest/fallen-log.glb", role: "understory", status: "pending" }),
+  fern_patch: Object.freeze({ path: "/assets/models/forest/fern-patch.glb", role: "understory", status: "pending" }),
+  mushroom_cluster: Object.freeze({ path: "/assets/models/forest/mushroom-cluster.glb", role: "understory", status: "pending" }),
+  marsh_reed: Object.freeze({ path: "/assets/models/forest/marsh-reed.glb", role: "wetland", status: "pending" }),
+  bog_shrub: Object.freeze({ path: "/assets/models/forest/bog-shrub.glb", role: "wetland", status: "pending" }),
+  waterlogged_log: Object.freeze({ path: "/assets/models/forest/waterlogged-log.glb", role: "wetland", status: "pending" }),
+  hero_tree: Object.freeze({ path: "/assets/models/forest/hero-tree.glb", role: "landmark", status: "pending" }),
+  waterfall_rockwork: Object.freeze({ path: "/assets/models/forest/waterfall-rockwork.glb", role: "landmark", status: "pending" }),
+  ruin_set: Object.freeze({ path: "/assets/models/forest/ruin-set.glb", role: "landmark", status: "pending" }),
+  cave_dressing: Object.freeze({ path: "/assets/models/forest/cave-dressing.glb", role: "landmark", status: "pending" })
+});
+
+export function getAncientForestAssetDefinition(assetId) {
+  return ANCIENT_FOREST_ASSET_MANIFEST[assetId] ?? null;
+}
+
+export function getAncientForestAssetPath(assetId) {
+  const definition = getAncientForestAssetDefinition(assetId);
+  return definition?.status === "imported" ? definition.path : null;
+}
