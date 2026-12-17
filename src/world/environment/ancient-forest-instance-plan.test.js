@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ANCIENT_FOREST_PLACEMENT_ZONES } from "./ancient-forest-placement.js";
 import { getAncientForestAssetDefinition } from "./ancient-forest-asset-manifest.js";
-import { getAncientForestInstancePlan } from "./ancient-forest-instance-plan.js";
+import { getAncientForestInstancePlan, getAncientForestRoleSpacing } from "./ancient-forest-instance-plan.js";
 
 const elder = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "elder-grove");
 const elderBounds = {
@@ -42,7 +42,13 @@ test("zone spacing and hero-site exclusion are respected", () => {
     assert.ok(Math.hypot(a.x - (-1420), a.z - 80) >= 34);
     for (let j = i + 1; j < plan.instances.length; j++) {
       const b = plan.instances[j];
-      if (a.zoneId === b.zoneId) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= elder.minSpacing);
+      if (a.zoneId === b.zoneId) {
+        const required = Math.max(
+          getAncientForestRoleSpacing(a.role, elder.minSpacing),
+          getAncientForestRoleSpacing(b.role, elder.minSpacing)
+        );
+        assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= required - 1e-8);
+      }
     }
   }
 });
@@ -83,4 +89,12 @@ test("each planned instance reports the actual imported model role", () => {
     assert.equal(instance.role, getAncientForestAssetDefinition(instance.assetId)?.role,
       instance.assetId + " must retain its catalog role");
   }
+});
+
+
+test("forest understory and groundcover can layer much more densely than canopy trees", () => {
+  assert.ok(getAncientForestRoleSpacing("groundcover", 15) < 2.5);
+  assert.ok(getAncientForestRoleSpacing("understory", 15) < 7);
+  assert.ok(getAncientForestRoleSpacing("canopy", 15) >= 21);
+  assert.ok(getAncientForestRoleSpacing("deadwood", 15) < getAncientForestRoleSpacing("canopy", 15));
 });

@@ -37,6 +37,29 @@ function isClearOfHeroSites(x, z) {
   );
 }
 
+export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
+  if (!Number.isFinite(zoneMinSpacing) || zoneMinSpacing <= 0) return Infinity;
+  const multipliers = {
+    canopy: 1.45,
+    understory: 0.42,
+    wetland: 0.38,
+    groundcover: 0.16,
+    deadwood: 0.62,
+    rock: 0.48,
+    habitat: 0.36
+  };
+  const minimums = {
+    canopy: 18,
+    understory: 4.5,
+    wetland: 3.5,
+    groundcover: 1.6,
+    deadwood: 6,
+    rock: 4.5,
+    habitat: 4
+  };
+  return Math.max(minimums[role] ?? 5, zoneMinSpacing * (multipliers[role] ?? 0.5));
+}
+
 function buildZoneInstances(zone, maxSpeciesPerZone) {
   const random = makeRandom(hashString("eclipse:ancient-forest:" + zone.id));
   const instances = [];
@@ -49,7 +72,6 @@ function buildZoneInstances(zone, maxSpeciesPerZone) {
     selectedSpecies.push(availableSpecies.splice(index, 1)[0]);
   }
   if (selectedSpecies.length === 0) return instances;
-  const minimumDistanceSquared = zone.minSpacing * zone.minSpacing;
   const maxAttempts = zone.maxInstances * 100;
 
   for (let attempt = 0; attempt < maxAttempts && instances.length < zone.maxInstances; attempt++) {
@@ -61,19 +83,24 @@ function buildZoneInstances(zone, maxSpeciesPerZone) {
     if (!isAncientForestWorldPoint(x, z) || !isClearOfHeroSites(x, z)) continue;
     const y = sampleFixedTerrainHeight(x, z);
     if (!Number.isFinite(y)) continue;
+    const assetIndex = Math.floor(random() * selectedSpecies.length);
+    const assetId = selectedSpecies[assetIndex];
+    const role = getAncientForestAssetDefinition(assetId)?.role ?? "understory";
+    const requiredSpacing = getAncientForestRoleSpacing(role, zone.minSpacing);
     if (instances.some(point => {
       const dx = point.x - x;
       const dz = point.z - z;
-      return dx * dx + dz * dz < minimumDistanceSquared;
+      const existingSpacing = getAncientForestRoleSpacing(point.role, zone.minSpacing);
+      const pairSpacing = Math.max(requiredSpacing, existingSpacing);
+      return dx * dx + dz * dz < pairSpacing * pairSpacing;
     })) continue;
 
-    const assetIndex = Math.floor(random() * selectedSpecies.length);
     instances.push(Object.freeze({
       id: zone.id + ":" + String(instances.length).padStart(3, "0"),
       zoneId: zone.id,
       biome: zone.biome,
-      role: getAncientForestAssetDefinition(selectedSpecies[assetIndex])?.role ?? "understory",
-      assetId: selectedSpecies[assetIndex],
+      role,
+      assetId,
       x,
       y,
       z,
