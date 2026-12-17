@@ -22,7 +22,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Download and verify 112 individual CC0 models
+      - name: Download and verify 100+ individual CC0 nature models
         run: node scripts/import-temperate-forest-model-library.mjs
       - name: Commit model library and generated catalog
         run: |
@@ -33,5 +33,5 @@ jobs:
             echo "No new model files to commit."
             exit 0
           fi
-          git commit -m "Import 112-model temperate forest ecology library"
+          git commit -m "Import 100-plus-model temperate forest ecology library"
           git push origin HEAD:main

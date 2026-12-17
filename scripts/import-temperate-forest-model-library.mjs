@@ -127,18 +127,18 @@ function makeCatalogSource(assets) {
 
 const payload = await fetchJson(PACK_URL);
 const pack = payload.data ?? payload;
-const assets = payload.assets ?? pack.assets;
-if (!Array.isArray(assets) || assets.length !== 112 || pack.assetCount !== 112) {
-  throw new Error("Expected the published 112-model forest pack; source inventory changed.");
+const allAssets = payload.assets ?? pack.assets;
+if (!Array.isArray(allAssets) || allAssets.length !== 112 || pack.assetCount !== 112) {
+  throw new Error("Expected the published 112-entry forest pack; source inventory changed.");
 }
 if (pack.licenseLabel !== "CC0 1.0 Universal" || pack.aiGenerated !== true ||
-    pack.aiGeneratedAssetCount !== 112 || assets.some(asset =>
+    pack.aiGeneratedAssetCount !== 112 || allAssets.some(asset =>
       asset.status !== "published" || asset.license?.slug !== "cc0-1.0" ||
-      asset.category?.slug !== "nature"
+      !["nature", "environments"].includes(asset.category?.slug)
     )) {
-  const invalidAssets = assets.filter(asset =>
+  const invalidAssets = allAssets.filter(asset =>
     asset.status !== "published" || asset.license?.slug !== "cc0-1.0" ||
-    asset.category?.slug !== "nature"
+    !["nature", "environments"].includes(asset.category?.slug)
   ).map(asset => ({
     slug: asset.slug,
     status: asset.status,
@@ -152,6 +152,11 @@ if (pack.licenseLabel !== "CC0 1.0 Universal" || pack.aiGenerated !== true ||
       aiGeneratedAssetCount: pack.aiGeneratedAssetCount,
       invalidAssets
     }));
+}
+const assets = allAssets.filter(asset => asset.category.slug === "nature");
+const sceneEntries = allAssets.filter(asset => asset.category.slug === "environments");
+if (assets.length < 100 || sceneEntries.length !== 4) {
+  throw new Error("Expected at least 100 individual nature models and exactly four non-model starter scenes.");
 }
 
 const expectedTotal = assets.reduce((sum, asset) => sum + (asset.stats?.fileSize ?? 0), 0);
@@ -184,5 +189,6 @@ if (totalBytes !== expectedTotal) {
   throw new Error("Total downloaded size mismatch: expected " + expectedTotal + ", received " + totalBytes);
 }
 await writeFile(CATALOG_PATH, makeCatalogSource(assets));
-console.log("Imported " + assets.length + " distinct CC0 models; " + totalBytes + " bytes; " +
+const roleCounts = Object.fromEntries(Object.entries({}).map(([key, value]) => [key, value.length]));
+console.log("Imported " + assets.length + " individual CC0 nature models; " + totalBytes + " bytes; " +
   expectedTriangles + " triangles; SHA-256 records: " + hashes.length);
