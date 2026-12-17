@@ -15,7 +15,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
   const secondaryRoughnessMap = secondaryMaterial.roughnessMap ?? null;
   const secondaryColor = secondaryMaterial.color ?? primaryMaterial.color;
   const primaryColor = primaryMaterial.color;
-  const repeat = secondaryMap?.repeat ?? { x: 1, y: 1 };
+  const repeat = secondaryMap?.repeat ?? secondaryRoughnessMap?.repeat ?? { x: 1, y: 1 };
   const offset = secondaryMap?.offset ?? secondaryRoughnessMap?.offset ?? { x: 0, y: 0 };
 
   // A secondary map enables UV attributes even when the primary surface only
@@ -70,7 +70,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
         "diffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
     ).replace(
       "#include <roughnessmap_fragment>",
-      "#include <roughnessmap_fragment>\nfloat terrainSecondaryRoughness = terrainSecondaryRoughness;\n" +
+      "#include <roughnessmap_fragment>\nfloat terrainBlendRoughnessValue = terrainSecondaryRoughness;\n" +
         (secondaryRoughnessMap
           ? "terrainBlendRoughnessValue *= texture2D(terrainBlendRoughnessMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).g;\n"
           : "") +
