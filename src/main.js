@@ -8,6 +8,7 @@ import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-s
 import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
+import { buildForestKingdomRoadSurfaceData } from "./world/terrain/forest-kingdom-road-surface.js";
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
@@ -199,6 +200,66 @@ if (!mossfallWaterfallData.empty) {
   waterfallMesh.receiveShadow = false;
   scene.add(waterfallMesh);
 }
+
+// Render the full Ranger's Clearing → Old Village route as a terrain-conforming
+// road ribbon. Poly Haven's CC0 mossy-soil maps provide the first real surface.
+const forestKingdomRoadData = buildForestKingdomRoadSurfaceData();
+const forestKingdomRoadGeometry = new THREE.BufferGeometry();
+const forestKingdomRoadPositions = [];
+for (let i = 0; i < forestKingdomRoadData.positions.length; i += 3) {
+  const worldX = forestKingdomRoadData.positions[i];
+  const worldY = forestKingdomRoadData.positions[i + 1];
+  const worldZ = forestKingdomRoadData.positions[i + 2];
+  const scenePoint = worldToSceneCoordinates(worldX, worldZ);
+  forestKingdomRoadPositions.push(
+    scenePoint.x,
+    worldHeightToSceneHeight(worldY),
+    scenePoint.z
+  );
+}
+forestKingdomRoadGeometry.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(forestKingdomRoadPositions, 3)
+);
+forestKingdomRoadGeometry.setAttribute(
+  "uv",
+  new THREE.Float32BufferAttribute(forestKingdomRoadData.uvs, 2)
+);
+forestKingdomRoadGeometry.setIndex(forestKingdomRoadData.indices);
+forestKingdomRoadGeometry.computeVertexNormals();
+forestKingdomRoadGeometry.computeBoundingBox();
+forestKingdomRoadGeometry.computeBoundingSphere();
+const roadTextureLoader = new THREE.TextureLoader();
+function loadRoadTexture(path, colorSpace = THREE.NoColorSpace) {
+  const texture = roadTextureLoader.load(path, undefined, undefined, error => {
+    console.warn("ECLIPSE road texture unavailable:", path, error);
+  });
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = colorSpace;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return texture;
+}
+const forestKingdomRoadMaterial = new THREE.MeshStandardMaterial({
+  map: loadRoadTexture(
+    "/assets/textures/terrain/forest/mossy-soil/albedo.jpg",
+    THREE.SRGBColorSpace
+  ),
+  normalMap: loadRoadTexture("/assets/textures/terrain/forest/mossy-soil/normal.jpg"),
+  roughnessMap: loadRoadTexture("/assets/textures/terrain/forest/mossy-soil/roughness.jpg"),
+  roughness: 0.96,
+  metalness: 0
+});
+forestKingdomRoadMaterial.normalScale.set(0.55, 0.55);
+const forestKingdomRoadMesh = new THREE.Mesh(
+  forestKingdomRoadGeometry,
+  forestKingdomRoadMaterial
+);
+forestKingdomRoadMesh.name = "ECLIPSE Forest–Kingdom overland road";
+forestKingdomRoadMesh.receiveShadow = true;
+forestKingdomRoadMesh.castShadow = false;
+forestKingdomRoadMesh.frustumCulled = true;
+scene.add(forestKingdomRoadMesh);
 
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
 const environmentColliders = createPrototypeEnvironment(scene);
