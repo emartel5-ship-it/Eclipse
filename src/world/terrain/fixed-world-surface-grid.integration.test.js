@@ -59,7 +59,7 @@ test("fixed-world grid builds finite terrain data at coarse and finer resolution
   }
 });
 
-test("authored road mesh can bridge the Forest–Kingdom polygon gap without inventing base terrain", () => {
+test("authored road mesh overlays the newly connected Forest–Kingdom terrain", () => {
   const gap = FOREST_KINGDOM_ROUTE.points.find(point => point.id === "gap-center");
   assert.ok(gap);
 
@@ -78,8 +78,8 @@ test("authored road mesh can bridge the Forest–Kingdom polygon gap without inv
 
   const underlying = sampleFixedWorldSurfaceAt(gap.x, gap.z);
   assert.equal(underlying.surfaceType, "road");
-  assert.equal(underlying.regionId, null);
-  assert.equal(underlying.baseTerrainHeight, null);
+  assert.equal(underlying.regionId, "ancient-forest");
+  assert.ok(Number.isFinite(underlying.baseTerrainHeight));
   assert.ok(grid.positions.every(Number.isFinite));
 });
 
