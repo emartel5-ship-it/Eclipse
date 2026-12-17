@@ -17,6 +17,7 @@ test("instance plan is deterministic and returns renderer-independent model slot
   assert.deepEqual(first, second);
   assert.ok(first.instanceCount > 0);
   assert.ok(first.instances.every(item => typeof item.assetId === "string" && item.assetId.length > 0));
+  assert.ok(first.instances.every(item => Number.isFinite(item.y)));
   assert.ok(first.instances.every(item => Number.isFinite(item.rotationY) && item.scale >= 0.82 && item.scale <= 1.18));
 });
 
