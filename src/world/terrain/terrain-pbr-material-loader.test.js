@@ -110,3 +110,44 @@ test("failed partial PBR loads dispose every texture that did succeed", async ()
   assert.equal(textures.length, 3);
   assert.ok(textures.every(texture => texture.disposed));
 });
+
+
+test("imported terrain contracts reject missing required maps before any load", async () => {
+  const base = getAllTerrainMaterialDefinitions()[0];
+  let loadCount = 0;
+  const incomplete = {
+    ...base,
+    textureStatus: "imported",
+    maps: { ...base.maps, normal: "" }
+  };
+  await assert.rejects(
+    createTerrainPbrMaterialSet({
+      materialDefinitions: [incomplete],
+      textureLoader: { async loadAsync() { loadCount++; return makeTexture(); } }
+    }),
+    /missing its normal texture path/
+  );
+  assert.equal(loadCount, 0);
+});
+
+test("terrain material contracts reject invalid tiling, PBR values, and status", async () => {
+  const base = getAllTerrainMaterialDefinitions()[0];
+  await assert.rejects(
+    createTerrainPbrMaterialSet({
+      materialDefinitions: [{ ...base, uv: { ...base.uv, repeatPerMeter: 0 } }]
+    }),
+    /repeatPerMeter must be a positive finite number/
+  );
+  await assert.rejects(
+    createTerrainPbrMaterialSet({
+      materialDefinitions: [{ ...base, pbr: { ...base.pbr, roughness: 1.2 } }]
+    }),
+    /roughness must be between 0 and 1/
+  );
+  await assert.rejects(
+    createTerrainPbrMaterialSet({
+      materialDefinitions: [{ ...base, textureStatus: "pending" }]
+    }),
+    /textureStatus must be 'imported' or 'not-imported'/
+  );
+});
