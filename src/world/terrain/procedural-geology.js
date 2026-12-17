@@ -1,0 +1,274 @@
+/**
+ * Deterministic, standalone geological terrain generator.
+ *
+ * Generates a complete heightfield from a seed, then applies hydraulic
+ * droplet erosion and thermal talus relaxation. This is an authoring/prototype
+ * pipeline: it does not replace the live fixed-world sampler until its output
+ * has been visually reviewed and its region boundaries have been reconciled.
+ */
+
+const TAU = Math.PI * 2;
+
+function hash2(x, z, seed) {
+  let h = Math.imul(x | 0, 0x1f123bb5) ^
+    Math.imul(z | 0, 0x5f356495) ^ Math.imul(seed | 0, 0x6c8e9cf5);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967295;
+}
+
+function smooth(t) {
+  return t * t * (3 - 2 * t);
+}
+
+function valueNoise(x, z, seed) {
+  const x0 = Math.floor(x);
+  const z0 = Math.floor(z);
+  const tx = smooth(x - x0);
+  const tz = smooth(z - z0);
+  const a = hash2(x0, z0, seed);
+  const b = hash2(x0 + 1, z0, seed);
+  const c = hash2(x0, z0 + 1, seed);
+  const d = hash2(x0 + 1, z0 + 1, seed);
+  const north = a + (b - a) * tx;
+  const south = c + (d - c) * tx;
+  return north + (south - north) * tz;
+}
+
+function fbm(x, z, seed, octaves = 5, lacunarity = 2.03, persistence = 0.5) {
+  let sum = 0;
+  let amplitude = 0.5;
+  let total = 0;
+  for (let octave = 0; octave < octaves; octave++) {
+    sum += (valueNoise(x, z, seed + octave * 1013) * 2 - 1) * amplitude;
+    total += amplitude;
+    x *= lacunarity;
+    z *= lacunarity;
+    amplitude *= persistence;
+  }
+  return sum / total;
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function validateOptions(options) {
+  const columns = options.columns ?? 129;
+  const rows = options.rows ?? 129;
+  const width = options.width ?? 4000;
+  const depth = options.depth ?? 4000;
+  if (!Number.isInteger(columns) || columns < 3 || columns > 1025 ||
+      !Number.isInteger(rows) || rows < 3 || rows > 1025) {
+    throw new Error("Terrain dimensions must be integers from 3 to 1025.");
+  }
+  if (!(Number.isFinite(width) && width > 0 &&
+        Number.isFinite(depth) && depth > 0)) {
+    throw new Error("Terrain width and depth must be positive finite numbers.");
+  }
+  return { columns, rows, width, depth };
+}
+
+function createGeologicalBase({ columns, rows, width, depth, seed, relief }) {
+  const heights = new Float32Array(columns * rows);
+  const aspect = width / depth;
+  for (let row = 0; row < rows; row++) {
+    const v = row / (rows - 1);
+    const z = (v - 0.5) * 2;
+    for (let column = 0; column < columns; column++) {
+      const u = column / (columns - 1);
+      const x = (u - 0.5) * 2 * aspect;
+      const warpX = fbm(x * 1.15 + 17, z * 1.15 - 9, seed + 11, 3);
+      const warpZ = fbm(x * 1.15 - 31, z * 1.15 + 23, seed + 29, 3);
+      const wx = x + warpX * 0.24;
+      const wz = z + warpZ * 0.24;
+
+      const continental = fbm(wx * 0.72, wz * 0.72, seed + 43, 4);
+      const broad = fbm(wx * 1.55, wz * 1.55, seed + 71, 5);
+      const detail = fbm(wx * 5.8, wz * 5.8, seed + 97, 4);
+      const ridged = 1 - Math.abs(fbm(wx * 2.1, wz * 2.1, seed + 131, 5));
+      const ridgeMask = clamp((continental + 0.42) * 1.45, 0, 1);
+      const mountainBelts = Math.pow(clamp(ridged, 0, 1), 2.2) * ridgeMask;
+      const basin = Math.max(0, -continental - 0.12) * 12;
+      const rolling = broad * 13 + detail * 2.1;
+      const mountainMass = mountainBelts * (31 + Math.max(0, broad) * 15);
+      const edgeFade = Math.min(1, (1 - Math.abs(u * 2 - 1)) * 7,
+        (1 - Math.abs(v * 2 - 1)) * 7);
+      heights[row * columns + column] =
+        (rolling + mountainMass - basin) * relief * edgeFade;
+    }
+  }
+  return heights;
+}
+
+function sampleGrid(data, columns, rows, x, z) {
+  const gx = clamp(x, 0, columns - 1);
+  const gz = clamp(z, 0, rows - 1);
+  const x0 = Math.min(columns - 2, Math.floor(gx));
+  const z0 = Math.min(rows - 2, Math.floor(gz));
+  const tx = gx - x0;
+  const tz = gz - z0;
+  const a = data[z0 * columns + x0];
+  const b = data[z0 * columns + x0 + 1];
+  const c = data[(z0 + 1) * columns + x0];
+  const d = data[(z0 + 1) * columns + x0 + 1];
+  return (a + (b - a) * tx) * (1 - tz) +
+    (c + (d - c) * tx) * tz;
+}
+
+function erodeHydraulically(heights, columns, rows, {
+  dropletCount, maxSteps, erosionRate, seed
+}) {
+  const sediment = new Float32Array(heights.length);
+  const directions = [[-1, 0], [1, 0], [0, -1], [0, 1],
+    [-1, -1], [1, -1], [-1, 1], [1, 1]];
+  let randomState = seed >>> 0;
+  const random = () => {
+    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+    return randomState / 4294967296;
+  };
+
+  for (let drop = 0; drop < dropletCount; drop++) {
+    let x = 1 + random() * (columns - 3);
+    let z = 1 + random() * (rows - 3);
+    let water = 1;
+    let carried = 0;
+    for (let step = 0; step < maxSteps && water > 0.025; step++) {
+      const oldHeight = sampleGrid(heights, columns, rows, x, z);
+      let bestX = x;
+      let bestZ = z;
+      let bestHeight = oldHeight;
+      for (const [dx, dz] of directions) {
+        const candidateX = x + dx * 0.75;
+        const candidateZ = z + dz * 0.75;
+        if (candidateX < 1 || candidateX > columns - 2 ||
+            candidateZ < 1 || candidateZ > rows - 2) continue;
+        const candidate = sampleGrid(heights, columns, rows, candidateX, candidateZ);
+        if (candidate < bestHeight) {
+          bestHeight = candidate;
+          bestX = candidateX;
+          bestZ = candidateZ;
+        }
+      }
+      const descent = oldHeight - bestHeight;
+      if (descent <= 0.0001) {
+        const deposit = carried * 0.35;
+        const ix = Math.round(x);
+        const iz = Math.round(z);
+        const index = iz * columns + ix;
+        heights[index] += deposit;
+        carried -= deposit;
+        break;
+      }
+      const capacity = Math.max(0.015, descent * water * 2.2);
+      if (carried > capacity) {
+        const deposit = (carried - capacity) * 0.28;
+        const index = Math.round(z) * columns + Math.round(x);
+        heights[index] += deposit;
+        carried -= deposit;
+      } else {
+        const erosion = Math.min((capacity - carried) * erosionRate,
+          descent * 0.42, 0.7);
+        const index = Math.round(z) * columns + Math.round(x);
+        heights[index] -= erosion;
+        carried += erosion;
+      }
+      x = bestX;
+      z = bestZ;
+      water *= 0.965;
+    }
+    if (carried > 0) {
+      const index = Math.round(z) * columns + Math.round(x);
+      heights[index] += carried;
+      sediment[index] += carried;
+    }
+  }
+  return sediment;
+}
+
+function relaxThermally(heights, columns, rows, iterations, talus, rate) {
+  const delta = new Float32Array(heights.length);
+  const neighbours = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  for (let iteration = 0; iteration < iterations; iteration++) {
+    delta.fill(0);
+    for (let z = 1; z < rows - 1; z++) {
+      for (let x = 1; x < columns - 1; x++) {
+        const index = z * columns + x;
+        const height = heights[index];
+        let steepest = -1;
+        let target = -1;
+        for (const [dx, dz] of neighbours) {
+          const next = (z + dz) * columns + x + dx;
+          const difference = height - heights[next];
+          if (difference > steepest) {
+            steepest = difference;
+            target = next;
+          }
+        }
+        if (steepest > talus) {
+          const transfer = (steepest - talus) * rate;
+          delta[index] -= transfer;
+          delta[target] += transfer;
+        }
+      }
+    }
+    for (let i = 0; i < heights.length; i++) heights[i] += delta[i];
+  }
+}
+
+function calculateStats(heights) {
+  let min = Infinity;
+  let max = -Infinity;
+  let sum = 0;
+  for (const height of heights) {
+    min = Math.min(min, height);
+    max = Math.max(max, height);
+    sum += height;
+  }
+  return Object.freeze({ min, max, mean: sum / heights.length });
+}
+
+/**
+ * Generate a deterministic geological heightfield.
+ *
+ * Returns row-major Float32Array heights, dimensions, seed, and elevation
+ * statistics. The optional erosion passes are intentionally bounded so this
+ * can later run in a Web Worker without tying up the render loop.
+ */
+export function generateProceduralTerrain(options = {}) {
+  const dimensions = validateOptions(options);
+  const seed = Number.isInteger(options.seed) ? options.seed : 20261217;
+  const relief = Number.isFinite(options.relief) ? clamp(options.relief, 0.1, 4) : 1;
+  const heights = createGeologicalBase({
+    ...dimensions, seed, relief
+  });
+
+  const erosion = options.hydraulicErosion !== false;
+  if (erosion) {
+    const scale = (dimensions.columns * dimensions.rows) / (129 * 129);
+    erodeHydraulically(heights, dimensions.columns, dimensions.rows, {
+      dropletCount: Math.round(clamp(options.dropletCount ?? 18000, 0, 120000) * scale),
+      maxSteps: Math.round(clamp(options.maxDropletSteps ?? 36, 4, 100)),
+      erosionRate: clamp(options.erosionRate ?? 0.16, 0, 0.5),
+      seed
+    });
+  }
+
+  const thermalIterations = Math.round(clamp(options.thermalIterations ?? 10, 0, 40));
+  if (thermalIterations > 0) {
+    relaxThermally(heights, dimensions.columns, dimensions.rows,
+      thermalIterations, options.talus ?? 0.9, clamp(options.thermalRate ?? 0.18, 0, 0.5));
+  }
+
+  return Object.freeze({
+    ...dimensions,
+    seed,
+    heights,
+    stats: calculateStats(heights),
+    metadata: Object.freeze({
+      generator: "eclipse-procedural-geology-v1",
+      hydraulicErosion: erosion,
+      thermalIterations
+    })
+  });
+}
