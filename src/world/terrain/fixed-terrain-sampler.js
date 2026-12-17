@@ -55,9 +55,12 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   // Forest outline now owns that narrow connector; blend from the Forest
   // edge into the Kingdom heightfield across X=0..150 m so the rendered
   // terrain is continuous instead of filling the gap with a flat patch.
-  const kingdomBoundaryX = 150 - (worldZ - 350) / 15;
+  const kingdomBoundaryX = worldZ < 350
+    ? 2.5 * worldZ - 725
+    : 150 - (worldZ - 350) / 15;
   if (region.id === "ancient-forest" && worldX >= 0 &&
-      worldZ >= 350 && worldZ <= 1100 && worldX <= kingdomBoundaryX + 1e-6) {
+      worldZ >= 290 && worldZ <= 1100 &&
+      worldX <= kingdomBoundaryX + 1e-6) {
     const forestEdge = sampleRegionHeight("ancient-forest", 0, worldZ);
     const kingdomSide = sampleRegionHeight("forgotten-kingdom", worldX, worldZ);
     if (!forestEdge || !kingdomSide) return null;
