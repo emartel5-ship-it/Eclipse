@@ -63,6 +63,14 @@ test("loader validates its input and loader function", async () => {
     loadAncientForestAssetCatalog([], { allowUnreviewedCandidates: 1 }),
     /boolean/
   );
+  await assert.rejects(
+    loadAncientForestAssetCatalog([], { maxConcurrentLoads: 0 }),
+    /integer from 1 to 16/
+  );
+  await assert.rejects(
+    loadAncientForestAssetCatalog([], { maxConcurrentLoads: 17 }),
+    /integer from 1 to 16/
+  );
 });
 
 test("catalog returns an isolated map and stable requested IDs", async () => {
@@ -134,4 +142,48 @@ test("named tree-form extraction preserves world transforms and shares source ge
   );
   assert.equal(extractNamedModelGroup(scene, "MISSING"), null);
   assert.equal(extractNamedModelGroup(scene, "bad-prefix"), null);
+});
+
+test("GLTF loading is concurrency-limited for memory-constrained devices", async () => {
+  let activeLoads = 0;
+  let peakLoads = 0;
+  const assetIds = [
+    "fern_cluster", "shrub_02", "shrub_03", "shrub_04",
+    "nettle_plant", "periwinkle_plant", "tree_stump_01"
+  ];
+  const result = await loadAncientForestAssetCatalog(assetIds, {
+    maxConcurrentLoads: 2,
+    loadModel: async () => {
+      activeLoads++;
+      peakLoads = Math.max(peakLoads, activeLoads);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      activeLoads--;
+      return { scene: new Group() };
+    }
+  });
+
+  assert.equal(result.loadedAssetIds.length, assetIds.length);
+  assert.equal(peakLoads, 2);
+  assert.equal(activeLoads, 0);
+});
+
+test("GLTF loading accepts a single-worker mode and keeps request ordering stable", async () => {
+  const loadOrder = [];
+  const assetIds = ["fern_cluster", "shrub_02", "shrub_03"];
+  const result = await loadAncientForestAssetCatalog(assetIds, {
+    maxConcurrentLoads: 1,
+    loadModel: async path => {
+      loadOrder.push(path);
+      return { scene: new Group() };
+    }
+  });
+
+  assert.deepEqual(result.loadedAssetIds, [...assetIds].sort());
+  assert.deepEqual(loadOrder, assetIds.map(id =>
+    "/assets/models/forest/polyhaven/" + ({
+      fern_cluster: "fern_cluster/scene.gltf",
+      shrub_02: "shrub_02/scene.gltf",
+      shrub_03: "shrub_03/scene.gltf"
+    })[id]
+  ));
 });

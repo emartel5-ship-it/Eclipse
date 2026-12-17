@@ -80,7 +80,7 @@ export function extractNamedModelGroup(scene, prefix) {
  */
 export async function loadAncientForestAssetCatalog(
   assetIds,
-  { loader, loadModel, allowUnreviewedCandidates = false } = {}
+  { loader, loadModel, allowUnreviewedCandidates = false, maxConcurrentLoads = 4 } = {}
 ) {
   if (loadModel !== undefined && typeof loadModel !== "function") {
     throw new Error("A GLTF model loader function is required.");
@@ -90,6 +90,9 @@ export async function loadAncientForestAssetCatalog(
   }
   if (typeof allowUnreviewedCandidates !== "boolean") {
     throw new Error("Candidate override must be a boolean.");
+  }
+  if (!Number.isInteger(maxConcurrentLoads) || maxConcurrentLoads < 1 || maxConcurrentLoads > 16) {
+    throw new Error("Maximum concurrent forest loads must be an integer from 1 to 16.");
   }
   const effectiveLoadModel = loadModel ?? (loader
     ? path => loader.loadAsync(path)
@@ -106,15 +109,25 @@ export async function loadAncientForestAssetCatalog(
   const excludedAssetIds = [];
   const failedAssets = [];
 
-  const results = await Promise.all(requested.map(async assetId => {
-    const definition = getAncientForestAssetDefinition(assetId);
-    if (!definition || definition.status !== "imported") {
-      return { assetId, status: "missing", reason: "asset-not-imported" };
+  // Avoid a burst of simultaneous GLTF decodes on memory-constrained devices.
+  // Results are written by request index so reporting order stays deterministic.
+  const results = new Array(requested.length);
+  let nextRequestIndex = 0;
+  const workerCount = Math.min(maxConcurrentLoads, requested.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const index = nextRequestIndex++;
+      if (index >= requested.length) return;
+      const assetId = requested[index];
+      const definition = getAncientForestAssetDefinition(assetId);
+      if (!definition || definition.status !== "imported") {
+        results[index] = { assetId, status: "missing", reason: "asset-not-imported" };
+      } else if (definition.artDirectionReview === "unreviewed" && !allowUnreviewedCandidates) {
+        results[index] = { assetId, status: "excluded", reason: "art-direction-review-required" };
+      } else {
+        results[index] = await loadCachedModel(assetId, definition.path, effectiveLoadModel, cache);
+      }
     }
-    if (definition.artDirectionReview === "unreviewed" && !allowUnreviewedCandidates) {
-      return { assetId, status: "excluded", reason: "art-direction-review-required" };
-    }
-    return loadCachedModel(assetId, definition.path, effectiveLoadModel, cache);
   }));
 
   for (const result of results) {
