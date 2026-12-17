@@ -6,9 +6,8 @@ import { createGatheringNode } from "./systems/interactions/gathering-node.js";
 import { createAnimationLookup } from "./player/animations/action-lookup.js";
 import { buildPrototypeTerrainPatchMesh } from "./world/terrain/prototype-terrain-patch.js";
 import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-sampler.js";
-import { sceneToWorldCoordinates, worldHeightToSceneHeight } from "./world/terrain/prototype-world-transform.js";
+import { sceneToWorldCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
-import { PROTOTYPE_WORLD_ORIGIN, sceneToWorldCoordinates } from "./world/terrain/prototype-world-transform.js";
 import { createWorldMapView } from "./world/terrain/world-map-view.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";

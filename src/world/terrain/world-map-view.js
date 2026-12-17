@@ -78,6 +78,7 @@ export function createWorldMapView(container) {
   const ctx = canvas.getContext("2d");
   let visible = false;
   let playerWorldPosition = null;
+  let lastRenderedPlayerPosition = null;
 
   function render() {
     if (!visible) return;
@@ -195,10 +196,16 @@ export function createWorldMapView(container) {
 
   return Object.freeze({
     update(worldX, worldZ) {
-      playerWorldPosition = Number.isFinite(worldX) && Number.isFinite(worldZ)
+      const next = Number.isFinite(worldX) && Number.isFinite(worldZ)
         ? { x: worldX, z: worldZ }
         : null;
-      render();
+      const movedEnough = !next || !lastRenderedPlayerPosition ||
+        Math.hypot(next.x - lastRenderedPlayerPosition.x, next.z - lastRenderedPlayerPosition.z) >= 3;
+      playerWorldPosition = next;
+      if (visible && movedEnough) {
+        lastRenderedPlayerPosition = next ? { ...next } : null;
+        render();
+      }
     },
     open() { setVisible(true); },
     close() { setVisible(false); },
