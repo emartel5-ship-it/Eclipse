@@ -38,7 +38,7 @@ test("Three.js adapter welds shared vertices for continuous terrain normals", ()
   assert.ok(Math.abs(geometry.getAttribute("normal").getX(0) - 0.6) < 1e-6);
   assert.ok(Math.abs(geometry.getAttribute("normal").getY(0) - 0.8) < 1e-6);
   assert.deepEqual(result.blendMaterialIds, ["forest-floor", "forest-moss"]);
-  assert.equal(geometry.getAttribute("blendMaterialIndex").count, 9);
+  assert.equal(geometry.getAttribute("blendMaterialIndex"), undefined);
   assert.equal(geometry.getAttribute("blendWeight").count, 9);
   assert.equal(geometry.getAttribute("blendMaterialIndex").getX(0), 1);
   assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(0) - 0.35) < 1e-6);
