@@ -54,8 +54,17 @@ export function getAncientForestPlacementPlan(bounds, { maxInstances = Infinity 
     const intersects = x + zone.radius >= bounds.minX && x - zone.radius <= bounds.maxX &&
       z + zone.radius >= bounds.minZ && z - zone.radius <= bounds.maxZ;
     if (!intersects || remaining <= 0) continue;
-    const budget = Math.min(zone.maxInstances, remaining);
-    selected.push(Object.freeze({ ...zone, budget }));
+    // Allocate this zone's authored budget to the portion of its bounding
+    // envelope covered by this chunk. Returning the full zone cap from every
+    // intersecting chunk would multiply the forest's intended instance count.
+    const overlapWidth = Math.max(0, Math.min(x + zone.radius, bounds.maxX) - Math.max(x - zone.radius, bounds.minX));
+    const overlapDepth = Math.max(0, Math.min(z + zone.radius, bounds.maxZ) - Math.max(z - zone.radius, bounds.minZ));
+    const envelopeArea = (zone.radius * 2) ** 2;
+    const coverage = (overlapWidth * overlapDepth) / envelopeArea;
+    const chunkShare = coverage > 0 ? Math.max(1, Math.floor(zone.maxInstances * coverage)) : 0;
+    const budget = Math.min(zone.maxInstances, chunkShare, remaining);
+    if (budget <= 0) continue;
+    selected.push(Object.freeze({ ...zone, budget, coverage }));
     remaining -= budget;
   }
 
