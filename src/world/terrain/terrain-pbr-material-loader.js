@@ -62,8 +62,9 @@ function validateMaterialDefinition(definition) {
 
 /**
  * Creates the material array expected by the terrain chunk adapter.
- * Reserved paths are never requested until a texture set is explicitly
- * marked imported. Failed partial loads dispose every map that did succeed.
+ * Each imported texture set loads independently: one missing Poly Haven map
+ * falls back to its authored palette without discarding other successful PBR
+ * sets. Failed partial loads dispose every map that did succeed.
  */
 export async function createTerrainPbrMaterialSet({
   textureLoader,
@@ -75,6 +76,8 @@ export async function createTerrainPbrMaterialSet({
 
   const materials = [];
   const materialIds = [];
+  const fallbackMaterialIds = [];
+  const failedTextureSets = [];
 
   try {
     for (const definition of materialDefinitions) {
@@ -111,18 +114,22 @@ export async function createTerrainPbrMaterialSet({
           for (const result of results) {
             if (result.status === "fulfilled") result.value?.dispose?.();
           }
-          material.dispose();
-          throw new Error("Failed to load terrain texture set '" +
-            definition.id + "': " + failed.reason?.message);
+          fallbackMaterialIds.push(definition.id);
+          failedTextureSets.push(Object.freeze({
+            id: definition.id,
+            message: failed.reason?.message ?? String(failed.reason)
+          }));
+        } else {
+          const [map, normalMap, roughnessMap, aoMap] =
+            results.map(result => result.value);
+          material.map = map;
+          material.normalMap = normalMap;
+          material.roughnessMap = roughnessMap;
+          material.aoMap = aoMap;
+          material.needsUpdate = true;
         }
-
-        const [map, normalMap, roughnessMap, aoMap] =
-          results.map(result => result.value);
-        material.map = map;
-        material.normalMap = normalMap;
-        material.roughnessMap = roughnessMap;
-        material.aoMap = aoMap;
-        material.needsUpdate = true;
+      } else {
+        fallbackMaterialIds.push(definition.id);
       }
 
       materials.push(material);
@@ -143,7 +150,9 @@ export async function createTerrainPbrMaterialSet({
     materialIds: Object.freeze(materialIds),
     materialIndexById: Object.freeze(Object.fromEntries(
       materialIds.map((id, index) => [id, index])
-    ))
+    )),
+    fallbackMaterialIds: Object.freeze(fallbackMaterialIds),
+    failedTextureSets: Object.freeze(failedTextureSets)
   });
 }
 
