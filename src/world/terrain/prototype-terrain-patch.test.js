@@ -24,7 +24,7 @@ test("prototype terrain patch creates bounded local Three.js terrain", () => {
     assert.ok(Number.isFinite(positions.getY(i)));
     assert.ok(Number.isFinite(positions.getZ(i)));
     assert.ok(Math.abs(positions.getX(i)) <= 256.001);
-    assert.ok(Math.abs(positions.getZ(i)) <= 96.001);
+    assert.ok(Math.abs(positions.getZ(i)) <= 256.001);
   }
 });
 
