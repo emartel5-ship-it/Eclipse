@@ -1,4 +1,5 @@
 import { sampleFixedTerrainHeight } from "../terrain/fixed-terrain-sampler.js";
+import { getAncientForestAssetDefinition } from "./ancient-forest-asset-manifest.js";
 import {
   ANCIENT_FOREST_HERO_SITES,
   FOREST_ASSET_ROLES,
@@ -41,9 +42,18 @@ function isClearOfHeroSites(x, z) {
   );
 }
 
-function buildZoneInstances(zone) {
+function buildZoneInstances(zone, maxSpeciesPerZone) {
   const random = makeRandom(hashString("eclipse:ancient-forest:" + zone.id));
   const instances = [];
+  const availableSpecies = [...new Set(zone.species)].filter(assetId =>
+    getAncientForestAssetDefinition(assetId)?.status === "imported"
+  );
+  const selectedSpecies = [];
+  while (selectedSpecies.length < Math.min(maxSpeciesPerZone, availableSpecies.length)) {
+    const index = Math.floor(random() * availableSpecies.length);
+    selectedSpecies.push(availableSpecies.splice(index, 1)[0]);
+  }
+  if (selectedSpecies.length === 0) return instances;
   const minimumDistanceSquared = zone.minSpacing * zone.minSpacing;
   const maxAttempts = zone.maxInstances * 100;
 
@@ -62,13 +72,13 @@ function buildZoneInstances(zone) {
       return dx * dx + dz * dz < minimumDistanceSquared;
     })) continue;
 
-    const assetIndex = Math.floor(random() * zone.species.length);
+    const assetIndex = Math.floor(random() * selectedSpecies.length);
     instances.push(Object.freeze({
       id: zone.id + ":" + String(instances.length).padStart(3, "0"),
       zoneId: zone.id,
       biome: zone.biome,
       role: ROLE_BY_ASSET.get(zone.species[assetIndex]) ?? "understory",
-      assetId: zone.species[assetIndex],
+      assetId: selectedSpecies[assetIndex],
       x,
       y,
       z,
@@ -87,18 +97,23 @@ function buildZoneInstances(zone) {
  */
 export function getAncientForestInstancePlan(bounds, options = {}) {
   const maxInstances = options.maxInstances ?? 240;
+  const maxUniqueAssets = options.maxUniqueAssets ?? 12;
+  const maxSpeciesPerZone = options.maxSpeciesPerZone ?? 10;
   if (!bounds || !["minX", "maxX", "minZ", "maxZ"].every(key => Number.isFinite(bounds[key])) ||
       bounds.minX > bounds.maxX || bounds.minZ > bounds.maxZ ||
-      !Number.isInteger(maxInstances) || maxInstances < 0) {
+      !Number.isInteger(maxInstances) || maxInstances < 0 ||
+      !Number.isInteger(maxUniqueAssets) || maxUniqueAssets < 0 ||
+      !Number.isInteger(maxSpeciesPerZone) || maxSpeciesPerZone < 1) {
     return Object.freeze({ instances: Object.freeze([]), heroSites: Object.freeze([]), instanceCount: 0 });
   }
 
   const placement = getAncientForestPlacementPlan(bounds, { maxInstances });
   const instances = [];
+  const selectedAssetIds = new Set();
   const spacingByZone = new Map(placement.zones.map(zone => [zone.id, zone.minSpacing]));
   for (const zone of placement.zones) {
     if (instances.length >= maxInstances) break;
-    const candidates = buildZoneInstances(zone).filter(point => isInsideBounds(point, bounds));
+    const candidates = buildZoneInstances(zone, maxSpeciesPerZone).filter(point => isInsideBounds(point, bounds));
     let acceptedFromZone = 0;
     for (const candidate of candidates) {
       if (acceptedFromZone >= zone.budget || instances.length >= maxInstances) break;
@@ -107,6 +122,8 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
         return Math.hypot(existing.x - candidate.x, existing.z - candidate.z) < requiredSpacing;
       });
       if (overlapsExisting) continue;
+      if (!selectedAssetIds.has(candidate.assetId) && selectedAssetIds.size >= maxUniqueAssets) continue;
+      selectedAssetIds.add(candidate.assetId);
       instances.push(candidate);
       acceptedFromZone++;
     }

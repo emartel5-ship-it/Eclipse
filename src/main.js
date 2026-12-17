@@ -1323,6 +1323,8 @@ const rangerClearingWorldBounds = {
 };
 void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
   maxInstances: 64,
+  maxUniqueAssets: 8,
+  maxSpeciesPerZone: 8,
   castShadow: false,
   receiveShadow: false
 }).then(result => {

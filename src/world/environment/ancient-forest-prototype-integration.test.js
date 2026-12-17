@@ -34,6 +34,7 @@ test("prototype integration transforms authored world placements and adds real c
   assert.equal(result.renderedInstanceCount, result.plannedInstanceCount);
   assert.equal(result.group.parent, scene);
   assert.ok(requestedIds.length > 0);
+  assert.ok(requestedIds.length <= 8, "prototype chunk should load at most eight unique model files");
   assert.ok(result.localInstancePlan.instances.every(instance =>
     Math.abs(instance.x) <= 256 && Math.abs(instance.z) <= 256
   ));

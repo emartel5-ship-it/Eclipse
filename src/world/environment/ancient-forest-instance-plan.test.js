@@ -52,3 +52,20 @@ test("instance caps and invalid inputs fail safely", () => {
   assert.equal(getAncientForestInstancePlan(null).instanceCount, 0);
   assert.equal(getAncientForestInstancePlan({ minX: 5, maxX: 1, minZ: 0, maxZ: 1 }).instanceCount, 0);
 });
+
+
+test("chunk model diversity is capped for Chromebook-friendly loading", () => {
+  const plan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 90,
+    maxUniqueAssets: 5,
+    maxSpeciesPerZone: 3
+  });
+  const uniqueIds = new Set(plan.instances.map(item => item.assetId));
+  assert.ok(plan.instanceCount > 0);
+  assert.ok(uniqueIds.size <= 5);
+  assert.ok(plan.instances.every(item => item.assetId.startsWith("ecology_") ||
+    item.assetId === "fern_cluster" || item.assetId.startsWith("shrub_") ||
+    item.assetId.startsWith("tree_stump_") || item.assetId === "single_root" ||
+    item.assetId === "nettle_plant" || item.assetId === "periwinkle_plant"));
+  assert.ok(getAncientForestInstancePlan(elderBounds, { maxUniqueAssets: 0 }).instanceCount === 0);
+});

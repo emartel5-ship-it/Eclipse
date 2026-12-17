@@ -16,6 +16,8 @@ export async function addAncientForestPrototypeVegetation(
   worldBounds,
   {
     maxInstances = 64,
+    maxUniqueAssets = 8,
+    maxSpeciesPerZone = 8,
     castShadow = false,
     receiveShadow = false,
     loadCatalog = loadAncientForestAssetCatalog
@@ -25,11 +27,15 @@ export async function addAncientForestPrototypeVegetation(
   if (!Number.isInteger(maxInstances) || maxInstances < 0) {
     throw new Error("Forest prototype maxInstances must be a non-negative integer.");
   }
+  if (!Number.isInteger(maxUniqueAssets) || maxUniqueAssets < 0 ||
+      !Number.isInteger(maxSpeciesPerZone) || maxSpeciesPerZone < 1) {
+    throw new Error("Forest prototype species limits must be valid non-negative/positive integers.");
+  }
   if (typeof loadCatalog !== "function") {
     throw new Error("A forest asset catalog loader is required.");
   }
 
-  const worldPlan = getAncientForestInstancePlan(worldBounds, { maxInstances });
+  const worldPlan = getAncientForestInstancePlan(worldBounds, { maxInstances, maxUniqueAssets, maxSpeciesPerZone });
   const localInstances = worldPlan.instances.map(instance => {
     const local = worldToSceneCoordinates(instance.x, instance.z);
     const localY = worldHeightToSceneHeight(instance.y);
