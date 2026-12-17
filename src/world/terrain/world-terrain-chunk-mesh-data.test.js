@@ -67,7 +67,9 @@ test("mesh generator rejects invalid spacing and malformed chunks", () => {
 
 test("region-edge chunks retain valid terrain triangles", () => {
   const plan = buildWorldTerrainChunkPlan();
-  const edgeChunk = findChunk(plan, "ancient-forest", 0, 4);
+  const edgeChunk = plan.chunks.find(chunk =>
+    chunk.regionId === "ancient-forest" && chunk.bounds.minX === -2000
+  );
   assert.ok(edgeChunk);
   const mesh = buildWorldTerrainChunkMeshData(edgeChunk, { sampleSpacing: 8 });
   assert.ok(mesh.triangleCount > 0);
