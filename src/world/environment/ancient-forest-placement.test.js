@@ -123,3 +123,19 @@ test("every authored forest placement and hero site references a canonical model
     assert.ok(assetIds.has(site.asset), `Missing hero-site model slot: ${site.asset}`);
   }
 });
+
+
+test("each forest zone uses a curated, imported ecology palette", () => {
+  assert.equal(ANCIENT_FOREST_PLACEMENT_ZONES.length, 10);
+  for (const zone of ANCIENT_FOREST_PLACEMENT_ZONES) {
+    assert.ok(zone.species.length >= 6 && zone.species.length <= 8, zone.id + " should have a focused species palette");
+    assert.equal(new Set(zone.species).size, zone.species.length, zone.id + " must not repeat species");
+    for (const assetId of zone.species) {
+      const definition = getAncientForestAssetDefinition(assetId);
+      assert.equal(definition?.status, "imported", zone.id + " contains an unavailable model: " + assetId);
+      assert.ok(zone.roles.includes(definition.role), zone.id + " does not declare the role for " + assetId);
+    }
+  }
+  assert.ok(ANCIENT_FOREST_PLACEMENT_ZONES.every(zone => zone.species.every(id => !id.startsWith("accent_"))),
+    "the stylized accent library must stay out of the main temperate forest palettes");
+});
