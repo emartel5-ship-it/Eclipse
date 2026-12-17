@@ -108,7 +108,6 @@ function buildZoneInstances(zone, maxSpeciesPerZone) {
   });
   const hasSpacingConflict = (x, z, requiredSpacing) => {
     const cell = getBucketCoordinates(x, z);
-    const requiredSquared = requiredSpacing * requiredSpacing;
     for (let offsetX = -1; offsetX <= 1; offsetX++) {
       for (let offsetZ = -1; offsetZ <= 1; offsetZ++) {
         const bucket = spacingBuckets.get((cell.x + offsetX) + ":" + (cell.z + offsetZ));

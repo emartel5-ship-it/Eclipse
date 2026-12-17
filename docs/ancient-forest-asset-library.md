@@ -92,3 +92,10 @@ Each authored forest zone's `density` value now scales its full-zone target popu
 The current 108-model temperate-ecology candidate catalog contains **21 models assigned to the canopy role**, representing **17 named tree species**: English oak, sycamore, sweet chestnut, field maple, wild cherry, common beech, common ash, small-leaved lime, hornbeam, silver birch, aspen, rowan, Norway spruce, Douglas fir, European larch, Scots pine and yew. The oak, wild cherry and Scots pine entries include distinct forms or life-stage/appearance variants; hornbeam also has a pollarded form.
 
 This is a source-catalog count, **not 21 approved final tree models**. All 108 models in this collection are AI-generated candidates and remain visually unreviewed. They must be inspected for believable species silhouettes, bark, branch structure, foliage, scale and texture quality before being approved for the main forest. The separate Poly Haven tree candidates are additional possible sources, but none is runtime-ready yet. The forest's final canopy library must contain multiple visibly distinct species and forms; it must never rely on one tree model repeated at different scales.
+
+
+## Runtime art-direction gate
+
+The main Ancient Forest instance planner now excludes catalog entries explicitly tagged `artDirectionReview: "unreviewed"` by default, even when their files are imported and their source license is valid. This prevents the AI-generated 3DAssets.dev candidate pack from silently becoming final forest art before its silhouettes, materials and species accuracy have been inspected. Developers can opt into those candidates for controlled comparison with `allowUnreviewedCandidates: true`; this is an explicit development override, not the default game path.
+
+This gate does **not** mean the final realistic canopy is complete. The current Poly Haven imports are primarily shrubs, ferns, groundcover, roots and stumps; the six Poly Haven tree sources remain candidates pending LOD and runtime optimization. A reviewed, realistic multi-species canopy library is still a major outstanding milestone.

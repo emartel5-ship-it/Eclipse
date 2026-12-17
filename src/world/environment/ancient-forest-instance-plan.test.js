@@ -22,6 +22,28 @@ test("instance plan is deterministic and returns renderer-independent model slot
   assert.ok(first.instances.every(item => Number.isFinite(item.rotationY) && item.scale >= 0.82 && item.scale <= 1.18));
 });
 
+test("unreviewed AI-generated candidates are excluded from default forest placement", () => {
+  const approvedPlan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 160,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 12
+  });
+  assert.ok(approvedPlan.instanceCount > 0);
+  assert.ok(approvedPlan.instances.every(item =>
+    getAncientForestAssetDefinition(item.assetId)?.artDirectionReview !== "unreviewed"
+  ));
+
+  const developmentPlan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 160,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 12,
+    allowUnreviewedCandidates: true
+  });
+  assert.ok(developmentPlan.instances.some(item =>
+    getAncientForestAssetDefinition(item.assetId)?.artDirectionReview === "unreviewed"
+  ));
+});
+
 test("instances stay inside their requested chunk and authored forest boundary", () => {
   const chunk = { minX: -1450, maxX: -1390, minZ: 50, maxZ: 110 };
   const plan = getAncientForestInstancePlan(chunk);
