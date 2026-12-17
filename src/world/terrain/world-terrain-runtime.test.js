@@ -27,6 +27,33 @@ test("terrain runtime selection stays within the authored chunk window", () => {
   assert.ok(selected.every(chunk => chunk.column === col && chunk.row === row));
 });
 
+test("expanded world view can select a bounded two-ring terrain window", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const worldX = -1120;
+  const worldZ = 520;
+  const radius = 2;
+  const maxChunks = 16;
+  const selected = selectWorldTerrainChunks(plan, worldX, worldZ, {
+    radius,
+    maxChunks
+  });
+  const column = Math.floor((worldX - plan.worldBounds.minX) / plan.chunkSize);
+  const row = Math.floor((worldZ - plan.worldBounds.minZ) / plan.chunkSize);
+
+  assert.ok(selected.length > 0);
+  assert.ok(selected.length <= maxChunks);
+  assert.ok(selected.every(chunk =>
+    Math.abs(chunk.column - column) <= radius &&
+    Math.abs(chunk.row - row) <= radius
+  ));
+  const distances = selected.map(chunk => {
+    const dx = Math.max(chunk.bounds.minX - worldX, 0, worldX - chunk.bounds.maxX);
+    const dz = Math.max(chunk.bounds.minZ - worldZ, 0, worldZ - chunk.bounds.maxZ);
+    return dx * dx + dz * dz;
+  });
+  assert.deepEqual(distances, [...distances].sort((a, b) => a - b));
+});
+
 test("terrain runtime validates selection limits", () => {
   const plan = buildWorldTerrainChunkPlan();
   assert.throws(() => selectWorldTerrainChunks(plan, 0, 0, { radius: -1 }), /valid coordinates/);
