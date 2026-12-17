@@ -36,3 +36,10 @@ Build a library of **at least 120 distinct source models** for the Ancient Fores
 The first import batches are adding distinct Poly Haven CC0 models for ferns, shrubs, flowering groundcover, nettles, roots and deadwood. These are useful understory and forest-floor assets, not a finished canopy collection. The next major asset milestone is a varied set of real canopy trees, followed by wetland plants, fungi, flowers and additional forest-floor species.
 
 See [ASSET_CREDITS.md](../ASSET_CREDITS.md) for source records.
+
+
+## Additional candidate library
+
+A second, cohesive collection is being added: 112 separate GLB models from the 3DAssets.dev "Forest Trees and Woodland Plants" pack. Its published inventory reports 237,837 triangles and approximately 11.9 MB total, making it a practical low-poly candidate for a Chromebook-friendly forest. The source explicitly discloses AI generation for all 112 models. Keep that provenance visible and review the silhouettes/material palette before treating the pack as final art direction.
+
+The collection is stored as separate GLB files and grouped by ecological role. The runtime should select a small subset of species per terrain chunk; it must never load all 112 models into one scene at once.

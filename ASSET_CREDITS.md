@@ -19,3 +19,14 @@ The following source models were imported for the Ancient Forest. Poly Haven rel
 License reference: https://polyhaven.com/license
 
 This list records source provenance; it does not imply that every asset is already placed in the live game scene.
+
+
+## 3DAssets.dev — Forest Trees and Woodland Plants
+
+A separate 112-model temperate forest ecology collection is being imported as a candidate library. The pack page declares CC0 1.0 and discloses that all 112 models are AI-generated; this provenance is retained in the generated model catalog. The collection is compact (about 11.9 MB and 237,837 triangles according to its published manifest) and includes mature/young tree forms, understorey, deadwood, fungi and rock/ground details.
+
+Source pack: https://3dassets.dev/packs/temperate-forest-ecology
+Machine-readable inventory: https://3dassets.dev/api/v1/packs/temperate-forest-ecology
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+The collection is treated as an additional candidate art library. It is not automatically assumed to replace the more detailed Poly Haven assets or the authored hero landmarks.
