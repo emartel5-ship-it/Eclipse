@@ -82,6 +82,7 @@ for (const set of SETS) {
     throw new Error("Poly Haven metadata validation failed for " + set.id);
   }
   const files = await fetchJson("https://api.polyhaven.com/files/" + set.id);
+  console.log("Poly Haven file map shape for " + set.id + ": " + JSON.stringify(files).slice(0, 5000));
   const mapDefinitions = {
     albedo: { aliases: ["diff", "diffuse"], formats: ["jpg", "png"] },
     normal: { aliases: ["nor_gl"], formats: ["png", "jpg"] },
