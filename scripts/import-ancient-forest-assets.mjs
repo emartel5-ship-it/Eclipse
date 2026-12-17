@@ -139,6 +139,15 @@ const imported = [];
 const failures = [];
 
 for (const source of SOURCES) {
+  const manifestLine = manifest.split("\n").find(line => line.includes(`${source.assetId}: Object.freeze`));
+  if (manifestLine?.includes('status: "imported"')) {
+    console.log(`Skipping already imported asset ${source.assetId}.`);
+    continue;
+  }
+  if (!manifestLine?.includes('status: "pending"')) {
+    failures.push({ assetId: source.assetId, message: "Manifest entry is missing or has an unknown status." });
+    continue;
+  }
   try {
     const result = await importOne(source);
     const escapedId = source.assetId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -152,7 +161,9 @@ for (const source of SOURCES) {
   }
 }
 
-if (imported.length === 0) {
+if (imported.length === 0 && failures.length === 0) {
+  console.log("All configured forest source assets are already imported.");
+} else if (imported.length === 0) {
   throw new Error("No forest assets were imported. The repository was left unchanged.");
 }
 
