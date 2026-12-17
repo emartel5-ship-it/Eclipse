@@ -16,8 +16,13 @@ import { getForestSanctuaryTransitionAt } from "./region-transitions.js";
 // edge vectors once so terrain sampling can reject distant polygons cheaply.
 const preparedAuthoredOutlines = new WeakMap();
 const authoredOutlineSet = new WeakSet(
-  WORLD_REGIONS.map(region => region.outline)
+  WORLD_REGIONS.filter(region => Array.isArray(region.outline))
+    .map(region => region.outline)
 );
+const authoredSurfaceRegions = Object.freeze(WORLD_REGIONS.filter(region =>
+  !region.underground && Array.isArray(region.outline) &&
+  region.outline.length >= 3
+));
 
 function prepareOutline(outline) {
   let prepared = preparedAuthoredOutlines.get(outline);
@@ -57,6 +62,7 @@ function prepareOutline(outline) {
 }
 
 function getSurfaceRegions(regions) {
+  if (regions === WORLD_REGIONS) return authoredSurfaceRegions;
   return regions.filter(region =>
     !region.underground &&
     Array.isArray(region.outline) &&
