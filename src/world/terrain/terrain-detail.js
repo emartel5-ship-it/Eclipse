@@ -149,7 +149,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternTerrace = radial(worldX, worldZ, 1660, 920, 260, 4.5);
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
       const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -12);
-      const villageRise = radial(worldX, worldZ, 720, 780, 210, 6.5);
+      const villageRise = radial(worldX, worldZ, 720, 780, 210, 12.5);
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + villageApproachTerrace + westernEscarpment +
         easternTerrace + crownkeepCrest + sunkenCourtyard + villageRise;
