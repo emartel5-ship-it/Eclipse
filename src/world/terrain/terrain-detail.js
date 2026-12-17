@@ -111,7 +111,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
 
     case "highlands": {
       const ridgeDistance = distanceToPolyline(worldX, worldZ, WORLD_MOUNTAIN_RIDGE);
-      const mainSpine = 22 * gaussian(ridgeDistance, 82);
+      const mainSpine = 18 * gaussian(ridgeDistance, 112);
+      // Three broad summit domes create a rounded, irregular alpine skyline.
+      // Their wide Gaussian shoulders overlap the main ridge instead of
+      // producing isolated spikes or angular low-poly peaks.
+      const westernSummitDome = radial(worldX, worldZ, 650, -1660, 245, 24);
+      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 260, 38);
+      const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
       // Widen the main massif into a coherent mountain body beneath the ridge.
       const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 26);
       const westernFoothillBench = radial(worldX, worldZ, 430, -1370, 310, 7);
@@ -128,7 +134,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
-      return mainSpine + massifShoulder + westernFoothillBench +
+      return mainSpine + westernSummitDome + northwatchSummitDome +
+        easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle + easternSpur +
         glacialValley + northwatchShoulder + brokenPassSaddle;
     }
