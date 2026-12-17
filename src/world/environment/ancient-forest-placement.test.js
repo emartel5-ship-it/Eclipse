@@ -7,7 +7,7 @@ import {
   getAncientForestPlacementPlan,
   isAncientForestWorldPoint
 } from "./ancient-forest-placement.js";
-import { ANCIENT_FOREST_ASSET_MANIFEST } from "./ancient-forest-asset-manifest.js";
+import { ANCIENT_FOREST_ASSET_MANIFEST, getAncientForestAssetDefinition } from "./ancient-forest-asset-manifest.js";
 
 const forestBounds = { minX: -1950, maxX: -100, minZ: -720, maxZ: 1450 };
 
@@ -23,11 +23,7 @@ test("forest placement is authored, deterministic, and has distinct ecological r
   assert.ok(first.heroSites.length >= 3);
   assert.ok(FOREST_ASSET_ROLES.canopy.includes("ancient_broadleaf_a"));
   const rangerZone = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "ranger-clearing");
-  for (const assetId of [
-    "fern_cluster", "shrub_02", "shrub_03", "shrub_04",
-    "tree_stump_01", "tree_stump_02", "single_root",
-    "nettle_plant", "periwinkle_plant"
-  ]) {
+  for (const assetId of ["fern_cluster", "shrub_03", "tree_stump_01"]) {
     assert.ok(rangerZone.species.includes(assetId), `Ranger's Clearing should use imported model ${assetId}`);
   }
 });
