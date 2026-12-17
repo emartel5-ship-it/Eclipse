@@ -97,6 +97,36 @@ function buildZoneInstances(zone, maxSpeciesPerZone) {
   const targetInstances = zone.targetInstances ?? zone.maxInstances;
   const maxAttempts = targetInstances * 100;
 
+  // Canopy spacing is the largest role spacing in this zone. Using it as
+  // the spatial-hash cell width means any conflicting pair must be in the
+  // same cell or one of its eight neighbors.
+  const spacingCellSize = getAncientForestRoleSpacing("canopy", zone.minSpacing);
+  const spacingBuckets = new Map();
+  const getBucketCoordinates = (x, z) => ({
+    x: Math.floor(x / spacingCellSize),
+    z: Math.floor(z / spacingCellSize)
+  });
+  const hasSpacingConflict = (x, z, requiredSpacing) => {
+    const cell = getBucketCoordinates(x, z);
+    const requiredSquared = requiredSpacing * requiredSpacing;
+    for (let offsetX = -1; offsetX <= 1; offsetX++) {
+      for (let offsetZ = -1; offsetZ <= 1; offsetZ++) {
+        const bucket = spacingBuckets.get((cell.x + offsetX) + ":" + (cell.z + offsetZ));
+        if (!bucket) continue;
+        for (const point of bucket) {
+          const dx = point.x - x;
+          const dz = point.z - z;
+          const pairSpacing = Math.max(
+            requiredSpacing,
+            getAncientForestRoleSpacing(point.role, zone.minSpacing)
+          );
+          if (dx * dx + dz * dz < pairSpacing * pairSpacing) return true;
+        }
+      }
+    }
+    return false;
+  };
+
   for (let attempt = 0; attempt < maxAttempts && instances.length < targetInstances; attempt++) {
     // sqrt(random) keeps samples uniform over the zone's circular area.
     const radius = zone.radius * Math.sqrt(random());
@@ -110,15 +140,9 @@ function buildZoneInstances(zone, maxSpeciesPerZone) {
     const assetId = selectedSpecies[assetIndex];
     const role = getAncientForestAssetDefinition(assetId)?.role ?? "understory";
     const requiredSpacing = getAncientForestRoleSpacing(role, zone.minSpacing);
-    if (instances.some(point => {
-      const dx = point.x - x;
-      const dz = point.z - z;
-      const existingSpacing = getAncientForestRoleSpacing(point.role, zone.minSpacing);
-      const pairSpacing = Math.max(requiredSpacing, existingSpacing);
-      return dx * dx + dz * dz < pairSpacing * pairSpacing;
-    })) continue;
+    if (hasSpacingConflict(x, z, requiredSpacing)) continue;
 
-    instances.push(Object.freeze({
+    const instance = Object.freeze({
       id: zone.id + ":" + String(instances.length).padStart(3, "0"),
       zoneId: zone.id,
       biome: zone.biome,
@@ -129,7 +153,13 @@ function buildZoneInstances(zone, maxSpeciesPerZone) {
       z,
       rotationY: random() * Math.PI * 2,
       scale: 0.82 + random() * 0.36
-    }));
+    });
+    instances.push(instance);
+    const cell = getBucketCoordinates(x, z);
+    const bucketKey = cell.x + ":" + cell.z;
+    const bucket = spacingBuckets.get(bucketKey) ?? [];
+    bucket.push(instance);
+    spacingBuckets.set(bucketKey, bucket);
   }
 
   return instances;
