@@ -67,8 +67,11 @@ export async function createWorldTerrainRuntime(scene, {
   if (!Number.isFinite(sampleSpacing) || sampleSpacing < 4 || sampleSpacing > 64) {
     throw new Error("World terrain sample spacing must be between 4m and 64m.");
   }
-  if (!Number.isInteger(maxActiveChunks) || maxActiveChunks < 1) {
-    throw new Error("World terrain active chunk limit must be a positive integer.");
+  if (!Number.isInteger(radius) || radius < 0 || radius > 4) {
+    throw new Error("World terrain chunk radius must be an integer from 0 to 4.");
+  }
+  if (!Number.isInteger(maxActiveChunks) || maxActiveChunks < 1 || maxActiveChunks > 16) {
+    throw new Error("World terrain active chunk limit must be an integer from 1 to 16.");
   }
 
   const plan = buildWorldTerrainChunkPlan({ chunkSize });
@@ -119,6 +122,9 @@ export async function createWorldTerrainRuntime(scene, {
   }
 
   function update(worldX, worldZ) {
+    if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) {
+      throw new Error("World terrain updates require finite world coordinates.");
+    }
     if (disposed) return getStats();
     const column = Math.floor((worldX - plan.worldBounds.minX) / plan.chunkSize);
     const row = Math.floor((worldZ - plan.worldBounds.minZ) / plan.chunkSize);
