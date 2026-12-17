@@ -1,0 +1,38 @@
+name: Audit Poly Haven tree download options
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit-polyhaven-tree-candidates.mjs"
+      - "src/world/environment/polyhaven-tree-download-audit.js"
+      - ".github/workflows/audit-polyhaven-tree-candidates.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ECLIPSE
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit public Poly Haven model manifests
+        run: node scripts/audit-polyhaven-tree-candidates.mjs
+      - name: Commit the generated audit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/polyhaven-tree-download-audit.json
+          if git diff --cached --quiet; then
+            echo "No audit report changes."
+            exit 0
+          fi
+          git commit -m "Record Poly Haven tree download audit"
+          git push origin HEAD:main

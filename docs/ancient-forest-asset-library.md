@@ -99,3 +99,10 @@ This is a source-catalog count, **not 21 approved final tree models**. All 108 m
 The main Ancient Forest instance planner now excludes catalog entries explicitly tagged `artDirectionReview: "unreviewed"` by default, even when their files are imported and their source license is valid. This prevents the AI-generated 3DAssets.dev candidate pack from silently becoming final forest art before its silhouettes, materials and species accuracy have been inspected. Developers can opt into those candidates for controlled comparison with `allowUnreviewedCandidates: true`; this is an explicit development override, not the default game path.
 
 This gate does **not** mean the final realistic canopy is complete. The current Poly Haven imports are primarily shrubs, ferns, groundcover, roots and stumps; the six Poly Haven tree sources remain candidates pending LOD and runtime optimization. A reviewed, realistic multi-species canopy library is still a major outstanding milestone.
+
+
+## Mature-tree acquisition audit
+
+Poly Haven currently lists 13 assets in its Nature / Trees category. This is a useful human-made CC0 source, but it is not enough by itself to provide the full range of temperate broadleaf, conifer, wetland and veteran-tree silhouettes required by the Ancient Forest. The list includes temperate conifers and saplings alongside island/coastal and quiver-tree forms that need ecological review before selection.
+
+ECLIPSE now has a download-manifest audit for all 13 tree candidates. It compares every available GLTF resolution using the model archive **plus all declared dependencies**, ranks complete packages by actual byte size, and identifies options under a 50 MiB transfer budget. It does not download or approve any tree automatically. A budget-qualified package still requires visual review, geometry/LOD inspection, texture checks and in-game profiling before it can enter the forest.
