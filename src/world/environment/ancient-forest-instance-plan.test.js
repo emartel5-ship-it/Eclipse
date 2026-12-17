@@ -98,3 +98,31 @@ test("forest understory and groundcover can layer much more densely than canopy 
   assert.ok(getAncientForestRoleSpacing("canopy", 15) >= 21);
   assert.ok(getAncientForestRoleSpacing("deadwood", 15) < getAncientForestRoleSpacing("canopy", 15));
 });
+
+
+test("overlapping ecological zones use role-aware spacing across zone boundaries", () => {
+  const forestBounds = { minX: -1950, maxX: -100, minZ: -720, maxZ: 1450 };
+  const plan = getAncientForestInstancePlan(forestBounds, {
+    maxInstances: 1000,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 8
+  });
+  const spacingByZone = new Map(ANCIENT_FOREST_PLACEMENT_ZONES.map(zone => [zone.id, zone.minSpacing]));
+  const crossZonePairs = [];
+  for (let i = 0; i < plan.instances.length; i++) {
+    const a = plan.instances[i];
+    for (let j = i + 1; j < plan.instances.length; j++) {
+      const b = plan.instances[j];
+      if (a.zoneId === b.zoneId) continue;
+      const required = Math.max(
+        getAncientForestRoleSpacing(a.role, spacingByZone.get(a.zoneId)),
+        getAncientForestRoleSpacing(b.role, spacingByZone.get(b.zoneId))
+      );
+      const distance = Math.hypot(a.x - b.x, a.z - b.z);
+      assert.ok(distance >= required - 1e-8,
+        `${a.role}/${b.role} cross-zone pair is too close: ${distance}m < ${required}m`);
+      crossZonePairs.push([a, b, distance, required]);
+    }
+  }
+  assert.ok(crossZonePairs.length > 0, "the full forest query should include overlapping ecological zones");
+});

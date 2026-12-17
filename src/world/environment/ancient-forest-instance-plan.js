@@ -140,7 +140,10 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
     for (const candidate of candidates) {
       if (acceptedFromZone >= zone.budget || instances.length >= maxInstances) break;
       const overlapsExisting = instances.some(existing => {
-        const requiredSpacing = Math.max(zone.minSpacing, spacingByZone.get(existing.zoneId) ?? 0);
+        const existingZoneSpacing = spacingByZone.get(existing.zoneId) ?? 12;
+        const candidateSpacing = getAncientForestRoleSpacing(candidate.role, zone.minSpacing);
+        const existingSpacing = getAncientForestRoleSpacing(existing.role, existingZoneSpacing);
+        const requiredSpacing = Math.max(candidateSpacing, existingSpacing);
         return Math.hypot(existing.x - candidate.x, existing.z - candidate.z) < requiredSpacing;
       });
       if (overlapsExisting) continue;
