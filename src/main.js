@@ -48,7 +48,7 @@ scene.add(sun);
 // First live slice of the authored 4 km world. The patch is centred on
 // Ranger's Clearing and stays bounded for Chromebook-friendly rendering.
 const authoredTerrainPatch = buildPrototypeTerrainPatchMesh({
-  halfExtent: 96,
+  halfExtent: 256,
   cellSize: 8,
   maxSubdivisionDepth: 1,
   castShadow: false,
