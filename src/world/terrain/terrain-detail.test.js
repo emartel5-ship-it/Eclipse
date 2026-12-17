@@ -103,8 +103,8 @@ test("Forgotten Kingdom western gate rises gradually toward the village terrace"
 });
 
 test("real Kingdom and Sanctuary add secondary terrain structure beyond landmark bumps", () => {
-  const escarpment = sampleAuthoredTerrainDetail("forgotten-kingdom", 410, 620);
-  const escarpmentFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 650, 620);
+  const escarpment = sampleAuthoredTerrainDetail("forgotten-kingdom", 420, 1160);
+  const escarpmentFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 650, 1160);
   const sanctuaryRim = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1010, -730);
   const sanctuaryInterior = sampleAuthoredTerrainDetail("eclipse-sanctuary", -650, -1080);
   assert.ok(escarpment > escarpmentFlank + 2);
