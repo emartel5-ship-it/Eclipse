@@ -1,0 +1,170 @@
+import { Color, MeshStandardMaterial } from "three";
+import { buildWorldTerrainChunkPlan, WORLD_TERRAIN_CHUNK_SIZE } from "./world-terrain-chunk-plan.js";
+import { buildWorldTerrainChunkMeshData } from "./world-terrain-chunk-mesh-data.js";
+import { createWorldTerrainChunkMesh } from "./world-terrain-chunk-three-geometry.js";
+import { TERRAIN_SURFACE_PALETTES } from "./terrain-surface-style.js";
+import { PROTOTYPE_WORLD_ORIGIN, worldHeightToSceneHeight } from "./prototype-world-transform.js";
+
+function makeMaterialSet() {
+  const ids = Object.keys(TERRAIN_SURFACE_PALETTES).sort();
+  const materials = ids.map(id => {
+    const palette = TERRAIN_SURFACE_PALETTES[id];
+    return new MeshStandardMaterial({
+      color: new Color(...palette.color),
+      roughness: palette.roughness,
+      metalness: 0
+    });
+  });
+  return Object.freeze({
+    materials: Object.freeze(materials),
+    materialIds: Object.freeze(ids),
+    materialIndexById: Object.freeze(Object.fromEntries(ids.map((id, index) => [id, index])))
+  });
+}
+
+function distanceToChunkSquared(chunk, x, z) {
+  const dx = Math.max(chunk.bounds.minX - x, 0, x - chunk.bounds.maxX);
+  const dz = Math.max(chunk.bounds.minZ - z, 0, z - chunk.bounds.maxZ);
+  return dx * dx + dz * dz;
+}
+
+/** Selects a bounded, nearest-first chunk window in authored world coordinates. */
+export function selectWorldTerrainChunks(plan, worldX, worldZ, {
+  radius = 1,
+  maxChunks = 12
+} = {}) {
+  if (!plan?.chunks || !Number.isFinite(worldX) || !Number.isFinite(worldZ) ||
+      !Number.isInteger(radius) || radius < 0 ||
+      !Number.isInteger(maxChunks) || maxChunks < 1) {
+    throw new Error("World terrain selection requires valid coordinates and limits.");
+  }
+  const column = Math.floor((worldX - plan.worldBounds.minX) / plan.chunkSize);
+  const row = Math.floor((worldZ - plan.worldBounds.minZ) / plan.chunkSize);
+  return plan.chunks
+    .filter(chunk => Math.abs(chunk.column - column) <= radius &&
+      Math.abs(chunk.row - row) <= radius)
+    .map(chunk => ({ chunk, distance: distanceToChunkSquared(chunk, worldX, worldZ) }))
+    .sort((a, b) => a.distance - b.distance || a.chunk.id.localeCompare(b.chunk.id))
+    .slice(0, maxChunks)
+    .map(entry => entry.chunk);
+}
+
+/**
+ * Runtime terrain streamer. Builds at most one chunk per update so mesh
+ * generation is spread across frames on lower-powered devices.
+ * Ground collision continues to query the same fixed-world sampler.
+ */
+export function createWorldTerrainRuntime(scene, {
+  chunkSize = WORLD_TERRAIN_CHUNK_SIZE,
+  sampleSpacing = 24,
+  radius = 1,
+  maxActiveChunks = 12,
+  materialSet = null
+} = {}) {
+  if (!scene?.isObject3D) throw new Error("World terrain runtime requires a Three.js scene or group.");
+  if (!Number.isFinite(sampleSpacing) || sampleSpacing < 4 || sampleSpacing > 64) {
+    throw new Error("World terrain sample spacing must be between 4m and 64m.");
+  }
+  if (!Number.isInteger(maxActiveChunks) || maxActiveChunks < 1) {
+    throw new Error("World terrain active chunk limit must be a positive integer.");
+  }
+
+  const plan = buildWorldTerrainChunkPlan({ chunkSize });
+  const ownedMaterialSet = materialSet ?? makeMaterialSet();
+  const loaded = new Map();
+  const built = new Set();
+  let desiredKeys = [];
+  let disposed = false;
+
+  function buildChunk(chunk) {
+    const data = buildWorldTerrainChunkMeshData(chunk, { sampleSpacing });
+    if (data.empty) return null;
+    const mesh = createWorldTerrainChunkMesh(data, ownedMaterialSet);
+    const positions = mesh.geometry.getAttribute("position");
+    for (let i = 0; i < positions.count; i++) {
+      positions.setXYZ(
+        i,
+        positions.getX(i) - PROTOTYPE_WORLD_ORIGIN.worldX,
+        worldHeightToSceneHeight(positions.getY(i)),
+        positions.getZ(i) - PROTOTYPE_WORLD_ORIGIN.worldZ
+      );
+    }
+    positions.needsUpdate = true;
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.computeBoundingSphere();
+    mesh.name = "ECLIPSE terrain " + chunk.id;
+    mesh.receiveShadow = true;
+    mesh.castShadow = false;
+    mesh.frustumCulled = true;
+    mesh.userData.worldChunkId = chunk.id;
+    mesh.userData.regionId = chunk.regionId;
+    mesh.userData.worldBounds = chunk.bounds;
+    scene.add(mesh);
+    return mesh;
+  }
+
+  function update(worldX, worldZ) {
+    if (disposed) return getStats();
+    const desired = selectWorldTerrainChunks(plan, worldX, worldZ, {
+      radius,
+      maxChunks: maxActiveChunks
+    });
+    const nextKeys = desired.map(chunk => chunk.id);
+    if (nextKeys.join("|") !== desiredKeys.join("|")) {
+      desiredKeys = nextKeys;
+      const desiredSet = new Set(desiredKeys);
+      for (const [key, mesh] of loaded) {
+        if (!desiredSet.has(key)) {
+          scene.remove(mesh);
+          mesh.geometry.dispose();
+          loaded.delete(key);
+          built.delete(key);
+        }
+      }
+      for (const key of [...built]) {
+        if (!desiredSet.has(key)) built.delete(key);
+      }
+    }
+
+    // One chunk per frame: avoid a large synchronous terrain build on Chromebook.
+    const next = desired.find(chunk => !built.has(chunk.id));
+    if (next) {
+      built.add(next.id);
+      try {
+        const mesh = buildChunk(next);
+        if (mesh) loaded.set(next.id, mesh);
+      } catch (error) {
+        built.delete(next.id);
+        console.error("ECLIPSE terrain chunk failed:", next.id, error);
+      }
+    }
+    return getStats();
+  }
+
+  function getStats() {
+    return Object.freeze({
+      loadedChunks: loaded.size,
+      desiredChunks: desiredKeys.length,
+      queuedChunks: desiredKeys.filter(key => !built.has(key)).length,
+      maxActiveChunks,
+      chunkSize,
+      sampleSpacing,
+      disposed
+    });
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    for (const mesh of loaded.values()) {
+      scene.remove(mesh);
+      mesh.geometry.dispose();
+    }
+    loaded.clear();
+    if (!materialSet) {
+      for (const material of ownedMaterialSet.materials) material.dispose();
+    }
+  }
+
+  return Object.freeze({ update, getStats, dispose, plan });
+}

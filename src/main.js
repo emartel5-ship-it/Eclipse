@@ -4,11 +4,10 @@ import { rockFootprintDistance } from "./world/collisions/rock-footprint.js";
 import { createPrototypeEnvironment } from "./world/environment/prototype-environment.js";
 import { createGatheringNode } from "./systems/interactions/gathering-node.js";
 import { createAnimationLookup } from "./player/animations/action-lookup.js";
-import { buildPrototypeTerrainPatchMesh } from "./world/terrain/prototype-terrain-patch.js";
 import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-sampler.js";
 import { sceneToWorldCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
-import { createWorldMapView } from "./world/terrain/world-map-view.js";
+import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -47,31 +46,15 @@ sun.shadow.camera.top = 35;
 sun.shadow.camera.bottom = -35;
 scene.add(sun);
 
-// First live slice of the authored 4 km world. The patch is centred on
-// Ranger's Clearing and stays bounded for Chromebook-friendly rendering.
-const authoredTerrainPatch = buildPrototypeTerrainPatchMesh({
-  halfExtent: 256,
-  cellSize: 8,
-  maxSubdivisionDepth: 1,
-  castShadow: false,
-  receiveShadow: true
+// The live world now uses streamed chunks from the complete authored terrain plan.
+const worldTerrainRuntime = createWorldTerrainRuntime(scene, {
+  chunkSize: 256,
+  sampleSpacing: 24,
+  radius: 1,
+  maxActiveChunks: 12
 });
-scene.add(authoredTerrainPatch);
 
-// Gentle rolling mounds give the clearing a little depth without heavy terrain geometry.
-for (let i = 0; i < 16; i++) {
-  const mound = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 12, 8),
-    new THREE.MeshStandardMaterial({ color: i % 2 ? 0x647b51 : 0x71835a, roughness: 1 })
-  );
-  const a = i * 2.399;
-  const r = 13 + (i % 4) * 5;
-  mound.position.set(Math.cos(a) * r, -0.55, Math.sin(a) * r);
-  mound.scale.set(5 + (i % 3), 0.8 + (i % 2) * 0.3, 4 + (i % 4));
-  mound.receiveShadow = true;
-  scene.add(mound);
-}
-
+// Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
 const environmentColliders = createPrototypeEnvironment(scene);
 const playerCollisionRadius = 0.42;
 
@@ -897,6 +880,9 @@ function canOccupyPosition(x, z, feetY = player.position.y) {
       return false;
     }
 
+    const worldPosition = sceneToWorldCoordinates(x, z);
+  if (!worldPosition || !sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)) return false;
+
     const minDistance = obstacle.radius + playerCollisionRadius;
     const dx = x - obstacle.x;
     const dz = z - obstacle.z;
@@ -1311,8 +1297,8 @@ function animate() {
   updateTrainingShots(dt);
   updatePlayer(dt);
   updateCamera(dt);
-  const mapPosition = sceneToWorldCoordinates(player.position.x, player.position.z);
-  worldMapView.update(mapPosition?.x, mapPosition?.z);
+  const worldPosition = sceneToWorldCoordinates(player.position.x, player.position.z);
+  if (worldPosition) worldTerrainRuntime.update(worldPosition.x, worldPosition.z);
   renderer.render(scene, camera);
 }
 // Load the first real forest vegetation assets into the live Ranger's Clearing slice.
@@ -1340,5 +1326,4 @@ void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
   console.error("ECLIPSE forest vegetation could not be loaded:", error);
 });
 
-const worldMapView = createWorldMapView(document.querySelector("#game"));
 animate();
