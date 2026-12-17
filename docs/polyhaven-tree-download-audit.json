@@ -1,0 +1,659 @@
+{
+  "generatedAt": "2026-12-17T17:36:08.494Z",
+  "source": "Poly Haven public API",
+  "license": "CC0-1.0",
+  "maxPackageBytes": 52428800,
+  "note": "A budget-qualified download is not an art approval. Geometry, textures, alpha sorting, scale and LOD behaviour still require visual/runtime review.",
+  "assets": [
+    {
+      "id": "tree_small_02",
+      "title": "Tree Small 02",
+      "category": "Nature/Trees/Broadleaf Trees",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 4652585,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 9075,
+          "dependencyBytes": 100965068,
+          "totalBytes": 100974143,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 9075,
+          "dependencyBytes": 115319415,
+          "totalBytes": 115328490,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 9075,
+          "dependencyBytes": 160897497,
+          "totalBytes": 160906572,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 9075,
+          "dependencyBytes": 294669711,
+          "totalBytes": 294678786,
+          "dependencyCount": 10,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": null,
+      "recommendedPackageBytes": null,
+      "downloadStatus": "no-complete-package-under-50MiB"
+    },
+    {
+      "id": "jacaranda_tree",
+      "title": "Jacaranda Tree",
+      "category": "Nature/Trees/Broadleaf Trees",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 312356,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 9526,
+          "dependencyBytes": 214599773,
+          "totalBytes": 214609299,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 9526,
+          "dependencyBytes": 229599178,
+          "totalBytes": 229608704,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 9526,
+          "dependencyBytes": 277581498,
+          "totalBytes": 277591024,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 9526,
+          "dependencyBytes": 422418913,
+          "totalBytes": 422428439,
+          "dependencyCount": 10,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": null,
+      "recommendedPackageBytes": null,
+      "downloadStatus": "no-complete-package-under-50MiB"
+    },
+    {
+      "id": "fir_tree_01",
+      "title": "Fir Tree 01",
+      "category": "Nature/Trees/Coniferous Trees",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 7853731,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 30279,
+          "dependencyBytes": 487328554,
+          "totalBytes": 487358833,
+          "dependencyCount": 13,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 30279,
+          "dependencyBytes": 510212445,
+          "totalBytes": 510242724,
+          "dependencyCount": 13,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 30279,
+          "dependencyBytes": 583751411,
+          "totalBytes": 583781690,
+          "dependencyCount": 13,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 30279,
+          "dependencyBytes": 800046975,
+          "totalBytes": 800077254,
+          "dependencyCount": 13,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": null,
+      "recommendedPackageBytes": null,
+      "downloadStatus": "no-complete-package-under-50MiB"
+    },
+    {
+      "id": "island_tree_02",
+      "title": "Island Tree 02",
+      "category": "Nature/Trees/Coastal Trees",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 1762064,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 8545,
+          "dependencyBytes": 46163861,
+          "totalBytes": 46172406,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 8545,
+          "dependencyBytes": 59180336,
+          "totalBytes": 59188881,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 8545,
+          "dependencyBytes": 101279135,
+          "totalBytes": 101287680,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 8545,
+          "dependencyBytes": 235254433,
+          "totalBytes": 235262978,
+          "dependencyCount": 10,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": "1k",
+      "recommendedPackageBytes": 46172406,
+      "downloadStatus": "budget-qualified-not-downloaded"
+    },
+    {
+      "id": "island_tree_01",
+      "title": "Island Tree 01",
+      "category": "Nature/Trees/Coastal Trees",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 3729692,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 8576,
+          "dependencyBytes": 66328692,
+          "totalBytes": 66337268,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 8576,
+          "dependencyBytes": 79775393,
+          "totalBytes": 79783969,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 8576,
+          "dependencyBytes": 124469082,
+          "totalBytes": 124477658,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 8576,
+          "dependencyBytes": 267461433,
+          "totalBytes": 267470009,
+          "dependencyCount": 10,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": null,
+      "recommendedPackageBytes": null,
+      "downloadStatus": "no-complete-package-under-50MiB"
+    },
+    {
+      "id": "fir_sapling_medium",
+      "title": "Fir Sapling Medium",
+      "category": "Nature/Trees/Saplings",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 2308249,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 17059,
+          "dependencyBytes": 78039877,
+          "totalBytes": 78056936,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 17059,
+          "dependencyBytes": 87494608,
+          "totalBytes": 87511667,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 17059,
+          "dependencyBytes": 115275237,
+          "totalBytes": 115292296,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 17059,
+          "dependencyBytes": 195549503,
+          "totalBytes": 195566562,
+          "dependencyCount": 7,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": null,
+      "recommendedPackageBytes": null,
+      "downloadStatus": "no-complete-package-under-50MiB"
+    },
+    {
+      "id": "pine_tree_01",
+      "title": "Pine Tree 01",
+      "category": "Nature/Trees/Coniferous Trees",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 17427094,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 30596,
+          "dependencyBytes": 958087934,
+          "totalBytes": 958118530,
+          "dependencyCount": 13,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 30596,
+          "dependencyBytes": 982118413,
+          "totalBytes": 982149009,
+          "dependencyCount": 13,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 30596,
+          "dependencyBytes": 1060294086,
+          "totalBytes": 1060324682,
+          "dependencyCount": 13,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 30596,
+          "dependencyBytes": 1294538783,
+          "totalBytes": 1294569379,
+          "dependencyCount": 13,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": null,
+      "recommendedPackageBytes": null,
+      "downloadStatus": "no-complete-package-under-50MiB"
+    },
+    {
+      "id": "quiver_tree_02",
+      "title": "Quiver Tree 02",
+      "category": "Nature/Trees/Desert Trees",
+      "authors": [
+        "Dario Barresi",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 153887,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 2809,
+          "dependencyBytes": 4545062,
+          "totalBytes": 4547871,
+          "dependencyCount": 4,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 2809,
+          "dependencyBytes": 11096423,
+          "totalBytes": 11099232,
+          "dependencyCount": 4,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 2809,
+          "dependencyBytes": 35740585,
+          "totalBytes": 35743394,
+          "dependencyCount": 4,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 2809,
+          "dependencyBytes": 131051022,
+          "totalBytes": 131053831,
+          "dependencyCount": 4,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": "1k",
+      "recommendedPackageBytes": 4547871,
+      "downloadStatus": "budget-qualified-not-downloaded"
+    },
+    {
+      "id": "pine_sapling_medium",
+      "title": "Pine Sapling Medium",
+      "category": "Nature/Trees/Saplings",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 9784670,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 16365,
+          "dependencyBytes": 267808078,
+          "totalBytes": 267824443,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 16365,
+          "dependencyBytes": 278568552,
+          "totalBytes": 278584917,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 16365,
+          "dependencyBytes": 311516352,
+          "totalBytes": 311532717,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 16365,
+          "dependencyBytes": 411472613,
+          "totalBytes": 411488978,
+          "dependencyCount": 7,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": null,
+      "recommendedPackageBytes": null,
+      "downloadStatus": "no-complete-package-under-50MiB"
+    },
+    {
+      "id": "island_tree_03",
+      "title": "Island Tree 03",
+      "category": "Nature/Trees/Coastal Trees",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 4760490,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 8557,
+          "dependencyBytes": 84876909,
+          "totalBytes": 84885466,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 8557,
+          "dependencyBytes": 97589700,
+          "totalBytes": 97598257,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 8557,
+          "dependencyBytes": 139548895,
+          "totalBytes": 139557452,
+          "dependencyCount": 10,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 8557,
+          "dependencyBytes": 270584771,
+          "totalBytes": 270593328,
+          "dependencyCount": 10,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": null,
+      "recommendedPackageBytes": null,
+      "downloadStatus": "no-complete-package-under-50MiB"
+    },
+    {
+      "id": "pine_sapling_small",
+      "title": "Pine Sapling Small",
+      "category": "Nature/Trees/Saplings",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 398144,
+      "lods": null,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 11442,
+          "dependencyBytes": 21879897,
+          "totalBytes": 21891339,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 11442,
+          "dependencyBytes": 32139597,
+          "totalBytes": 32151039,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 11442,
+          "dependencyBytes": 63420338,
+          "totalBytes": 63431780,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 11442,
+          "dependencyBytes": 157706038,
+          "totalBytes": 157717480,
+          "dependencyCount": 7,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": "1k",
+      "recommendedPackageBytes": 21891339,
+      "downloadStatus": "budget-qualified-not-downloaded"
+    },
+    {
+      "id": "fir_sapling",
+      "title": "Fir Sapling",
+      "category": "Nature/Trees/Saplings",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 433021,
+      "lods": null,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 10979,
+          "dependencyBytes": 25412623,
+          "totalBytes": 25423602,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 10979,
+          "dependencyBytes": 34550303,
+          "totalBytes": 34561282,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 10979,
+          "dependencyBytes": 61059643,
+          "totalBytes": 61070622,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 10979,
+          "dependencyBytes": 136838053,
+          "totalBytes": 136849032,
+          "dependencyCount": 7,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": "1k",
+      "recommendedPackageBytes": 25423602,
+      "downloadStatus": "budget-qualified-not-downloaded"
+    },
+    {
+      "id": "quiver_tree_01",
+      "title": "Quiver Tree 01",
+      "category": "Nature/Trees/Desert Trees",
+      "authors": [
+        "James Ray Cock",
+        "Dario Barresi",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "polycount": 269522,
+      "lods": true,
+      "ecologicalReview": "required",
+      "variants": [
+        {
+          "resolution": "1k",
+          "modelBytes": 5080,
+          "dependencyBytes": 8875401,
+          "totalBytes": 8880481,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "2k",
+          "modelBytes": 5080,
+          "dependencyBytes": 21555456,
+          "totalBytes": 21560536,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "4k",
+          "modelBytes": 5080,
+          "dependencyBytes": 69031182,
+          "totalBytes": 69036262,
+          "dependencyCount": 7,
+          "md5Available": true
+        },
+        {
+          "resolution": "8k",
+          "modelBytes": 5080,
+          "dependencyBytes": 232106847,
+          "totalBytes": 232111927,
+          "dependencyCount": 7,
+          "md5Available": true
+        }
+      ],
+      "recommendedResolution": "1k",
+      "recommendedPackageBytes": 8880481,
+      "downloadStatus": "budget-qualified-not-downloaded"
+    }
+  ]
+}
