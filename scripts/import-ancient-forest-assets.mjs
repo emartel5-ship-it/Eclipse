@@ -115,6 +115,7 @@ async function importOne({ assetId, slug }) {
     }
   }
 
+  await rm(temporaryMain, { force: true });
   if (!scenePath) throw new Error(`${slug} archive contains no glTF/GLB scene.`);
   if (scenePath.endsWith(".gltf")) {
     const scene = JSON.parse(await readFile(scenePath, "utf8"));

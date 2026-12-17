@@ -1,9 +1,9 @@
 /**
  * Canonical model-file slots for the Ancient Forest.
  *
- * Entries stay pending until the importer verifies and commits real source
- * files. Poly Haven imports are CC0 GLTF/GLB models; no placeholder geometry.
- * geometry from being mistaken for finished art.
+ * Imported entries point to verified source models and their local texture
+ * dependencies. Pending entries remain unavailable to the runtime loader.
+ * Poly Haven models in this manifest are CC0.
  */
 export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
   ancient_broadleaf_a: Object.freeze({ path: "/assets/models/forest/ancient-broadleaf-a.glb", role: "canopy", status: "pending" }),
