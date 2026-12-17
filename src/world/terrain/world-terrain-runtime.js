@@ -1,7 +1,10 @@
 import { Color, MeshStandardMaterial } from "three";
 import { buildWorldTerrainChunkPlan, WORLD_TERRAIN_CHUNK_SIZE } from "./world-terrain-chunk-plan.js";
 import { buildWorldTerrainChunkMeshData } from "./world-terrain-chunk-mesh-data.js";
-import { createWorldTerrainChunkMesh } from "./world-terrain-chunk-three-geometry.js";
+import {
+  createWorldTerrainChunkMesh,
+  disposeWorldTerrainChunkMesh
+} from "./world-terrain-chunk-three-geometry.js";
 import { TERRAIN_SURFACE_PALETTES } from "./terrain-surface-style.js";
 import { createTerrainPbrMaterialSet, disposeTerrainPbrMaterialSet } from "./terrain-pbr-material-loader.js";
 import { PROTOTYPE_WORLD_ORIGIN, worldHeightToSceneHeight } from "./prototype-world-transform.js";
@@ -145,7 +148,7 @@ export async function createWorldTerrainRuntime(scene, {
       const desiredSet = new Set(desiredKeys);
       for (const [key, mesh] of loaded) {
         if (!desiredSet.has(key)) {
-          scene.remove(mesh); mesh.geometry.dispose(); loaded.delete(key); built.delete(key); failed.delete(key);
+          scene.remove(mesh); disposeWorldTerrainChunkMesh(mesh); loaded.delete(key); built.delete(key); failed.delete(key);
         }
       }
       for (const key of [...built]) if (!desiredSet.has(key)) built.delete(key);
@@ -189,7 +192,7 @@ export async function createWorldTerrainRuntime(scene, {
     disposed = true;
     for (const mesh of loaded.values()) {
       scene.remove(mesh);
-      mesh.geometry.dispose();
+      disposeWorldTerrainChunkMesh(mesh);
     }
     loaded.clear();
     if (ownsMaterials) {
