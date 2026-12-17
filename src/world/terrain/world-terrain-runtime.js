@@ -3,6 +3,7 @@ import { buildWorldTerrainChunkPlan, WORLD_TERRAIN_CHUNK_SIZE } from "./world-te
 import { buildWorldTerrainChunkMeshData } from "./world-terrain-chunk-mesh-data.js";
 import { createWorldTerrainChunkMesh } from "./world-terrain-chunk-three-geometry.js";
 import { TERRAIN_SURFACE_PALETTES } from "./terrain-surface-style.js";
+import { createTerrainPbrMaterialSet, disposeTerrainPbrMaterialSet } from "./terrain-pbr-material-loader.js";
 import { PROTOTYPE_WORLD_ORIGIN, worldHeightToSceneHeight } from "./prototype-world-transform.js";
 
 function makeMaterialSet() {
@@ -50,16 +51,17 @@ export function selectWorldTerrainChunks(plan, worldX, worldZ, {
 }
 
 /**
- * Runtime terrain streamer. Builds at most one chunk per update so mesh
- * generation is spread across frames on lower-powered devices.
- * Ground collision continues to query the same fixed-world sampler.
+ * Async runtime factory loads the small set of imported CC0 terrain PBR maps
+ * before chunk meshes are created. If a texture request fails, the complete
+ * authored palette remains available as a safe offline fallback.
  */
-export function createWorldTerrainRuntime(scene, {
+export async function createWorldTerrainRuntime(scene, {
   chunkSize = WORLD_TERRAIN_CHUNK_SIZE,
   sampleSpacing = 24,
   radius = 1,
   maxActiveChunks = 12,
-  materialSet = null
+  materialSet = null,
+  textureLoader = null
 } = {}) {
   if (!scene?.isObject3D) throw new Error("World terrain runtime requires a Three.js scene or group.");
   if (!Number.isFinite(sampleSpacing) || sampleSpacing < 4 || sampleSpacing > 64) {
@@ -70,7 +72,17 @@ export function createWorldTerrainRuntime(scene, {
   }
 
   const plan = buildWorldTerrainChunkPlan({ chunkSize });
-  const ownedMaterialSet = materialSet ?? makeMaterialSet();
+  let ownsMaterials = !materialSet;
+  let ownedMaterialSet = materialSet;
+  if (!ownedMaterialSet && textureLoader) {
+    try {
+      ownedMaterialSet = await createTerrainPbrMaterialSet({ textureLoader });
+    } catch (error) {
+      console.warn("ECLIPSE terrain PBR maps unavailable; using authored fallback palettes.", error);
+    }
+  }
+  if (!ownedMaterialSet) ownedMaterialSet = makeMaterialSet();
+
   const loaded = new Map();
   const built = new Set();
   const failed = new Set();
@@ -124,7 +136,6 @@ export function createWorldTerrainRuntime(scene, {
       for (const key of [...built]) if (!desiredSet.has(key)) built.delete(key);
       for (const key of [...failed]) if (!desiredSet.has(key)) failed.delete(key);
     }
-    // One chunk per frame: avoid a large synchronous terrain build on Chromebook.
     const next = desiredChunks.find(chunk => !built.has(chunk.id) && !failed.has(chunk.id));
     if (next) {
       built.add(next.id);
@@ -148,6 +159,7 @@ export function createWorldTerrainRuntime(scene, {
       maxActiveChunks,
       chunkSize,
       sampleSpacing,
+      materialMode: ownedMaterialSet.materials.some(material => material.map) ? "pbr" : "palette",
       disposed
     });
   }
@@ -160,8 +172,13 @@ export function createWorldTerrainRuntime(scene, {
       mesh.geometry.dispose();
     }
     loaded.clear();
-    if (!materialSet) {
-      for (const material of ownedMaterialSet.materials) material.dispose();
+    if (ownsMaterials) {
+      if (ownedMaterialSet.materials.some(material => material.map || material.normalMap ||
+          material.roughnessMap || material.aoMap)) {
+        disposeTerrainPbrMaterialSet(ownedMaterialSet);
+      } else {
+        for (const material of ownedMaterialSet.materials) material.dispose();
+      }
     }
   }
 

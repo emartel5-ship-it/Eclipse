@@ -47,7 +47,8 @@ sun.shadow.camera.bottom = -35;
 scene.add(sun);
 
 // The live world now uses streamed chunks from the complete authored terrain plan.
-const worldTerrainRuntime = createWorldTerrainRuntime(scene, {
+const worldTerrainRuntime = await createWorldTerrainRuntime(scene, {
+  textureLoader: new THREE.TextureLoader(),
   chunkSize: 256,
   sampleSpacing: 24,
   radius: 1,
