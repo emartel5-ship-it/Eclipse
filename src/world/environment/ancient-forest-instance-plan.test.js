@@ -19,7 +19,7 @@ test("instance plan is deterministic and returns renderer-independent model slot
   assert.ok(first.instanceCount > 0);
   assert.ok(first.instances.every(item => typeof item.assetId === "string" && item.assetId.length > 0));
   assert.ok(first.instances.every(item => Number.isFinite(item.y)));
-  assert.ok(first.instances.every(item => Number.isFinite(item.rotationY) && item.scale >= 0.82 && item.scale <= 1.18));
+  assert.ok(first.instances.every(item => Number.isFinite(item.rotationY) && item.scale > 0 && item.scale < 2));
 });
 
 test("unreviewed AI-generated candidates are excluded from default forest placement", () => {
@@ -196,4 +196,35 @@ test("authored zones preserve available ecological role diversity", () => {
   assert.ok(roles.has("understory"));
   assert.ok(roles.has("groundcover"));
   assert.ok(plan.instances.every(instance => clearing.roles.includes(instance.role)));
+});
+
+
+test("role-specific scale variation keeps canopy stable and forest-floor plants diverse", () => {
+  const plan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 180,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 12,
+    allowUnreviewedCandidates: true
+  });
+  const ranges = {
+    canopy: [0.9, 1.1],
+    understory: [0.76, 1.24],
+    wetland: [0.78, 1.22],
+    groundcover: [0.62, 1.38],
+    deadwood: [0.82, 1.18],
+    rock: [0.78, 1.22],
+    habitat: [0.82, 1.18],
+    landmark: [0.94, 1.06]
+  };
+  assert.ok(plan.instanceCount > 0);
+  for (const instance of plan.instances) {
+    const [min, max] = ranges[instance.role] ?? [0.8, 1.2];
+    assert.ok(instance.scale >= min && instance.scale <= max,
+      instance.role + " scale " + instance.scale + " is outside [" + min + ", " + max + "]");
+  }
+  const groundcover = plan.instances.filter(item => item.role === "groundcover");
+  if (groundcover.length > 1) {
+    assert.ok(new Set(groundcover.map(item => item.scale)).size > 1,
+      "groundcover instances should not all share one scale");
+  }
 });

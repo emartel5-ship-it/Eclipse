@@ -37,6 +37,23 @@ function isClearOfHeroSites(x, z) {
   );
 }
 
+function getRoleScaleRange(role) {
+  // Small forest-floor plants need visibly more size variation than mature
+  // canopy forms. Keep the range role-specific so one global scale jitter
+  // does not make trees look toy-like or groundcover unnaturally oversized.
+  const ranges = {
+    canopy: [0.9, 1.1],
+    understory: [0.76, 1.24],
+    wetland: [0.78, 1.22],
+    groundcover: [0.62, 1.38],
+    deadwood: [0.82, 1.18],
+    rock: [0.78, 1.22],
+    habitat: [0.82, 1.18],
+    landmark: [0.94, 1.06]
+  };
+  return ranges[role] ?? [0.8, 1.2];
+}
+
 export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
   if (!Number.isFinite(zoneMinSpacing) || zoneMinSpacing <= 0) return Infinity;
   const multipliers = {
@@ -224,7 +241,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
       y,
       z,
       rotationY: random() * Math.PI * 2,
-      scale: 0.82 + random() * 0.36
+      scale: (() => { const [min, max] = getRoleScaleRange(role); return min + random() * (max - min); })()
     });
     instances.push(instance);
     const cell = getBucketCoordinates(x, z);
