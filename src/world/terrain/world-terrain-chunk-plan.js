@@ -44,7 +44,9 @@ function segmentsIntersect(a, b, c, d) {
     (Math.abs(o4) <= 1e-9 && onSegment(c, d, b));
 }
 
-function polygonIntersectsRect(polygon, rect) {
+function polygonIntersectsRect(polygon, rect, bounds = getPolygonBounds(polygon)) {
+  if (bounds.maxX < rect.minX || bounds.minX > rect.maxX ||
+      bounds.maxZ < rect.minZ || bounds.minZ > rect.maxZ) return false;
   if (polygon.some(([x, z]) => pointInRect(x, z, rect))) return true;
   const corners = [
     [rect.minX, rect.minZ], [rect.maxX, rect.minZ],
@@ -106,7 +108,7 @@ export function buildWorldTerrainChunkPlan({ chunkSize = WORLD_TERRAIN_CHUNK_SIZ
           minZ,
           maxZ: Math.min(minZ + chunkSize, WORLD_SIZE.maxZ)
         };
-        if (!polygonIntersectsRect(polygon, rect)) continue;
+        if (!polygonIntersectsRect(polygon, rect, bounds)) continue;
         chunks.push(Object.freeze({
           id: region.id + ":" + column + ":" + row,
           regionId: region.id,
