@@ -96,12 +96,78 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     return isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates) &&
       Array.isArray(zone.roles) && zone.roles.includes(definition.role);
   });
+  if (availableSpecies.length === 0) return instances;
+
+  // Reserve a model slot for each available authored role before adding
+  // extra species. This prevents a zone from accidentally becoming a
+  // single-role patch just because its species list is longer for that role.
+  const speciesByRole = new Map();
+  for (const assetId of availableSpecies) {
+    const role = getAncientForestAssetDefinition(assetId).role;
+    const roleAssets = speciesByRole.get(role) ?? [];
+    roleAssets.push(assetId);
+    speciesByRole.set(role, roleAssets);
+  }
+  const roleOrder = [...speciesByRole.keys()];
+  for (let i = roleOrder.length - 1; i > 0; i--) {
+    const swapIndex = Math.floor(random() * (i + 1));
+    [roleOrder[i], roleOrder[swapIndex]] = [roleOrder[swapIndex], roleOrder[i]];
+  }
+
   const selectedSpecies = [];
+  const remainingSpecies = new Set(availableSpecies);
+  for (const role of roleOrder) {
+    if (selectedSpecies.length >= maxSpeciesPerZone) break;
+    const roleAssets = speciesByRole.get(role).filter(assetId => remainingSpecies.has(assetId));
+    const chosen = roleAssets[Math.floor(random() * roleAssets.length)];
+    if (!chosen) continue;
+    selectedSpecies.push(chosen);
+    remainingSpecies.delete(chosen);
+  }
   while (selectedSpecies.length < Math.min(maxSpeciesPerZone, availableSpecies.length)) {
-    const index = Math.floor(random() * availableSpecies.length);
-    selectedSpecies.push(availableSpecies.splice(index, 1)[0]);
+    const remaining = [...remainingSpecies];
+    if (remaining.length === 0) break;
+    const index = Math.floor(random() * remaining.length);
+    selectedSpecies.push(remaining[index]);
+    remainingSpecies.delete(remaining[index]);
   }
   if (selectedSpecies.length === 0) return instances;
+
+  // Natural forest structure has many small ground-layer plants, fewer
+  // shrubs and deadwood features, and much fewer canopy/large-form objects.
+  // Weights are normalized over roles actually available in this zone.
+  const roleWeights = Object.freeze({
+    canopy: 1,
+    understory: 2.2,
+    wetland: 2,
+    groundcover: 4.2,
+    deadwood: 1.35,
+    rock: 0.85,
+    habitat: 0.55,
+    landmark: 0.2
+  });
+  const speciesBySelectedRole = new Map();
+  for (const assetId of selectedSpecies) {
+    const role = getAncientForestAssetDefinition(assetId).role;
+    const roleAssets = speciesBySelectedRole.get(role) ?? [];
+    roleAssets.push(assetId);
+    speciesBySelectedRole.set(role, roleAssets);
+  }
+  const weightedRoles = [...speciesBySelectedRole.entries()].map(([role, assets]) => ({
+    role,
+    assets,
+    weight: roleWeights[role] ?? 1
+  }));
+  const totalRoleWeight = weightedRoles.reduce((sum, entry) => sum + entry.weight, 0);
+  const chooseAsset = () => {
+    let roll = random() * totalRoleWeight;
+    for (const entry of weightedRoles) {
+      roll -= entry.weight;
+      if (roll < 0) return entry.assets[Math.floor(random() * entry.assets.length)];
+    }
+    const fallback = weightedRoles[weightedRoles.length - 1];
+    return fallback.assets[Math.floor(random() * fallback.assets.length)];
+  };
   const targetInstances = zone.targetInstances ?? zone.maxInstances;
   const maxAttempts = targetInstances * 100;
 
@@ -143,8 +209,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     if (!isAncientForestWorldPoint(x, z) || !isClearOfHeroSites(x, z)) continue;
     const y = sampleFixedTerrainHeight(x, z);
     if (!Number.isFinite(y)) continue;
-    const assetIndex = Math.floor(random() * selectedSpecies.length);
-    const assetId = selectedSpecies[assetIndex];
+    const assetId = chooseAsset();
     const role = getAncientForestAssetDefinition(assetId)?.role ?? "understory";
     const requiredSpacing = getAncientForestRoleSpacing(role, zone.minSpacing);
     if (hasSpacingConflict(x, z, requiredSpacing)) continue;

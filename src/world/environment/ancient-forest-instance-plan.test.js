@@ -177,3 +177,23 @@ test("zone ecology roles constrain which imported models can be placed", () => {
       instance.assetId + " has role " + instance.role + " which is not authored for " + zone.id);
   }
 });
+
+
+test("authored zones preserve available ecological role diversity", () => {
+  const clearing = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "ranger-clearing");
+  const bounds = {
+    minX: clearing.center[0] - clearing.radius,
+    maxX: clearing.center[0] + clearing.radius,
+    minZ: clearing.center[1] - clearing.radius,
+    maxZ: clearing.center[1] + clearing.radius
+  };
+  const plan = getAncientForestInstancePlan(bounds, {
+    maxInstances: 160,
+    maxUniqueAssets: 16,
+    maxSpeciesPerZone: 12
+  });
+  const roles = new Set(plan.instances.map(instance => instance.role));
+  assert.ok(roles.has("understory"));
+  assert.ok(roles.has("groundcover"));
+  assert.ok(plan.instances.every(instance => clearing.roles.includes(instance.role)));
+});
