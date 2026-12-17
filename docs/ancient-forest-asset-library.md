@@ -33,6 +33,6 @@ Build a library of **at least 120 distinct source models** for the Ancient Fores
 
 ## First verified batch
 
-The initial import contains seven distinct Poly Haven CC0 models: Fern 02, Shrub 02, Shrub 03, Shrub 04, Tree Stump 01, Tree Stump 02 and Single Root. These are useful understory and forest-floor assets, not a finished canopy collection. The next major asset milestone is a varied set of real canopy trees, followed by wetland plants, fungi, flowers and additional forest-floor species.
+The first import batches are adding distinct Poly Haven CC0 models for ferns, shrubs, flowering groundcover, nettles, roots and deadwood. These are useful understory and forest-floor assets, not a finished canopy collection. The next major asset milestone is a varied set of real canopy trees, followed by wetland plants, fungi, flowers and additional forest-floor species.
 
 See [ASSET_CREDITS.md](../ASSET_CREDITS.md) for source records.

@@ -17,7 +17,9 @@ const SOURCES = [
   { assetId: "shrub_04", slug: "shrub_04" },
   { assetId: "tree_stump_01", slug: "tree_stump_01" },
   { assetId: "tree_stump_02", slug: "tree_stump_02" },
-  { assetId: "single_root", slug: "single_root" }
+  { assetId: "single_root", slug: "single_root" },
+  { assetId: "nettle_plant", slug: "nettle_plant" },
+  { assetId: "periwinkle_plant", slug: "periwinkle_plant" }
 ];
 
 let totalDownloaded = 0;

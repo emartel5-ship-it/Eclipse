@@ -7,13 +7,13 @@ import { WORLD_REGIONS, WORLD_LANDMARKS } from "../terrain/world-layout.js";
  */
 export const FOREST_ASSET_ROLES = Object.freeze({
   canopy: Object.freeze(["ancient_broadleaf_a", "ancient_broadleaf_b", "old_growth_conifer", "river_willow"]),
-  understory: Object.freeze(["fern_cluster", "moss_boulder", "fallen_log", "fern_patch", "mushroom_cluster", "shrub_02", "shrub_03", "shrub_04", "tree_stump_01", "tree_stump_02", "single_root"]),
+  understory: Object.freeze(["fern_cluster", "moss_boulder", "fallen_log", "fern_patch", "mushroom_cluster", "shrub_02", "shrub_03", "shrub_04", "tree_stump_01", "tree_stump_02", "single_root", "nettle_plant", "periwinkle_plant"]),
   wetland: Object.freeze(["marsh_reed", "bog_shrub", "waterlogged_log", "shrub_04", "single_root", "tree_stump_02"]),
   landmark: Object.freeze(["hero_tree", "waterfall_rockwork", "ruin_set", "cave_dressing"])
 });
 
 const zones = [
-  { id: "elder-grove", biome: "ancient-grove", center: [-1420, 80], radius: 230, roles: ["canopy", "understory"], species: ["ancient_broadleaf_a", "ancient_broadleaf_b", "old_growth_conifer", "fern_cluster", "shrub_03", "single_root"], density: 0.72, maxInstances: 190, minSpacing: 13, priority: 10 },
+  { id: "elder-grove", biome: "ancient-grove", center: [-1420, 80], radius: 230, roles: ["canopy", "understory"], species: ["ancient_broadleaf_a", "ancient_broadleaf_b", "old_growth_conifer", "fern_cluster", "shrub_03", "single_root", "nettle_plant", "periwinkle_plant"], density: 0.72, maxInstances: 190, minSpacing: 13, priority: 10 },
   { id: "north-rootwood", biome: "rootwood", center: [-1570, 760], radius: 210, roles: ["canopy", "understory"], species: ["ancient_broadleaf_a", "old_growth_conifer", "fern_cluster", "shrub_02", "tree_stump_01"], density: 0.62, maxInstances: 145, minSpacing: 16, priority: 6 },
   { id: "western-mosswood", biome: "mosswood", center: [-1770, 180], radius: 190, roles: ["canopy", "understory"], species: ["ancient_broadleaf_b", "old_growth_conifer", "shrub_04", "fern_cluster", "tree_stump_02"], density: 0.58, maxInstances: 120, minSpacing: 17, priority: 5 },
   { id: "ranger-clearing", biome: "clearing", center: [-1120, 520], radius: 115, roles: ["understory"], species: ["fern_patch", "mushroom_cluster", "moss_boulder", "fern_cluster", "shrub_02", "shrub_03", "shrub_04", "tree_stump_01", "tree_stump_02", "single_root"], density: 0.22, maxInstances: 38, minSpacing: 9, priority: 9, landmarkId: "ranger-clearing" },

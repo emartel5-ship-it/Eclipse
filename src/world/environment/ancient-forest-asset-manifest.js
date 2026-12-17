@@ -21,6 +21,8 @@ export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
   tree_stump_01: Object.freeze({ path: "/assets/models/forest/polyhaven/tree_stump_01/scene.gltf", role: "understory", status: "imported" }),
   tree_stump_02: Object.freeze({ path: "/assets/models/forest/polyhaven/tree_stump_02/scene.gltf", role: "understory", status: "imported" }),
   single_root: Object.freeze({ path: "/assets/models/forest/polyhaven/single_root/scene.gltf", role: "understory", status: "imported" }),
+  nettle_plant: Object.freeze({ path: "/assets/models/forest/polyhaven/nettle_plant/scene.gltf", role: "understory", status: "pending" }),
+  periwinkle_plant: Object.freeze({ path: "/assets/models/forest/polyhaven/periwinkle_plant/scene.gltf", role: "understory", status: "pending" }),
   marsh_reed: Object.freeze({ path: "/assets/models/forest/marsh-reed.glb", role: "wetland", status: "pending" }),
   bog_shrub: Object.freeze({ path: "/assets/models/forest/bog-shrub.glb", role: "wetland", status: "pending" }),
   waterlogged_log: Object.freeze({ path: "/assets/models/forest/waterlogged-log.glb", role: "wetland", status: "pending" }),

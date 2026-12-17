@@ -13,6 +13,8 @@ The following source models were imported for the Ancient Forest. Poly Haven rel
 | Tree Stump 01 | `tree_stump_01` | https://polyhaven.com/a/tree_stump_01 |
 | Tree Stump 02 | `tree_stump_02` | https://polyhaven.com/a/tree_stump_02 |
 | Single Root | `single_root` | https://polyhaven.com/a/single_root |
+| Nettle Plant | `nettle_plant` | https://polyhaven.com/a/nettle_plant |
+| Periwinkle Plant | `periwinkle_plant` | https://polyhaven.com/a/periwinkle_plant |
 
 License reference: https://polyhaven.com/license
 
