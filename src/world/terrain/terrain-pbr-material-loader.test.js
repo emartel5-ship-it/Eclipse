@@ -91,7 +91,7 @@ test("failed partial PBR loads dispose every texture that did succeed", async ()
   const textures = [];
   const textureLoader = {
     async loadAsync(url) {
-      if (url.endsWith("/normal.webp")) {
+      if (url.endsWith("/normal.jpg")) {
         throw new Error("normal map unavailable");
       }
       const texture = makeTexture();
