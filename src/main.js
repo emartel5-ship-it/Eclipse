@@ -21,9 +21,9 @@ const status = document.querySelector("#status");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bb8b0);
-scene.fog = new THREE.Fog(0x9bb8b0, 34, 125);
+scene.fog = new THREE.Fog(0x9bb8b0, 95, 320);
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 220);
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 420);
 camera.position.set(0, 4.5, 8);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -53,8 +53,8 @@ const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   textureLoader: new THREE.TextureLoader(),
   chunkSize: 256,
   sampleSpacing: 24,
-  radius: 1,
-  maxActiveChunks: 12
+  radius: 2,
+  maxActiveChunks: 16
 });
 
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
