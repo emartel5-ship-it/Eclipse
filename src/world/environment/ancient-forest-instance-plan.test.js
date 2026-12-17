@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ANCIENT_FOREST_PLACEMENT_ZONES } from "./ancient-forest-placement.js";
+import { getAncientForestAssetDefinition } from "./ancient-forest-asset-manifest.js";
 import { getAncientForestInstancePlan } from "./ancient-forest-instance-plan.js";
 
 const elder = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "elder-grove");
@@ -68,4 +69,18 @@ test("chunk model diversity is capped for Chromebook-friendly loading", () => {
     item.assetId.startsWith("tree_stump_") || item.assetId === "single_root" ||
     item.assetId === "nettle_plant" || item.assetId === "periwinkle_plant"));
   assert.ok(getAncientForestInstancePlan(elderBounds, { maxUniqueAssets: 0 }).instanceCount === 0);
+});
+
+
+test("each planned instance reports the actual imported model role", () => {
+  const plan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 120,
+    maxUniqueAssets: 8,
+    maxSpeciesPerZone: 8
+  });
+  assert.ok(plan.instanceCount > 0);
+  for (const instance of plan.instances) {
+    assert.equal(instance.role, getAncientForestAssetDefinition(instance.assetId)?.role,
+      instance.assetId + " must retain its catalog role");
+  }
 });

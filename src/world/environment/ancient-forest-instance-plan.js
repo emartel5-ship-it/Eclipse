@@ -2,14 +2,9 @@ import { sampleFixedTerrainHeight } from "../terrain/fixed-terrain-sampler.js";
 import { getAncientForestAssetDefinition } from "./ancient-forest-asset-manifest.js";
 import {
   ANCIENT_FOREST_HERO_SITES,
-  FOREST_ASSET_ROLES,
   getAncientForestPlacementPlan,
   isAncientForestWorldPoint
 } from "./ancient-forest-placement.js";
-
-const ROLE_BY_ASSET = new Map(
-  Object.entries(FOREST_ASSET_ROLES).flatMap(([role, assets]) => assets.map(asset => [asset, role]))
-);
 
 function hashString(value) {
   let hash = 2166136261;
@@ -77,7 +72,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone) {
       id: zone.id + ":" + String(instances.length).padStart(3, "0"),
       zoneId: zone.id,
       biome: zone.biome,
-      role: ROLE_BY_ASSET.get(zone.species[assetIndex]) ?? "understory",
+      role: getAncientForestAssetDefinition(selectedSpecies[assetIndex])?.role ?? "understory",
       assetId: selectedSpecies[assetIndex],
       x,
       y,
