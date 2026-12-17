@@ -20,9 +20,22 @@ export async function addAncientForestPrototypeVegetation(
     maxSpeciesPerZone = 8,
     castShadow = false,
     receiveShadow = false,
-    loadCatalog = loadAncientForestAssetCatalog
+    loadCatalog = loadAncientForestAssetCatalog,
+    signal
   } = {}
 ) {
+  if (signal !== undefined && (!signal || typeof signal.aborted !== "boolean")) {
+    throw new Error("Forest prototype signal must be an AbortSignal.");
+  }
+  const throwIfAborted = () => {
+    if (signal?.aborted) {
+      const error = new Error("Ancient Forest prototype loading was aborted.");
+      error.name = "AbortError";
+      throw error;
+    }
+  };
+  throwIfAborted();
+
   if (!scene?.isObject3D) throw new Error("A Three.js scene or group is required.");
   if (!Number.isInteger(maxInstances) || maxInstances < 0) {
     throw new Error("Forest prototype maxInstances must be a non-negative integer.");
@@ -56,6 +69,9 @@ export async function addAncientForestPrototypeVegetation(
 
   const requestedAssetIds = [...new Set(localInstances.map(instance => instance.assetId))];
   const assetResult = await loadCatalog(requestedAssetIds);
+  // A chunk may leave the active area while its GLTF files are still loading.
+  // Never attach stale vegetation after the caller has cancelled that request.
+  throwIfAborted();
   if (!assetResult?.catalog) {
     throw new Error("Forest asset loader returned no model catalog.");
   }
@@ -65,6 +81,15 @@ export async function addAncientForestPrototypeVegetation(
     receiveShadow
   });
   scene.add(rendered.group);
+  let disposed = false;
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    scene.remove(rendered.group);
+    // Instanced meshes reference geometry/materials owned by the shared
+    // loader cache. Detach them, but do not dispose those shared GPU resources.
+    rendered.group.clear();
+  };
 
   const missingAssetIds = [...new Set([
     ...(assetResult.missingAssetIds ?? []),
@@ -78,6 +103,8 @@ export async function addAncientForestPrototypeVegetation(
     meshCount: rendered.meshCount,
     loadedAssetIds: Object.freeze([...(assetResult.loadedAssetIds ?? [])]),
     missingAssetIds: Object.freeze(missingAssetIds),
-    localInstancePlan: localPlan
+    localInstancePlan: localPlan,
+    dispose,
+    isDisposed: () => disposed
   });
 }
