@@ -41,3 +41,16 @@ Machine-readable inventory: https://3dassets.dev/api/v1/packs/stylized-trees-and
 License: https://creativecommons.org/publicdomain/zero/1.0/
 
 This set uses chunkier rounded silhouettes and more saturated flat colours than the main temperate-ecology library. It is kept as a separate accent collection and is not automatically mixed into the primary forest zones.
+
+
+## Additional Poly Haven woodland groundcover
+
+Three more individual CC0 models are being added to the candidate library, using the 1K glTF exports to keep the asset payload appropriate for a browser game:
+
+| Imported model | Source asset ID | Source |
+|---|---|---|
+| Shrub Sorrel 01 | `shrub_sorrel_01` | https://polyhaven.com/a/shrub_sorrel_01 |
+| Weed Plant 02 | `weed_plant_02` | https://polyhaven.com/a/weed_plant_02 |
+| Dandelion 01 | `dandelion_01` | https://polyhaven.com/a/dandelion_01 |
+
+All three are published by Poly Haven under CC0. The importer validates each download and its local glTF dependencies before the manifest is marked imported.

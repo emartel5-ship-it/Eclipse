@@ -19,7 +19,10 @@ const SOURCES = [
   { assetId: "tree_stump_02", slug: "tree_stump_02" },
   { assetId: "single_root", slug: "single_root" },
   { assetId: "nettle_plant", slug: "nettle_plant" },
-  { assetId: "periwinkle_plant", slug: "periwinkle_plant" }
+  { assetId: "periwinkle_plant", slug: "periwinkle_plant" },
+  { assetId: "shrub_sorrel_01", slug: "shrub_sorrel_01" },
+  { assetId: "weed_plant_02", slug: "weed_plant_02" },
+  { assetId: "dandelion_01", slug: "dandelion_01" }
 ];
 
 let totalDownloaded = 0;
@@ -81,7 +84,7 @@ async function importOne({ assetId, slug }) {
   const payload = await getJson(`https://api.polyhaven.com/files/${slug}`);
   const files = payload.data ?? payload;
   const resolutions = Object.keys(files.gltf ?? {});
-  const resolution = ["2k", "1k", "4k", "8k"].find(value => resolutions.includes(value));
+  const resolution = ["1k", "2k", "4k", "8k"].find(value => resolutions.includes(value));
   if (!resolution) throw new Error(`${slug} has no supported GLTF resolution.`);
   const modelFile = files.gltf[resolution]?.gltf;
   if (!modelFile?.url) throw new Error(`${slug} has no GLTF download.`);

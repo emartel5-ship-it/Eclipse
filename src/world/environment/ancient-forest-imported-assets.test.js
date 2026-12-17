@@ -61,7 +61,8 @@ test("forest library contains more than 100 unique tree, shrub, wetland and grou
   assert.deepEqual([...accentRoleIds].sort(), Object.keys(STYLIZED_FOREST_MODEL_CATALOG).sort());
 
   const polyhavenVegetationIds = [
-    "fern_cluster", "shrub_02", "shrub_03", "shrub_04", "nettle_plant", "periwinkle_plant"
+    "fern_cluster", "shrub_02", "shrub_03", "shrub_04", "nettle_plant", "periwinkle_plant",
+    "shrub_sorrel_01", "weed_plant_02", "dandelion_01"
   ];
   for (const assetId of polyhavenVegetationIds) {
     assert.equal(ANCIENT_FOREST_ASSET_MANIFEST[assetId]?.status, "imported");
@@ -83,6 +84,6 @@ test("forest library contains more than 100 unique tree, shrub, wetland and grou
     ...accentVegetation,
     ...polyhavenVegetationIds
   ]).size;
-  assert.equal(vegetationCount, 115);
+  assert.equal(vegetationCount, 118);
   assert.ok(vegetationCount > 100);
 });

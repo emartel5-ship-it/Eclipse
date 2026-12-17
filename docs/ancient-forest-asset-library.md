@@ -57,3 +57,8 @@ A second 48-model CC0 nature kit is imported separately: 20 tree/stump forms, 8 
 - **9** Poly Haven models: 6 vegetation models and 3 deadwood/root models.
 
 That gives **165 imported source models in total**, including **115 distinct models assigned to vegetation roles**. The 48-model accent collection remains separate from the main ecology palette so its chunkier, more saturated look is not scattered randomly through the primary biomes.
+
+
+## Additional groundcover batch
+
+A further three Poly Haven CC0 models are queued for verified import: Shrub Sorrel 01, Weed Plant 02 and Dandelion 01. They add distinct leaf silhouettes and flowering groundcover rather than more near-identical canopy trees. The importer now prefers 1K glTF exports for new Poly Haven models to limit transfer size and runtime texture cost. They are added to selected temperate woodland and clearing palettes only; the full source inventory is not loaded into every chunk.
