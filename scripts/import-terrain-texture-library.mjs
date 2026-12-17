@@ -25,16 +25,15 @@ async function fetchJson(url) {
 }
 
 function chooseFile(files, aliases, preferredFormats) {
-  const maps = files?.["$map"];
+  const maps = files;
   if (!maps || typeof maps !== "object") return null;
-  const resolutions = Object.keys(maps).sort((a, b) => {
+  const resolutions = Object.keys(maps[aliases[0]] ?? {}).sort((a, b) => {
     const rank = value => value === "1k" ? 0 : value === "2k" ? 1 : 2;
     return rank(a) - rank(b);
   });
   for (const resolution of resolutions) {
-    const mapGroup = maps[resolution];
     for (const alias of aliases) {
-      const formats = mapGroup?.[alias];
+      const formats = maps?.[alias]?.[resolution];
       if (!formats || typeof formats !== "object") continue;
       for (const format of preferredFormats) {
         const entry = formats[format];
@@ -82,18 +81,17 @@ for (const set of SETS) {
     throw new Error("Poly Haven metadata validation failed for " + set.id);
   }
   const files = await fetchJson("https://api.polyhaven.com/files/" + set.id);
-  console.log("Poly Haven file map shape for " + set.id + ": " + JSON.stringify(files).slice(0, 5000));
   const mapDefinitions = {
-    albedo: { aliases: ["diff", "diffuse"], formats: ["jpg", "png"] },
-    normal: { aliases: ["nor_gl"], formats: ["png", "jpg"] },
-    roughness: { aliases: ["rough"], formats: ["jpg", "png"] },
-    ambientOcclusion: { aliases: ["ao"], formats: ["jpg", "png"] }
+    albedo: { aliases: ["Diffuse", "diffuse", "diff"], formats: ["jpg"] },
+    normal: { aliases: ["nor_gl"], formats: ["jpg"] },
+    roughness: { aliases: ["Rough", "rough"], formats: ["jpg"] },
+    ambientOcclusion: { aliases: ["AO", "ao"], formats: ["jpg"] }
   };
   const paths = {};
   for (const [mapName, options] of Object.entries(mapDefinitions)) {
     const entry = chooseFile(files, options.aliases, options.formats);
     if (!entry) throw new Error("Missing " + mapName + " map for " + set.id);
-    const extension = entry.format === "jpg" ? "jpg" : "png";
+    const extension = entry.format;
     const relative = set.key + "/" + mapName + "." + extension;
     const result = await downloadMap(entry, safeDestination(OUTPUT_ROOT, relative), set.id + " " + mapName);
     totalBytes += result.bytes;
