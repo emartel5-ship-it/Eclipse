@@ -32,31 +32,31 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     }
 
     const vertexDeclarations = secondaryMap
-      ? "attribute float blendWeight;\\nvarying float vTerrainBlendWeight;\\nvarying vec2 vTerrainBlendUv;"
-      : "attribute float blendWeight;\\nvarying float vTerrainBlendWeight;";
+      ? "attribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec2 vTerrainBlendUv;"
+      : "attribute float blendWeight;\nvarying float vTerrainBlendWeight;";
     const vertexAssignments = secondaryMap
-      ? "vTerrainBlendWeight = blendWeight;\\nvTerrainBlendUv = uv;"
+      ? "vTerrainBlendWeight = blendWeight;\nvTerrainBlendUv = uv;"
       : "vTerrainBlendWeight = blendWeight;";
     shader.vertexShader = shader.vertexShader.replace(
       "#include <common>",
-      "#include <common>\\n" + vertexDeclarations
+      "#include <common>\n" + vertexDeclarations
     ).replace(
       "#include <begin_vertex>",
-      "#include <begin_vertex>\\n" + vertexAssignments
+      "#include <begin_vertex>\n" + vertexAssignments
     );
 
     const fragmentDeclarations = secondaryMap
-      ? "uniform sampler2D terrainBlendMap;\\nuniform vec2 terrainBlendRepeat;\\nuniform vec2 terrainBlendOffset;\\nvarying vec2 vTerrainBlendUv;"
+      ? "uniform sampler2D terrainBlendMap;\nuniform vec2 terrainBlendRepeat;\nuniform vec2 terrainBlendOffset;\nvarying vec2 vTerrainBlendUv;"
       : "";
     const blendExpression = secondaryMap
-      ? "vec3 terrainBlendRgb = texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).rgb * terrainBlendColor;\\n"
-      : "vec3 terrainBlendRgb = terrainBlendColor;\\n";
+      ? "vec3 terrainBlendRgb = texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).rgb * terrainBlendColor;\n"
+      : "vec3 terrainBlendRgb = terrainBlendColor;\n";
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <common>",
-      "#include <common>\\nuniform vec3 terrainBlendColor;\\nuniform vec3 terrainPrimaryColor;\\nuniform bool terrainPrimaryHasMap;\\nuniform bool terrainBlendHasMap;\\nvarying float vTerrainBlendWeight;\\n" + fragmentDeclarations
+      "#include <common>\nuniform vec3 terrainBlendColor;\nuniform vec3 terrainPrimaryColor;\nuniform bool terrainPrimaryHasMap;\nuniform bool terrainBlendHasMap;\nvarying float vTerrainBlendWeight;\n" + fragmentDeclarations
     ).replace(
       "#include <map_fragment>",
-      "#include <map_fragment>\\nif (!terrainPrimaryHasMap) diffuseColor.rgb = terrainPrimaryColor;\\n" +
+      "#include <map_fragment>\nif (!terrainPrimaryHasMap) diffuseColor.rgb = terrainPrimaryColor;\n" +
         blendExpression +
         "diffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
     );
