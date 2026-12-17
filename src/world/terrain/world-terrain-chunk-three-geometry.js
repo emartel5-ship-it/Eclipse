@@ -149,7 +149,6 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   const weldedNormals = [];
   const weldedUvs = [];
   const weldedIndices = [];
-  const weldedBlendMaterialIndices = [];
   const weldedBlendWeights = [];
   const triangleBlendMaterialIds = meshData.triangleBlendMaterialIds ??
     meshData.triangleMaterialIds.map(() => null);
@@ -200,7 +199,6 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       weldedPositions.push(x, y, z);
       if (meshData.normals) weldedNormals.push(nx, ny, nz);
       weldedUvs.push(u, v);
-      weldedBlendMaterialIndices.push(blendMaterialIndex);
       weldedBlendWeights.push(blendWeight);
     }
     weldedIndices.push(targetIndex);
@@ -225,10 +223,6 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   geometry.setAttribute(
     "uv2",
     new Float32BufferAttribute(weldedUvs, 2)
-  );
-  geometry.setAttribute(
-    "blendMaterialIndex",
-    new Float32BufferAttribute(weldedBlendMaterialIndices, 1)
   );
   geometry.setAttribute(
     "blendWeight",
