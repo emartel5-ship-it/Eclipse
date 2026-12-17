@@ -102,6 +102,11 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   mossTexture.repeat.set(3, 3);
   mossTexture.offset.set(0.25, 0.5);
   mossMaterial.map = mossTexture;
+  const mossRoughnessTexture = new Texture();
+  mossRoughnessTexture.repeat.set(3, 3);
+  mossRoughnessTexture.offset.set(0.25, 0.5);
+  mossMaterial.roughnessMap = mossRoughnessTexture;
+  mossMaterial.roughness = 0.94;
   const materialSet = {
     materials: [forestMaterial, rockMaterial, mossMaterial],
     materialIndexById: { "forest-floor": 0, rock: 1, "forest-moss": 2 }
@@ -124,7 +129,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   const shader = {
     uniforms: {},
     vertexShader: "#include <common>\\nvoid main() {\\n#include <begin_vertex>\\n}",
-    fragmentShader: "#include <common>\\nvoid main() {\\n#include <map_fragment>\\n}"
+    fragmentShader: "#include <common>\\nvoid main() {\\n#include <map_fragment>\\n#include <roughnessmap_fragment>\\n}"
   };
   mesh.material[0].onBeforeCompile(shader, {});
   assert.match(shader.vertexShader, /attribute float blendWeight/);
@@ -135,6 +140,10 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   assert.equal(shader.uniforms.terrainBlendHasMap.value, true);
   assert.equal(shader.uniforms.terrainBlendRepeat.value, mossTexture.repeat);
   assert.equal(shader.uniforms.terrainBlendOffset.value, mossTexture.offset);
+  assert.equal(shader.uniforms.terrainBlendHasRoughnessMap.value, true);
+  assert.equal(shader.uniforms.terrainBlendRoughnessMap.value, mossRoughnessTexture);
+  assert.equal(shader.uniforms.terrainSecondaryRoughness.value, 0.94);
+  assert.match(mesh.material[0].customProgramCacheKey(), /albedo:roughness-map/);
 
   disposeWorldTerrainChunkMesh(mesh);
   assert.equal(sharedBaseDisposals, 0, "chunk cleanup must not dispose shared base materials");
@@ -142,6 +151,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   rockMaterial.dispose();
   mossMaterial.dispose();
   mossTexture.dispose();
+  mossRoughnessTexture.dispose();
 });
 
 test("palette-only terrain blends do not depend on UV shader attributes", () => {
@@ -157,15 +167,16 @@ test("palette-only terrain blends do not depend on UV shader attributes", () => 
   const shader = {
     uniforms: {},
     vertexShader: "#include <common>\\nvoid main() {\\n#include <begin_vertex>\\n}",
-    fragmentShader: "#include <common>\\nvoid main() {\\n#include <map_fragment>\\n}"
+    fragmentShader: "#include <common>\\nvoid main() {\\n#include <map_fragment>\\n#include <roughnessmap_fragment>\\n}"
   };
 
   blended.onBeforeCompile(shader, {});
   assert.equal(shader.uniforms.terrainBlendHasMap.value, false);
-  assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-surface-blend-v1:palette");
+  assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-surface-blend-v2:palette:roughness-constant");
   assert.doesNotMatch(shader.vertexShader, /vTerrainBlendUv/);
   assert.doesNotMatch(shader.fragmentShader, /terrainBlendMap/);
   assert.match(shader.fragmentShader, /terrainBlendRgb = terrainBlendColor/);
+  assert.match(shader.fragmentShader, /roughnessFactor = mix/);
 
   disposeWorldTerrainChunkMesh(mesh);
   forestMaterial.dispose();
