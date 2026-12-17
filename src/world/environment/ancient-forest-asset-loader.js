@@ -1,4 +1,40 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const DEFAULT_LOADER = new GLTFLoader();
+const DEFAULT_LOAD_MODEL = path => DEFAULT_LOADER.loadAsync(path);
+const LOAD_CACHE_BY_OWNER = new WeakMap();
+
+function getLoadCache(owner) {
+  let cache = LOAD_CACHE_BY_OWNER.get(owner);
+  if (!cache) {
+    cache = new Map();
+    LOAD_CACHE_BY_OWNER.set(owner, cache);
+  }
+  return cache;
+}
+
+async function loadCachedModel(assetId, path, loadModel, cache) {
+  let pending = cache.get(assetId);
+  if (!pending) {
+    pending = Promise.resolve().then(() => loadModel(path));
+    cache.set(assetId, pending);
+  }
+  try {
+    const gltf = await pending;
+    if (!gltf?.scene?.isObject3D) {
+      cache.delete(assetId);
+      return { assetId, status: "failed", reason: "invalid-gltf-scene" };
+    }
+    return { assetId, status: "loaded", scene: gltf.scene };
+  } catch (error) {
+    cache.delete(assetId);
+    return {
+      assetId,
+      status: "failed",
+      reason: error instanceof Error ? error.message : "model-load-failed"
+    };
+  }
+}
 import {
   ANCIENT_FOREST_ASSET_MANIFEST,
   getAncientForestAssetDefinition
@@ -16,12 +52,17 @@ function normalizeAssetIds(assetIds) {
  */
 export async function loadAncientForestAssetCatalog(
   assetIds,
-  { loader = new GLTFLoader(), loadModel = path => loader.loadAsync(path) } = {}
+  { loader, loadModel } = {}
 ) {
-  if (typeof loadModel !== "function") {
+  const effectiveLoadModel = loadModel ?? (loader
+    ? path => loader.loadAsync(path)
+    : DEFAULT_LOAD_MODEL);
+  if (typeof effectiveLoadModel !== "function") {
     throw new Error("A GLTF model loader function is required.");
   }
 
+  const cacheOwner = loadModel ? effectiveLoadModel : (loader ?? DEFAULT_LOADER);
+  const cache = getLoadCache(cacheOwner);
   const requested = normalizeAssetIds(assetIds);
   const catalog = new Map();
   const missingAssetIds = [];
@@ -32,19 +73,7 @@ export async function loadAncientForestAssetCatalog(
     if (!definition || definition.status !== "imported") {
       return { assetId, status: "missing", reason: "asset-not-imported" };
     }
-    try {
-      const gltf = await loadModel(definition.path);
-      if (!gltf?.scene?.isObject3D) {
-        return { assetId, status: "failed", reason: "invalid-gltf-scene" };
-      }
-      return { assetId, status: "loaded", scene: gltf.scene };
-    } catch (error) {
-      return {
-        assetId,
-        status: "failed",
-        reason: error instanceof Error ? error.message : "model-load-failed"
-      };
-    }
+    return loadCachedModel(assetId, definition.path, effectiveLoadModel, cache);
   }));
 
   for (const result of results) {

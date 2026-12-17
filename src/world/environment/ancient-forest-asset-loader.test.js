@@ -38,3 +38,37 @@ test("catalog returns an isolated map and stable requested IDs", async () => {
   assert.equal(result.catalog.size, 0);
   assert.ok(Object.isFrozen(result));
 });
+
+
+test("successful GLTF scenes are reused across chunk catalog requests", async () => {
+  let loadCount = 0;
+  const scene = new Group();
+  const loadModel = async () => { loadCount++; return { scene }; };
+  const first = await loadAncientForestAssetCatalog(
+    ["fern_cluster"], { loadModel }
+  );
+  const second = await loadAncientForestAssetCatalog(
+    ["fern_cluster"], { loadModel }
+  );
+  assert.equal(loadCount, 1);
+  assert.equal(first.catalog.get("fern_cluster"), scene);
+  assert.equal(second.catalog.get("fern_cluster"), scene);
+});
+
+test("failed GLTF loads are not cached and can be retried", async () => {
+  let loadCount = 0;
+  const loadModel = async () => {
+    loadCount++;
+    if (loadCount === 1) throw new Error("temporary network failure");
+    return { scene: new Group() };
+  };
+  const first = await loadAncientForestAssetCatalog(
+    ["fern_cluster"], { loadModel }
+  );
+  const second = await loadAncientForestAssetCatalog(
+    ["fern_cluster"], { loadModel }
+  );
+  assert.equal(first.failedAssets.length, 1);
+  assert.equal(second.loadedAssetIds[0], "fern_cluster");
+  assert.equal(loadCount, 2);
+});
