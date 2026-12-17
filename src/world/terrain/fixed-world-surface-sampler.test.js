@@ -39,22 +39,24 @@ test("road centerline overlays base terrain with its authored profile", () => {
   assert.equal(surface.heightSource, "authored-road-profile");
 });
 
-test("shoulder uses base terrain and never invents terrain across the route gap", () => {
+test("shoulder uses the connected base terrain across the Forest–Kingdom transition", () => {
   const point = offsetFromFirstSegment(12);
   const surface = sampleFixedWorldSurfaceAt(point.x, point.z);
   assert.equal(surface.surfaceType, "shoulder");
   assert.ok(Number.isFinite(surface.surfaceHeight));
   assert.equal(surface.heightSource, "road-shoulder-blend");
 
-  // The Forest–Kingdom polygon gap is bridged by the authored road only.
+  // The former polygon gap now has a blended base-terrain sample.
   const gapShoulder = { x: 19.3, z: 316.1 };
-  assert.equal(sampleFixedTerrainAt(gapShoulder.x, gapShoulder.z), null);
+  const base = sampleFixedTerrainAt(gapShoulder.x, gapShoulder.z);
+  assert.ok(base);
+  assert.equal(base.regionId, "ancient-forest");
   const gapCorridor = getAuthoredRouteCorridorAt(gapShoulder.x, gapShoulder.z);
   assert.equal(gapCorridor.zone, "shoulder");
-  const unresolved = sampleFixedWorldSurfaceAt(gapShoulder.x, gapShoulder.z);
-  assert.equal(unresolved.surfaceType, "shoulder");
-  assert.equal(unresolved.surfaceHeight, null);
-  assert.equal(unresolved.heightSource, "unresolved-missing-base-terrain");
+  const resolved = sampleFixedWorldSurfaceAt(gapShoulder.x, gapShoulder.z);
+  assert.equal(resolved.surfaceType, "shoulder");
+  assert.ok(Number.isFinite(resolved.surfaceHeight));
+  assert.equal(resolved.heightSource, "road-shoulder-blend");
 });
 test("numeric surface query returns null for ungrounded locations", () => {
   assert.equal(sampleFixedWorldSurfaceAt(NaN, 0), null);
@@ -77,14 +79,16 @@ test("every authored Forest–Kingdom route control point resolves to its fixed 
   }
 });
 
-test("the authored bridge control remains grounded while its base terrain stays absent", () => {
+test("the former bridge control now has real blended base terrain beneath the road", () => {
   const bridge = FOREST_KINGDOM_ROUTE.points.find(point => point.id === "gap-center");
   assert.ok(bridge);
-  assert.equal(sampleFixedTerrainAt(bridge.x, bridge.z), null);
+  const base = sampleFixedTerrainAt(bridge.x, bridge.z);
+  assert.ok(base);
+  assert.equal(base.regionId, "ancient-forest");
   const surface = sampleFixedWorldSurfaceAt(bridge.x, bridge.z);
   assert.equal(surface.surfaceType, "road");
   assert.equal(surface.surfaceHeight, bridge.height);
-  assert.equal(surface.baseTerrainHeight, null);
-  assert.equal(surface.regionId, null);
+  assert.ok(Number.isFinite(surface.baseTerrainHeight));
+  assert.equal(surface.regionId, "ancient-forest");
   assert.equal(surface.heightSource, "authored-road-profile");
 });
