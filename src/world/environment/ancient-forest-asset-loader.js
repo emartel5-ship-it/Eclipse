@@ -54,6 +54,12 @@ export async function loadAncientForestAssetCatalog(
   assetIds,
   { loader, loadModel } = {}
 ) {
+  if (loadModel !== undefined && typeof loadModel !== "function") {
+    throw new Error("A GLTF model loader function is required.");
+  }
+  if (loader !== undefined && typeof loader?.loadAsync !== "function") {
+    throw new Error("A GLTF loader with loadAsync is required.");
+  }
   const effectiveLoadModel = loadModel ?? (loader
     ? path => loader.loadAsync(path)
     : DEFAULT_LOAD_MODEL);
