@@ -1,6 +1,5 @@
 import { WORLD_REGIONS, WORLD_LANDMARKS } from "../terrain/world-layout.js";
 import { TEMPERATE_FOREST_ASSET_ROLES } from "./temperate-forest-model-catalog.js";
-import { STYLIZED_FOREST_ASSET_ROLES } from "./stylized-forest-accent-catalog.js";
 
 /**
  * Authored Ancient Forest ecology plan. Coordinates are world-space metres.
@@ -15,7 +14,6 @@ export const FOREST_ASSET_ROLES = Object.freeze({
   deadwood: TEMPERATE_FOREST_ASSET_ROLES.deadwood,
   rock: TEMPERATE_FOREST_ASSET_ROLES.rock,
   habitat: TEMPERATE_FOREST_ASSET_ROLES.habitat,
-  accent: Object.freeze(Object.values(STYLIZED_FOREST_ASSET_ROLES).flat()),
   landmark: Object.freeze(["hero_tree", "waterfall_rockwork", "ruin_set", "cave_dressing"])
 });
 
