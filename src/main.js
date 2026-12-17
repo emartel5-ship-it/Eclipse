@@ -15,6 +15,7 @@ import {
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
+import { attachWorldProgressPreview } from "./world/terrain/world-progress-preview.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -1605,6 +1606,7 @@ void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
   console.error("ECLIPSE forest vegetation could not be loaded:", error);
 });
 
+attachWorldProgressPreview();
 animate();
 worldTerrainRuntimePromise.then(runtime => {
   worldTerrainRuntime = runtime;
