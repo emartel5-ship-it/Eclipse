@@ -20,6 +20,57 @@ const hud = document.querySelector("#hud");
 const errorBox = document.querySelector("#error");
 const errorMessage = document.querySelector("#error-message");
 const status = document.querySelector("#status");
+const animatedWaterMaterials = [];
+
+function createFlowingWaterMaterial({
+  color,
+  opacity,
+  flowSpeed,
+  rippleAmplitude,
+  verticalFlow = false
+}) {
+  const material = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.2,
+    metalness: 0.025,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  material.onBeforeCompile = shader => {
+    shader.uniforms.uEclipseWaterTime = { value: 0 };
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <common>",
+      "#include <common>\nuniform float uEclipseWaterTime;"
+    );
+    const displacement = verticalFlow
+      ? "transformed.x += sin(uv.y * 38.0 + uEclipseWaterTime * " + flowSpeed.toFixed(3) + " + uv.x * 7.0) * " + rippleAmplitude.toFixed(4) + ";"
+      : "transformed.y += sin(uv.x * 1.7 - uEclipseWaterTime * " + flowSpeed.toFixed(3) + " + uv.y * 5.0) * " + rippleAmplitude.toFixed(4) + ";";
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\n" + displacement
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <common>",
+      "#include <common>\nuniform float uEclipseWaterTime;"
+    );
+    const flowPattern = verticalFlow
+      ? "sin(vUv.x * 72.0 + sin(vUv.y * 13.0) * 3.0 - uEclipseWaterTime * " + flowSpeed.toFixed(3) + ")"
+      : "sin(vUv.x * 2.4 - uEclipseWaterTime * " + flowSpeed.toFixed(3) + " + sin(vUv.y * 8.0) * 0.7)";
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <color_fragment>",
+      "#include <color_fragment>\nfloat eclipseFlow = " + flowPattern + ";\ndiffuseColor.rgb *= 0.94 + 0.06 * eclipseFlow;"
+    );
+    material.userData.eclipseWaterShader = shader;
+  };
+  material.customProgramCacheKey = () =>
+    "eclipse-flowing-water-" + (verticalFlow ? "vertical" : "surface") +
+    "-" + flowSpeed + "-" + rippleAmplitude;
+  animatedWaterMaterials.push(material);
+  return material;
+}
+
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bb8b0);
@@ -89,14 +140,11 @@ if (!forestRiverData.empty) {
   riverGeometry.computeBoundingBox();
   riverGeometry.computeBoundingSphere();
 
-  const riverMaterial = new THREE.MeshStandardMaterial({
+  const riverMaterial = createFlowingWaterMaterial({
     color: 0x4f9697,
-    roughness: 0.2,
-    metalness: 0.04,
-    transparent: true,
     opacity: 0.82,
-    depthWrite: false,
-    side: THREE.DoubleSide
+    flowSpeed: 1.35,
+    rippleAmplitude: 0.035
   });
   const riverMesh = new THREE.Mesh(riverGeometry, riverMaterial);
   riverMesh.name = "ECLIPSE Ancient Forest river surface";
@@ -137,14 +185,12 @@ if (!mossfallWaterfallData.empty) {
   waterfallGeometry.computeBoundingBox();
   waterfallGeometry.computeBoundingSphere();
 
-  const waterfallMaterial = new THREE.MeshStandardMaterial({
+  const waterfallMaterial = createFlowingWaterMaterial({
     color: 0x91c7c8,
-    roughness: 0.16,
-    metalness: 0.02,
-    transparent: true,
     opacity: 0.9,
-    depthWrite: false,
-    side: THREE.DoubleSide
+    flowSpeed: 2.8,
+    rippleAmplitude: 0.018,
+    verticalFlow: true
   });
   const waterfallMesh = new THREE.Mesh(waterfallGeometry, waterfallMaterial);
   waterfallMesh.name = "ECLIPSE Mossfall waterfall";
@@ -1409,6 +1455,11 @@ function animate() {
   updateTrainingShots(dt);
   updatePlayer(dt);
   updateCamera(dt);
+  const waterTime = clock.elapsedTime;
+  for (const material of animatedWaterMaterials) {
+    const shader = material.userData.eclipseWaterShader;
+    if (shader) shader.uniforms.uEclipseWaterTime.value = waterTime;
+  }
   const worldPosition = sceneToWorldCoordinates(player.position.x, player.position.z);
   if (worldPosition && worldTerrainRuntime) worldTerrainRuntime.update(worldPosition.x, worldPosition.z);
   renderer.render(scene, camera);
