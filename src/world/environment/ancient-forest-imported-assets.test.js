@@ -106,7 +106,7 @@ function readGlbTriangleCount(bytes) {
   const jsonLength = bytes.readUInt32LE(12);
   const jsonType = bytes.readUInt32LE(16);
   assert.equal(jsonType, 0x4E4F534A, "first GLB chunk must contain JSON");
-  const document = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString("utf8").replace(/\\0+$/g, ""));
+  const document = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString("utf8"));
   let triangles = 0;
   for (const mesh of document.meshes ?? []) {
     for (const primitive of mesh.primitives ?? []) {
@@ -125,7 +125,7 @@ function readGlbTriangleCount(bytes) {
 
 test("temperate candidate triangle metadata matches the actual GLB geometry", async () => {
   for (const [assetId, definition] of Object.entries(TEMPERATE_FOREST_MODEL_CATALOG)) {
-    const modelPath = path.resolve(publicRoot, definition.path.replace(/^\\//, ""));
+    const modelPath = path.resolve(publicRoot, definition.path.replace("/", ""));
     const bytes = await readFile(modelPath);
     const actualTriangles = readGlbTriangleCount(bytes);
     assert.ok(actualTriangles > 0, assetId + " must contain triangle geometry");
