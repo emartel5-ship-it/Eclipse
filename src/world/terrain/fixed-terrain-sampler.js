@@ -58,7 +58,9 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   // The full shared Forest–Kingdom boundary runs from (150, 350) to
   // (100, 1100). Blend across the complete Forest-owned corridor from
   // its western edge (X=0) to that diagonal boundary.
-  const kingdomBoundaryX = 150 - (worldZ - 350) / 15;
+  const kingdomBoundaryX = worldZ < 350
+    ? 2.5 * worldZ - 725
+    : 150 - (worldZ - 350) / 15;
   if (region.id === "ancient-forest" && worldX >= 0 &&
       worldZ > 290 && worldZ <= 1100 &&
       worldX <= kingdomBoundaryX + 1e-6) {
