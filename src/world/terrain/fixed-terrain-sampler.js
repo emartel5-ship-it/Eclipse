@@ -68,9 +68,26 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   if (region.id === "ancient-forest" && worldX >= forestBlendStartX &&
       worldZ > 290 && worldZ <= 1100 && forestBlendWidth > 1e-6 &&
       worldX <= kingdomBoundaryX + 1e-6) {
-    const forestEdge = sampleRegionHeight("ancient-forest", forestBlendStartX, worldZ);
+    // The Forest source heightmap ends at X=0. Where the authored region
+    // outline narrows near its southern tip, retain that valid edge sample
+    // while starting the blend at the actual polygon boundary.
+    const forestEdge = sampleRegionHeight("ancient-forest", 0, worldZ);
     const kingdomSide = sampleRegionHeight("forgotten-kingdom", worldX, worldZ);
-    if (!forestEdge || !kingdomSide) return null;
+    if (!kingdomSide) return null;
+    if (!forestEdge || forestBlendWidth <= 1e-6) {
+      return Object.freeze({
+        worldX, worldZ, regionId: region.id,
+        terrainHeight: kingdomSide.terrainHeight,
+        baseHeightmapHeight: kingdomSide.baseHeightmapHeight,
+        terrainDetailHeight: kingdomSide.terrainDetailHeight,
+        transition: Object.freeze({
+          fromRegionId: "ancient-forest",
+          toRegionId: "forgotten-kingdom",
+          toWeight: 1
+        }),
+        heightSource: "authored-heightmaps+blended-landform-detail"
+      });
+    }
     const linear = Math.max(0, Math.min(1,
       (worldX - forestBlendStartX) / forestBlendWidth
     ));
