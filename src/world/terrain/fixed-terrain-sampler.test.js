@@ -342,3 +342,13 @@ test("new Forest and Kingdom macro landforms are present in the playable fixed t
   assert.ok(kingdomSouthernRidge.terrainHeight >
     kingdomRidgeFlank.terrainHeight + 3);
 });
+
+
+test("the Sanctuary southern caldera rim is part of the real surface terrain", () => {
+  const rim = sampleFixedTerrainAt(-850, -1570);
+  const innerSlope = sampleFixedTerrainAt(-850, -1350);
+  assert.equal(rim?.regionId, "eclipse-sanctuary");
+  assert.equal(innerSlope?.regionId, "eclipse-sanctuary");
+  assert.ok(Number.isFinite(rim.terrainHeight));
+  assert.ok(rim.terrainHeight > innerSlope.terrainHeight + 3);
+});
