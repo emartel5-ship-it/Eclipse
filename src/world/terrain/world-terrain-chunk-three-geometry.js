@@ -19,6 +19,9 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       !Array.isArray(meshData.indices) ||
       !Array.isArray(meshData.triangleMaterialIds) ||
       meshData.positions.length % 3 !== 0 ||
+      (meshData.normals !== undefined &&
+        (!Array.isArray(meshData.normals) ||
+          meshData.normals.length !== meshData.positions.length)) ||
       meshData.uvs.length !== meshData.positions.length / 3 * 2 ||
       meshData.indices.length % 3 !== 0 ||
       meshData.triangleMaterialIds.length !== meshData.indices.length / 3 ||
@@ -33,6 +36,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
 
   const sourceVertexCount = meshData.positions.length / 3;
   if (meshData.positions.some(value => !Number.isFinite(value)) ||
+      (meshData.normals && meshData.normals.some(value => !Number.isFinite(value))) ||
       meshData.uvs.some(value => !Number.isFinite(value))) {
     throw new Error("Terrain geometry positions and UVs must be finite.");
   }
@@ -48,6 +52,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   }
 
   const weldedPositions = [];
+  const weldedNormals = [];
   const weldedUvs = [];
   const weldedIndices = [];
   const weldedBlendMaterialIndices = [];
@@ -87,15 +92,19 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     const z = meshData.positions[p + 2];
     const u = meshData.uvs[t];
     const v = meshData.uvs[t + 1];
-    // Blend attributes participate in welding so incompatible per-triangle
-    // transitions are not averaged together at shared vertices.
-    const key = [x, y, z, u, v, blendMaterialIndex, blendWeight].join("|");
+    const nx = meshData.normals?.[p] ?? 0;
+    const ny = meshData.normals?.[p + 1] ?? 0;
+    const nz = meshData.normals?.[p + 2] ?? 0;
+    // Blend and normal attributes participate in welding so incompatible
+    // transitions never average together at shared vertices.
+    const key = [x, y, z, u, v, nx, ny, nz, blendMaterialIndex, blendWeight].join("|");
 
     let targetIndex = vertexByKey.get(key);
     if (targetIndex === undefined) {
       targetIndex = weldedPositions.length / 3;
       vertexByKey.set(key, targetIndex);
       weldedPositions.push(x, y, z);
+      if (meshData.normals) weldedNormals.push(nx, ny, nz);
       weldedUvs.push(u, v);
       weldedBlendMaterialIndices.push(blendMaterialIndex);
       weldedBlendWeights.push(blendWeight);
@@ -108,6 +117,12 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     "position",
     new Float32BufferAttribute(weldedPositions, 3)
   );
+  if (meshData.normals) {
+    geometry.setAttribute(
+      "normal",
+      new Float32BufferAttribute(weldedNormals, 3)
+    );
+  }
   geometry.setAttribute(
     "uv",
     new Float32BufferAttribute(weldedUvs, 2)
@@ -150,7 +165,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     }
   }
 
-  geometry.computeVertexNormals();
+  if (!meshData.normals) geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
 
