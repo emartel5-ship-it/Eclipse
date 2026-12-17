@@ -367,3 +367,17 @@ test("Highlands southern spur forms a continuous lower ridge into the eastern fo
     "the spur must remain smooth over a short world-space step");
   assert.ok(Number.isFinite(offRidge.terrainHeight));
 });
+
+test("eastern cirque outlet is a smooth eroded landform connected to the foothills", () => {
+  const channel = sampleFixedTerrainAt(1700, -820);
+  const nearChannel = sampleFixedTerrainAt(1708, -812);
+  const flank = sampleFixedTerrainAt(1780, -820);
+
+  assert.equal(channel?.regionId, "highlands");
+  assert.equal(nearChannel?.regionId, "highlands");
+  assert.equal(flank?.regionId, "highlands");
+  assert.ok(channel.terrainDetailHeight < flank.terrainDetailHeight,
+    "the outlet trough should sit below its adjacent mountain flank");
+  assert.ok(Math.abs(channel.terrainHeight - nearChannel.terrainHeight) < 2,
+    "the outlet should not create a sharp height step");
+});
