@@ -1,26 +1,61 @@
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+
 /**
  * Fixed, authored overland route from Ranger's Clearing to the Old Village.
- *
- * This is route design data only. It does not create a road mesh, deform
- * terrain, or change player movement/collision. Heights are sampled from the
- * current coarse heightmaps except for the two explicit gap-bridge controls.
+ * Terrain controls always derive their elevation from the current fixed-world
+ * sampler. Only the unassigned polygon gap uses an interpolated connector
+ * height, preventing the road profile from drifting away from later terrain
+ * revisions.
  */
+const routePointDefinitions = [
+  { id: "ranger-clearing", x: -1120, z: 520 },
+  { id: "forest-west-bend", x: -850, z: 470 },
+  { id: "forest-river-approach", x: -600, z: 420 },
+  { id: "forest-east-approach", x: -350, z: 350 },
+  { id: "forest-boundary", x: -103.4, z: 259.5 },
+  { id: "gap-center", x: 23.3, z: 304.75, transition: true },
+  { id: "kingdom-boundary", x: 150, z: 350 },
+  { id: "kingdom-west-road", x: 350, z: 455 },
+  { id: "village-south-approach", x: 530, z: 610 },
+  { id: "village-switchback-lower", x: 560, z: 700 },
+  { id: "village-switchback-upper", x: 650, z: 690 },
+  { id: "village-north-approach", x: 620, z: 800 },
+  { id: "old-village", x: 720, z: 780 }
+];
 
-const routePoints = [
-  { id: "ranger-clearing", x: -1120, z: 520, height: 29.21, source: "ancient-forest-heightmap" },
-  { id: "forest-west-bend", x: -850, z: 470, height: 31.51, source: "ancient-forest-heightmap" },
-  { id: "forest-river-approach", x: -600, z: 420, height: 31.64, source: "ancient-forest-heightmap" },
-  { id: "forest-east-approach", x: -350, z: 350, height: 20.00, source: "ancient-forest-heightmap" },
-  { id: "forest-boundary", x: -103.4, z: 259.5, height: 24.80, source: "ancient-forest-heightmap" },
-  { id: "gap-center", x: 23.3, z: 304.75, height: 23.50, source: "authored-transition-control" },
-  { id: "kingdom-boundary", x: 150, z: 350, height: 22.20, source: "forgotten-kingdom-heightmap" },
-  { id: "kingdom-west-road", x: 350, z: 455, height: 27.68, source: "forgotten-kingdom-heightmap" },
-  { id: "village-south-approach", x: 530, z: 610, height: 39.23, source: "forgotten-kingdom-heightmap" },
-  { id: "village-switchback-lower", x: 560, z: 700, height: 46.02, source: "forgotten-kingdom-heightmap" },
-  { id: "village-switchback-upper", x: 650, z: 690, height: 52.46, source: "forgotten-kingdom-heightmap" },
-  { id: "village-north-approach", x: 620, z: 800, height: 55.20, source: "forgotten-kingdom-heightmap" },
-  { id: "old-village", x: 720, z: 780, height: 63.35, source: "forgotten-kingdom-heightmap" }
-].map(point => Object.freeze(point));
+const sampledRoutePoints = routePointDefinitions.map(point => {
+  if (point.transition) return null;
+  const sample = sampleFixedTerrainAt(point.x, point.z);
+  if (!sample || !Number.isFinite(sample.terrainHeight)) {
+    throw new Error("Forest–Kingdom route control is outside authored terrain: " + point.id);
+  }
+  return {
+    ...point,
+    height: sample.terrainHeight,
+    source: sample.heightSource
+  };
+});
+
+const gapIndex = routePointDefinitions.findIndex(point => point.transition);
+if (gapIndex <= 0 || gapIndex >= routePointDefinitions.length - 1 ||
+    sampledRoutePoints[gapIndex] !== null) {
+  throw new Error("Forest–Kingdom route requires an interior transition control.");
+}
+const gapBefore = sampledRoutePoints[gapIndex - 1];
+const gapAfter = sampledRoutePoints[gapIndex + 1];
+const gapA = routePointDefinitions[gapIndex - 1];
+const gapB = routePointDefinitions[gapIndex];
+const gapC = routePointDefinitions[gapIndex + 1];
+const gapSegmentLength = Math.hypot(gapC.x - gapA.x, gapC.z - gapA.z);
+const gapProgress = gapSegmentLength === 0 ? 0 :
+  Math.hypot(gapB.x - gapA.x, gapB.z - gapA.z) / gapSegmentLength;
+sampledRoutePoints[gapIndex] = {
+  ...gapB,
+  height: gapBefore.height + (gapAfter.height - gapBefore.height) * gapProgress,
+  source: "interpolated-terrain-transition"
+};
+
+const routePoints = sampledRoutePoints.map(point => Object.freeze(point));
 
 export const FOREST_KINGDOM_ROUTE = Object.freeze({
   id: "forest-to-old-village",
