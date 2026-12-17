@@ -9,6 +9,9 @@ test("prototype terrain patch creates bounded local Three.js terrain", () => {
   assert.equal(mesh.name, "ECLIPSEPrototypeTerrainPatch");
   assert.equal(mesh.userData.localOrigin.x, 0);
   assert.equal(mesh.userData.localOrigin.z, 0);
+  assert.equal(mesh.userData.halfExtent, 256);
+  assert.equal(mesh.userData.worldWidth, 512);
+  assert.equal(mesh.userData.worldDepth, 512);
   assert.ok(mesh.userData.acceptedCells > 0);
   assert.ok(mesh.geometry.getAttribute("position").count > 0);
   assert.ok(mesh.geometry.getAttribute("color").count > 0);
@@ -20,7 +23,7 @@ test("prototype terrain patch creates bounded local Three.js terrain", () => {
     assert.ok(Number.isFinite(positions.getX(i)));
     assert.ok(Number.isFinite(positions.getY(i)));
     assert.ok(Number.isFinite(positions.getZ(i)));
-    assert.ok(Math.abs(positions.getX(i)) <= 96.001);
+    assert.ok(Math.abs(positions.getX(i)) <= 256.001);
     assert.ok(Math.abs(positions.getZ(i)) <= 96.001);
   }
 });
