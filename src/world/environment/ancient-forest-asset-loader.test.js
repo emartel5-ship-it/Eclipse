@@ -181,7 +181,7 @@ test("GLTF loading accepts a single-worker mode and keeps request ordering stabl
   assert.deepEqual(result.loadedAssetIds, [...assetIds].sort());
   assert.deepEqual(loadOrder, assetIds.map(id =>
     "/assets/models/forest/polyhaven/" + ({
-      fern_cluster: "fern_cluster/scene.gltf",
+      fern_cluster: "fern_02/scene.gltf",
       shrub_02: "shrub_02/scene.gltf",
       shrub_03: "shrub_03/scene.gltf"
     })[id]
