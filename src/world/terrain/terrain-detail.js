@@ -87,7 +87,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernRidge = 5.2 * gaussian(
         distanceToPolyline(worldX, worldZ, FOREST_SOUTH_RIDGE), 105
       );
-      const northRootwoodRidge = 4.8 * gaussian(
+      const northRootwoodRidge = 7.5 * gaussian(
         distanceToPolyline(worldX, worldZ, FOREST_NORTH_ROOTWOOD_RIDGE), 96
       );
       const riverDistance = distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS);
@@ -118,7 +118,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternSpur = 13 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
       );
-      const glacialValley = -11 * gaussian(
+      const glacialValley = -17 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 105
       );
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
@@ -138,7 +138,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternTerrace = radial(worldX, worldZ, 1660, 920, 260, 4.5);
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
       const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -12);
-      const villageRise = radial(worldX, worldZ, 720, 780, 210, 2.5);
+      const villageRise = radial(worldX, worldZ, 720, 780, 210, 6.5);
       return crownkeepTableland + westernApproachLowland +
         westernEscarpment + easternTerrace + crownkeepCrest +
         sunkenCourtyard + villageRise;
@@ -151,11 +151,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const outerRimRidge = 7.5 * gaussian(outerRimDistance, 92);
       // The sanctuary sits inside a broad enclosed basin, not merely a set
       // of isolated landmark bumps.
-      const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -5.8);
+      const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -10);
       const innerApproach = -3.8 * gaussian(
         Math.hypot(worldX + 650, worldZ + 1080), 185
       );
-      const sanctumShelf = radial(worldX, worldZ, -880, -1210, 245, 8);
+      const sanctumShelf = radial(worldX, worldZ, -880, -1210, 245, 12);
       const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -17.5);
       const outerShoulder = radial(worldX, worldZ, -1040, -920, 310, 3.5);
       return outerRimRidge + innerCalderaBasin + innerApproach +
