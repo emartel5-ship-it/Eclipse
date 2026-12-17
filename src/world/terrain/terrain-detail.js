@@ -104,6 +104,10 @@ const SANCTUARY_OUTER_RIM = Object.freeze([
   [-1530, -1160], [-1320, -850], [-1010, -730], [-700, -770],
   [-430, -940], [-320, -1210]
 ]);
+const SANCTUARY_SOUTHERN_RIM = Object.freeze([
+  [-320, -1210], [-500, -1450], [-850, -1570], [-1200, -1480],
+  [-1500, -1260]
+]);
 
 /**
  * Samples authored, multi-scale landform refinements in world-space metres.
@@ -250,6 +254,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, SANCTUARY_OUTER_RIM
       );
       const outerRimRidge = 7.5 * gaussian(outerRimDistance, 92);
+      const southernRimRidge = 6.5 * gaussian(
+        distanceToPolyline(worldX, worldZ, SANCTUARY_SOUTHERN_RIM), 110
+      );
       // The sanctuary sits inside a broad enclosed basin, not merely a set
       // of isolated landmark bumps.
       const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -18);
@@ -259,8 +266,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const sanctumShelf = radial(worldX, worldZ, -880, -1210, 80, 26);
       const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -17.5);
       const outerShoulder = radial(worldX, worldZ, -1040, -920, 310, 3.5);
-      return outerRimRidge + innerCalderaBasin + innerApproach +
-        sanctumShelf + moonwellHollow + outerShoulder;
+      return outerRimRidge + southernRimRidge + innerCalderaBasin +
+        innerApproach + sanctumShelf + moonwellHollow + outerShoulder;
     }
 
     default:
