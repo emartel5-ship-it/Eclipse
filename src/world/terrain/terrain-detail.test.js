@@ -111,9 +111,9 @@ test("Highlands northern ridge branch adds a connected secondary alpine crest", 
 });
 
 test("Highlands eastern buttress carries the ridge into the lower mountain shoulders", () => {
-  const crest = sampleAuthoredTerrainDetail("highlands", 1580, -900);
-  const flank = sampleAuthoredTerrainDetail("highlands", 1810, -900);
-  const nearby = sampleAuthoredTerrainDetail("highlands", 1585, -895);
+  const crest = sampleAuthoredTerrainDetail("highlands", 1450, -700);
+  const flank = sampleAuthoredTerrainDetail("highlands", 1200, -700);
+  const nearby = sampleAuthoredTerrainDetail("highlands", 1455, -695);
   assert.ok(crest > flank + 3);
   assert.ok(Math.abs(nearby - crest) < 2);
 });
