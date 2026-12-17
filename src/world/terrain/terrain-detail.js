@@ -1,4 +1,4 @@
-import { WORLD_MOUNTAIN_RIDGE } from "./world-layout.js";
+import { WORLD_MOUNTAIN_RIDGE, WORLD_RIVER_POINTS } from "./world-layout.js";
 
 function gaussian(distance, radius) {
   const scaled = distance / radius;
@@ -27,12 +27,41 @@ function radial(x, z, centerX, centerZ, radius, amplitude) {
   return amplitude * gaussian(Math.hypot(x - centerX, z - centerZ), radius);
 }
 
+// Secondary landforms are fixed world-space design lines, separate from the
+// broad 17x17 heightmaps. Their smooth distance fields add readable relief
+// without runtime randomness or sharp height discontinuities.
+const FOREST_WESTERN_SPINE = Object.freeze([
+  [-1870, 180], [-1600, 330], [-1320, 410], [-1050, 390],
+  [-790, 280], [-520, 190], [-300, 110]
+]);
+const FOREST_SOUTH_RIDGE = Object.freeze([
+  [-1650, 1180], [-1320, 1080], [-1010, 1020], [-720, 1120],
+  [-460, 1280], [-250, 1400]
+]);
+const FOREST_MOSSFALL_TRIBUTARY = Object.freeze([
+  [-940, 40], [-790, 0], [-650, 20], [-520, 80], [-410, 180]
+]);
+const HIGHLANDS_EASTERN_SPUR = Object.freeze([
+  [930, -1770], [1190, -1580], [1450, -1370], [1710, -1120],
+  [1880, -850]
+]);
+const HIGHLANDS_GLACIAL_VALLEY = Object.freeze([
+  [250, -1040], [570, -1150], [900, -1190], [1230, -1120],
+  [1510, -950]
+]);
+const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
+  [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
+]);
+const SANCTUARY_OUTER_RIM = Object.freeze([
+  [-1530, -1160], [-1320, -850], [-1010, -730], [-700, -770],
+  [-430, -940], [-320, -1210]
+]);
+
 /**
- * Samples small, authored landform refinements in world-space metres.
- *
- * These deterministic features add secondary ridges, sheltered hollows,
- * rolling forest relief, and landmark shelves on top of the broad heightmaps.
- * They never choose a region or provide a height outside a known region.
+ * Samples authored, multi-scale landform refinements in world-space metres.
+ * These features shape the real fixed-world heightfields, not prototype
+ * decoration. They add secondary ridges, stream valleys, saddles, terraces,
+ * sheltered hollows, and landmark shelves on top of broad regional relief.
  */
 export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
   if (typeof regionId !== "string" ||
@@ -43,35 +72,68 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const rolling = 1.1 *
         Math.sin(worldX * 0.011 + worldZ * 0.007) *
         Math.cos(worldZ * 0.013 - worldX * 0.005);
+      const westernSpine = 8.5 * gaussian(
+        distanceToPolyline(worldX, worldZ, FOREST_WESTERN_SPINE), 118
+      );
+      const southernRidge = 5.2 * gaussian(
+        distanceToPolyline(worldX, worldZ, FOREST_SOUTH_RIDGE), 105
+      );
+      const riverValley = -5.5 * gaussian(
+        distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS), 72
+      );
+      const tributaryValley = -3.2 * gaussian(
+        distanceToPolyline(worldX, worldZ, FOREST_MOSSFALL_TRIBUTARY), 48
+      );
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -2.8);
-      return rolling + elderHummock + mossfallCut;
+      const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
+      return rolling + westernSpine + southernRidge + riverValley +
+        tributaryValley + elderHummock + mossfallCut + marshBasin;
     }
 
     case "highlands": {
       const ridgeDistance = distanceToPolyline(worldX, worldZ, WORLD_MOUNTAIN_RIDGE);
       const mainSpine = 22 * gaussian(ridgeDistance, 82);
+      const easternSpur = 13 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
+      );
+      const glacialValley = -11 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 105
+      );
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
-      return mainSpine + northwatchShoulder + brokenPassSaddle;
+      return mainSpine + easternSpur + glacialValley +
+        northwatchShoulder + brokenPassSaddle;
     }
 
     case "forgotten-kingdom": {
+      const westernEscarpment = 6.5 * gaussian(
+        distanceToPolyline(worldX, worldZ, KINGDOM_WESTERN_ESCARPMENT), 92
+      );
+      const easternTerrace = radial(worldX, worldZ, 1660, 920, 260, 4.5);
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
       const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -9);
       const villageRise = radial(worldX, worldZ, 720, 780, 210, 2.5);
-      return crownkeepCrest + sunkenCourtyard + villageRise;
+      return westernEscarpment + easternTerrace + crownkeepCrest +
+        sunkenCourtyard + villageRise;
     }
 
     case "eclipse-sanctuary": {
+      const outerRimDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_OUTER_RIM
+      );
+      const outerRimRidge = 7.5 * gaussian(outerRimDistance, 92);
+      const innerApproach = -3.8 * gaussian(
+        Math.hypot(worldX + 650, worldZ + 1080), 185
+      );
       const sanctumShelf = radial(worldX, worldZ, -880, -1210, 245, 8);
       const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -13.5);
-      const outerRim = radial(worldX, worldZ, -1040, -920, 310, 3.5);
-      return sanctumShelf + moonwellHollow + outerRim;
+      const outerShoulder = radial(worldX, worldZ, -1040, -920, 310, 3.5);
+      return outerRimRidge + innerApproach + sanctumShelf +
+        moonwellHollow + outerShoulder;
     }
 
     default:
       return null;
   }
 }
-
