@@ -23,6 +23,9 @@ const PALETTES = Object.freeze({
 // Fixed world polylines are queried for many terrain vertices. Prepare
 // their segment vectors once, then reuse them for every style classification.
 const preparedPolylineSegments = new WeakMap();
+const FOREST_WESTERN_TRIBUTARY_POINTS = Object.freeze([
+  [-1540, 620], [-1320, 700], [-1110, 820], [-930, 960], [-760, 1120]
+]);
 
 function getPreparedPolylineSegments(points) {
   let segments = preparedPolylineSegments.get(points);
@@ -89,6 +92,7 @@ export function sampleTerrainSurfaceStyle({
     case "ancient-forest":
       if (slope >= 0.78) materialId = "forest-rock";
       else if (distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS) <= 34 ||
+          distanceToPolyline(worldX, worldZ, FOREST_WESTERN_TRIBUTARY_POINTS) <= 30 ||
           distanceToPoint(worldX, worldZ, -520, 80) <= 58) {
         materialId = "forest-riverbank";
       } else if (elevation >= 34) materialId = "forest-moss";
@@ -133,6 +137,7 @@ export function sampleTerrainSurfaceStyle({
   if (regionId === "ancient-forest") {
     const riverDistance = Math.min(
       distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS),
+      distanceToPolyline(worldX, worldZ, FOREST_WESTERN_TRIBUTARY_POINTS),
       distanceToPoint(worldX, worldZ, -520, 80)
     );
     const mossWeight = smoothstep(22, 46, elevation);
