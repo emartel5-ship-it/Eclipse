@@ -59,7 +59,7 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
     ? 2.5 * worldZ - 725
     : 150 - (worldZ - 350) / 15;
   if (region.id === "ancient-forest" && worldX >= 0 &&
-      worldZ >= 290 && worldZ <= 1100 &&
+      worldZ > 290 && worldZ <= 1100 &&
       worldX <= kingdomBoundaryX + 1e-6) {
     const forestEdge = sampleRegionHeight("ancient-forest", 0, worldZ);
     const kingdomSide = sampleRegionHeight("forgotten-kingdom", worldX, worldZ);
