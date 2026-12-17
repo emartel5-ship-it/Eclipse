@@ -66,6 +66,12 @@ const FOREST_NORTH_ROOTWOOD_RIDGE = Object.freeze([
 const FOREST_MOSSFALL_TRIBUTARY = Object.freeze([
   [-940, 40], [-790, 0], [-650, 20], [-520, 80], [-410, 180]
 ]);
+const FOREST_WESTERN_TRIBUTARY = Object.freeze([
+  [-1540, 620], [-1320, 700], [-1110, 820], [-930, 960], [-760, 1120]
+]);
+const FOREST_EASTERN_RIDGE = Object.freeze([
+  [-650, 430], [-500, 570], [-390, 730], [-300, 890], [-190, 1010]
+]);
 const HIGHLANDS_NORTHERN_SPUR = Object.freeze([
   [700, -1900], [900, -1770], [1150, -1650], [1400, -1500],
   [1660, -1300]
@@ -90,6 +96,9 @@ const HIGHLANDS_GLACIAL_VALLEY = Object.freeze([
 ]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
+]);
+const KINGDOM_SOUTHERN_RIDGE = Object.freeze([
+  [430, 1510], [720, 1610], [1050, 1660], [1390, 1610], [1710, 1470]
 ]);
 const SANCTUARY_OUTER_RIM = Object.freeze([
   [-1530, -1160], [-1320, -850], [-1010, -730], [-700, -770],
@@ -135,13 +144,22 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const tributaryValley = -3.2 * gaussian(tributaryDistance, 48);
       const tributaryBed = -1.35 * gaussian(tributaryDistance, 8);
+      const westernTributaryDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_WESTERN_TRIBUTARY
+      );
+      const westernTributaryValley = -3.8 * gaussian(westernTributaryDistance, 58);
+      const westernTributaryBed = -1.1 * gaussian(westernTributaryDistance, 12);
+      const easternRidge = 6.2 * gaussian(
+        distanceToPolyline(worldX, worldZ, FOREST_EASTERN_RIDGE), 108
+      );
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
       return rolling + westernUplandMass + northernLowBasin +
         southernWoodlandShelf + westernSpine + southernRidge +
         northRootwoodRidge + riverValley + riverbed + tributaryValley +
-        tributaryBed + elderHummock + mossfallCut + marshBasin;
+        tributaryBed + westernTributaryValley + westernTributaryBed +
+        easternRidge + elderHummock + mossfallCut + marshBasin;
     }
 
     case "highlands": {
@@ -218,9 +236,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
       const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -12);
       const villageRise = radial(worldX, worldZ, 720, 780, 210, 12.5);
+      const southernRidge = 7.2 * gaussian(
+        distanceToPolyline(worldX, worldZ, KINGDOM_SOUTHERN_RIDGE), 138
+      );
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + villageApproachTerrace + westernEscarpment +
-        easternTerrace + crownkeepCrest + sunkenCourtyard + villageRise;
+        easternTerrace + crownkeepCrest + sunkenCourtyard + villageRise +
+        southernRidge;
     }
 
     case "eclipse-sanctuary": {
