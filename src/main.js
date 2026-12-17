@@ -5,9 +5,10 @@ import { createPrototypeEnvironment } from "./world/environment/prototype-enviro
 import { createGatheringNode } from "./systems/interactions/gathering-node.js";
 import { createAnimationLookup } from "./player/animations/action-lookup.js";
 import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-sampler.js";
-import { sceneToWorldCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
+import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
+import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
@@ -56,6 +57,53 @@ const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   radius: 2,
   maxActiveChunks: 16
 });
+
+// Render the authored Ancient Forest river as a separate water ribbon. Its
+// centerline and elevation come from the real fixed-world terrain sampler.
+const forestRiverData = buildAncientForestRiverSurfaceData();
+if (!forestRiverData.empty) {
+  const riverGeometry = new THREE.BufferGeometry();
+  const riverPositions = [];
+  for (let i = 0; i < forestRiverData.positions.length; i += 3) {
+    const worldX = forestRiverData.positions[i];
+    const worldY = forestRiverData.positions[i + 1];
+    const worldZ = forestRiverData.positions[i + 2];
+    const scenePoint = worldToSceneCoordinates(worldX, worldZ);
+    riverPositions.push(
+      scenePoint.x,
+      worldHeightToSceneHeight(worldY),
+      scenePoint.z
+    );
+  }
+  riverGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(riverPositions, 3)
+  );
+  riverGeometry.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(forestRiverData.uvs, 2)
+  );
+  riverGeometry.setIndex(forestRiverData.indices);
+  riverGeometry.computeVertexNormals();
+  riverGeometry.computeBoundingBox();
+  riverGeometry.computeBoundingSphere();
+
+  const riverMaterial = new THREE.MeshStandardMaterial({
+    color: 0x4f9697,
+    roughness: 0.2,
+    metalness: 0.04,
+    transparent: true,
+    opacity: 0.82,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const riverMesh = new THREE.Mesh(riverGeometry, riverMaterial);
+  riverMesh.name = "ECLIPSE Ancient Forest river surface";
+  riverMesh.renderOrder = 2;
+  riverMesh.receiveShadow = false;
+  riverMesh.castShadow = false;
+  scene.add(riverMesh);
+}
 
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
 const environmentColliders = createPrototypeEnvironment(scene);
