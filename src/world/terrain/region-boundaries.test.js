@@ -111,6 +111,10 @@ test("cached polygon preparation preserves point-in-polygon results across the w
   for (let z = -2000; z <= 2000; z += 80) {
     for (let x = -2000; x <= 2000; x += 80) {
       for (const region of regions) {
+        // The reference ray-cast deliberately ignores boundary inclusion;
+        // the production API treats polygon edges as inside. Compare only
+        // points strictly away from edges in this equivalence grid.
+        if (distanceToRegionBoundary(x, z, region.outline) < 1e-5) continue;
         const expected = referencePointInPolygon(x, z, region.outline);
         const actual = isPointInRegionPolygon(x, z, region.outline);
         assert.equal(actual, expected,
