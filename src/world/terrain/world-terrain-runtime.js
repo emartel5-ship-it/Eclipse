@@ -165,7 +165,12 @@ export async function createWorldTerrainRuntime(scene, {
       maxActiveChunks,
       chunkSize,
       sampleSpacing,
-      materialMode: ownedMaterialSet.materials.some(material => material.map) ? "pbr" : "palette",
+      materialMode: ownedMaterialSet.materials.every(material => material.map)
+        ? "pbr"
+        : ownedMaterialSet.materials.some(material => material.map) ? "mixed" : "palette",
+      pbrMaterialCount: ownedMaterialSet.materials.filter(material => material.map).length,
+      fallbackMaterialCount: ownedMaterialSet.materials.filter(material => !material.map).length,
+      failedTextureSets: Object.freeze([...(ownedMaterialSet.failedTextureSets ?? [])]),
       disposed
     });
   }
