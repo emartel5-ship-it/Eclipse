@@ -86,3 +86,9 @@ Poly Haven license: https://polyhaven.com/license (CC0).
 ## Ecological density now drives placement budgets
 
 Each authored forest zone's `density` value now scales its full-zone target population. `maxInstances` remains the strict upper ceiling, and chunk queries receive a proportional share of that density-adjusted target. The deterministic instance generator uses the same target when generating cached zone candidates. This makes the authored differences between a relatively open clearing, a wetland edge and a dense old-growth pocket affect actual placement rather than merely sitting as unused metadata. All placements remain constrained by the authored ecological zones, forest boundary, hero-site clearances and role-aware spacing.
+
+## Canopy-tree diversity audit
+
+The current 108-model temperate-ecology candidate catalog contains **21 models assigned to the canopy role**, representing **17 named tree species**: English oak, sycamore, sweet chestnut, field maple, wild cherry, common beech, common ash, small-leaved lime, hornbeam, silver birch, aspen, rowan, Norway spruce, Douglas fir, European larch, Scots pine and yew. The oak, wild cherry and Scots pine entries include distinct forms or life-stage/appearance variants; hornbeam also has a pollarded form.
+
+This is a source-catalog count, **not 21 approved final tree models**. All 108 models in this collection are AI-generated candidates and remain visually unreviewed. They must be inspected for believable species silhouettes, bark, branch structure, foliage, scale and texture quality before being approved for the main forest. The separate Poly Haven tree candidates are additional possible sources, but none is runtime-ready yet. The forest's final canopy library must contain multiple visibly distinct species and forms; it must never rely on one tree model repeated at different scales.
