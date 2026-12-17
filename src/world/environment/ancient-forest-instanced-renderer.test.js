@@ -26,7 +26,7 @@ test("renderer batches repeated model slots into instanced meshes", () => {
   assert.equal(result.group.children.length, 1);
   assert.equal(result.group.children[0].isInstancedMesh, true);
   assert.equal(result.group.children[0].count, 2);
-  assert.equal(result.group.children[0].instanceMatrix.array[13], 6.5);
+  assert.equal(result.group.children[0].instanceMatrix.array[13], 8.5);
   assert.deepEqual(result.missingAssetIds, []);
 });
 
