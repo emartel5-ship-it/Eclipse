@@ -1,8 +1,8 @@
 /**
  * Canonical model-file slots for the Ancient Forest.
  *
- * Files are intentionally listed as pending until real, license-checked GLB
- * assets are imported. Keeping this manifest separate prevents placeholder
+ * Entries stay pending until the importer verifies and commits real source
+ * files. Poly Haven imports are CC0 GLTF/GLB models; no placeholder geometry.
  * geometry from being mistaken for finished art.
  */
 export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
@@ -10,11 +10,17 @@ export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
   ancient_broadleaf_b: Object.freeze({ path: "/assets/models/forest/ancient-broadleaf-b.glb", role: "canopy", status: "pending" }),
   old_growth_conifer: Object.freeze({ path: "/assets/models/forest/old-growth-conifer.glb", role: "canopy", status: "pending" }),
   river_willow: Object.freeze({ path: "/assets/models/forest/river-willow.glb", role: "canopy", status: "pending" }),
-  fern_cluster: Object.freeze({ path: "/assets/models/forest/fern-cluster.glb", role: "understory", status: "pending" }),
+  fern_cluster: Object.freeze({ path: "/assets/models/forest/polyhaven/fern_02/scene.gltf", role: "understory", status: "pending" }),
   moss_boulder: Object.freeze({ path: "/assets/models/forest/moss-boulder.glb", role: "understory", status: "pending" }),
   fallen_log: Object.freeze({ path: "/assets/models/forest/fallen-log.glb", role: "understory", status: "pending" }),
   fern_patch: Object.freeze({ path: "/assets/models/forest/fern-patch.glb", role: "understory", status: "pending" }),
   mushroom_cluster: Object.freeze({ path: "/assets/models/forest/mushroom-cluster.glb", role: "understory", status: "pending" }),
+  shrub_02: Object.freeze({ path: "/assets/models/forest/polyhaven/shrub_02/scene.gltf", role: "understory", status: "pending" }),
+  shrub_03: Object.freeze({ path: "/assets/models/forest/polyhaven/shrub_03/scene.gltf", role: "understory", status: "pending" }),
+  shrub_04: Object.freeze({ path: "/assets/models/forest/polyhaven/shrub_04/scene.gltf", role: "understory", status: "pending" }),
+  tree_stump_01: Object.freeze({ path: "/assets/models/forest/polyhaven/tree_stump_01/scene.gltf", role: "understory", status: "pending" }),
+  tree_stump_02: Object.freeze({ path: "/assets/models/forest/polyhaven/tree_stump_02/scene.gltf", role: "understory", status: "pending" }),
+  single_root: Object.freeze({ path: "/assets/models/forest/polyhaven/single_root/scene.gltf", role: "understory", status: "pending" }),
   marsh_reed: Object.freeze({ path: "/assets/models/forest/marsh-reed.glb", role: "wetland", status: "pending" }),
   bog_shrub: Object.freeze({ path: "/assets/models/forest/bog-shrub.glb", role: "wetland", status: "pending" }),
   waterlogged_log: Object.freeze({ path: "/assets/models/forest/waterlogged-log.glb", role: "wetland", status: "pending" }),
