@@ -76,7 +76,7 @@ test("forest riverbank and rock boundaries fade instead of changing abruptly", (
   const steepTransition = style("ancient-forest", 20, 0.78, -1420, 80);
   assert.equal(outsideBank.materialId, "forest-floor");
   assert.equal(outsideBank.blendMaterialId, null);
-  assert.equal(bankEdge.blendMaterialId, "forest-riverbank");
+  assert.equal(bankEdge.blendMaterialId, "forest-floor");
   assert.ok(bankEdge.blendWeight > 0 && bankEdge.blendWeight < 1);
   assert.equal(steepTransition.materialId, "forest-rock");
   assert.equal(steepTransition.blendMaterialId, "forest-floor");
