@@ -260,23 +260,56 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
   const instances = [];
   const selectedAssetIds = new Set();
   const spacingByZone = new Map(placement.zones.map(zone => [zone.id, zone.minSpacing]));
+
+  // A cell is at least as wide as the largest canopy spacing in any selected
+  // zone. Since every other role has equal or smaller spacing, a conflicting
+  // pair can only occupy the same cell or one of its eight neighbors.
+  // This keeps chunk assembly close to linear instead of comparing every
+  // candidate against every already accepted instance.
+  const spacingCellSize = Math.max(
+    1,
+    ...placement.zones.map(zone => getAncientForestRoleSpacing("canopy", zone.minSpacing))
+  );
+  const acceptedBuckets = new Map();
+  const getBucket = (x, z) => ({
+    x: Math.floor(x / spacingCellSize),
+    z: Math.floor(z / spacingCellSize)
+  });
+  const hasAcceptedSpacingConflict = (candidate, candidateZone) => {
+    const cell = getBucket(candidate.x, candidate.z);
+    const candidateSpacing = getAncientForestRoleSpacing(candidate.role, candidateZone.minSpacing);
+    for (let offsetX = -1; offsetX <= 1; offsetX++) {
+      for (let offsetZ = -1; offsetZ <= 1; offsetZ++) {
+        const bucket = acceptedBuckets.get((cell.x + offsetX) + ":" + (cell.z + offsetZ));
+        if (!bucket) continue;
+        for (const existing of bucket) {
+          const existingZoneSpacing = spacingByZone.get(existing.zoneId) ?? 12;
+          const existingSpacing = getAncientForestRoleSpacing(existing.role, existingZoneSpacing);
+          const requiredSpacing = Math.max(candidateSpacing, existingSpacing);
+          const dx = existing.x - candidate.x;
+          const dz = existing.z - candidate.z;
+          if (dx * dx + dz * dz < requiredSpacing * requiredSpacing) return true;
+        }
+      }
+    }
+    return false;
+  };
+
   for (const zone of placement.zones) {
     if (instances.length >= maxInstances) break;
     const candidates = getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates).filter(point => isInsideBounds(point, bounds));
     let acceptedFromZone = 0;
     for (const candidate of candidates) {
       if (acceptedFromZone >= zone.budget || instances.length >= maxInstances) break;
-      const overlapsExisting = instances.some(existing => {
-        const existingZoneSpacing = spacingByZone.get(existing.zoneId) ?? 12;
-        const candidateSpacing = getAncientForestRoleSpacing(candidate.role, zone.minSpacing);
-        const existingSpacing = getAncientForestRoleSpacing(existing.role, existingZoneSpacing);
-        const requiredSpacing = Math.max(candidateSpacing, existingSpacing);
-        return Math.hypot(existing.x - candidate.x, existing.z - candidate.z) < requiredSpacing;
-      });
-      if (overlapsExisting) continue;
+      if (hasAcceptedSpacingConflict(candidate, zone)) continue;
       if (!selectedAssetIds.has(candidate.assetId) && selectedAssetIds.size >= maxUniqueAssets) continue;
       selectedAssetIds.add(candidate.assetId);
       instances.push(candidate);
+      const cell = getBucket(candidate.x, candidate.z);
+      const bucketKey = cell.x + ":" + cell.z;
+      const bucket = acceptedBuckets.get(bucketKey) ?? [];
+      bucket.push(candidate);
+      acceptedBuckets.set(bucketKey, bucket);
       acceptedFromZone++;
     }
   }
