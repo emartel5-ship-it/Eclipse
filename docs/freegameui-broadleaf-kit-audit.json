@@ -1,5 +1,5 @@
 {
-  "auditedAt": "2026-12-17T17:43:06.751Z",
+  "auditedAt": "2026-12-17T17:46:05.460Z",
   "source": {
     "name": "Nature Tree Broadleaf Kit",
     "page": "https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit",
@@ -55,7 +55,8 @@
     "visualReview": "preview inspected; in-engine review still required",
     "geometryReview": "container inspected; individual mesh topology and LODs not yet reviewed",
     "runtimeProfiling": "not performed",
-    "importedIntoGame": false,
+    "assetStoredInProject": true,
     "enabledForPlacement": false
-  }
+  },
+  "assetPath": "/assets/models/forest/candidates/freegameui-broadleaf-kit.glb"
 }
