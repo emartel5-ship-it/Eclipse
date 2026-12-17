@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createWorldTerrainChunkBufferGeometry, createWorldTerrainChunkMesh } from "./world-terrain-chunk-three-geometry.js";
+import {
+  createWorldTerrainChunkBufferGeometry,
+  createWorldTerrainChunkMesh
+} from "./world-terrain-chunk-three-geometry.js";
 
 function makeMeshData() {
   return {
@@ -15,14 +18,14 @@ function makeMeshData() {
   };
 }
 
-test("Three.js adapter builds indexed attributes, normals and material groups", () => {
+test("Three.js adapter welds shared vertices for continuous terrain normals", () => {
   const result = createWorldTerrainChunkBufferGeometry(makeMeshData());
   const { geometry, materialIds } = result;
   assert.deepEqual(materialIds, ["forest-floor", "rock"]);
-  assert.equal(geometry.getAttribute("position").count, 9);
-  assert.equal(geometry.getAttribute("uv").count, 9);
-  assert.equal(geometry.getAttribute("uv2").count, 9);
-  assert.equal(geometry.getAttribute("normal").count, 9);
+  assert.equal(geometry.getAttribute("position").count, 6);
+  assert.equal(geometry.getAttribute("uv").count, 6);
+  assert.equal(geometry.getAttribute("uv2").count, 6);
+  assert.equal(geometry.getAttribute("normal").count, 6);
   assert.equal(geometry.index.count, 9);
   assert.deepEqual(geometry.groups, [
     { start: 0, count: 6, materialIndex: 0 },
@@ -30,19 +33,27 @@ test("Three.js adapter builds indexed attributes, normals and material groups", 
   ]);
   assert.ok(geometry.boundingBox);
   assert.ok(geometry.boundingSphere);
+  const sharedCornerNormal = geometry.getAttribute("normal");
+  assert.ok(Number.isFinite(sharedCornerNormal.getX(2)));
   geometry.dispose();
 });
 
-test("Three.js adapter rejects malformed terrain mesh data", () => {
+test("Three.js adapter rejects malformed or non-finite terrain mesh data", () => {
   assert.throws(
     () => createWorldTerrainChunkBufferGeometry({ positions: [], uvs: [], indices: [] }),
     /valid chunk mesh data/
   );
-  const invalid = makeMeshData();
-  invalid.indices[0] = 99;
+  const invalidIndex = makeMeshData();
+  invalidIndex.indices[0] = 99;
   assert.throws(
-    () => createWorldTerrainChunkBufferGeometry(invalid),
+    () => createWorldTerrainChunkBufferGeometry(invalidIndex),
     /indices must reference existing vertices/
+  );
+  const invalidPosition = makeMeshData();
+  invalidPosition.positions[0] = Number.NaN;
+  assert.throws(
+    () => createWorldTerrainChunkBufferGeometry(invalidPosition),
+    /must be finite/
   );
 });
 
