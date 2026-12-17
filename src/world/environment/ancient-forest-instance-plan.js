@@ -92,11 +92,21 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
 
   const placement = getAncientForestPlacementPlan(bounds, { maxInstances });
   const instances = [];
+  const spacingByZone = new Map(placement.zones.map(zone => [zone.id, zone.minSpacing]));
   for (const zone of placement.zones) {
     if (instances.length >= maxInstances) break;
     const candidates = buildZoneInstances(zone).filter(point => isInsideBounds(point, bounds));
-    const take = Math.min(zone.budget, candidates.length, maxInstances - instances.length);
-    instances.push(...candidates.slice(0, take));
+    let acceptedFromZone = 0;
+    for (const candidate of candidates) {
+      if (acceptedFromZone >= zone.budget || instances.length >= maxInstances) break;
+      const overlapsExisting = instances.some(existing => {
+        const requiredSpacing = Math.max(zone.minSpacing, spacingByZone.get(existing.zoneId) ?? 0);
+        return Math.hypot(existing.x - candidate.x, existing.z - candidate.z) < requiredSpacing;
+      });
+      if (overlapsExisting) continue;
+      instances.push(candidate);
+      acceptedFromZone++;
+    }
   }
 
   return Object.freeze({
