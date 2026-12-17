@@ -47,4 +47,4 @@ The collection is stored as separate GLB files and grouped by ecological role. T
 
 ## Separate stylized accent library
 
-A second 49-model CC0 kit is imported separately: 20 tree/stump forms, 8 shrubs/bushes, 10 ground plants, 10 rocks and one meadow disc. Its style is intentionally more rounded and saturated than the main temperate-ecology collection. It is available as an accent palette, but the main forest placement system does not scatter it into the core biomes automatically. A dedicated clearing or magical sub-area can use it after the look is reviewed in context.
+A second 48-model CC0 nature kit is imported separately: 20 tree/stump forms, 8 shrubs/bushes, 10 ground plants and 10 rocks. Its separate assembled starter scene is not counted as an individual model. Its style is intentionally more rounded and saturated than the main temperate-ecology collection. It is available as an accent palette, but the main forest placement system does not scatter it into the core biomes automatically. A dedicated clearing or magical sub-area can use it after the look is reviewed in context.

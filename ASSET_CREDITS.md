@@ -34,7 +34,7 @@ The collection is treated as an additional candidate art library. It is not auto
 
 ## 3DAssets.dev — Stylized Trees and Rocks Kit
 
-A separate accent collection adds 49 standalone CC0 GLB models: 20 tree/stump forms, 8 shrubs and bushes, 10 ground plants, 10 rocks and one meadow disc. The pack reports 32,610 triangles and about 1.6 MB. It discloses AI generation for all 49 models (Muse Spark via T3 Code).
+A separate accent collection adds 48 standalone CC0 GLB nature models: 20 tree/stump forms, 8 shrubs and bushes, 10 ground plants and 10 rocks. The pack also contains one assembled starter scene, which is deliberately excluded from the model count. The pack reports 32,610 triangles and about 1.6 MB across its entries. It discloses AI generation for all 49 pack entries (Muse Spark via T3 Code).
 
 Source pack: https://3dassets.dev/packs/stylized-trees-and-rocks-kit
 Machine-readable inventory: https://3dassets.dev/api/v1/packs/stylized-trees-and-rocks-kit

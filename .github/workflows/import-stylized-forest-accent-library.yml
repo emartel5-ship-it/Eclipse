@@ -22,7 +22,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Download and verify 49 separate CC0 accent models
+      - name: Download and verify 48 separate CC0 nature models
         run: node scripts/import-stylized-forest-accent-library.mjs
       - name: Commit accent models and catalog
         run: |
@@ -33,5 +33,5 @@ jobs:
             echo "No new accent models to commit."
             exit 0
           fi
-          git commit -m "Import 49-model stylized forest accent library"
+          git commit -m "Import 48-model stylized forest accent library"
           git push origin HEAD:main
