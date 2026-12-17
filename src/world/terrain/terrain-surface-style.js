@@ -42,6 +42,11 @@ function distanceToPoint(x, z, pointX, pointZ) {
   return Math.hypot(x - pointX, z - pointZ);
 }
 
+function smoothstep(edge0, edge1, value) {
+  const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
 /**
  * Classifies the ground for a future region-aware terrain material.
  *
@@ -98,10 +103,51 @@ export function sampleTerrainSurfaceStyle({
       return null;
   }
 
+  let blendMaterialId = null;
+  let blendWeight = 0;
+
+  // The forest's ground layers fade across authored distance/elevation/slope
+  // bands. The dominant material remains materialId for compatibility with
+  // existing callers; the secondary layer is consumed by the terrain blend
+  // renderer in a later integration step.
+  if (regionId === "ancient-forest") {
+    const riverDistance = Math.min(
+      distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS),
+      distanceToPoint(worldX, worldZ, -520, 80)
+    );
+    const mossWeight = smoothstep(22, 46, elevation);
+    const riverWeight = 1 - smoothstep(22, 46, riverDistance);
+    const rockWeight = smoothstep(0.68, 0.88, slope);
+
+    if (rockWeight > 0) {
+      const underlying = riverWeight > 0.5
+        ? "forest-riverbank"
+        : mossWeight > 0.5 ? "forest-moss" : "forest-floor";
+      blendMaterialId = materialId === "forest-rock" ? underlying : "forest-rock";
+      blendWeight = materialId === "forest-rock" ? 1 - rockWeight : rockWeight;
+    } else if (riverWeight > 0) {
+      blendMaterialId = materialId === "forest-riverbank"
+        ? (mossWeight > 0.5 ? "forest-moss" : "forest-floor")
+        : "forest-riverbank";
+      blendWeight = materialId === "forest-riverbank"
+        ? 1 - riverWeight
+        : riverWeight;
+    } else if (mossWeight > 0) {
+      blendMaterialId = materialId === "forest-moss" ? "forest-floor" : "forest-moss";
+      blendWeight = materialId === "forest-moss" ? 1 - mossWeight : mossWeight;
+    }
+    if (blendWeight <= 1e-5 || blendMaterialId === materialId) {
+      blendMaterialId = null;
+      blendWeight = 0;
+    }
+  }
+
   const palette = PALETTES[materialId];
   return Object.freeze({
     regionId,
     materialId,
+    blendMaterialId,
+    blendWeight,
     color: palette.color,
     roughness: palette.roughness
   });

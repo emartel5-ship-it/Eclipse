@@ -56,3 +56,35 @@ test("invalid terrain style inputs and unknown regions return null", () => {
   assert.equal(style("ancient-forest", 10, -0.1, 0, 0), null);
   assert.equal(style("ancient-forest", 10, 0.1, Infinity, 0), null);
 });
+
+
+test("forest material transitions expose smooth secondary-layer weights", () => {
+  const floor = style("ancient-forest", 20, 0.1, -1420, 80);
+  const mossTransition = style("ancient-forest", 34, 0.1, -1420, 80);
+  const moss = style("ancient-forest", 60, 0.1, -1420, 80);
+  assert.equal(floor.materialId, "forest-floor");
+  assert.equal(floor.blendMaterialId, null);
+  assert.equal(mossTransition.blendMaterialId, "forest-moss");
+  assert.ok(mossTransition.blendWeight > 0 && mossTransition.blendWeight < 1);
+  assert.equal(moss.materialId, "forest-moss");
+  assert.equal(moss.blendMaterialId, null);
+});
+
+test("forest riverbank and rock boundaries fade instead of changing abruptly", () => {
+  const outsideBank = style("ancient-forest", 20, 0.1, -520, 125);
+  const bankEdge = style("ancient-forest", 20, 0.1, -520, 114);
+  const steepTransition = style("ancient-forest", 20, 0.78, -1420, 80);
+  assert.equal(outsideBank.materialId, "forest-floor");
+  assert.equal(outsideBank.blendMaterialId, null);
+  assert.equal(bankEdge.blendMaterialId, "forest-riverbank");
+  assert.ok(bankEdge.blendWeight > 0 && bankEdge.blendWeight < 1);
+  assert.equal(steepTransition.materialId, "forest-rock");
+  assert.equal(steepTransition.blendMaterialId, "forest-floor");
+  assert.ok(steepTransition.blendWeight > 0 && steepTransition.blendWeight < 1);
+});
+
+test("non-forest styles declare no secondary layer until their blend bands are authored", () => {
+  const highland = style("highlands", 300, 0.1, 1120, -1510);
+  assert.equal(highland.blendMaterialId, null);
+  assert.equal(highland.blendWeight, 0);
+});
