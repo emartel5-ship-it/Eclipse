@@ -45,6 +45,10 @@ const FOREST_NORTH_ROOTWOOD_RIDGE = Object.freeze([
 const FOREST_MOSSFALL_TRIBUTARY = Object.freeze([
   [-940, 40], [-790, 0], [-650, 20], [-520, 80], [-410, 180]
 ]);
+const HIGHLANDS_NORTHERN_SPUR = Object.freeze([
+  [700, -1900], [900, -1770], [1150, -1650], [1400, -1500],
+  [1660, -1300]
+]);
 const HIGHLANDS_EASTERN_SPUR = Object.freeze([
   [930, -1770], [1190, -1580], [1450, -1370], [1710, -1120],
   [1880, -850]
@@ -135,6 +139,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernButtress = 10 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_WESTERN_BUTTRESS), 105
       );
+      // A second, broad ridge branch runs along the northern face of the
+      // massif. Its overlapping rounded field adds a layered alpine skyline
+      // rather than leaving the range as three isolated summit bumps.
+      const northernSpur = 9 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHERN_SPUR), 100
+      );
       const easternSpur = 13 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
       );
@@ -148,7 +158,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       return mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
-        westernButtress + easternSpur +
+        westernButtress + northernSpur + easternSpur +
         glacialValley + northwatchShoulder + brokenPassSaddle;
     }
 
