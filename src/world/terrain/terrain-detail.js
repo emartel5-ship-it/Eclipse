@@ -49,6 +49,9 @@ const HIGHLANDS_EASTERN_SPUR = Object.freeze([
   [930, -1770], [1190, -1580], [1450, -1370], [1710, -1120],
   [1880, -850]
 ]);
+const HIGHLANDS_WESTERN_BUTTRESS = Object.freeze([
+  [390, -1710], [470, -1490], [590, -1280], [730, -1080]
+]);
 const HIGHLANDS_GLACIAL_VALLEY = Object.freeze([
   [250, -1040], [570, -1150], [900, -1190], [1230, -1120],
   [1510, -950]
@@ -126,6 +129,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernGatewayApron = radial(worldX, worldZ, 260, -650, 390, 13);
       const gatewayFoothillRise = radial(worldX, worldZ, 300, -600, 250, 30);
       const passApproachSaddle = radial(worldX, worldZ, 430, -790, 155, -32);
+      // A broad western buttress descends from the main massif toward the
+      // foothills, giving the mountain a connected shoulder rather than a
+      // single narrow ridge line.
+      const westernButtress = 10 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_WESTERN_BUTTRESS), 105
+      );
       const easternSpur = 13 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
       );
@@ -138,7 +147,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
       return mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + massifShoulder + westernFoothillBench +
-        westernGatewayApron + gatewayFoothillRise + passApproachSaddle + easternSpur +
+        westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
+        westernButtress + easternSpur +
         glacialValley + northwatchShoulder + brokenPassSaddle;
     }
 
