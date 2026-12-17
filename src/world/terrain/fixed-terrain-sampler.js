@@ -61,13 +61,19 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   const kingdomBoundaryX = worldZ < 350
     ? 2.5 * worldZ - 725
     : 150 - (worldZ - 350) / 15;
-  if (region.id === "ancient-forest" && worldX >= 0 &&
-      worldZ > 290 && worldZ <= 1100 &&
+  const forestBlendStartX = worldZ > 950
+    ? -350 + 3 * (worldZ - 950)
+    : 0;
+  const forestBlendWidth = kingdomBoundaryX - forestBlendStartX;
+  if (region.id === "ancient-forest" && worldX >= forestBlendStartX &&
+      worldZ > 290 && worldZ <= 1100 && forestBlendWidth > 1e-6 &&
       worldX <= kingdomBoundaryX + 1e-6) {
     const forestEdge = sampleRegionHeight("ancient-forest", 0, worldZ);
     const kingdomSide = sampleRegionHeight("forgotten-kingdom", worldX, worldZ);
     if (!forestEdge || !kingdomSide) return null;
-    const linear = Math.max(0, Math.min(1, worldX / kingdomBoundaryX));
+    const linear = Math.max(0, Math.min(1,
+      (worldX - forestBlendStartX) / forestBlendWidth
+    ));
     const blend = linear * linear * (3 - 2 * linear);
     const baseHeightmapHeight = forestEdge.baseHeightmapHeight * (1 - blend) +
       kingdomSide.baseHeightmapHeight * blend;
