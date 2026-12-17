@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { getAncientForestAssetReadiness } from "./ancient-forest-asset-readiness.js";
 import { getAncientForestAssetPath } from "./ancient-forest-asset-manifest.js";
+import { TEMPERATE_FOREST_MODEL_CATALOG } from "./temperate-forest-model-catalog.js";
 
 test("asset readiness separates temperate candidates from rejected stylized assets", () => {
   const readiness = getAncientForestAssetReadiness();
@@ -27,4 +28,17 @@ test("new CC0 mature-tree research stays pending until files are imported and re
     assert.equal(getAncientForestAssetPath(assetId), null, assetId + " must not load before import");
     assert.equal(readiness.main.byRole.canopy.pending >= 4, true);
   }
+});
+
+test("temperate candidate geometry is reported honestly rather than labelled photorealistic", () => {
+  const readiness = getAncientForestAssetReadiness();
+  const triangleCounts = Object.values(TEMPERATE_FOREST_MODEL_CATALOG).map(asset => asset.triangles);
+  assert.equal(triangleCounts.length, 108);
+  assert.ok(triangleCounts.every(count => Number.isFinite(count) && count > 0));
+  assert.ok(triangleCounts.every(count => count < 5000),
+    "the current 108-model library is low-poly geometry and needs close-up art review");
+  assert.equal(readiness.main.geometry.under5000 >= 108, true);
+  assert.ok(readiness.main.geometry.known >= 108);
+  assert.ok(readiness.main.geometry.maxTriangles >= Math.max(...triangleCounts));
+  assert.ok(Object.isFrozen(readiness.main.geometry));
 });

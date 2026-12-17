@@ -19,6 +19,8 @@ export function getAncientForestAssetReadiness() {
     if (definition.status === "imported") {
       summary.imported++;
       roleSummary.imported++;
+      recordGeometry(summary.geometry, definition.triangles);
+      recordGeometry(roleSummary.geometry, definition.triangles);
       if (definition.artDirectionReview === "approved") {
         summary.explicitlyApproved++;
         roleSummary.explicitlyApproved++;
@@ -49,7 +51,8 @@ function createSummary() {
     reviewRequired: 0,
     reviewUnspecified: 0,
     pending: 0,
-    byRole: {}
+    byRole: {},
+    geometry: createGeometrySummary()
   };
 }
 
@@ -59,14 +62,44 @@ function createRoleSummary() {
     explicitlyApproved: 0,
     reviewRequired: 0,
     reviewUnspecified: 0,
-    pending: 0
+    pending: 0,
+    geometry: createGeometrySummary()
   };
+}
+
+function createGeometrySummary() {
+  return {
+    known: 0,
+    under5000: 0,
+    from5000To14999: 0,
+    atLeast15000: 0,
+    unknown: 0,
+    minTriangles: null,
+    maxTriangles: null
+  };
+}
+
+function recordGeometry(summary, triangles) {
+  if (!Number.isFinite(triangles) || triangles < 0) {
+    summary.unknown++;
+    return;
+  }
+  summary.known++;
+  summary.minTriangles = summary.minTriangles === null ? triangles : Math.min(summary.minTriangles, triangles);
+  summary.maxTriangles = summary.maxTriangles === null ? triangles : Math.max(summary.maxTriangles, triangles);
+  if (triangles < 5000) summary.under5000++;
+  else if (triangles < 15000) summary.from5000To14999++;
+  else summary.atLeast15000++;
 }
 
 function freezeSummary(summary) {
   const byRole = Object.fromEntries(Object.entries(summary.byRole).map(([role, counts]) => [
     role,
-    Object.freeze({ ...counts })
+    Object.freeze({ ...counts, geometry: Object.freeze({ ...counts.geometry }) })
   ]));
-  return Object.freeze({ ...summary, byRole: Object.freeze(byRole) });
+  return Object.freeze({
+    ...summary,
+    geometry: Object.freeze({ ...summary.geometry }),
+    byRole: Object.freeze(byRole)
+  });
 }
