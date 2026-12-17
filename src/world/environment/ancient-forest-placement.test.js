@@ -122,7 +122,7 @@ test("every authored forest placement and hero site references a canonical model
 
 
 test("each forest zone uses a curated, imported ecology palette", () => {
-  assert.equal(ANCIENT_FOREST_PLACEMENT_ZONES.length, 11);
+  assert.equal(ANCIENT_FOREST_PLACEMENT_ZONES.length, 18);
   for (const zone of ANCIENT_FOREST_PLACEMENT_ZONES) {
     assert.ok(zone.species.length >= 6 && zone.species.length <= 8, zone.id + " should have a focused species palette");
     assert.equal(new Set(zone.species).size, zone.species.length, zone.id + " must not repeat species");
