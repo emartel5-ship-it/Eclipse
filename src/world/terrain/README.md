@@ -1,5 +1,29 @@
 # World terrain
 
-Reserved for map geometry and terrain systems: ground, mountains, hills, slopes, stairs, and walkable surfaces.
+ECLIPSE terrain is authored in world-space data and streamed as bounded Three.js chunks. Terrain sampling, region ownership, material classification, mesh generation, and rendering stay separate from player animation and combat logic.
 
-This is where the future map will be built. Keep terrain data separate from player animation logic. Existing terrain is still in `src/main.js` until migrated safely.
+## Terrain pipeline
+
+1. Region heightfields and large landform fields define the broad world shape.
+2. The fixed terrain sampler resolves region ownership and terrain height at world coordinates.
+3. Surface-style classification selects a primary material and, where authored, a secondary material plus blend weight.
+4. Chunk mesh generation samples a globally aligned lattice, calculates world-space normals, and records per-triangle material pairs.
+5. The Three.js adapter welds compatible vertices and creates geometry groups for each primary/secondary pair.
+6. The terrain runtime streams a bounded nearest-first chunk window around the player.
+
+## Surface transitions
+
+Terrain blend weights are stored as a per-vertex `blendWeight` attribute. Each triangle has a single material pair, so its three vertices carry the same transition weight. The renderer creates a small material variant for each pair and injects a blend into the standard material shader.
+
+The current shader blends the secondary albedo (or palette color) into the primary surface. It uses the secondary texture's repeat and offset settings and retains the primary material's lighting setup. Secondary normal, roughness, and ambient-occlusion maps are **not yet blended**; those channels still come from the primary material. Full PBR-channel blending remains a later refinement.
+
+Blend variants are owned by their terrain chunk and disposed when that chunk leaves the streaming window. Base materials and shared textures remain owned by the runtime material set.
+
+## Performance and verification
+
+- The runtime caps active terrain chunks and limits per-chunk sampling resolution.
+- Highlands use a finer mesh spacing than the other broad regions.
+- Terrain sampling is cached per chunk, and neighbouring chunks use the same world-space height/normal sampling rules.
+- Automated tests cover blend classification, pair grouping, shader injection inputs, chunk cleanup, and streaming bounds.
+
+A passing automated build does not replace visual inspection in a browser. Mountain silhouettes, texture scale, transition appearance, and Chromebook frame time still need in-game review.
