@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { MeshStandardMaterial } from "three";
 import {
   createWorldTerrainChunkBufferGeometry,
-  createWorldTerrainChunkMesh
+  createWorldTerrainChunkMesh,
+  disposeWorldTerrainChunkMesh
 } from "./world-terrain-chunk-three-geometry.js";
 
 function makeMeshData() {
@@ -27,7 +29,7 @@ function makeMeshData() {
 
 test("Three.js adapter welds shared vertices for continuous terrain normals", () => {
   const result = createWorldTerrainChunkBufferGeometry(makeMeshData());
-  const { geometry, materialIds } = result;
+  const { geometry, materialIds, materialPairs } = result;
   assert.deepEqual(materialIds, ["forest-floor", "rock"]);
   assert.equal(geometry.getAttribute("position").count, 9);
   assert.equal(geometry.getAttribute("uv").count, 9);
@@ -41,9 +43,15 @@ test("Three.js adapter welds shared vertices for continuous terrain normals", ()
   assert.equal(geometry.getAttribute("blendMaterialIndex").getX(0), 1);
   assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(0) - 0.35) < 1e-6);
   assert.equal(geometry.index.count, 9);
+  assert.deepEqual(materialPairs, [
+    { materialId: "forest-floor", blendMaterialId: "forest-moss" },
+    { materialId: "forest-floor", blendMaterialId: null },
+    { materialId: "rock", blendMaterialId: "forest-floor" }
+  ]);
   assert.deepEqual(geometry.groups, [
-    { start: 0, count: 6, materialIndex: 0 },
-    { start: 6, count: 3, materialIndex: 1 }
+    { start: 0, count: 3, materialIndex: 0 },
+    { start: 3, count: 3, materialIndex: 1 },
+    { start: 6, count: 3, materialIndex: 2 }
   ]);
   assert.ok(geometry.boundingBox);
   assert.ok(geometry.boundingSphere);
@@ -77,19 +85,42 @@ test("Three.js adapter rejects malformed or non-finite terrain mesh data", () =>
   );
 });
 
-test("terrain chunk mesh binds the exact material IDs and remains detached from scenes", () => {
-  const forestMaterial = { name: "forest-floor" };
-  const rockMaterial = { name: "rock" };
+test("terrain chunk mesh creates real per-pair shader blends and remains detached", () => {
+  const forestMaterial = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+  forestMaterial.name = "forest-floor";
+  const rockMaterial = new MeshStandardMaterial({ color: 0x777777, roughness: 0.9 });
+  rockMaterial.name = "rock";
+  const mossMaterial = new MeshStandardMaterial({ color: 0x99aa66, roughness: 0.98 });
+  mossMaterial.name = "forest-moss";
   const materialSet = {
-    materials: [forestMaterial, rockMaterial],
-    materialIndexById: { "forest-floor": 0, rock: 1 }
+    materials: [forestMaterial, rockMaterial, mossMaterial],
+    materialIndexById: { "forest-floor": 0, rock: 1, "forest-moss": 2 }
   };
   const mesh = createWorldTerrainChunkMesh(makeMeshData(), materialSet);
   assert.equal(mesh.isMesh, true);
-  assert.equal(mesh.material[0], forestMaterial);
-  assert.equal(mesh.material[1], rockMaterial);
+  assert.equal(mesh.material.length, 3);
+  assert.notEqual(mesh.material[0], forestMaterial);
+  assert.equal(mesh.material[0].userData.eclipseTerrainBlend, true);
+  assert.equal(mesh.material[1], forestMaterial);
+  assert.notEqual(mesh.material[2], rockMaterial);
+  assert.equal(mesh.material[2].userData.eclipseTerrainBlend, true);
   assert.equal(mesh.parent, null);
-  mesh.geometry.dispose();
+
+  const shader = {
+    uniforms: {},
+    vertexShader: "#include <common>\\nvoid main() {\\n#include <begin_vertex>\\n}",
+    fragmentShader: "#include <common>\\nvoid main() {\\n#include <map_fragment>\\n}"
+  };
+  mesh.material[0].onBeforeCompile(shader, {});
+  assert.match(shader.vertexShader, /attribute float blendWeight/);
+  assert.match(shader.fragmentShader, /terrainBlendColor/);
+  assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix/);
+  assert.ok(shader.uniforms.terrainBlendColor);
+
+  disposeWorldTerrainChunkMesh(mesh);
+  forestMaterial.dispose();
+  rockMaterial.dispose();
+  mossMaterial.dispose();
 });
 
 test("terrain chunk mesh rejects missing material IDs", () => {
