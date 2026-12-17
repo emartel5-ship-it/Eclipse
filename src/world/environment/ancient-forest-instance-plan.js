@@ -63,8 +63,14 @@ export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
 const zoneInstanceCache = new Map();
 const MAX_CACHED_ZONE_VARIANTS = 64;
 
-function getCachedZoneInstances(zone, maxSpeciesPerZone) {
-  const key = zone.id + ":" + (zone.targetInstances ?? zone.maxInstances) + ":" + maxSpeciesPerZone;
+function isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates) {
+  const definition = getAncientForestAssetDefinition(assetId);
+  if (!definition || definition.status !== "imported") return false;
+  return allowUnreviewedCandidates || definition.artDirectionReview !== "unreviewed";
+}
+
+function getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) {
+  const key = zone.id + ":" + (zone.targetInstances ?? zone.maxInstances) + ":" + maxSpeciesPerZone + ":" + (allowUnreviewedCandidates ? "candidates" : "approved");
   const cached = zoneInstanceCache.get(key);
   if (cached) {
     // Refresh insertion order so frequently queried chunk variants stay warm.
@@ -73,7 +79,7 @@ function getCachedZoneInstances(zone, maxSpeciesPerZone) {
     return cached;
   }
 
-  const generated = Object.freeze(buildZoneInstances(zone, maxSpeciesPerZone));
+  const generated = Object.freeze(buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates));
   zoneInstanceCache.set(key, generated);
   if (zoneInstanceCache.size > MAX_CACHED_ZONE_VARIANTS) {
     const oldestKey = zoneInstanceCache.keys().next().value;
@@ -82,11 +88,11 @@ function getCachedZoneInstances(zone, maxSpeciesPerZone) {
   return generated;
 }
 
-function buildZoneInstances(zone, maxSpeciesPerZone) {
+function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) {
   const random = makeRandom(hashString("eclipse:ancient-forest:" + zone.id));
   const instances = [];
   const availableSpecies = [...new Set(zone.species)].filter(assetId =>
-    getAncientForestAssetDefinition(assetId)?.status === "imported"
+    isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates)
   );
   const selectedSpecies = [];
   while (selectedSpecies.length < Math.min(maxSpeciesPerZone, availableSpecies.length)) {
@@ -173,11 +179,13 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
   const maxInstances = options.maxInstances ?? 240;
   const maxUniqueAssets = options.maxUniqueAssets ?? 12;
   const maxSpeciesPerZone = options.maxSpeciesPerZone ?? 10;
+  const allowUnreviewedCandidates = options.allowUnreviewedCandidates ?? false;
   if (!bounds || !["minX", "maxX", "minZ", "maxZ"].every(key => Number.isFinite(bounds[key])) ||
       bounds.minX > bounds.maxX || bounds.minZ > bounds.maxZ ||
       !Number.isInteger(maxInstances) || maxInstances < 0 ||
       !Number.isInteger(maxUniqueAssets) || maxUniqueAssets < 0 ||
-      !Number.isInteger(maxSpeciesPerZone) || maxSpeciesPerZone < 1) {
+      !Number.isInteger(maxSpeciesPerZone) || maxSpeciesPerZone < 1 ||
+      typeof allowUnreviewedCandidates !== "boolean") {
     return Object.freeze({ instances: Object.freeze([]), heroSites: Object.freeze([]), instanceCount: 0 });
   }
 
@@ -187,7 +195,7 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
   const spacingByZone = new Map(placement.zones.map(zone => [zone.id, zone.minSpacing]));
   for (const zone of placement.zones) {
     if (instances.length >= maxInstances) break;
-    const candidates = getCachedZoneInstances(zone, maxSpeciesPerZone).filter(point => isInsideBounds(point, bounds));
+    const candidates = getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates).filter(point => isInsideBounds(point, bounds));
     let acceptedFromZone = 0;
     for (const candidate of candidates) {
       if (acceptedFromZone >= zone.budget || instances.length >= maxInstances) break;
