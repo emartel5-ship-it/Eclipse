@@ -9,13 +9,17 @@ function projectPoint(x,z,r){return{x:r.x+(x-WORLD_SIZE.minX)/WORLD_SIZE.width*r
 function pointInPolygon(x,z,p){let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,zi]=p[i],[xj,zj]=p[j];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/((zj-zi)||1e-9)+xi))inside=!inside;}return inside;}
 function regionAt(x,z){return WORLD_REGIONS.find(r=>!r.underground&&pointInPolygon(x,z,r.outline))||null;}
 function line(ctx,pts,r,color,width,dash=[]){if(!pts.length)return;ctx.beginPath();pts.forEach(([x,z],i)=>{const p=projectPoint(x,z,r);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);}
+let cachedReliefCanvas = null;
 function drawRelief(ctx,rect){
+ if (!cachedReliefCanvas) {
  const n=480,c=document.createElement("canvas");c.width=n;c.height=n;const g=c.getContext("2d"),im=g.createImageData(n,n);
  for(let py=0;py<n;py++){const z=-2000+py/(n-1)*4000;for(let px=0;px<n;px++){const x=-2000+px/(n-1)*4000,r=regionAt(x,z),i=(py*n+px)*4;if(!r){im.data[i]=190;im.data[i+1]=194;im.data[i+2]=177;im.data[i+3]=255;continue;}
  const h=sampleWorldElevation(x,z)??24,l=sampleWorldElevation(x-12,z)??h,rr=sampleWorldElevation(x+12,z)??h,no=sampleWorldElevation(x,z-12)??h,s=sampleWorldElevation(x,z+12)??h;
  const shade=Math.max(-.28,Math.min(.28,-(rr-l)/24*.62-(s-no)/24*.42)),norm=Math.max(0,Math.min(1,h/660)),base=REGION_COLORS[r.id]||[110,116,93],tint=r.id==="highlands"?norm*24:norm*9,contour=Math.abs((h%35)-17.5)<1.15,factor=.82+shade+norm*.12;
  for(let k=0;k<3;k++){let v=base[k]*factor;if(k===0)v+=tint*.65;if(k===1)v+=tint*.8;if(k===2)v+=tint*.35;if(contour)v*=.78;im.data[i+k]=Math.max(0,Math.min(255,v));}im.data[i+3]=255;}}
- g.putImageData(im,0,0);ctx.save();ctx.beginPath();for(const r of WORLD_REGIONS){if(r.underground)continue;r.outline.forEach(([x,z],i)=>{const p=projectPoint(x,z,rect);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.closePath();}ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(c,rect.x,rect.y,rect.width,rect.height);ctx.restore();
+ g.putImageData(im,0,0);cachedReliefCanvas=c;
+ }
+ ctx.save();ctx.beginPath();for(const r of WORLD_REGIONS){if(r.underground)continue;r.outline.forEach(([x,z],i)=>{const p=projectPoint(x,z,rect);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.closePath();}ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(cachedReliefCanvas,rect.x,rect.y,rect.width,rect.height);ctx.restore();
 }
 function drawCanopy(ctx,rect){
  let seed=734921;const random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296),forest=WORLD_REGIONS.find(r=>r.id==="ancient-forest");
