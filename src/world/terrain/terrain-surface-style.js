@@ -162,6 +162,71 @@ export function sampleTerrainSurfaceStyle({
     }
   }
 
+  // Alpine rock, meadow and lowland grass fade through authored slope and
+  // elevation bands. Keep the primary material stable for existing callers;
+  // the secondary layer carries the transition weight for the terrain mesh.
+  if (regionId === "highlands") {
+    const cliffWeight = smoothstep(0.68, 0.88, slope);
+    if (cliffWeight > 0) {
+      const underlying = elevation >= 520
+        ? "high-alpine-stone"
+        : elevation >= 260 ? "mountain-meadow" : "highland-grass";
+      blendMaterialId = materialId === "highland-cliff"
+        ? underlying
+        : "highland-cliff";
+      blendWeight = materialId === "highland-cliff"
+        ? 1 - cliffWeight
+        : cliffWeight;
+    } else if (elevation >= 500 && elevation < 540) {
+      blendMaterialId = materialId === "high-alpine-stone"
+        ? "mountain-meadow"
+        : "high-alpine-stone";
+      blendWeight = materialId === "high-alpine-stone"
+        ? 1 - smoothstep(500, 540, elevation)
+        : smoothstep(500, 540, elevation);
+    } else if (elevation >= 240 && elevation < 280) {
+      blendMaterialId = materialId === "mountain-meadow"
+        ? "highland-grass"
+        : "mountain-meadow";
+      blendWeight = materialId === "mountain-meadow"
+        ? 1 - smoothstep(240, 280, elevation)
+        : smoothstep(240, 280, elevation);
+    }
+  } else if (regionId === "forgotten-kingdom") {
+    const cliffWeight = smoothstep(0.66, 0.88, slope);
+    if (cliffWeight > 0) {
+      const underlying = distanceToPoint(worldX, worldZ, 1510, 1320) <= 205
+        ? "kingdom-ruin-stone"
+        : distanceToPoint(worldX, worldZ, 280, 1280) <= 150
+          ? "kingdom-damp-earth"
+          : "kingdom-grass";
+      blendMaterialId = materialId === "kingdom-weathered-rock"
+        ? underlying
+        : "kingdom-weathered-rock";
+      blendWeight = materialId === "kingdom-weathered-rock"
+        ? 1 - cliffWeight
+        : cliffWeight;
+    }
+  } else if (regionId === "eclipse-sanctuary") {
+    const slopeStoneWeight = smoothstep(0.52, 0.72, slope);
+    if (slopeStoneWeight > 0) {
+      const underlying = distanceToPoint(worldX, worldZ, -430, -1050) <= 125
+        ? "moonwell-stone"
+        : "sanctuary-ground";
+      blendMaterialId = materialId === "sanctuary-stone"
+        ? underlying
+        : "sanctuary-stone";
+      blendWeight = materialId === "sanctuary-stone"
+        ? 1 - slopeStoneWeight
+        : slopeStoneWeight;
+    }
+  }
+
+  if (blendWeight <= 1e-5 || blendMaterialId === materialId) {
+    blendMaterialId = null;
+    blendWeight = 0;
+  }
+
   const palette = PALETTES[materialId];
   return Object.freeze({
     regionId,
