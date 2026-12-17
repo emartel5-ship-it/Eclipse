@@ -66,7 +66,7 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
     : 0);
   const forestBlendWidth = kingdomBoundaryX - forestBlendStartX;
   if (region.id === "ancient-forest" && worldX >= forestBlendStartX &&
-      worldZ > 290 && worldZ <= 1100 && forestBlendWidth > 1e-6 &&
+      worldZ > 290 && worldZ <= 1100 &&
       worldX <= kingdomBoundaryX + 1e-6) {
     // The Forest source heightmap ends at X=0. Where the authored region
     // outline narrows near its southern tip, retain that valid edge sample
