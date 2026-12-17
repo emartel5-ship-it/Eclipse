@@ -21,6 +21,9 @@ test("world chunk mesh data contains finite sampled geometry and world-space UVs
   const mesh = buildWorldTerrainChunkMeshData(chunk);
   assert.equal(mesh.sampleSpacing, WORLD_TERRAIN_DEFAULT_SAMPLE_SPACING);
   assert.ok(mesh.triangleCount > 0);
+  assert.ok(mesh.terrainSampleCacheHits > 0,
+    "repeated vertex and slope samples should reuse cached world heights");
+  assert.ok(mesh.terrainSampleRequests > mesh.terrainSampleCount);
   assert.equal(mesh.vertexCount, mesh.triangleCount * 3);
   assert.equal(mesh.positions.length, mesh.vertexCount * 3);
   assert.equal(mesh.normals.length, mesh.vertexCount * 3);
