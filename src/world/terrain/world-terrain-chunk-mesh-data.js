@@ -46,6 +46,22 @@ function sampleSlope(x, z, step, centerSample) {
   return Math.hypot(dx, dz);
 }
 
+function sampleTerrainNormal(worldX, worldZ, centerSample, step = 2) {
+  const west = sampleFixedTerrainAt(worldX - step, worldZ);
+  const east = sampleFixedTerrainAt(worldX + step, worldZ);
+  const north = sampleFixedTerrainAt(worldX, worldZ - step);
+  const south = sampleFixedTerrainAt(worldX, worldZ + step);
+  const dx = sampleAxisSlope(west, east, centerSample.terrainHeight, step);
+  const dz = sampleAxisSlope(north, south, centerSample.terrainHeight, step);
+  if (dx === null || dz === null) return [0, 1, 0];
+
+  // These world-space derivatives are evaluated at every vertex, not from
+  // each chunk's local triangles. Adjacent chunks therefore receive the
+  // same normal at a shared coordinate and avoid lighting seams.
+  const length = Math.hypot(dx, 1, dz);
+  return [-dx / length, 1 / length, -dz / length];
+}
+
 function validateChunk(chunk, sampleSpacing) {
   if (!chunk || typeof chunk.regionId !== "string" ||
       !Array.isArray(chunk.clipPolygon) || chunk.clipPolygon.length < 3 ||
@@ -84,6 +100,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
   const firstRow = Math.floor(minZ / sampleSpacing);
   const lastRow = Math.ceil(maxZ / sampleSpacing) - 1;
   const positions = [];
+  const normals = [];
   const uvs = [];
   const indices = [];
   const triangleMaterialIds = [];
@@ -161,6 +178,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
               throw new Error("Terrain mesh vertex lies outside the fixed world heightfield.");
             }
             positions.push(worldX, sample.terrainHeight, worldZ);
+            normals.push(...sampleTerrainNormal(worldX, worldZ, sample));
             // UVs remain in world metres; the material contract controls tiling.
             uvs.push(worldX, worldZ);
           }
@@ -183,6 +201,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
     vertexCount: positions.length / 3,
     triangleCount: indices.length / 3,
     positions: Object.freeze(positions),
+    normals: Object.freeze(normals),
     uvs: Object.freeze(uvs),
     indices: Object.freeze(indices),
     triangleMaterialIds: Object.freeze(triangleMaterialIds),
