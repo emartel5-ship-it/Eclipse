@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Group, Mesh, BoxGeometry, MeshBasicMaterial } from "three";
+import { Group, Mesh, BoxGeometry, MeshBasicMaterial, Vector3 } from "three";
 import {
   extractNamedModelGroup,
   loadAncientForestAssetCatalog
@@ -129,7 +129,7 @@ test("named tree-form extraction preserves world transforms and shares source ge
   assert.equal(extracted.children[0].geometry, mesh.geometry);
   assert.equal(extracted.children[0].material, mesh.material);
   assert.deepEqual(
-    extracted.children[0].getWorldPosition(new (await import("three")).Vector3()).toArray(),
+    extracted.children[0].getWorldPosition(new Vector3()).toArray(),
     [6, 3, 2]
   );
   assert.equal(extractNamedModelGroup(scene, "MISSING"), null);
