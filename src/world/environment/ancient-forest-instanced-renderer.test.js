@@ -64,3 +64,20 @@ test("renderer leaves scene insertion and shared asset ownership to the caller",
   assert.equal(result.group.children[0].geometry, geometry);
   assert.equal(result.group.children[0].material, material);
 });
+
+test("renderer does not instance meshes hidden by an invisible parent", () => {
+  const template = new Group();
+  const hiddenBranch = new Group();
+  hiddenBranch.visible = false;
+  hiddenBranch.add(new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()));
+  template.add(hiddenBranch);
+  template.add(new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()));
+
+  const result = createAncientForestInstancedGroup({
+    instances: [{ assetId: "oak", x: 0, z: 0, rotationY: 0, scale: 1 }]
+  }, { oak: template });
+
+  assert.equal(result.meshCount, 1);
+  assert.equal(result.group.children.length, 1);
+  assert.equal(result.renderedInstanceCount, 1);
+});

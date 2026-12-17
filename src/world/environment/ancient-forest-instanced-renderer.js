@@ -72,11 +72,15 @@ export function createAncientForestInstancedGroup(
     template.updateMatrixWorld(true);
     rootInverse.copy(template.matrixWorld).invert();
     const sourceMeshes = [];
-    template.traverse(node => {
-      if (node.isMesh && node.geometry && !node.isSkinnedMesh && node.visible) {
+    const collectVisibleMeshes = (node, ancestorsVisible) => {
+      const effectivelyVisible = ancestorsVisible && node.visible !== false;
+      if (!effectivelyVisible) return;
+      if (node.isMesh && node.geometry && !node.isSkinnedMesh) {
         sourceMeshes.push(node);
       }
-    });
+      for (const child of node.children) collectVisibleMeshes(child, effectivelyVisible);
+    };
+    collectVisibleMeshes(template, true);
 
     if (sourceMeshes.length === 0) {
       missingAssetIds.add(assetId);
