@@ -31,11 +31,11 @@ function sampleAxisSlope(negative, positive, centerHeight, step) {
   return null;
 }
 
-function sampleSlope(x, z, step, centerSample) {
-  const west = sampleFixedTerrainAt(x - step, z);
-  const east = sampleFixedTerrainAt(x + step, z);
-  const north = sampleFixedTerrainAt(x, z - step);
-  const south = sampleFixedTerrainAt(x, z + step);
+function sampleSlope(x, z, step, centerSample, sampleAt = sampleFixedTerrainAt) {
+  const west = sampleAt(x - step, z);
+  const east = sampleAt(x + step, z);
+  const north = sampleAt(x, z - step);
+  const south = sampleAt(x, z + step);
 
   // At authored region edges, one side of the finite-difference stencil may
   // fall outside the world. Use a one-sided derivative there instead of
@@ -46,11 +46,11 @@ function sampleSlope(x, z, step, centerSample) {
   return Math.hypot(dx, dz);
 }
 
-function sampleTerrainNormal(worldX, worldZ, centerSample, step = 2) {
-  const west = sampleFixedTerrainAt(worldX - step, worldZ);
-  const east = sampleFixedTerrainAt(worldX + step, worldZ);
-  const north = sampleFixedTerrainAt(worldX, worldZ - step);
-  const south = sampleFixedTerrainAt(worldX, worldZ + step);
+function sampleTerrainNormal(worldX, worldZ, centerSample, sampleAt, step = 2) {
+  const west = sampleAt(worldX - step, worldZ);
+  const east = sampleAt(worldX + step, worldZ);
+  const north = sampleAt(worldX, worldZ - step);
+  const south = sampleAt(worldX, worldZ + step);
   const dx = sampleAxisSlope(west, east, centerSample.terrainHeight, step);
   const dz = sampleAxisSlope(north, south, centerSample.terrainHeight, step);
   if (dx === null || dz === null) return [0, 1, 0];
@@ -101,6 +101,16 @@ export function buildWorldTerrainChunkMeshData(chunk, {
   const lastRow = Math.ceil(maxZ / sampleSpacing) - 1;
   const positions = [];
   const normals = [];
+  const terrainSampleCache = new Map();
+  let terrainSampleRequests = 0;
+  const sampleAt = (worldX, worldZ) => {
+    terrainSampleRequests++;
+    const key = worldX + "|" + worldZ;
+    if (terrainSampleCache.has(key)) return terrainSampleCache.get(key);
+    const sample = sampleAt(worldX, worldZ);
+    terrainSampleCache.set(key, sample);
+    return sample;
+  };
   const uvs = [];
   const indices = [];
   const triangleMaterialIds = [];
@@ -148,13 +158,13 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           ];
           const centroidX = (triangle[0][0] + triangle[1][0] + triangle[2][0]) / 3;
           const centroidZ = (triangle[0][1] + triangle[1][1] + triangle[2][1]) / 3;
-          const centerSample = sampleFixedTerrainAt(centroidX, centroidZ);
+          const centerSample = sampleAt(centroidX, centroidZ);
           if (!centerSample || centerSample.regionId !== chunk.regionId) {
             rejectedOwnershipArea += areaOf(triangle);
             continue;
           }
 
-          const slope = sampleSlope(centroidX, centroidZ, Math.min(2, sampleSpacing / 4), centerSample);
+          const slope = sampleSlope(centroidX, centroidZ, Math.min(2, sampleSpacing / 4), centerSample, sampleAt);
           if (slope === null) {
             rejectedOwnershipArea += areaOf(triangle);
             continue;
@@ -178,7 +188,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
               throw new Error("Terrain mesh vertex lies outside the fixed world heightfield.");
             }
             positions.push(worldX, sample.terrainHeight, worldZ);
-            normals.push(...sampleTerrainNormal(worldX, worldZ, sample));
+            normals.push(...sampleTerrainNormal(worldX, worldZ, sample, sampleAt));
             // UVs remain in world metres; the material contract controls tiling.
             uvs.push(worldX, worldZ);
           }
@@ -198,6 +208,9 @@ export function buildWorldTerrainChunkMeshData(chunk, {
     chunkId: chunk.id,
     regionId: chunk.regionId,
     sampleSpacing,
+    terrainSampleCount: terrainSampleCache.size,
+    terrainSampleRequests,
+    terrainSampleCacheHits: terrainSampleRequests - terrainSampleCache.size,
     vertexCount: positions.length / 3,
     triangleCount: indices.length / 3,
     positions: Object.freeze(positions),
