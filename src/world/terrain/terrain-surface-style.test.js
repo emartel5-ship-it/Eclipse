@@ -104,8 +104,8 @@ test("Highlands elevation and cliff surfaces expose smooth secondary layers", ()
   assert.equal(cliffTransition.blendMaterialId, "highland-cliff");
   assert.ok(cliffTransition.blendWeight > 0 && cliffTransition.blendWeight < 1);
   assert.equal(cliff.materialId, "highland-cliff");
-  assert.equal(cliff.blendMaterialId, "mountain-meadow");
-  assert.ok(cliff.blendWeight < 0.2);
+  assert.equal(cliff.blendMaterialId, null);
+  assert.equal(cliff.blendWeight, 0);
 });
 
 test("Kingdom and Sanctuary steep ground fade into exposed stone", () => {
