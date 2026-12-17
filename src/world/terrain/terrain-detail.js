@@ -85,17 +85,21 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northRootwoodRidge = 4.8 * gaussian(
         distanceToPolyline(worldX, worldZ, FOREST_NORTH_ROOTWOOD_RIDGE), 96
       );
-      const riverValley = -5.5 * gaussian(
-        distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS), 72
+      const riverDistance = distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS);
+      const riverValley = -5.5 * gaussian(riverDistance, 72);
+      // A narrow, authored channel sits inside the broader floodplain so the
+      // river has a real bed rather than being only a wide terrain depression.
+      const riverbed = -2.1 * gaussian(riverDistance, 13);
+      const tributaryDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_MOSSFALL_TRIBUTARY
       );
-      const tributaryValley = -3.2 * gaussian(
-        distanceToPolyline(worldX, worldZ, FOREST_MOSSFALL_TRIBUTARY), 48
-      );
+      const tributaryValley = -3.2 * gaussian(tributaryDistance, 48);
+      const tributaryBed = -1.35 * gaussian(tributaryDistance, 8);
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
       return rolling + westernSpine + southernRidge + northRootwoodRidge + riverValley +
-        tributaryValley + elderHummock + mossfallCut + marshBasin;
+        riverbed + tributaryValley + tributaryBed + elderHummock + mossfallCut + marshBasin;
     }
 
     case "highlands": {
