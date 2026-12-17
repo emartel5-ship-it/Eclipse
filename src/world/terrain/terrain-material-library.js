@@ -1,3 +1,4 @@
+import { IMPORTED_TERRAIN_TEXTURE_SETS } from "./terrain-texture-catalog.js";
 import { TERRAIN_SURFACE_MATERIAL_IDS } from "./terrain-surface-style.js";
 
 const TEXTURE_ROOT = "/assets/textures/terrain";
@@ -22,7 +23,7 @@ const DEFINITIONS = {
   "road-shoulder": ["shared/roadside-earth", 3.2, 0.97, 0.0]
 };
 
-function makeTextureMapSet(textureSetId) {
+function makeReservedTextureMapSet(textureSetId) {
   const base = TEXTURE_ROOT + "/" + textureSetId;
   return Object.freeze({
     albedo: base + "/albedo.webp",
@@ -37,11 +38,15 @@ const MATERIAL_LIBRARY = Object.freeze(Object.fromEntries(
     const definition = DEFINITIONS[materialId];
     if (!definition) throw new Error("Missing terrain texture definition: " + materialId);
     const [textureSetId, tileMeters, roughness, metalness] = definition;
+    const importedSet = IMPORTED_TERRAIN_TEXTURE_SETS[textureSetId] ?? null;
     return [materialId, Object.freeze({
       id: materialId,
       textureSetId,
-      textureStatus: "not-imported",
-      maps: makeTextureMapSet(textureSetId),
+      textureStatus: importedSet ? "imported" : "not-imported",
+      source: importedSet?.source ?? null,
+      sourceUrl: importedSet?.sourceUrl ?? null,
+      license: importedSet?.license ?? null,
+      maps: importedSet?.maps ?? makeReservedTextureMapSet(textureSetId),
       uv: Object.freeze({
         worldSpace: true,
         tileMeters,
@@ -64,12 +69,7 @@ const MATERIAL_LIBRARY = Object.freeze(Object.fromEntries(
   })
 ));
 
-/**
- * Returns the authored PBR texture contract for a terrain surface.
- *
- * Texture paths are reserved asset destinations, not claims that image files
- * have been imported. A renderer must check textureStatus before loading them.
- */
+/** Returns an authored terrain material contract and its verified import state. */
 export function getTerrainMaterialDefinition(materialId) {
   return MATERIAL_LIBRARY[materialId] ?? null;
 }

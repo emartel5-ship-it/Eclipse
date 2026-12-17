@@ -12,12 +12,12 @@ test("every authored terrain surface has a dedicated PBR texture contract", () =
   for (const materialId of TERRAIN_SURFACE_MATERIAL_IDS) {
     const material = getTerrainMaterialDefinition(materialId);
     assert.equal(material.id, materialId);
-    assert.equal(material.textureStatus, "not-imported");
+    assert.ok(["imported", "not-imported"].includes(material.textureStatus));
     assert.ok(material.textureSetId.length > 0);
-    assert.ok(material.maps.albedo.endsWith("/albedo.webp"));
-    assert.ok(material.maps.normal.endsWith("/normal.webp"));
-    assert.ok(material.maps.roughness.endsWith("/roughness.webp"));
-    assert.ok(material.maps.ambientOcclusion.endsWith("/ao.webp"));
+    assert.ok(typeof material.maps.albedo === "string");
+    assert.ok(typeof material.maps.normal === "string");
+    assert.ok(typeof material.maps.roughness === "string");
+    assert.ok(typeof material.maps.ambientOcclusion === "string");
     assert.ok(material.uv.worldSpace);
     assert.ok(material.uv.tileMeters >= 1);
     assert.ok(material.uv.repeatPerMeter > 0);
@@ -26,6 +26,26 @@ test("every authored terrain surface has a dedicated PBR texture contract", () =
     assert.equal(material.pbr.useNormalMap, true);
     assert.equal(material.pbr.useRoughnessMap, true);
     assert.equal(material.pbr.useAmbientOcclusionMap, true);
+  }
+});
+
+test("four verified forest texture sets are connected to their materials", () => {
+  const expected = {
+    "forest-floor": "forest/forest-floor",
+    "forest-moss": "forest/mossy-soil",
+    "forest-riverbank": "forest/wet-riverbank",
+    "forest-rock": "forest/forest-rock"
+  };
+  for (const [materialId, textureSetId] of Object.entries(expected)) {
+    const material = getTerrainMaterialDefinition(materialId);
+    assert.equal(material.textureSetId, textureSetId);
+    assert.equal(material.textureStatus, "imported");
+    assert.equal(material.source, "Poly Haven");
+    assert.equal(material.license, "CC0-1.0");
+    assert.match(material.maps.albedo, /\/albedo\.jpg$/);
+    assert.match(material.maps.normal, /\/normal\.jpg$/);
+    assert.match(material.maps.roughness, /\/roughness\.jpg$/);
+    assert.match(material.maps.ambientOcclusion, /\/ambientOcclusion\.jpg$/);
   }
 });
 
@@ -45,9 +65,6 @@ test("terrain texture contracts use correct color spaces and immutable data", ()
   }
 });
 
-test("unknown material IDs are rejected and texture assets are not falsely marked ready", () => {
+test("unknown material IDs are rejected", () => {
   assert.equal(getTerrainMaterialDefinition("not-a-material"), null);
-  assert.ok(getAllTerrainMaterialDefinitions().every(
-    material => material.textureStatus !== "ready"
-  ));
 });

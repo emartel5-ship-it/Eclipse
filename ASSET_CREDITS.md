@@ -54,3 +54,17 @@ Three more individual CC0 models are being added to the candidate library, using
 | Dandelion 01 | `dandelion_01` | https://polyhaven.com/a/dandelion_01 |
 
 All three are published by Poly Haven under CC0. The importer validates each download and its local glTF dependencies before the manifest is marked imported.
+
+## Poly Haven — forest terrain textures (CC0)
+
+Four 1K JPG PBR texture sets are imported for the Ancient Forest. Each set includes albedo/diffuse, OpenGL normal, roughness and ambient-occlusion maps. The local files are used at runtime; the source URLs below are retained for provenance.
+
+| Texture set | Poly Haven asset | Author |
+|---|---|---|
+| Forest Floor | https://polyhaven.com/a/forest_floor | eye-candy.xyz |
+| Forest Ground 01 | https://polyhaven.com/a/forrest_ground_01 | Rob Tuytel |
+| Brown Mud Leaves 01 | https://polyhaven.com/a/brown_mud_leaves_01 | Rob Tuytel |
+| Forest Ground 04 | https://polyhaven.com/a/forest_ground_04 | Rob Tuytel, Rico Cilliers |
+
+License: https://polyhaven.com/license (CC0-1.0). The generated terrain texture catalogue records the exact local map paths and source metadata.
+
