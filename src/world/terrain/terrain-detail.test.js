@@ -56,6 +56,15 @@ test("real Ancient Forest landforms define secondary ridges and a connected rive
   assert.ok(riverValley < valleyFlank);
 });
 
+test("Ancient Forest river and Mossfall tributary have narrow carved channels", () => {
+  const riverBed = sampleAuthoredTerrainDetail("ancient-forest", -760, 1120);
+  const riverBank = sampleAuthoredTerrainDetail("ancient-forest", -760, 1090);
+  const tributaryBed = sampleAuthoredTerrainDetail("ancient-forest", -520, 80);
+  const tributaryBank = sampleAuthoredTerrainDetail("ancient-forest", -520, 100);
+  assert.ok(riverBed < riverBank - 1.2);
+  assert.ok(tributaryBed < tributaryBank - 0.7);
+});
+
 test("real Ancient Forest adds a separate northern Rootwood ridge", () => {
   const ridge = sampleAuthoredTerrainDetail("ancient-forest", -1200, -330);
   const flank = sampleAuthoredTerrainDetail("ancient-forest", -1200, -120);
