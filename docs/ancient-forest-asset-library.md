@@ -43,3 +43,8 @@ See [ASSET_CREDITS.md](../ASSET_CREDITS.md) for source records.
 A second, cohesive collection is being added: 112 separate GLB models from the 3DAssets.dev "Forest Trees and Woodland Plants" pack. Its published inventory reports 237,837 triangles and approximately 11.9 MB total, making it a practical low-poly candidate for a Chromebook-friendly forest. The source explicitly discloses AI generation for all 112 models. Keep that provenance visible and review the silhouettes/material palette before treating the pack as final art direction.
 
 The collection is stored as separate GLB files and grouped by ecological role. The runtime should select a small subset of species per terrain chunk; it must never load all 112 models into one scene at once.
+
+
+## Separate stylized accent library
+
+A second 49-model CC0 kit is imported separately: 20 tree/stump forms, 8 shrubs/bushes, 10 ground plants, 10 rocks and one meadow disc. Its style is intentionally more rounded and saturated than the main temperate-ecology collection. It is available as an accent palette, but the main forest placement system does not scatter it into the core biomes automatically. A dedicated clearing or magical sub-area can use it after the look is reviewed in context.

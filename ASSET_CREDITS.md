@@ -30,3 +30,14 @@ Machine-readable inventory: https://3dassets.dev/api/v1/packs/temperate-forest-e
 License: https://creativecommons.org/publicdomain/zero/1.0/
 
 The collection is treated as an additional candidate art library. It is not automatically assumed to replace the more detailed Poly Haven assets or the authored hero landmarks.
+
+
+## 3DAssets.dev — Stylized Trees and Rocks Kit
+
+A separate accent collection adds 49 standalone CC0 GLB models: 20 tree/stump forms, 8 shrubs and bushes, 10 ground plants, 10 rocks and one meadow disc. The pack reports 32,610 triangles and about 1.6 MB. It discloses AI generation for all 49 models (Muse Spark via T3 Code).
+
+Source pack: https://3dassets.dev/packs/stylized-trees-and-rocks-kit
+Machine-readable inventory: https://3dassets.dev/api/v1/packs/stylized-trees-and-rocks-kit
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+This set uses chunkier rounded silhouettes and more saturated flat colours than the main temperate-ecology library. It is kept as a separate accent collection and is not automatically mixed into the primary forest zones.
