@@ -92,7 +92,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         distanceToPolyline(worldX, worldZ, FOREST_MOSSFALL_TRIBUTARY), 48
       );
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
-      const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -2.8);
+      const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
       return rolling + westernSpine + southernRidge + northRootwoodRidge + riverValley +
         tributaryValley + elderHummock + mossfallCut + marshBasin;
