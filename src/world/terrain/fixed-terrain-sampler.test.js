@@ -275,3 +275,44 @@ test("Highlands fixed terrain preserves the high summit above its glacial valley
     nearbySummit.terrainHeight - summit.terrainHeight
   ) < 5, "the summit surface should remain continuous over a five-metre step");
 });
+
+
+test("Forest–Kingdom connector cross-sections remain finite and smoothly blended", () => {
+  for (const z of [360, 420, 560, 720, 880, 960, 1040, 1080]) {
+    const boundaryX = 150 - (z - 350) / 15;
+    const startX = Math.max(0, z > 950 ? -350 + 3 * (z - 950) : 0);
+    let previous = null;
+    for (let step = 0; step <= 20; step++) {
+      const x = startX + (boundaryX - startX) * step / 20;
+      const sample = sampleFixedTerrainAt(x, z);
+      assert.ok(sample, "connector terrain at " + x + "," + z);
+      assert.ok(Number.isFinite(sample.terrainHeight));
+      if (previous !== null) {
+        assert.ok(Math.abs(sample.terrainHeight - previous) < 8,
+          "connector height changes smoothly at Z=" + z);
+      }
+      previous = sample.terrainHeight;
+    }
+  }
+});
+
+test("Highlands ridge and glacial valley have finite terrain through a broad transect", () => {
+  let previous = null;
+  let highest = -Infinity;
+  let lowest = Infinity;
+  for (let x = 650; x <= 1450; x += 20) {
+    const sample = sampleFixedTerrainAt(x, -1370);
+    assert.ok(sample, "Highlands transect at X=" + x);
+    assert.equal(sample.regionId, "highlands");
+    assert.ok(Number.isFinite(sample.terrainHeight));
+    highest = Math.max(highest, sample.terrainHeight);
+    lowest = Math.min(lowest, sample.terrainHeight);
+    if (previous !== null) {
+      assert.ok(Math.abs(sample.terrainHeight - previous) < 18,
+        "ridge transect should not contain a sudden height spike");
+    }
+    previous = sample.terrainHeight;
+  }
+  assert.ok(highest > lowest + 20,
+    "the transect should contain meaningful mountain relief");
+});
