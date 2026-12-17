@@ -187,19 +187,46 @@ export function createWorldTerrainChunkMesh(meshData, materialSet) {
     throw new Error("A loaded terrain material set is required.");
   }
 
-  const { geometry, materialIds } =
+  const { geometry, materialPairs } =
     createWorldTerrainChunkBufferGeometry(meshData);
-  const materials = materialIds.map(materialId => {
-    const materialIndex = materialSet.materialIndexById[materialId];
-    const material = Number.isInteger(materialIndex)
-      ? materialSet.materials[materialIndex]
-      : null;
-    if (!material) {
-      geometry.dispose();
-      throw new Error("Missing loaded terrain material: " + materialId);
+  const ownedBlendMaterials = [];
+  const materials = [];
+  try {
+    for (const pair of materialPairs) {
+      const primaryIndex = materialSet.materialIndexById[pair.materialId];
+      const primary = Number.isInteger(primaryIndex)
+        ? materialSet.materials[primaryIndex]
+        : null;
+      if (!primary) throw new Error("Missing loaded terrain material: " + pair.materialId);
+      if (pair.blendMaterialId === null) {
+        materials.push(primary);
+        continue;
+      }
+      const secondaryIndex = materialSet.materialIndexById[pair.blendMaterialId];
+      const secondary = Number.isInteger(secondaryIndex)
+        ? materialSet.materials[secondaryIndex]
+        : null;
+      if (!secondary) throw new Error("Missing loaded terrain material: " + pair.blendMaterialId);
+      const blended = createTerrainBlendMaterial(primary, secondary);
+      ownedBlendMaterials.push(blended);
+      materials.push(blended);
     }
-    return material;
-  });
+  } catch (error) {
+    geometry.dispose();
+    for (const material of ownedBlendMaterials) material.dispose();
+    throw error;
+  }
 
-  return new Mesh(geometry, materials);
+  const mesh = new Mesh(geometry, materials);
+  mesh.userData.terrainBlendMaterials = ownedBlendMaterials;
+  return mesh;
+}
+
+/** Disposes chunk-owned blend variants without disposing shared base materials. */
+export function disposeWorldTerrainChunkMesh(mesh) {
+  if (!mesh) return;
+  mesh.geometry?.dispose?.();
+  for (const material of mesh.userData?.terrainBlendMaterials ?? []) {
+    material.dispose?.();
+  }
 }
