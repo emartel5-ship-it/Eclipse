@@ -94,6 +94,9 @@ const HIGHLANDS_GLACIAL_VALLEY = Object.freeze([
   [250, -1040], [570, -1150], [900, -1190], [1230, -1120],
   [1510, -950]
 ]);
+const HIGHLANDS_SOUTHERN_SPUR = Object.freeze([
+  [760, -1040], [880, -850], [1060, -700], [1290, -590], [1510, -520]
+]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
 ]);
@@ -214,13 +217,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const glacialValley = -34 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 105
       );
-      const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
+      // A broad southern spur descends from the central massif toward the\n      // lower eastern foothills. Its rounded shoulders keep the range\n      // connected instead of ending as a single high ridge line.\n      const southernSpur = 8.5 * gaussian(\n        distanceToPolyline(worldX, worldZ, HIGHLANDS_SOUTHERN_SPUR), 92\n      );\n      const southernSpurShoulder = radial(worldX, worldZ, 1190, -690, 245, 5.5);\n      const spurSaddle = radial(worldX, worldZ, 1010, -760, 115, -4.5);\n      const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
       return mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtress + northernSpur + easternButtress + easternSpur +
-        easternCirqueRim + easternCirqueBowl + glacialValley + northwatchShoulder + brokenPassSaddle;
+        easternCirqueRim + easternCirqueBowl + glacialValley + southernSpur +\n        southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
     }
 
     case "forgotten-kingdom": {
