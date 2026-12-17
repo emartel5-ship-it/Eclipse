@@ -5,6 +5,7 @@ import path from "node:path";
 import { ANCIENT_FOREST_ASSET_MANIFEST } from "./ancient-forest-asset-manifest.js";
 import { TEMPERATE_FOREST_MODEL_CATALOG, TEMPERATE_FOREST_ASSET_ROLES } from "./temperate-forest-model-catalog.js";
 import { STYLIZED_FOREST_MODEL_CATALOG, STYLIZED_FOREST_ASSET_ROLES } from "./stylized-forest-accent-catalog.js";
+import { ANCIENT_FOREST_PLACEMENT_ZONES } from "./ancient-forest-placement.js";
 
 const publicRoot = path.resolve("public");
 
@@ -60,7 +61,7 @@ test("every imported Ancient Forest model has a valid scene and all local depend
 });
 
 
-test("forest library contains more than 100 unique tree, shrub, wetland and groundcover models", () => {
+test("temperate model candidates and stylized accents remain separate collections", () => {
   assert.equal(Object.keys(TEMPERATE_FOREST_MODEL_CATALOG).length, 108);
   assert.equal(Object.keys(STYLIZED_FOREST_MODEL_CATALOG).length, 48);
 
@@ -73,6 +74,23 @@ test("forest library contains more than 100 unique tree, shrub, wetland and grou
   assert.equal(new Set(accentRoleIds).size, 48);
   assert.deepEqual([...accentRoleIds].sort(), Object.keys(STYLIZED_FOREST_MODEL_CATALOG).sort());
 
+  // The 108-model temperate library is AI-generated and remains a candidate
+  // collection until visual art-direction review; catalog presence is not
+  // evidence that its models are approved for the final forest.
+  for (const [assetId, definition] of Object.entries(TEMPERATE_FOREST_MODEL_CATALOG)) {
+    assert.equal(definition.aiGenerated, true, assetId + " must retain its AI-generated provenance");
+    assert.equal(definition.artDirectionReview, "unreviewed",
+      assetId + " must remain review-gated");
+  }
+
+  // The stylized kit is deliberately isolated: none of its IDs may appear in
+  // the authored temperate-forest zone species lists.
+  const accentIds = new Set(accentRoleIds);
+  for (const zone of ANCIENT_FOREST_PLACEMENT_ZONES) {
+    assert.ok(zone.species.every(assetId => !accentIds.has(assetId)),
+      zone.id + " must not use the rejected stylized collection");
+  }
+
   const polyhavenVegetationIds = [
     "fern_cluster", "shrub_02", "shrub_03", "shrub_04", "nettle_plant", "periwinkle_plant",
     "shrub_sorrel_01", "weed_plant_02", "dandelion_01"
@@ -80,23 +98,4 @@ test("forest library contains more than 100 unique tree, shrub, wetland and grou
   for (const assetId of polyhavenVegetationIds) {
     assert.equal(ANCIENT_FOREST_ASSET_MANIFEST[assetId]?.status, "imported");
   }
-
-  const temperateVegetation = [
-    ...TEMPERATE_FOREST_ASSET_ROLES.canopy,
-    ...TEMPERATE_FOREST_ASSET_ROLES.understory,
-    ...TEMPERATE_FOREST_ASSET_ROLES.wetland,
-    ...TEMPERATE_FOREST_ASSET_ROLES.groundcover
-  ];
-  const accentVegetation = [
-    ...STYLIZED_FOREST_ASSET_ROLES.canopy,
-    ...STYLIZED_FOREST_ASSET_ROLES.understory,
-    ...STYLIZED_FOREST_ASSET_ROLES.groundcover
-  ];
-  const vegetationCount = new Set([
-    ...temperateVegetation,
-    ...accentVegetation,
-    ...polyhavenVegetationIds
-  ]).size;
-  assert.equal(vegetationCount, 118);
-  assert.ok(vegetationCount > 100);
 });
