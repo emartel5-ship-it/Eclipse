@@ -87,6 +87,8 @@ export function buildWorldTerrainChunkMeshData(chunk, {
   const uvs = [];
   const indices = [];
   const triangleMaterialIds = [];
+  const triangleBlendMaterialIds = [];
+  const triangleBlendWeights = [];
   const materialTriangleCounts = {};
   let coveredArea = 0;
   let rejectedOwnershipArea = 0;
@@ -164,6 +166,8 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           }
           indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
           triangleMaterialIds.push(style.materialId);
+          triangleBlendMaterialIds.push(style.blendMaterialId ?? null);
+          triangleBlendWeights.push(style.blendMaterialId ? style.blendWeight : 0);
           materialTriangleCounts[style.materialId] =
             (materialTriangleCounts[style.materialId] || 0) + 1;
           coveredArea += areaOf(triangle);
@@ -182,6 +186,8 @@ export function buildWorldTerrainChunkMeshData(chunk, {
     uvs: Object.freeze(uvs),
     indices: Object.freeze(indices),
     triangleMaterialIds: Object.freeze(triangleMaterialIds),
+    triangleBlendMaterialIds: Object.freeze(triangleBlendMaterialIds),
+    triangleBlendWeights: Object.freeze(triangleBlendWeights),
     materialTriangleCounts: Object.freeze(materialTriangleCounts),
     coveredArea,
     rejectedOwnershipArea,

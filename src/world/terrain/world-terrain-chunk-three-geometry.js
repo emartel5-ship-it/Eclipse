@@ -21,7 +21,13 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       meshData.positions.length % 3 !== 0 ||
       meshData.uvs.length !== meshData.positions.length / 3 * 2 ||
       meshData.indices.length % 3 !== 0 ||
-      meshData.triangleMaterialIds.length !== meshData.indices.length / 3) {
+      meshData.triangleMaterialIds.length !== meshData.indices.length / 3 ||
+      (meshData.triangleBlendMaterialIds !== undefined &&
+        (!Array.isArray(meshData.triangleBlendMaterialIds) ||
+          meshData.triangleBlendMaterialIds.length !== meshData.indices.length / 3)) ||
+      (meshData.triangleBlendWeights !== undefined &&
+        (!Array.isArray(meshData.triangleBlendWeights) ||
+          meshData.triangleBlendWeights.length !== meshData.indices.length / 3))) {
     throw new Error("Three.js terrain geometry requires valid chunk mesh data.");
   }
 
@@ -44,9 +50,36 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   const weldedPositions = [];
   const weldedUvs = [];
   const weldedIndices = [];
+  const weldedBlendMaterialIndices = [];
+  const weldedBlendWeights = [];
+  const triangleBlendMaterialIds = meshData.triangleBlendMaterialIds ??
+    meshData.triangleMaterialIds.map(() => null);
+  const triangleBlendWeights = meshData.triangleBlendWeights ??
+    meshData.triangleMaterialIds.map(() => 0);
+  if (triangleBlendMaterialIds.some(id => id !== null &&
+      (typeof id !== "string" || id.length === 0)) ||
+      triangleBlendWeights.some(weight =>
+        !Number.isFinite(weight) || weight < 0 || weight > 1)) {
+    throw new Error("Terrain blend IDs and weights must be valid.");
+  }
+  if (triangleBlendMaterialIds.some((id, index) =>
+    id === null && triangleBlendWeights[index] !== 0)) {
+    throw new Error("Terrain blend weights require a secondary material ID.");
+  }
+  const blendMaterialIds = [...new Set(triangleBlendMaterialIds.filter(Boolean))].sort();
+  const blendMaterialIndexById = new Map(
+    blendMaterialIds.map((materialId, index) => [materialId, index])
+  );
   const vertexByKey = new Map();
 
-  for (const sourceIndex of meshData.indices) {
+  for (let indexOffset = 0; indexOffset < meshData.indices.length; indexOffset++) {
+    const sourceIndex = meshData.indices[indexOffset];
+    const triangleIndex = Math.floor(indexOffset / 3);
+    const blendMaterialId = triangleBlendMaterialIds[triangleIndex];
+    const blendMaterialIndex = blendMaterialId === null
+      ? -1
+      : blendMaterialIndexById.get(blendMaterialId);
+    const blendWeight = triangleBlendWeights[triangleIndex];
     const p = sourceIndex * 3;
     const t = sourceIndex * 2;
     const x = meshData.positions[p];
@@ -54,7 +87,9 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     const z = meshData.positions[p + 2];
     const u = meshData.uvs[t];
     const v = meshData.uvs[t + 1];
-    const key = [x, y, z, u, v].join("|");
+    // Blend attributes participate in welding so incompatible per-triangle
+    // transitions are not averaged together at shared vertices.
+    const key = [x, y, z, u, v, blendMaterialIndex, blendWeight].join("|");
 
     let targetIndex = vertexByKey.get(key);
     if (targetIndex === undefined) {
@@ -62,6 +97,8 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       vertexByKey.set(key, targetIndex);
       weldedPositions.push(x, y, z);
       weldedUvs.push(u, v);
+      weldedBlendMaterialIndices.push(blendMaterialIndex);
+      weldedBlendWeights.push(blendWeight);
     }
     weldedIndices.push(targetIndex);
   }
@@ -79,6 +116,14 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   geometry.setAttribute(
     "uv2",
     new Float32BufferAttribute(weldedUvs, 2)
+  );
+  geometry.setAttribute(
+    "blendMaterialIndex",
+    new Float32BufferAttribute(weldedBlendMaterialIndices, 1)
+  );
+  geometry.setAttribute(
+    "blendWeight",
+    new Float32BufferAttribute(weldedBlendWeights, 1)
   );
   geometry.setIndex(new Uint32BufferAttribute(weldedIndices, 1));
 
@@ -111,7 +156,8 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
 
   return Object.freeze({
     geometry,
-    materialIds: Object.freeze(materialIds)
+    materialIds: Object.freeze(materialIds),
+    blendMaterialIds: Object.freeze(blendMaterialIds)
   });
 }
 
