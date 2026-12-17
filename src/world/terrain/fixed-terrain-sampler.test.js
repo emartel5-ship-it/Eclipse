@@ -316,3 +316,29 @@ test("Highlands ridge and glacial valley have finite terrain through a broad tra
   assert.ok(highest > lowest + 20,
     "the transect should contain meaningful mountain relief");
 });
+
+
+test("new Forest and Kingdom macro landforms are present in the playable fixed terrain", () => {
+  const westernTributary = sampleFixedTerrainAt(-1320, 700);
+  const easternForestRidge = sampleFixedTerrainAt(-200, 760);
+  const kingdomSouthernRidge = sampleFixedTerrainAt(1050, 1660);
+
+  assert.equal(westernTributary?.regionId, "ancient-forest");
+  assert.equal(easternForestRidge?.regionId, "ancient-forest");
+  assert.equal(kingdomSouthernRidge?.regionId, "forgotten-kingdom");
+  for (const sample of [
+    westernTributary,
+    easternForestRidge,
+    kingdomSouthernRidge
+  ]) {
+    assert.ok(Number.isFinite(sample.terrainHeight));
+    assert.ok(Number.isFinite(sample.terrainDetailHeight));
+  }
+
+  const forestRidgeFlank = sampleFixedTerrainAt(-200, 500);
+  const kingdomRidgeFlank = sampleFixedTerrainAt(1050, 1400);
+  assert.ok(easternForestRidge.terrainHeight >
+    forestRidgeFlank.terrainHeight + 2);
+  assert.ok(kingdomSouthernRidge.terrainHeight >
+    kingdomRidgeFlank.terrainHeight + 3);
+});
