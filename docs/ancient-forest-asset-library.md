@@ -48,3 +48,12 @@ The collection is stored as separate GLB files and grouped by ecological role. T
 ## Separate stylized accent library
 
 A second 48-model CC0 nature kit is imported separately: 20 tree/stump forms, 8 shrubs/bushes, 10 ground plants and 10 rocks. Its separate assembled starter scene is not counted as an individual model. Its style is intentionally more rounded and saturated than the main temperate-ecology collection. It is available as an accent palette, but the main forest placement system does not scatter it into the core biomes automatically. A dedicated clearing or magical sub-area can use it after the look is reviewed in context.
+
+
+## Current verified inventory
+
+- **108** individual models in the main temperate-ecology collection: 76 currently classified as canopy, understory, wetland or groundcover, with the remainder assigned to deadwood, rock or habitat dressing.
+- **48** individual models in the separate stylized accent collection: 33 currently classified as canopy, understory or groundcover; the rest are deadwood, rocks or habitat details.
+- **9** Poly Haven models: 6 vegetation models and 3 deadwood/root models.
+
+That gives **165 imported source models in total**, including **115 distinct models assigned to vegetation roles**. The 48-model accent collection remains separate from the main ecology palette so its chunkier, more saturated look is not scattered randomly through the primary biomes.

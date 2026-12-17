@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { ANCIENT_FOREST_ASSET_MANIFEST } from "./ancient-forest-asset-manifest.js";
+import { TEMPERATE_FOREST_MODEL_CATALOG, TEMPERATE_FOREST_ASSET_ROLES } from "./temperate-forest-model-catalog.js";
+import { STYLIZED_FOREST_MODEL_CATALOG, STYLIZED_FOREST_ASSET_ROLES } from "./stylized-forest-accent-catalog.js";
 
 const publicRoot = path.resolve("public");
 
@@ -42,4 +44,45 @@ test("every imported Ancient Forest model has a valid scene and all local depend
       assert.equal(bytes.subarray(0, 4).toString(), "glTF", `${assetId} must be a valid GLB`);
     }
   }
+});
+
+
+test("forest library contains more than 100 unique tree, shrub, wetland and groundcover models", () => {
+  assert.equal(Object.keys(TEMPERATE_FOREST_MODEL_CATALOG).length, 108);
+  assert.equal(Object.keys(STYLIZED_FOREST_MODEL_CATALOG).length, 48);
+
+  const temperateRoleIds = Object.values(TEMPERATE_FOREST_ASSET_ROLES).flat();
+  const accentRoleIds = Object.values(STYLIZED_FOREST_ASSET_ROLES).flat();
+  assert.equal(temperateRoleIds.length, 108);
+  assert.equal(new Set(temperateRoleIds).size, 108);
+  assert.deepEqual([...temperateRoleIds].sort(), Object.keys(TEMPERATE_FOREST_MODEL_CATALOG).sort());
+  assert.equal(accentRoleIds.length, 48);
+  assert.equal(new Set(accentRoleIds).size, 48);
+  assert.deepEqual([...accentRoleIds].sort(), Object.keys(STYLIZED_FOREST_MODEL_CATALOG).sort());
+
+  const polyhavenVegetationIds = [
+    "fern_cluster", "shrub_02", "shrub_03", "shrub_04", "nettle_plant", "periwinkle_plant"
+  ];
+  for (const assetId of polyhavenVegetationIds) {
+    assert.equal(ANCIENT_FOREST_ASSET_MANIFEST[assetId]?.status, "imported");
+  }
+
+  const temperateVegetation = [
+    ...TEMPERATE_FOREST_ASSET_ROLES.canopy,
+    ...TEMPERATE_FOREST_ASSET_ROLES.understory,
+    ...TEMPERATE_FOREST_ASSET_ROLES.wetland,
+    ...TEMPERATE_FOREST_ASSET_ROLES.groundcover
+  ];
+  const accentVegetation = [
+    ...STYLIZED_FOREST_ASSET_ROLES.canopy,
+    ...STYLIZED_FOREST_ASSET_ROLES.understory,
+    ...STYLIZED_FOREST_ASSET_ROLES.groundcover
+  ];
+  const vegetationCount = new Set([
+    ...temperateVegetation,
+    ...accentVegetation,
+    ...polyhavenVegetationIds
+  ]).size;
+  assert.equal(vegetationCount, 115);
+  assert.ok(vegetationCount > 100);
 });
