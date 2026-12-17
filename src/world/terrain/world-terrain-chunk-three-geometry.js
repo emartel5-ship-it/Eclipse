@@ -1,6 +1,7 @@
 import {
   BufferGeometry,
   Float32BufferAttribute,
+  Mesh,
   Uint32BufferAttribute
 } from "three";
 
@@ -77,4 +78,32 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     geometry,
     materialIds: Object.freeze(materialIds)
   });
+}
+
+/**
+ * Combines chunk geometry with the matching loaded terrain materials.
+ * The returned Mesh is not added to a scene; world streaming owns that step.
+ */
+export function createWorldTerrainChunkMesh(meshData, materialSet) {
+  if (!materialSet ||
+      !Array.isArray(materialSet.materials) ||
+      !materialSet.materialIndexById) {
+    throw new Error("A loaded terrain material set is required.");
+  }
+
+  const { geometry, materialIds } =
+    createWorldTerrainChunkBufferGeometry(meshData);
+  const materials = materialIds.map(materialId => {
+    const materialIndex = materialSet.materialIndexById[materialId];
+    const material = Number.isInteger(materialIndex)
+      ? materialSet.materials[materialIndex]
+      : null;
+    if (!material) {
+      geometry.dispose();
+      throw new Error("Missing loaded terrain material: " + materialId);
+    }
+    return material;
+  });
+
+  return new Mesh(geometry, materials);
 }
