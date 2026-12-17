@@ -47,7 +47,8 @@ sun.shadow.camera.bottom = -35;
 scene.add(sun);
 
 // The live world now uses streamed chunks from the complete authored terrain plan.
-const worldTerrainRuntime = await createWorldTerrainRuntime(scene, {
+let worldTerrainRuntime = null;
+const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   textureLoader: new THREE.TextureLoader(),
   chunkSize: 256,
   sampleSpacing: 24,
@@ -1299,7 +1300,7 @@ function animate() {
   updatePlayer(dt);
   updateCamera(dt);
   const worldPosition = sceneToWorldCoordinates(player.position.x, player.position.z);
-  if (worldPosition) worldTerrainRuntime.update(worldPosition.x, worldPosition.z);
+  if (worldPosition && worldTerrainRuntime) worldTerrainRuntime.update(worldPosition.x, worldPosition.z);
   renderer.render(scene, camera);
 }
 // Load the first real forest vegetation assets into the live Ranger's Clearing slice.
@@ -1328,3 +1329,8 @@ void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
 });
 
 animate();
+worldTerrainRuntimePromise.then(runtime => {
+  worldTerrainRuntime = runtime;
+}).catch(error => {
+  console.error("ECLIPSE terrain runtime could not initialize:", error);
+});
