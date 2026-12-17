@@ -215,19 +215,36 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_CIRQUE_RIM), 82
       );
       const easternCirqueBowl = radial(worldX, worldZ, 1620, -930, 130, -11);
-      // Erosion carries the cirque hollow down through the eastern foothills.\n      // The broad trough and narrow channel remain terrain forms only; they\n      // do not imply water placement or a finished stream asset.\n      const cirqueOutletDistance = distanceToPolyline(\n        worldX, worldZ, HIGHLANDS_CIRQUE_OUTLET\n      );\n      const cirqueOutletTrough = -6.5 * gaussian(cirqueOutletDistance, 68);\n      const cirqueOutletCut = -1.8 * gaussian(cirqueOutletDistance, 19);
+      // Erosion carries the cirque hollow down through the eastern foothills.
+      // The broad trough and narrow channel remain terrain forms only; they
+      // do not imply water placement or a finished stream asset.
+      const cirqueOutletDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_CIRQUE_OUTLET
+      );
+      const cirqueOutletTrough = -6.5 * gaussian(cirqueOutletDistance, 68);
+      const cirqueOutletCut = -1.8 * gaussian(cirqueOutletDistance, 19);
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where the broad summit shoulders approach the valley corridor.
       const glacialValley = -34 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 105
       );
-      // A broad southern spur descends from the central massif toward the\n      // lower eastern foothills. Its rounded shoulders keep the range\n      // connected instead of ending as a single high ridge line.\n      const southernSpur = 8.5 * gaussian(\n        distanceToPolyline(worldX, worldZ, HIGHLANDS_SOUTHERN_SPUR), 92\n      );\n      const southernSpurShoulder = radial(worldX, worldZ, 1190, -690, 245, 5.5);\n      const spurSaddle = radial(worldX, worldZ, 1010, -760, 115, -4.5);\n      const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
+      // A broad southern spur descends from the central massif toward the
+      // lower eastern foothills. Its rounded shoulders keep the range
+      // connected instead of ending as a single high ridge line.
+      const southernSpur = 8.5 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_SOUTHERN_SPUR), 92
+      );
+      const southernSpurShoulder = radial(worldX, worldZ, 1190, -690, 245, 5.5);
+      const spurSaddle = radial(worldX, worldZ, 1010, -760, 115, -4.5);
+      const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
       return mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtress + northernSpur + easternButtress + easternSpur +
-        easternCirqueRim + easternCirqueBowl + cirqueOutletTrough +\n        cirqueOutletCut + glacialValley + southernSpur +\n        southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
+        easternCirqueRim + easternCirqueBowl + cirqueOutletTrough +
+        cirqueOutletCut + glacialValley + southernSpur +
+        southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
     }
 
     case "forgotten-kingdom": {
