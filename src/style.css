@@ -31,3 +31,23 @@ p { color: #c1c9bd; line-height: 1.5; }
 .world-map-canvas { width: 100%; height: 100%; min-height: 0; border-radius: 8px; background: #182521; }
 .world-map-legend { color: #b9c6b2; font-size: 10px; line-height: 1.5; text-align: center; }
 @media (max-width: 600px) { .world-map-toggle { top: 64px; right: 14px; } .world-map-overlay { padding: 8px; } .world-map-panel { padding: 10px; gap: 8px; } .world-map-legend { font-size: 8px; } }
+
+/* Illustrated relief map: parchment frame, responsive canvas and compact legend. */
+.world-map-panel {
+  background: #262d26;
+  border-color: rgba(226, 215, 181, .38);
+}
+.world-map-header strong { color: #f0e7ce; }
+.world-map-header span { color: #c4bda6; }
+.world-map-canvas {
+  background: #d8d0b5;
+  border: 1px solid rgba(230, 218, 181, .38);
+}
+.world-map-legend {
+  color: #e0d7bc;
+  letter-spacing: .025em;
+}
+@media (max-width: 600px) {
+  .world-map-header strong { font-size: 11px; }
+  .world-map-header span { font-size: 9px; }
+}
