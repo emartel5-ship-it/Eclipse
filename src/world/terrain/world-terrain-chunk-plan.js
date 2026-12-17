@@ -23,13 +23,25 @@ function orientation(a, b, c) {
     (b[1] - a[1]) * (c[0] - a[0]);
 }
 
+function onSegment(a, b, point) {
+  const epsilon = 1e-9;
+  return point[0] >= Math.min(a[0], b[0]) - epsilon &&
+    point[0] <= Math.max(a[0], b[0]) + epsilon &&
+    point[1] >= Math.min(a[1], b[1]) - epsilon &&
+    point[1] <= Math.max(a[1], b[1]) + epsilon;
+}
+
 function segmentsIntersect(a, b, c, d) {
   const o1 = orientation(a, b, c);
   const o2 = orientation(a, b, d);
   const o3 = orientation(c, d, a);
   const o4 = orientation(c, d, b);
-  return ((o1 >= 0 && o2 <= 0) || (o1 <= 0 && o2 >= 0)) &&
-    ((o3 >= 0 && o4 <= 0) || (o3 <= 0 && o4 >= 0));
+  if (((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) &&
+      ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0))) return true;
+  return (Math.abs(o1) <= 1e-9 && onSegment(a, b, c)) ||
+    (Math.abs(o2) <= 1e-9 && onSegment(a, b, d)) ||
+    (Math.abs(o3) <= 1e-9 && onSegment(c, d, a)) ||
+    (Math.abs(o4) <= 1e-9 && onSegment(c, d, b));
 }
 
 function polygonIntersectsRect(polygon, rect) {
@@ -64,9 +76,9 @@ function getPolygonBounds(polygon) {
 }
 
 /**
- * Creates the complete, deterministic authoring partition for every surface
- * region. Chunks are build units only: this plan does not stream the map into
- * the game or replace the temporary prototype island.
+ * Builds the deterministic chunk partition used by the live player-centered
+ * terrain streamer. Each surface region is clipped independently so region
+ * ownership stays explicit at biome boundaries.
  */
 export function buildWorldTerrainChunkPlan({ chunkSize = WORLD_TERRAIN_CHUNK_SIZE } = {}) {
   if (!Number.isFinite(chunkSize) || chunkSize < 64 || chunkSize > 512) {
