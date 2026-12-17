@@ -58,7 +58,9 @@ test("live terrain runtime loads imported PBR maps and disposes its owned textur
     maxActiveChunks: 4
   });
 
-  assert.equal(runtime.getStats().materialMode, "pbr");
+  assert.equal(runtime.getStats().materialMode, "mixed");
+  assert.equal(runtime.getStats().pbrMaterialCount, 4);
+  assert.equal(runtime.getStats().fallbackMaterialCount, 13);
   assert.equal(textures.length, 16);
   assert.ok(textures.every(texture => texture.wrapS !== null && texture.wrapT !== null));
   runtime.dispose();
@@ -66,6 +68,34 @@ test("live terrain runtime loads imported PBR maps and disposes its owned textur
   assert.equal(runtime.getStats().disposed, true);
 });
 
+
+test("terrain runtime preserves available PBR surfaces when one imported set fails", async () => {
+  const scene = new Group();
+  const textureLoader = {
+    async loadAsync(url) {
+      if (url.includes("/mossy-soil/")) throw new Error("missing moss albedo");
+      return {
+        wrapS: null,
+        wrapT: null,
+        colorSpace: null,
+        needsUpdate: false,
+        repeat: { set() {} },
+        dispose() {}
+      };
+    }
+  };
+  const runtime = await createWorldTerrainRuntime(scene, {
+    textureLoader,
+    maxActiveChunks: 4
+  });
+  const stats = runtime.getStats();
+  assert.equal(stats.materialMode, "mixed");
+  assert.equal(stats.pbrMaterialCount, 3);
+  assert.equal(stats.fallbackMaterialCount, 14);
+  assert.equal(stats.failedTextureSets.length, 1);
+  assert.equal(stats.failedTextureSets[0].id, "forest-moss");
+  runtime.dispose();
+});
 
 test("terrain runtime rejects unsafe streaming limits before allocating materials", async () => {
   const scene = new Group();
