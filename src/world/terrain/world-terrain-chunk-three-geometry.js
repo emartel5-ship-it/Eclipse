@@ -39,6 +39,11 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     "uv",
     new Float32BufferAttribute(meshData.uvs, 2)
   );
+  // Three.js AO maps sample the second UV channel.
+  geometry.setAttribute(
+    "uv2",
+    new Float32BufferAttribute(meshData.uvs, 2)
+  );
   geometry.setIndex(new Uint32BufferAttribute(meshData.indices, 1));
 
   const materialIds = [...new Set(meshData.triangleMaterialIds)].sort();
