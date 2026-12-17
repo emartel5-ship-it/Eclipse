@@ -129,12 +129,26 @@ const assets = payload.assets ?? pack.assets;
 if (!Array.isArray(assets) || assets.length !== 49 || pack.assetCount !== 49) {
   throw new Error("Expected the published 49-model accent pack; inventory changed.");
 }
+const invalidAssets = assets.filter(asset =>
+  asset.status !== "published" || asset.license?.slug !== "cc0-1.0" ||
+  asset.category?.slug !== "nature"
+).map(asset => ({
+  slug: asset.slug,
+  status: asset.status,
+  license: asset.license?.slug,
+  category: asset.category?.slug
+}));
 if (pack.licenseLabel !== "CC0 1.0 Universal" || pack.aiGenerated !== true ||
-    pack.aiGeneratedAssetCount !== 49 || assets.some(asset =>
-      asset.status !== "published" || asset.license?.slug !== "cc0-1.0" ||
-      asset.category?.slug !== "nature"
-    )) {
-  throw new Error("Accent pack license, publication or AI provenance validation failed.");
+    pack.aiGeneratedAssetCount !== 49 || assets.length !== 49 || pack.assetCount !== 49 ||
+    invalidAssets.length > 0) {
+  throw new Error("Accent pack validation failed: " + JSON.stringify({
+    assetCount: assets.length,
+    packAssetCount: pack.assetCount,
+    licenseLabel: pack.licenseLabel,
+    aiGenerated: pack.aiGenerated,
+    aiGeneratedAssetCount: pack.aiGeneratedAssetCount,
+    invalidAssets
+  }));
 }
 
 const expectedTotal = assets.reduce((sum, asset) => sum + (asset.stats?.fileSize ?? 0), 0);
