@@ -115,6 +115,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Widen the main massif into a coherent mountain body beneath the ridge.
       const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 26);
       const westernFoothillBench = radial(worldX, worldZ, 430, -1370, 310, 7);
+      // A broad western apron carries the massif down toward the ravine
+      // crossing. The lower pass saddle keeps the approach traversable.
+      const westernGatewayApron = radial(worldX, worldZ, 260, -650, 390, 13);
+      const passApproachSaddle = radial(worldX, worldZ, 430, -790, 205, -8);
       const easternSpur = 13 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
       );
@@ -124,7 +128,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
       return mainSpine + massifShoulder + westernFoothillBench +
-        easternSpur + glacialValley + northwatchShoulder + brokenPassSaddle;
+        westernGatewayApron + passApproachSaddle + easternSpur +
+        glacialValley + northwatchShoulder + brokenPassSaddle;
     }
 
     case "forgotten-kingdom": {
@@ -132,6 +137,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // keeps the ruined settlement region from reading as one flat plateau.
       const crownkeepTableland = radial(worldX, worldZ, 1510, 1320, 390, 7);
       const westernApproachLowland = radial(worldX, worldZ, 650, 760, 410, -3.5);
+      // The western gate is a broad lower approach, rising gradually toward
+      // the Old Village terrace instead of jumping straight onto the plateau.
+      const westernGateBasin = radial(worldX, worldZ, 300, 500, 520, -5.5);
+      const villageApproachTerrace = radial(worldX, worldZ, 760, 800, 330, 4.5);
       const westernEscarpment = 6.5 * gaussian(
         distanceToPolyline(worldX, worldZ, KINGDOM_WESTERN_ESCARPMENT), 92
       );
@@ -140,8 +149,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -12);
       const villageRise = radial(worldX, worldZ, 720, 780, 210, 6.5);
       return crownkeepTableland + westernApproachLowland +
-        westernEscarpment + easternTerrace + crownkeepCrest +
-        sunkenCourtyard + villageRise;
+        westernGateBasin + villageApproachTerrace + westernEscarpment +
+        easternTerrace + crownkeepCrest + sunkenCourtyard + villageRise;
     }
 
     case "eclipse-sanctuary": {
