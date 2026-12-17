@@ -155,7 +155,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const innerApproach = -3.8 * gaussian(
         Math.hypot(worldX + 650, worldZ + 1080), 185
       );
-      const sanctumShelf = radial(worldX, worldZ, -880, -1210, 245, 12);
+      const sanctumShelf = radial(worldX, worldZ, -880, -1210, 80, 22);
       const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -17.5);
       const outerShoulder = radial(worldX, worldZ, -1040, -920, 310, 3.5);
       return outerRimRidge + innerCalderaBasin + innerApproach +
