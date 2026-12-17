@@ -8,7 +8,10 @@ import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-s
 import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
-import { buildForestKingdomRoadSurfaceData } from "./world/terrain/forest-kingdom-road-surface.js";
+import {
+  buildForestKingdomRoadSurfaceData,
+  buildForestKingdomRoadShoulderData
+} from "./world/terrain/forest-kingdom-road-surface.js";
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
@@ -260,6 +263,58 @@ forestKingdomRoadMesh.receiveShadow = true;
 forestKingdomRoadMesh.castShadow = false;
 forestKingdomRoadMesh.frustumCulled = true;
 scene.add(forestKingdomRoadMesh);
+
+// Broad natural verges tie the 12 m road surface back into the authored
+// landscape. The inner edge tucks beneath the road; the outer edge follows
+// sampled terrain rather than creating a floating shoulder shelf.
+const forestKingdomShoulderData = buildForestKingdomRoadShoulderData();
+const forestKingdomShoulderGeometry = new THREE.BufferGeometry();
+const forestKingdomShoulderPositions = [];
+for (let i = 0; i < forestKingdomShoulderData.positions.length; i += 3) {
+  const worldX = forestKingdomShoulderData.positions[i];
+  const worldY = forestKingdomShoulderData.positions[i + 1];
+  const worldZ = forestKingdomShoulderData.positions[i + 2];
+  const scenePoint = worldToSceneCoordinates(worldX, worldZ);
+  forestKingdomShoulderPositions.push(
+    scenePoint.x,
+    worldHeightToSceneHeight(worldY),
+    scenePoint.z
+  );
+}
+forestKingdomShoulderGeometry.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(forestKingdomShoulderPositions, 3)
+);
+forestKingdomShoulderGeometry.setAttribute(
+  "uv",
+  new THREE.Float32BufferAttribute(forestKingdomShoulderData.uvs, 2)
+);
+forestKingdomShoulderGeometry.setIndex(forestKingdomShoulderData.indices);
+forestKingdomShoulderGeometry.computeVertexNormals();
+forestKingdomShoulderGeometry.computeBoundingBox();
+forestKingdomShoulderGeometry.computeBoundingSphere();
+const forestKingdomShoulderMaterial = new THREE.MeshStandardMaterial({
+  map: loadRoadTexture(
+    "/assets/textures/terrain/forest/forest-floor/albedo.jpg",
+    THREE.SRGBColorSpace
+  ),
+  normalMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/normal.jpg"),
+  roughnessMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/roughness.jpg"),
+  color: 0xb2b5a1,
+  roughness: 1,
+  metalness: 0,
+  side: THREE.DoubleSide
+});
+forestKingdomShoulderMaterial.normalScale.set(0.7, 0.7);
+const forestKingdomShoulderMesh = new THREE.Mesh(
+  forestKingdomShoulderGeometry,
+  forestKingdomShoulderMaterial
+);
+forestKingdomShoulderMesh.name = "ECLIPSE Forest–Kingdom natural road verges";
+forestKingdomShoulderMesh.receiveShadow = true;
+forestKingdomShoulderMesh.castShadow = false;
+forestKingdomShoulderMesh.frustumCulled = true;
+scene.add(forestKingdomShoulderMesh);
 
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
 const environmentColliders = createPrototypeEnvironment(scene);
