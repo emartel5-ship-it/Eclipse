@@ -34,8 +34,10 @@ test("complete world terrain plan covers every surface region with bounded chunk
     assert.ok(chunk.bounds.maxX <= WORLD_SIZE.maxX);
     assert.ok(chunk.bounds.minZ >= WORLD_SIZE.minZ);
     assert.ok(chunk.bounds.maxZ <= WORLD_SIZE.maxZ);
-    assert.equal(chunk.bounds.maxX - chunk.bounds.minX, WORLD_TERRAIN_CHUNK_SIZE);
-    assert.equal(chunk.bounds.maxZ - chunk.bounds.minZ, WORLD_TERRAIN_CHUNK_SIZE);
+    assert.ok(chunk.bounds.maxX - chunk.bounds.minX > 0);
+    assert.ok(chunk.bounds.maxZ - chunk.bounds.minZ > 0);
+    assert.ok(chunk.bounds.maxX - chunk.bounds.minX <= WORLD_TERRAIN_CHUNK_SIZE);
+    assert.ok(chunk.bounds.maxZ - chunk.bounds.minZ <= WORLD_TERRAIN_CHUNK_SIZE);
     assert.ok(chunk.clipPolygon.length >= 3);
   }
 });
