@@ -64,7 +64,7 @@ const zoneInstanceCache = new Map();
 const MAX_CACHED_ZONE_VARIANTS = 64;
 
 function getCachedZoneInstances(zone, maxSpeciesPerZone) {
-  const key = zone.id + ":" + maxSpeciesPerZone;
+  const key = zone.id + ":" + (zone.targetInstances ?? zone.maxInstances) + ":" + maxSpeciesPerZone;
   const cached = zoneInstanceCache.get(key);
   if (cached) {
     // Refresh insertion order so frequently queried chunk variants stay warm.
@@ -94,9 +94,10 @@ function buildZoneInstances(zone, maxSpeciesPerZone) {
     selectedSpecies.push(availableSpecies.splice(index, 1)[0]);
   }
   if (selectedSpecies.length === 0) return instances;
-  const maxAttempts = zone.maxInstances * 100;
+  const targetInstances = zone.targetInstances ?? zone.maxInstances;
+  const maxAttempts = targetInstances * 100;
 
-  for (let attempt = 0; attempt < maxAttempts && instances.length < zone.maxInstances; attempt++) {
+  for (let attempt = 0; attempt < maxAttempts && instances.length < targetInstances; attempt++) {
     // sqrt(random) keeps samples uniform over the zone's circular area.
     const radius = zone.radius * Math.sqrt(random());
     const angle = random() * Math.PI * 2;

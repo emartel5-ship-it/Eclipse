@@ -81,3 +81,8 @@ Poly Haven tree source pages:
 - https://polyhaven.com/a/fir_sapling_medium
 
 Poly Haven license: https://polyhaven.com/license (CC0).
+
+
+## Ecological density now drives placement budgets
+
+Each authored forest zone's `density` value now scales its full-zone target population. `maxInstances` remains the strict upper ceiling, and chunk queries receive a proportional share of that density-adjusted target. The deterministic instance generator uses the same target when generating cached zone candidates. This makes the authored differences between a relatively open clearing, a wetland edge and a dense old-growth pocket affect actual placement rather than merely sitting as unused metadata. All placements remain constrained by the authored ecological zones, forest boundary, hero-site clearances and role-aware spacing.

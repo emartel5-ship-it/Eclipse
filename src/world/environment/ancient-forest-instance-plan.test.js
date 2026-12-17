@@ -126,3 +126,15 @@ test("overlapping ecological zones use role-aware spacing across zone boundaries
   }
   assert.ok(crossZonePairs.length > 0, "the full forest query should include overlapping ecological zones");
 });
+
+
+test("instance generation respects each zone's authored density target", () => {
+  const plan = getAncientForestInstancePlan(elderBounds, {
+    maxInstances: 500,
+    maxUniqueAssets: 20,
+    maxSpeciesPerZone: 12
+  });
+  const elderInstances = plan.instances.filter(item => item.zoneId === "elder-grove");
+  assert.ok(elderInstances.length > 0);
+  assert.ok(elderInstances.length <= Math.floor(elder.maxInstances * elder.density));
+});

@@ -42,7 +42,7 @@ test("instance budgets are capped globally and each zone retains its authored ca
     const plan = getAncientForestPlacementPlan(forestBounds, { maxInstances: cap });
     assert.ok(plan.instanceBudget <= cap);
     assert.equal(plan.instanceBudget, plan.zones.reduce((sum, zone) => sum + zone.budget, 0));
-    assert.ok(plan.zones.every(zone => zone.budget <= zone.maxInstances));
+    assert.ok(plan.zones.every(zone => zone.budget <= zone.targetInstances));
   }
 });
 
@@ -94,9 +94,9 @@ test("chunk-local budgets are prorated instead of repeating each zone's full cap
   const fullZone = full.zones.find(item => item.id === zone.id);
   const splitBudget = west.zones.find(item => item.id === zone.id).budget +
     east.zones.find(item => item.id === zone.id).budget;
-  assert.equal(fullZone.budget, zone.maxInstances);
-  assert.ok(west.zones.every(item => item.budget <= item.maxInstances));
-  assert.ok(east.zones.every(item => item.budget <= item.maxInstances));
+  assert.equal(fullZone.budget, Math.floor(zone.maxInstances * zone.density));
+  assert.ok(west.zones.every(item => item.budget <= item.targetInstances));
+  assert.ok(east.zones.every(item => item.budget <= item.targetInstances));
   assert.ok(splitBudget <= fullZone.budget);
   assert.ok(west.zones.find(item => item.id === zone.id).coverage <= 0.5);
   assert.ok(east.zones.find(item => item.id === zone.id).coverage <= 0.5);
@@ -158,4 +158,22 @@ test("expanded forest sectors cover previously underserved western, northern and
   assert.equal(added.length, 7);
   assert.ok(added.every(zone => zone.maxInstances >= 90 && zone.species.length >= 6));
   assert.ok(added.every(zone => zone.radius >= 130 && zone.radius <= 185));
+});
+
+
+test("authored zone density controls the intended population while maxInstances remains a hard ceiling", () => {
+  for (const zone of ANCIENT_FOREST_PLACEMENT_ZONES) {
+    const plan = getAncientForestPlacementPlan({
+      minX: zone.center[0] - zone.radius,
+      maxX: zone.center[0] + zone.radius,
+      minZ: zone.center[1] - zone.radius,
+      maxZ: zone.center[1] + zone.radius
+    });
+    const selected = plan.zones.find(item => item.id === zone.id);
+    assert.ok(selected);
+    assert.equal(selected.targetInstances, Math.max(1, Math.floor(zone.maxInstances * zone.density)));
+    assert.equal(selected.budget, selected.targetInstances);
+    assert.ok(selected.targetInstances <= zone.maxInstances);
+    assert.ok(selected.density >= 0 && selected.density <= 1);
+  }
 });

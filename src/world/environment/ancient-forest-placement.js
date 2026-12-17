@@ -77,10 +77,15 @@ export function getAncientForestPlacementPlan(bounds, { maxInstances = Infinity 
     const overlapDepth = Math.max(0, Math.min(z + zone.radius, bounds.maxZ) - Math.max(z - zone.radius, bounds.minZ));
     const envelopeArea = (zone.radius * 2) ** 2;
     const coverage = (overlapWidth * overlapDepth) / envelopeArea;
-    const chunkShare = coverage > 0 ? Math.max(1, Math.floor(zone.maxInstances * coverage)) : 0;
-    const budget = Math.min(zone.maxInstances, chunkShare, remaining);
+    // Density is an authored ecology control, not decorative metadata.
+    // maxInstances remains a hard ceiling; density sets the intended full-zone
+    // population before this chunk receives its proportional share.
+    const density = Number.isFinite(zone.density) ? Math.min(1, Math.max(0, zone.density)) : 1;
+    const targetInstances = Math.max(1, Math.floor(zone.maxInstances * density));
+    const chunkShare = coverage > 0 ? Math.max(1, Math.floor(targetInstances * coverage)) : 0;
+    const budget = Math.min(targetInstances, chunkShare, remaining);
     if (budget <= 0) continue;
-    selected.push(Object.freeze({ ...zone, budget, coverage }));
+    selected.push(Object.freeze({ ...zone, density, targetInstances, budget, coverage }));
     remaining -= budget;
   }
 
