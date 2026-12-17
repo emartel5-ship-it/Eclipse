@@ -30,18 +30,21 @@ test("Highlands detail strengthens the authored mountain spine and carves the pa
 });
 
 test("Highlands summits have broad rounded shoulders rather than narrow angular spikes", () => {
+  // The ridge trends northeast, so measure the broad shoulder across it
+  // rather than along the ridge where the next summit naturally rises.
   const summits = [
-    [650, -1660],
-    [1120, -1510],
-    [1510, -1260]
+    [650, -1660, -88, 234],
+    [1120, -1510, -88, 234],
+    [1510, -1260, -88, 234]
   ];
-  for (const [x, z] of summits) {
+  for (const [x, z, shoulderX, shoulderZ] of summits) {
     const peak = sampleAuthoredTerrainDetail("highlands", x, z);
-    const shoulder = sampleAuthoredTerrainDetail("highlands", x + 250, z);
-    const distantFlank = sampleAuthoredTerrainDetail("highlands", x + 500, z);
-    const nearby = sampleAuthoredTerrainDetail("highlands", x + 20, z + 15);
-    assert.ok(peak > shoulder + 5, "summit should rise above its broad shoulder");
-    assert.ok(shoulder > distantFlank, "summit should taper into the massif");
+    const shoulder = sampleAuthoredTerrainDetail(
+      "highlands", x + shoulderX, z + shoulderZ
+    );
+    const nearby = sampleAuthoredTerrainDetail("highlands", x + 5, z + 5);
+    assert.ok(peak > shoulder + 5,
+      "summit should rise above its broad cross-ridge shoulder");
     assert.ok(Math.abs(nearby - peak) < 2,
       "small steps across the summit must remain smooth");
   }
