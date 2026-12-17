@@ -1,3 +1,4 @@
+import { sampleFixedTerrainHeight } from "../terrain/fixed-terrain-sampler.js";
 import {
   ANCIENT_FOREST_HERO_SITES,
   FOREST_ASSET_ROLES,
@@ -52,8 +53,9 @@ function buildZoneInstances(zone) {
     const angle = random() * Math.PI * 2;
     const x = zone.center[0] + Math.cos(angle) * radius;
     const z = zone.center[1] + Math.sin(angle) * radius;
-
     if (!isAncientForestWorldPoint(x, z) || !isClearOfHeroSites(x, z)) continue;
+    const y = sampleFixedTerrainHeight(x, z);
+    if (!Number.isFinite(y)) continue;
     if (instances.some(point => {
       const dx = point.x - x;
       const dz = point.z - z;
@@ -68,6 +70,7 @@ function buildZoneInstances(zone) {
       role: ROLE_BY_ASSET.get(zone.species[assetIndex]) ?? "understory",
       assetId: zone.species[assetIndex],
       x,
+      y,
       z,
       rotationY: random() * Math.PI * 2,
       scale: 0.82 + random() * 0.36
