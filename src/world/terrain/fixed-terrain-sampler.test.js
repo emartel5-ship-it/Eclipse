@@ -352,3 +352,18 @@ test("the Sanctuary southern caldera rim is part of the real surface terrain", (
   assert.ok(Number.isFinite(rim.terrainHeight));
   assert.ok(rim.terrainHeight > innerSlope.terrainHeight + 3);
 });
+
+test("Highlands southern spur forms a continuous lower ridge into the eastern foothills", () => {
+  const crest = sampleFixedTerrainAt(1060, -700);
+  const shoulder = sampleFixedTerrainAt(1068, -692);
+  const offRidge = sampleFixedTerrainAt(1060, -590);
+
+  assert.equal(crest?.regionId, "highlands");
+  assert.equal(shoulder?.regionId, "highlands");
+  assert.equal(offRidge?.regionId, "highlands");
+  assert.ok(crest.terrainDetailHeight > offRidge.terrainDetailHeight,
+    "the authored spur should lift its crest above the nearby lower foothill");
+  assert.ok(Math.abs(crest.terrainHeight - shoulder.terrainHeight) < 2,
+    "the spur must remain smooth over a short world-space step");
+  assert.ok(Number.isFinite(offRidge.terrainHeight));
+});
