@@ -8,6 +8,7 @@ import {
   FOREST_KINGDOM_ROAD_CROSS_SECTION,
   sampleForestKingdomRoadCrossSection
 } from "./region-route-cross-section.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 function pointAtOffset(distance) {
   const a = FOREST_KINGDOM_ROUTE.points[0];
@@ -67,4 +68,36 @@ test("invalid inputs and points outside the corridor return null", () => {
   assert.equal(sampleForestKingdomRoadCrossSection(0, 0, Infinity), null);
   const outside = pointAtOffset(25);
   assert.equal(sampleForestKingdomRoadCrossSection(outside.x, outside.z, 20), null);
+});
+
+
+test("Forest–Kingdom road route stays over finite, continuous fixed terrain", () => {
+  const points = FOREST_KINGDOM_ROUTE.points;
+  let previousHeight = null;
+  let maximumStep = 0;
+  let sampleCount = 0;
+
+  for (let segment = 0; segment < points.length - 1; segment++) {
+    const a = points[segment];
+    const b = points[segment + 1];
+    for (let step = 0; step <= 20; step++) {
+      if (segment > 0 && step === 0) continue;
+      const t = step / 20;
+      const x = a.x + (b.x - a.x) * t;
+      const z = a.z + (b.z - a.z) * t;
+      const sample = sampleFixedTerrainAt(x, z);
+      assert.ok(sample, "route terrain at segment " + segment + ", step " + step);
+      assert.ok(Number.isFinite(sample.terrainHeight));
+      if (previousHeight !== null) {
+        maximumStep = Math.max(maximumStep,
+          Math.abs(sample.terrainHeight - previousHeight));
+      }
+      previousHeight = sample.terrainHeight;
+      sampleCount++;
+    }
+  }
+
+  assert.ok(sampleCount > 200);
+  assert.ok(maximumStep < 5,
+    "the authored route should not cross a sudden terrain height discontinuity");
 });
