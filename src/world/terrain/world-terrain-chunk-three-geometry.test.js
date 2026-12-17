@@ -133,6 +133,35 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   mossTexture.dispose();
 });
 
+test("palette-only terrain blends do not depend on UV shader attributes", () => {
+  const forestMaterial = new MeshStandardMaterial({ color: 0x667744 });
+  const rockMaterial = new MeshStandardMaterial({ color: 0x777777 });
+  const mossMaterial = new MeshStandardMaterial({ color: 0x889955 });
+  const materialSet = {
+    materials: [forestMaterial, rockMaterial, mossMaterial],
+    materialIndexById: { "forest-floor": 0, rock: 1, "forest-moss": 2 }
+  };
+  const mesh = createWorldTerrainChunkMesh(makeMeshData(), materialSet);
+  const blended = mesh.material[0];
+  const shader = {
+    uniforms: {},
+    vertexShader: "#include <common>\\nvoid main() {\\n#include <begin_vertex>\\n}",
+    fragmentShader: "#include <common>\\nvoid main() {\\n#include <map_fragment>\\n}"
+  };
+
+  blended.onBeforeCompile(shader, {});
+  assert.equal(shader.uniforms.terrainBlendHasMap.value, false);
+  assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-surface-blend-v1:palette");
+  assert.doesNotMatch(shader.vertexShader, /vTerrainBlendUv/);
+  assert.doesNotMatch(shader.fragmentShader, /terrainBlendMap/);
+  assert.match(shader.fragmentShader, /terrainBlendRgb = terrainBlendColor/);
+
+  disposeWorldTerrainChunkMesh(mesh);
+  forestMaterial.dispose();
+  rockMaterial.dispose();
+  mossMaterial.dispose();
+});
+
 test("terrain chunk mesh rejects missing material IDs", () => {
   assert.throws(
     () => createWorldTerrainChunkMesh(makeMeshData(), {
