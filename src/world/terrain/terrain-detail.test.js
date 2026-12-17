@@ -56,6 +56,12 @@ test("real Ancient Forest landforms define secondary ridges and a connected rive
   assert.ok(riverValley < valleyFlank);
 });
 
+test("real Ancient Forest adds a separate northern Rootwood ridge", () => {
+  const ridge = sampleAuthoredTerrainDetail("ancient-forest", -1200, -330);
+  const flank = sampleAuthoredTerrainDetail("ancient-forest", -1200, -120);
+  assert.ok(ridge > flank + 3);
+});
+
 test("real Highlands add a distinct eastern spur and glacial valley", () => {
   const spur = sampleAuthoredTerrainDetail("highlands", 1450, -1370);
   const spurFlank = sampleAuthoredTerrainDetail("highlands", 1450, -1160);
