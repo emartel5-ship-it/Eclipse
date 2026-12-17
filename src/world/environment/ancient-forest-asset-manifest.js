@@ -40,7 +40,7 @@ export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
   cave_dressing: Object.freeze({ path: "/assets/models/forest/cave-dressing.glb", role: "landmark", status: "pending" }),
   marsh_heart: Object.freeze({ path: "/assets/models/forest/marsh-heart.glb", role: "landmark", status: "pending" }),
   freegameui_broadleaf_kit: Object.freeze({
-    path: "/assets/models/forest/candidates/freegameui-broadleaf-kit.glb",
+    path: "/assets/models/forest/candidates/freegameui-broadleaf-tree-kit.glb",
     role: "canopy",
     status: "imported",
     title: "Nature Tree Broadleaf Kit (oak, beech, linden, birch forms)",
@@ -49,8 +49,46 @@ export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
     license: "CC0-1.0",
     artDirectionTier: "candidate",
     artDirectionReview: "unreviewed",
-    triangles: 9198,
-    bytes: 8770844,
+    triangles: 9201,
+    bundledSourceModels: 1
+  }),
+  freegameui_conifer_kit: Object.freeze({
+    path: "/assets/models/forest/candidates/freegameui-conifer-tree-kit.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Nature Tree Conifer Kit (spruce, Scots pine, fir forms)",
+    source: "Free Game 3D Assets",
+    sourceUrl: "https://3d.freegameui.net/en/models/nature-tree-conifer-kit",
+    license: "CC0-1.0",
+    artDirectionTier: "candidate",
+    artDirectionReview: "unreviewed",
+    triangles: 7018,
+    bundledSourceModels: 1
+  }),
+  freegameui_cherry_kit: Object.freeze({
+    path: "/assets/models/forest/candidates/freegameui-cherry-tree-kit.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Nature Tree Cherry Kit (four cherry forms)",
+    source: "Free Game 3D Assets",
+    sourceUrl: "https://3d.freegameui.net/en/models/nature-tree-cherry-kit",
+    license: "CC0-1.0",
+    artDirectionTier: "candidate",
+    artDirectionReview: "unreviewed",
+    triangles: 20617,
+    bundledSourceModels: 1
+  }),
+  freegameui_seasonal_kit: Object.freeze({
+    path: "/assets/models/forest/candidates/freegameui-seasonal-tree-kit.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Nature Tree Seasonal Kit (cherry, maple, ginkgo, willow forms)",
+    source: "Free Game 3D Assets",
+    sourceUrl: "https://3d.freegameui.net/en/models/nature-tree-seasonal-kit",
+    license: "CC0-1.0",
+    artDirectionTier: "candidate",
+    artDirectionReview: "unreviewed",
+    triangles: 9321,
     bundledSourceModels: 1
   })
 });

@@ -115,3 +115,16 @@ A separate CC0 source has been identified for a compact broadleaf kit: **Nature 
 The audit workflow downloads the public GLB in CI, validates the GLB 2.0 container, records the actual byte size, mesh/node/material/texture counts and triangle estimate, and rejects external file dependencies. It does not add the model to the runtime manifest or forest placement. A successful package audit still does not replace an in-engine visual review or performance test.
 
 Source: https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit (CC0 1.0).
+
+
+## Additional Free Game 3D tree-kit candidates
+
+Three additional CC0 1.0 kits have been identified alongside the broadleaf kit: a conifer kit (spruce, Scots pine and fir), a cherry kit, and a seasonal kit (cherry blossom, Japanese maple, ginkgo and weeping willow). The conifer kit is the most direct fit for the Ancient Forest's evergreen ecology. The cherry and seasonal kits should be considered for carefully authored ornamental groves or river edges, not scattered indiscriminately through temperate old-growth zones.
+
+The audit downloads each GLB, validates its GLB 2.0 container, records actual bytes and mesh/node/material/texture counts, estimates triangles from accessors, and rejects external dependencies. Each bundled GLB counts as one source asset; the number of named species in its description is not treated as an equal number of independent imported models. All four kits remain unreviewed candidates and are excluded from default forest placement.
+
+Sources:
+- https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit
+- https://3d.freegameui.net/en/models/nature-tree-conifer-kit
+- https://3d.freegameui.net/en/models/nature-tree-cherry-kit
+- https://3d.freegameui.net/en/models/nature-tree-seasonal-kit

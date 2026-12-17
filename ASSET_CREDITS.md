@@ -77,3 +77,17 @@ License: https://polyhaven.com/license (CC0-1.0). The generated terrain texture 
 | Nature Tree Broadleaf Kit (one GLB containing oak, beech, linden and birch forms) | `freegameui_broadleaf_kit` | https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit |
 
 License: CC0 1.0. The model is stored as a review-only candidate. Its imported manifest entry remains marked `artDirectionReview: "unreviewed"`, so the default Ancient Forest planner must not place it until in-engine review is complete. The kit is one bundled source asset, not four independent source models.
+
+
+## Free Game 3D Assets — Nature Tree Kits
+
+The following CC0 1.0 GLB kits are staged as review-only candidates. Each bundled GLB counts as one source asset, not as the number of tree forms listed in its description.
+
+| Asset | Project ID | Listed forms | Source |
+|---|---|---|---|
+| Nature Tree Broadleaf Kit | `freegameui_broadleaf_kit` | Oak, beech, linden, birch | https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit |
+| Nature Tree Conifer Kit | `freegameui_conifer_kit` | Spruce, Scots pine, fir | https://3d.freegameui.net/en/models/nature-tree-conifer-kit |
+| Nature Tree Cherry Kit | `freegameui_cherry_kit` | Four cherry forms | https://3d.freegameui.net/en/models/nature-tree-cherry-kit |
+| Nature Tree Seasonal Kit | `freegameui_seasonal_kit` | Cherry blossom, Japanese maple, ginkgo, weeping willow | https://3d.freegameui.net/en/models/nature-tree-seasonal-kit |
+
+All four manifest entries remain `artDirectionReview: "unreviewed"`. The conifer kit is the strongest ecological fit for the Ancient Forest's evergreen zones; cherry and seasonal kits are reserved for selective ornamental, river-edge or special-grove review. None is approved for default placement until visual review and runtime profiling are complete.

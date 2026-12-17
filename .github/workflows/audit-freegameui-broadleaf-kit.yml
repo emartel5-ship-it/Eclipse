@@ -1,4 +1,4 @@
-name: Audit Free Game 3D Assets broadleaf tree kit
+name: Audit Free Game 3D Assets tree kits
 
 on:
   push:
@@ -29,10 +29,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/freegameui-broadleaf-kit-audit.json public/assets/models/forest/candidates/freegameui-broadleaf-kit.glb public/assets/models/forest/candidates/freegameui-broadleaf-kit.glb
+          git add docs/freegameui-tree-kit-audit.json public/assets/models/forest/candidates/*.glb
           if git diff --cached --quiet; then
             echo "No audit report changes."
             exit 0
           fi
-          git commit -m "Record broadleaf tree kit audit"
+          git commit -m "Record Free Game 3D tree kit audits"
           git push origin HEAD:main
