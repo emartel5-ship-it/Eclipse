@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createWorldTerrainChunkBufferGeometry } from "./world-terrain-chunk-three-geometry.js";
+import { createWorldTerrainChunkBufferGeometry, createWorldTerrainChunkMesh } from "./world-terrain-chunk-three-geometry.js";
 
 function makeMeshData() {
   return {
@@ -43,5 +43,30 @@ test("Three.js adapter rejects malformed terrain mesh data", () => {
   assert.throws(
     () => createWorldTerrainChunkBufferGeometry(invalid),
     /indices must reference existing vertices/
+  );
+});
+
+test("terrain chunk mesh binds the exact material IDs and remains detached from scenes", () => {
+  const forestMaterial = { name: "forest-floor" };
+  const rockMaterial = { name: "rock" };
+  const materialSet = {
+    materials: [forestMaterial, rockMaterial],
+    materialIndexById: { "forest-floor": 0, rock: 1 }
+  };
+  const mesh = createWorldTerrainChunkMesh(makeMeshData(), materialSet);
+  assert.equal(mesh.isMesh, true);
+  assert.equal(mesh.material[0], forestMaterial);
+  assert.equal(mesh.material[1], rockMaterial);
+  assert.equal(mesh.parent, null);
+  mesh.geometry.dispose();
+});
+
+test("terrain chunk mesh rejects missing material IDs", () => {
+  assert.throws(
+    () => createWorldTerrainChunkMesh(makeMeshData(), {
+      materials: [],
+      materialIndexById: {}
+    }),
+    /Missing loaded terrain material/
   );
 });
