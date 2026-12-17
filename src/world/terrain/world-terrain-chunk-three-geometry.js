@@ -72,9 +72,9 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "#include <roughnessmap_fragment>",
       "#include <roughnessmap_fragment>\nfloat terrainSecondaryRoughness = terrainSecondaryRoughness;\n" +
         (secondaryRoughnessMap
-          ? "terrainSecondaryRoughness *= texture2D(terrainBlendRoughnessMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).g;\n"
+          ? "terrainBlendRoughnessValue *= texture2D(terrainBlendRoughnessMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).g;\n"
           : "") +
-        "roughnessFactor = mix(roughnessFactor, terrainSecondaryRoughness, clamp(vTerrainBlendWeight, 0.0, 1.0));"
+        "roughnessFactor = mix(roughnessFactor, terrainBlendRoughnessValue, clamp(vTerrainBlendWeight, 0.0, 1.0));"
     );
   };
   material.customProgramCacheKey = () =>
