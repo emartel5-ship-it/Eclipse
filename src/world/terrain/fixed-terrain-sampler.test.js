@@ -211,7 +211,7 @@ test("Forest / Sanctuary transition heights change continuously along the corrid
 test("Forest–Kingdom connector blends across the shared diagonal boundary", () => {
   for (const z of [350, 500, 700, 900, 1000, 1050, 1090]) {
     const boundaryX = 150 - (z - 350) / 15;
-    const blendStartX = z > 950 ? -350 + 3 * (z - 950) : 0;
+    const blendStartX = Math.max(0, z > 950 ? -350 + 3 * (z - 950) : 0);
     const west = sampleFixedTerrainAt(blendStartX, z);
     const middleX = (blendStartX + boundaryX) * 0.5;
     const middle = sampleFixedTerrainAt(middleX, z);
