@@ -150,3 +150,28 @@ test("terrain runtime rejects invalid player coordinates without clearing loaded
   assert.deepEqual(runtime.getStats(), before);
   runtime.dispose();
 });
+
+
+test("Highlands use a finer terrain mesh while other regions keep the lighter spacing", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    sampleSpacing: 24,
+    radius: 0,
+    maxActiveChunks: 4
+  });
+
+  runtime.update(1400, -1200);
+  const highlandsMesh = scene.children.find(mesh =>
+    mesh.userData.regionId === "highlands"
+  );
+  assert.ok(highlandsMesh, "Highlands chunk should be generated");
+  assert.equal(highlandsMesh.userData.sampleSpacing, 16);
+
+  runtime.update(-1120, 520);
+  const forestMesh = scene.children.find(mesh =>
+    mesh.userData.regionId === "ancient-forest"
+  );
+  assert.ok(forestMesh, "Forest chunk should be generated");
+  assert.equal(forestMesh.userData.sampleSpacing, 24);
+  runtime.dispose();
+});
