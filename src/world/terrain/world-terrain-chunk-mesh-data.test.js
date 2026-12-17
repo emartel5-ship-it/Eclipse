@@ -132,3 +132,20 @@ test("adjacent same-region chunks agree on shared terrain edge heights", () => {
   assert.ok(verifiedEdges >= 4,
     "expected at least four adjacent chunk edges with matching shared samples");
 });
+
+
+test("Forest–Kingdom connector is emitted as real chunk terrain, not just a route overlay", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const chunk = findChunk(plan, "ancient-forest", 8, 10);
+  assert.ok(chunk, "connector chunk should be part of the streamed world plan");
+  const mesh = buildWorldTerrainChunkMeshData(chunk, { sampleSpacing: 8 });
+  assert.ok(mesh.triangleCount > 0, "connector chunk should contain real terrain triangles");
+  let connectorVertices = 0;
+  for (let i = 0; i < mesh.positions.length; i += 3) {
+    const x = mesh.positions[i];
+    const z = mesh.positions[i + 2];
+    if (x >= 0 && z >= 560 && z <= 816) connectorVertices++;
+  }
+  assert.ok(connectorVertices > 0,
+    "chunk mesh should contain vertices in the newly authored connector area");
+});
