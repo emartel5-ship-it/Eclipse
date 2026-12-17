@@ -29,6 +29,24 @@ test("Highlands detail strengthens the authored mountain spine and carves the pa
   assert.ok(pass < 0);
 });
 
+test("Highlands summits have broad rounded shoulders rather than narrow angular spikes", () => {
+  const summits = [
+    [650, -1660],
+    [1120, -1510],
+    [1510, -1260]
+  ];
+  for (const [x, z] of summits) {
+    const peak = sampleAuthoredTerrainDetail("highlands", x, z);
+    const shoulder = sampleAuthoredTerrainDetail("highlands", x + 250, z);
+    const distantFlank = sampleAuthoredTerrainDetail("highlands", x + 500, z);
+    const nearby = sampleAuthoredTerrainDetail("highlands", x + 20, z + 15);
+    assert.ok(peak > shoulder + 5, "summit should rise above its broad shoulder");
+    assert.ok(shoulder > distantFlank, "summit should taper into the massif");
+    assert.ok(Math.abs(nearby - peak) < 2,
+      "small steps across the summit must remain smooth");
+  }
+});
+
 test("Forgotten Kingdom detail raises Crownkeep and deepens Sunken Courtyard", () => {
   const keep = sampleAuthoredTerrainDetail("forgotten-kingdom", 1510, 1320);
   const courtyard = sampleAuthoredTerrainDetail("forgotten-kingdom", 280, 1280);
