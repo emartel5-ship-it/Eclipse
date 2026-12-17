@@ -26,7 +26,11 @@ test("instances stay inside their requested chunk and authored forest boundary",
   assert.ok(plan.instances.every(item =>
     item.x >= chunk.minX && item.x <= chunk.maxX && item.z >= chunk.minZ && item.z <= chunk.maxZ
   ));
-  assert.ok(plan.instances.every(item => Math.hypot(item.x - elder.center[0], item.z - elder.center[1]) <= elder.radius));
+  for (const item of plan.instances) {
+    const zone = ANCIENT_FOREST_PLACEMENT_ZONES.find(candidate => candidate.id === item.zoneId);
+    assert.ok(zone);
+    assert.ok(Math.hypot(item.x - zone.center[0], item.z - zone.center[1]) <= zone.radius);
+  }
 });
 
 test("zone spacing and hero-site exclusion are respected", () => {
