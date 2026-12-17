@@ -88,3 +88,36 @@ test("non-forest styles declare no secondary layer until their blend bands are a
   assert.equal(highland.blendMaterialId, null);
   assert.equal(highland.blendWeight, 0);
 });
+
+
+test("Highlands elevation and cliff surfaces expose smooth secondary layers", () => {
+  const meadowToAlpine = style("highlands", 520, 0.1, 1120, -1510);
+  const lowerMeadow = style("highlands", 250, 0.1, 1120, -1510);
+  const cliffTransition = style("highlands", 400, 0.78, 1120, -1510);
+  const cliff = style("highlands", 400, 0.9, 1120, -1510);
+
+  assert.equal(meadowToAlpine.materialId, "high-alpine-stone");
+  assert.equal(meadowToAlpine.blendMaterialId, "mountain-meadow");
+  assert.ok(meadowToAlpine.blendWeight > 0 && meadowToAlpine.blendWeight < 1);
+  assert.equal(lowerMeadow.blendMaterialId, "highland-grass");
+  assert.ok(lowerMeadow.blendWeight > 0 && lowerMeadow.blendWeight < 1);
+  assert.equal(cliffTransition.blendMaterialId, "highland-cliff");
+  assert.ok(cliffTransition.blendWeight > 0 && cliffTransition.blendWeight < 1);
+  assert.equal(cliff.materialId, "highland-cliff");
+  assert.equal(cliff.blendMaterialId, "mountain-meadow");
+  assert.ok(cliff.blendWeight < 0.2);
+});
+
+test("Kingdom and Sanctuary steep ground fade into exposed stone", () => {
+  const kingdomTransition = style("forgotten-kingdom", 100, 0.77, 900, 900);
+  const kingdomCliff = style("forgotten-kingdom", 100, 0.9, 900, 900);
+  const sanctuaryTransition = style("eclipse-sanctuary", 60, 0.62, -1200, -1500);
+
+  assert.equal(kingdomTransition.blendMaterialId, "kingdom-weathered-rock");
+  assert.ok(kingdomTransition.blendWeight > 0 && kingdomTransition.blendWeight < 1);
+  assert.equal(kingdomCliff.materialId, "kingdom-weathered-rock");
+  assert.equal(kingdomCliff.blendMaterialId, "kingdom-grass");
+  assert.ok(kingdomCliff.blendWeight < 0.2);
+  assert.equal(sanctuaryTransition.blendMaterialId, "sanctuary-stone");
+  assert.ok(sanctuaryTransition.blendWeight > 0 && sanctuaryTransition.blendWeight < 1);
+});
