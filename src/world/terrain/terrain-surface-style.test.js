@@ -121,3 +121,14 @@ test("Kingdom and Sanctuary steep ground fade into exposed stone", () => {
   assert.equal(sanctuaryTransition.blendMaterialId, "sanctuary-stone");
   assert.ok(sanctuaryTransition.blendWeight > 0 && sanctuaryTransition.blendWeight < 1);
 });
+
+
+test("the western Forest tributary receives its own soft riverbank material band", () => {
+  const bank = style("ancient-forest", 20, 0.1, -1320, 700);
+  const nearBank = style("ancient-forest", 20, 0.1, -1320, 668);
+  const upland = style("ancient-forest", 20, 0.1, -1320, 620);
+  assert.equal(bank.materialId, "forest-riverbank");
+  assert.equal(nearBank.blendMaterialId, "forest-floor");
+  assert.ok(nearBank.blendWeight > 0 && nearBank.blendWeight < 1);
+  assert.equal(upland.materialId, "forest-floor");
+});
