@@ -184,6 +184,31 @@ test("palette-only terrain blends do not depend on UV shader attributes", () => 
   mossMaterial.dispose();
 });
 
+test("terrain blend shader rejects incompatible Three.js shader chunks explicitly", () => {
+  const materials = [
+    new MeshStandardMaterial({ color: 0xffffff }),
+    new MeshStandardMaterial({ color: 0x777777 }),
+    new MeshStandardMaterial({ color: 0x99aa66 })
+  ];
+  const mesh = createWorldTerrainChunkMesh(makeMeshData(), {
+    materials,
+    materialIndexById: { "forest-floor": 0, rock: 1, "forest-moss": 2 }
+  });
+  const shader = {
+    uniforms: {},
+    vertexShader: "#include <common>\\n#include <begin_vertex>",
+    fragmentShader: "#include <common>\\n#include <map_fragment>"
+  };
+
+  assert.throws(
+    () => mesh.material[0].onBeforeCompile(shader, {}),
+    /missing Three.js chunk: roughnessmap_fragment/
+  );
+
+  disposeWorldTerrainChunkMesh(mesh);
+  for (const material of materials) material.dispose();
+});
+
 test("terrain chunk mesh rejects missing material IDs", () => {
   assert.throws(
     () => createWorldTerrainChunkMesh(makeMeshData(), {
