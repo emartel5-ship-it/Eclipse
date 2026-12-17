@@ -144,42 +144,8 @@ scene.add(climbLedge);
 let gatheringNode = createGatheringNode(scene);
 
 
-// A small, clearly visible test pool for the Swimming animation.
-const swimmingZone = { minX: 5, maxX: 13, minZ: -13, maxZ: -5, surfaceY: 0.08, swimY: -1.05 };
-const poolBase = new THREE.Mesh(
-  new THREE.BoxGeometry(8.4, 0.22, 8.4),
-  new THREE.MeshStandardMaterial({ color: 0x52645f, roughness: 0.95 })
-);
-// Lower the basin floor well below the surrounding ground so the swimmer
-// sits inside the water instead of appearing to stand on its surface.
-poolBase.position.set(9, -2.2, -9);
-poolBase.receiveShadow = true;
-scene.add(poolBase);
-const poolWater = new THREE.Mesh(
-  new THREE.PlaneGeometry(8, 8),
-  new THREE.MeshStandardMaterial({
-    color: 0x318fa4,
-    transparent: true,
-    opacity: 0.68,
-    roughness: 0.22,
-    metalness: 0.08,
-    depthWrite: false
-  })
-);
-poolWater.rotation.x = -Math.PI / 2;
-poolWater.position.set(9, swimmingZone.surfaceY, -9);
-scene.add(poolWater);
-const poolRimMaterial = new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.95 });
-for (const [x, z, width, depth] of [
-  [9, -13.12, 8.5, 0.28], [9, -4.88, 8.5, 0.28],
-  [4.88, -9, 0.28, 8.5], [13.12, -9, 0.28, 8.5]
-]) {
-  const rim = new THREE.Mesh(new THREE.BoxGeometry(width, 2.3, depth), poolRimMaterial);
-  rim.position.set(x, -1.07, z);
-  rim.castShadow = true;
-  rim.receiveShadow = true;
-  scene.add(rim);
-}
+// The old prototype test pool has been removed. Swimming will be re-enabled
+// when authored water volumes are integrated with the new terrain.
 
 // The player root stays separate from the imported model so movement is controlled by game physics.
 const player = new THREE.Group();
@@ -440,8 +406,8 @@ function finishMining() {
 }
 
 function isInsideSwimmingZone() {
-  return player.position.x >= swimmingZone.minX && player.position.x <= swimmingZone.maxX &&
-    player.position.z >= swimmingZone.minZ && player.position.z <= swimmingZone.maxZ;
+  // No temporary prototype water volumes remain in the authored terrain scene.
+  return false;
 }
 
 function syncSwimmingAnimation() {
@@ -776,12 +742,14 @@ loader.load(
       }
     }
     hitReactionAction = hitReactionClip();
+    // Place the character feet on the same authored surface used by terrain rendering.
+    player.position.set(0, surfaceAt(0, 0) + 0.05, 0);
     modelReady = true;
     playAction(idleAction());
     loading.classList.add("hidden");
     hud.classList.remove("hidden");
     status.textContent = gltf.animations?.length
-      ? `Ready · ${gltf.animations.length} animations · E gather / M mine / swim in pool`
+      ? `Ready · ${gltf.animations.length} animations · E gather / M mine`
       : "Character ready · no animation clips found";
   },
   progress => {
@@ -1196,7 +1164,7 @@ function updatePlayer(dt) {
       deathActive = false;
       if (deathAction) deathAction.stop();
       deathAction = null;
-      player.position.set(0, 0, 0);
+      player.position.set(0, surfaceAt(0, 0) + 0.05, 0);
       verticalVelocity = 0;
       grounded = true;
       horizontalVelocity.set(0, 0, 0);
