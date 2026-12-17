@@ -22,6 +22,8 @@ test("forest placement is authored, deterministic, and has distinct ecological r
   assert.ok(first.zones.some(zone => zone.biome === "clearing"));
   assert.ok(first.heroSites.length >= 3);
   assert.ok(FOREST_ASSET_ROLES.canopy.includes("ancient_broadleaf_a"));
+  assert.equal(Object.hasOwn(FOREST_ASSET_ROLES, "accent"), false,
+    "the isolated stylized asset library must not be exposed as a main-forest placement role");
   const rangerZone = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "ranger-clearing");
   for (const assetId of ["fern_cluster", "shrub_03", "tree_stump_01"]) {
     assert.ok(rangerZone.species.includes(assetId), `Ranger's Clearing should use imported model ${assetId}`);
