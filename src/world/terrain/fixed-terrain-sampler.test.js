@@ -206,3 +206,27 @@ test("Forest / Sanctuary transition heights change continuously along the corrid
   assert.ok(maximumStep < 5,
     "transition should not introduce a sudden elevation jump");
 });
+
+
+test("Forest–Kingdom connector has continuous sampled terrain from both authored heightfields", () => {
+  const samples = [];
+  for (let step = 0; step <= 30; step++) {
+    const x = step * 5;
+    const z = 350 + (1100 - 350) * (step / 30);
+    const sample = sampleFixedTerrainAt(x, z);
+    assert.ok(sample, "connector sample at " + x + "," + z);
+    assert.equal(sample.regionId, "ancient-forest");
+    assert.ok(Number.isFinite(sample.terrainHeight));
+    assert.equal(sample.heightSource, "authored-heightmaps+blended-landform-detail");
+    assert.ok(sample.transition);
+    samples.push(sample);
+  }
+  assert.equal(samples[0].transition.toWeight, 0);
+  assert.equal(samples.at(-1).transition.toWeight, 1);
+  let maximumStep = 0;
+  for (let i = 1; i < samples.length; i++) {
+    maximumStep = Math.max(maximumStep,
+      Math.abs(samples[i].terrainHeight - samples[i - 1].terrainHeight));
+  }
+  assert.ok(maximumStep < 5, "connector must not create a sharp height discontinuity");
+});
