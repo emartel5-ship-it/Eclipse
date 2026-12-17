@@ -208,33 +208,33 @@ test("Forest / Sanctuary transition heights change continuously along the corrid
 });
 
 
-test("Forest–Kingdom connector has continuous sampled terrain from both authored heightfields", () => {
-  const samples = [];
-  for (let step = 0; step <= 30; step++) {
-    const progress = step / 30;
-    const z = 300 + (1100 - 300) * progress;
-    const boundaryX = z < 350
-      ? 2.5 * z - 725
-      : 150 - (z - 350) / 15;
-    const x = boundaryX * progress;
-    const sample = sampleFixedTerrainAt(x, z);
-    assert.ok(sample, "connector sample at " + x + "," + z);
-    assert.equal(sample.regionId, "ancient-forest");
-    assert.ok(Number.isFinite(sample.terrainHeight));
-    assert.equal(sample.heightSource, "authored-heightmaps+blended-landform-detail");
-    assert.ok(sample.transition);
-    samples.push(sample);
-  }
-  assert.equal(samples[0].transition.toWeight, 0);
-  assert.ok(Math.abs(samples.at(-1).transition.toWeight - 1) < 1e-8);
-  let maximumStep = 0;
-  for (let i = 1; i < samples.length; i++) {
-    maximumStep = Math.max(maximumStep,
-      Math.abs(samples[i].terrainHeight - samples[i - 1].terrainHeight));
-  }
-  assert.ok(maximumStep < 5, "connector must not create a sharp height discontinuity");
-});
+test("Forest–Kingdom connector blends across its full diagonal shared boundary", () => {
+  for (const z of [300, 320, 350, 500, 700, 900, 1100]) {
+    const boundaryX = 150 - (z - 350) / 15;
+    const west = sampleFixedTerrainAt(0, z);
+    const middle = sampleFixedTerrainAt(boundaryX * 0.5, z);
+    const edge = sampleFixedTerrainAt(boundaryX, z);
+    assert.ok(west && middle && edge, "connector cross-section at Z=" + z);
+    assert.equal(west.regionId, "ancient-forest");
+    assert.equal(middle.regionId, "ancient-forest");
+    assert.equal(edge.regionId, "ancient-forest");
+    assert.ok(west.transition);
+    assert.ok(middle.transition);
+    assert.ok(edge.transition);
+    assert.equal(west.transition.toWeight, 0);
+    assert.ok(Math.abs(middle.transition.toWeight - 0.5) < 1e-6);
+    assert.ok(Math.abs(edge.transition.toWeight - 1) < 1e-6);
+    assert.ok(Number.isFinite(west.terrainHeight));
+    assert.ok(Number.isFinite(middle.terrainHeight));
+    assert.ok(Number.isFinite(edge.terrainHeight));
 
+    const justKingdomSide = sampleFixedTerrainAt(boundaryX + 0.25, z);
+    assert.ok(justKingdomSide, "Kingdom side exists at Z=" + z);
+    assert.equal(justKingdomSide.regionId, "forgotten-kingdom");
+    assert.ok(Math.abs(edge.terrainHeight - justKingdomSide.terrainHeight) < 0.25,
+      "height seam at Z=" + z);
+  }
+});
 
 test("Forest–Kingdom road transition control has real terrain beneath it", () => {
   const sample = sampleFixedTerrainAt(23.3, 304.75);
