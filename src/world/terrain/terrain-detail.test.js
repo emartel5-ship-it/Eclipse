@@ -110,6 +110,14 @@ test("Highlands northern ridge branch adds a connected secondary alpine crest", 
   assert.ok(Math.abs(nearby - crest) < 2);
 });
 
+test("Highlands eastern buttress carries the ridge into the lower mountain shoulders", () => {
+  const crest = sampleAuthoredTerrainDetail("highlands", 1580, -900);
+  const flank = sampleAuthoredTerrainDetail("highlands", 1810, -900);
+  const nearby = sampleAuthoredTerrainDetail("highlands", 1585, -895);
+  assert.ok(crest > flank + 3);
+  assert.ok(Math.abs(nearby - crest) < 2);
+});
+
 test("real Highlands add a distinct eastern spur and glacial valley", () => {
   const spur = sampleAuthoredTerrainDetail("highlands", 1450, -1370);
   const spurFlank = sampleAuthoredTerrainDetail("highlands", 1450, -1160);
