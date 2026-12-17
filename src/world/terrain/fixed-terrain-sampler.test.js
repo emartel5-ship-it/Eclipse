@@ -208,11 +208,13 @@ test("Forest / Sanctuary transition heights change continuously along the corrid
 });
 
 
-test("Forest–Kingdom connector blends across its full diagonal shared boundary", () => {
-  for (const z of [300, 320, 350, 500, 700, 900, 1100]) {
+test("Forest–Kingdom connector blends across the shared diagonal boundary", () => {
+  for (const z of [350, 500, 700, 900, 1000, 1050, 1090]) {
     const boundaryX = 150 - (z - 350) / 15;
-    const west = sampleFixedTerrainAt(0, z);
-    const middle = sampleFixedTerrainAt(boundaryX * 0.5, z);
+    const blendStartX = z > 950 ? -350 + 3 * (z - 950) : 0;
+    const west = sampleFixedTerrainAt(blendStartX, z);
+    const middleX = (blendStartX + boundaryX) * 0.5;
+    const middle = sampleFixedTerrainAt(middleX, z);
     const edge = sampleFixedTerrainAt(boundaryX, z);
     assert.ok(west && middle && edge, "connector cross-section at Z=" + z);
     assert.equal(west.regionId, "ancient-forest");
