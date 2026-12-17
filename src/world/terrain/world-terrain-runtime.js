@@ -74,6 +74,8 @@ export function createWorldTerrainRuntime(scene, {
   const loaded = new Map();
   const built = new Set();
   let desiredKeys = [];
+  let desiredChunks = [];
+  let lastCellKey = null;
   let disposed = false;
 
   function buildChunk(chunk) {
@@ -105,29 +107,23 @@ export function createWorldTerrainRuntime(scene, {
 
   function update(worldX, worldZ) {
     if (disposed) return getStats();
-    const desired = selectWorldTerrainChunks(plan, worldX, worldZ, {
-      radius,
-      maxChunks: maxActiveChunks
-    });
-    const nextKeys = desired.map(chunk => chunk.id);
-    if (nextKeys.join("|") !== desiredKeys.join("|")) {
-      desiredKeys = nextKeys;
+    const column = Math.floor((worldX - plan.worldBounds.minX) / plan.chunkSize);
+    const row = Math.floor((worldZ - plan.worldBounds.minZ) / plan.chunkSize);
+    const cellKey = column + ":" + row;
+    if (cellKey !== lastCellKey) {
+      lastCellKey = cellKey;
+      desiredChunks = selectWorldTerrainChunks(plan, worldX, worldZ, { radius, maxChunks: maxActiveChunks });
+      desiredKeys = desiredChunks.map(chunk => chunk.id);
       const desiredSet = new Set(desiredKeys);
       for (const [key, mesh] of loaded) {
         if (!desiredSet.has(key)) {
-          scene.remove(mesh);
-          mesh.geometry.dispose();
-          loaded.delete(key);
-          built.delete(key);
+          scene.remove(mesh); mesh.geometry.dispose(); loaded.delete(key); built.delete(key);
         }
       }
-      for (const key of [...built]) {
-        if (!desiredSet.has(key)) built.delete(key);
-      }
+      for (const key of [...built]) if (!desiredSet.has(key)) built.delete(key);
     }
-
     // One chunk per frame: avoid a large synchronous terrain build on Chromebook.
-    const next = desired.find(chunk => !built.has(chunk.id));
+    const next = desiredChunks.find(chunk => !built.has(chunk.id));
     if (next) {
       built.add(next.id);
       try {
