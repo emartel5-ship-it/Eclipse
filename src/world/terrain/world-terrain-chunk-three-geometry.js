@@ -10,7 +10,7 @@ function replaceShaderChunk(source, chunkName, injectedSource) {
   if (!source.includes(include)) {
     throw new Error("Terrain blend shader is missing Three.js chunk: " + chunkName);
   }
-  return source.replace(include, include + "\\n" + injectedSource);
+  return source.replace(include, include + "\n" + injectedSource);
 }
 
 function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
@@ -71,17 +71,17 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
         replaceShaderChunk(
           shader.fragmentShader,
           "common",
-          "uniform vec3 terrainBlendColor;\\nuniform vec3 terrainPrimaryColor;\\nuniform float terrainSecondaryRoughness;\\nuniform bool terrainPrimaryHasMap;\\nuniform bool terrainBlendHasMap;\\nuniform bool terrainBlendHasRoughnessMap;\\nvarying float vTerrainBlendWeight;\\n" + fragmentDeclarations
+          "uniform vec3 terrainBlendColor;\nuniform vec3 terrainPrimaryColor;\nuniform float terrainSecondaryRoughness;\nuniform bool terrainPrimaryHasMap;\nuniform bool terrainBlendHasMap;\nuniform bool terrainBlendHasRoughnessMap;\nvarying float vTerrainBlendWeight;\n" + fragmentDeclarations
         ),
         "map_fragment",
-        "if (!terrainPrimaryHasMap) diffuseColor.rgb = terrainPrimaryColor;\\n" +
+        "if (!terrainPrimaryHasMap) diffuseColor.rgb = terrainPrimaryColor;\n" +
           blendExpression +
           "diffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
       ),
       "roughnessmap_fragment",
-      "float terrainBlendRoughnessValue = terrainSecondaryRoughness;\\n" +
+      "float terrainBlendRoughnessValue = terrainSecondaryRoughness;\n" +
         (secondaryRoughnessMap
-          ? "terrainBlendRoughnessValue *= texture2D(terrainBlendRoughnessMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).g;\\n"
+          ? "terrainBlendRoughnessValue *= texture2D(terrainBlendRoughnessMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).g;\n"
           : "") +
         "roughnessFactor = mix(roughnessFactor, terrainBlendRoughnessValue, clamp(vTerrainBlendWeight, 0.0, 1.0));"
     );
