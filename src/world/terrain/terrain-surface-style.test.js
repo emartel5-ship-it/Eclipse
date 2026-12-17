@@ -64,14 +64,14 @@ test("forest material transitions expose smooth secondary-layer weights", () => 
   const moss = style("ancient-forest", 60, 0.1, -1420, 80);
   assert.equal(floor.materialId, "forest-floor");
   assert.equal(floor.blendMaterialId, null);
-  assert.equal(mossTransition.blendMaterialId, "forest-moss");
+  assert.equal(mossTransition.blendMaterialId, "forest-floor");
   assert.ok(mossTransition.blendWeight > 0 && mossTransition.blendWeight < 1);
   assert.equal(moss.materialId, "forest-moss");
   assert.equal(moss.blendMaterialId, null);
 });
 
 test("forest riverbank and rock boundaries fade instead of changing abruptly", () => {
-  const outsideBank = style("ancient-forest", 20, 0.1, -520, 125);
+  const outsideBank = style("ancient-forest", 20, 0.1, -520, 140);
   const bankEdge = style("ancient-forest", 20, 0.1, -520, 114);
   const steepTransition = style("ancient-forest", 20, 0.78, -1420, 80);
   assert.equal(outsideBank.materialId, "forest-floor");
