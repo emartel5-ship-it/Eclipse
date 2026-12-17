@@ -82,6 +82,26 @@ test("real Highlands add a distinct eastern spur and glacial valley", () => {
   assert.ok(valley < valleyFlank - 4);
 });
 
+test("Highlands western gateway forms a broad foothill apron around the Broken Pass approach", () => {
+  const apron = sampleAuthoredTerrainDetail("highlands", 260, -650);
+  const outerFlank = sampleAuthoredTerrainDetail("highlands", -180, -650);
+  const saddle = sampleAuthoredTerrainDetail("highlands", 430, -790);
+  const saddleFlank = sampleAuthoredTerrainDetail("highlands", 430, -1080);
+  assert.ok(apron > outerFlank + 5);
+  assert.ok(saddle < apron - 5);
+  assert.ok(saddle < saddleFlank);
+});
+
+test("Forgotten Kingdom western gate rises gradually toward the village terrace", () => {
+  const gate = sampleAuthoredTerrainDetail("forgotten-kingdom", 300, 500);
+  const approach = sampleAuthoredTerrainDetail("forgotten-kingdom", 500, 650);
+  const terrace = sampleAuthoredTerrainDetail("forgotten-kingdom", 760, 800);
+  const farWest = sampleAuthoredTerrainDetail("forgotten-kingdom", 100, 500);
+  assert.ok(gate < farWest);
+  assert.ok(terrace > gate + 5);
+  assert.ok(approach > gate && approach < terrace + 2);
+});
+
 test("real Kingdom and Sanctuary add secondary terrain structure beyond landmark bumps", () => {
   const escarpment = sampleAuthoredTerrainDetail("forgotten-kingdom", 410, 620);
   const escarpmentFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 650, 620);
