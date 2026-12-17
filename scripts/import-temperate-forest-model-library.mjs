@@ -131,11 +131,27 @@ const assets = payload.assets ?? pack.assets;
 if (!Array.isArray(assets) || assets.length !== 112 || pack.assetCount !== 112) {
   throw new Error("Expected the published 112-model forest pack; source inventory changed.");
 }
-if (pack.license?.slug !== "cc0-1.0" || assets.some(asset =>
-  asset.status !== "published" || asset.license?.slug !== "cc0-1.0" ||
-  asset.category?.slug !== "nature" || asset.aiGenerated !== true
-)) {
-  throw new Error("Pack license, publication status, category or AI provenance changed; refusing import.");
+if (pack.licenseLabel !== "CC0 1.0 Universal" || pack.aiGenerated !== true ||
+    pack.aiGeneratedAssetCount !== 112 || assets.some(asset =>
+      asset.status !== "published" || asset.license?.slug !== "cc0-1.0" ||
+      asset.category?.slug !== "nature"
+    )) {
+  const invalidAssets = assets.filter(asset =>
+    asset.status !== "published" || asset.license?.slug !== "cc0-1.0" ||
+    asset.category?.slug !== "nature"
+  ).map(asset => ({
+    slug: asset.slug,
+    status: asset.status,
+    license: asset.license?.slug,
+    category: asset.category?.slug
+  }));
+  throw new Error("Pack license/provenance or an individual asset check changed: " +
+    JSON.stringify({
+      licenseLabel: pack.licenseLabel,
+      aiGenerated: pack.aiGenerated,
+      aiGeneratedAssetCount: pack.aiGeneratedAssetCount,
+      invalidAssets
+    }));
 }
 
 const expectedTotal = assets.reduce((sum, asset) => sum + (asset.stats?.fileSize ?? 0), 0);
