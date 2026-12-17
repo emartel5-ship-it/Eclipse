@@ -106,3 +106,12 @@ This gate does **not** mean the final realistic canopy is complete. The current 
 Poly Haven currently lists 13 assets in its Nature / Trees category. This is a useful human-made CC0 source, but it is not enough by itself to provide the full range of temperate broadleaf, conifer, wetland and veteran-tree silhouettes required by the Ancient Forest. The list includes temperate conifers and saplings alongside island/coastal and quiver-tree forms that need ecological review before selection.
 
 ECLIPSE now has a download-manifest audit for all 13 tree candidates. It compares every available GLTF resolution using the model archive **plus all declared dependencies**, ranks complete packages by actual byte size, and identifies options under a 50 MiB transfer budget. It does not download or approve any tree automatically. A budget-qualified package still requires visual review, geometry/LOD inspection, texture checks and in-game profiling before it can enter the forest.
+
+
+## Broadleaf canopy source candidate
+
+A separate CC0 source has been identified for a compact broadleaf kit: **Nature Tree Broadleaf Kit** from Free Game 3D Assets. Its published GLB is 8.4 MB with 9,198 triangles, 12 meshes, five materials and 15 textures up to 1K. The listing describes oak, beech, linden and birch; its preview shows four different tree forms together. The package is one bundled GLB, so it counts as **one source kit**, not four independently verified models. The asset is a promising candidate for extraction and visual review, not an approved or imported game asset.
+
+The audit workflow downloads the public GLB in CI, validates the GLB 2.0 container, records the actual byte size, mesh/node/material/texture counts and triangle estimate, and rejects external file dependencies. It does not add the model to the runtime manifest or forest placement. A successful package audit still does not replace an in-engine visual review or performance test.
+
+Source: https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit (CC0 1.0).
