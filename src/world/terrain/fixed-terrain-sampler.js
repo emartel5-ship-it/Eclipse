@@ -50,6 +50,37 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   const region = findSurfaceRegionAt(worldX, worldZ);
   if (!region) return null;
 
+  // The Forest and Kingdom heightmaps meet at X=0 but their authored
+  // ownership polygons previously left a 250 m-wide diagonal gap. The
+  // Forest outline now owns that narrow connector; blend from the Forest
+  // edge into the Kingdom heightfield across X=0..150 m so the rendered
+  // terrain is continuous instead of filling the gap with a flat patch.
+  if (region.id === "ancient-forest" && worldX > 0 && worldX <= 150) {
+    const forestEdge = sampleRegionHeight("ancient-forest", 0, worldZ);
+    const kingdomSide = sampleRegionHeight("forgotten-kingdom", worldX, worldZ);
+    if (!forestEdge || !kingdomSide) return null;
+    const linear = Math.max(0, Math.min(1, worldX / 150));
+    const blend = linear * linear * (3 - 2 * linear);
+    const baseHeightmapHeight = forestEdge.baseHeightmapHeight * (1 - blend) +
+      kingdomSide.baseHeightmapHeight * blend;
+    const terrainDetailHeight = forestEdge.terrainDetailHeight * (1 - blend) +
+      kingdomSide.terrainDetailHeight * blend;
+    return Object.freeze({
+      worldX,
+      worldZ,
+      regionId: region.id,
+      terrainHeight: baseHeightmapHeight + terrainDetailHeight,
+      baseHeightmapHeight,
+      terrainDetailHeight,
+      transition: Object.freeze({
+        fromRegionId: "ancient-forest",
+        toRegionId: "forgotten-kingdom",
+        toWeight: blend
+      }),
+      heightSource: "authored-heightmaps+blended-landform-detail"
+    });
+  }
+
   const primary = sampleRegionHeight(region.id, worldX, worldZ);
   if (!primary) return null;
 
