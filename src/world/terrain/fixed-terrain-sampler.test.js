@@ -221,8 +221,12 @@ test("Forest–Kingdom connector has continuous sampled terrain from both author
     assert.ok(sample, "connector sample at " + x + "," + z);
     assert.equal(sample.regionId, "ancient-forest");
     assert.ok(Number.isFinite(sample.terrainHeight));
+    assert.equal(sample.heightSource, "authored-heightmaps+blended-landform-detail");
+    assert.ok(sample.transition);
     samples.push(sample);
   }
+  assert.equal(samples[0].transition.toWeight, 0);
+  assert.ok(Math.abs(samples.at(-1).transition.toWeight - 1) < 1e-8);
   let maximumStep = 0;
   for (let i = 1; i < samples.length; i++) {
     maximumStep = Math.max(maximumStep,
