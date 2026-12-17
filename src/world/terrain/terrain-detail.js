@@ -38,6 +38,10 @@ const FOREST_SOUTH_RIDGE = Object.freeze([
   [-1650, 1180], [-1320, 1080], [-1010, 1020], [-720, 1120],
   [-460, 1280], [-250, 1400]
 ]);
+const FOREST_NORTH_ROOTWOOD_RIDGE = Object.freeze([
+  [-1810, -170], [-1510, -300], [-1200, -330], [-900, -250],
+  [-650, -80], [-430, 110]
+]);
 const FOREST_MOSSFALL_TRIBUTARY = Object.freeze([
   [-940, 40], [-790, 0], [-650, 20], [-520, 80], [-410, 180]
 ]);
@@ -78,6 +82,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernRidge = 5.2 * gaussian(
         distanceToPolyline(worldX, worldZ, FOREST_SOUTH_RIDGE), 105
       );
+      const northRootwoodRidge = 4.8 * gaussian(
+        distanceToPolyline(worldX, worldZ, FOREST_NORTH_ROOTWOOD_RIDGE), 96
+      );
       const riverValley = -5.5 * gaussian(
         distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS), 72
       );
@@ -87,7 +94,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -2.8);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
-      return rolling + westernSpine + southernRidge + riverValley +
+      return rolling + westernSpine + southernRidge + northRootwoodRidge + riverValley +
         tributaryValley + elderHummock + mossfallCut + marshBasin;
     }
 
@@ -112,7 +119,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const easternTerrace = radial(worldX, worldZ, 1660, 920, 260, 4.5);
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
-      const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -9);
+      const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -12);
       const villageRise = radial(worldX, worldZ, 720, 780, 210, 2.5);
       return westernEscarpment + easternTerrace + crownkeepCrest +
         sunkenCourtyard + villageRise;
@@ -127,7 +134,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         Math.hypot(worldX + 650, worldZ + 1080), 185
       );
       const sanctumShelf = radial(worldX, worldZ, -880, -1210, 245, 8);
-      const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -13.5);
+      const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -17.5);
       const outerShoulder = radial(worldX, worldZ, -1040, -920, 310, 3.5);
       return outerRimRidge + innerApproach + sanctumShelf +
         moonwellHollow + outerShoulder;
