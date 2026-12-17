@@ -21,7 +21,8 @@ export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
   hero_tree: Object.freeze({ path: "/assets/models/forest/hero-tree.glb", role: "landmark", status: "pending" }),
   waterfall_rockwork: Object.freeze({ path: "/assets/models/forest/waterfall-rockwork.glb", role: "landmark", status: "pending" }),
   ruin_set: Object.freeze({ path: "/assets/models/forest/ruin-set.glb", role: "landmark", status: "pending" }),
-  cave_dressing: Object.freeze({ path: "/assets/models/forest/cave-dressing.glb", role: "landmark", status: "pending" })
+  cave_dressing: Object.freeze({ path: "/assets/models/forest/cave-dressing.glb", role: "landmark", status: "pending" }),
+  marsh_heart: Object.freeze({ path: "/assets/models/forest/marsh-heart.glb", role: "landmark", status: "pending" })
 });
 
 export function getAncientForestAssetDefinition(assetId) {
