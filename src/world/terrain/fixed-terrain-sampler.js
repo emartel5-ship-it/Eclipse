@@ -61,9 +61,9 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   const kingdomBoundaryX = worldZ < 350
     ? 2.5 * worldZ - 725
     : 150 - (worldZ - 350) / 15;
-  const forestBlendStartX = worldZ > 950
+  const forestBlendStartX = Math.max(0, worldZ > 950
     ? -350 + 3 * (worldZ - 950)
-    : 0;
+    : 0);
   const forestBlendWidth = kingdomBoundaryX - forestBlendStartX;
   if (region.id === "ancient-forest" && worldX >= forestBlendStartX &&
       worldZ > 290 && worldZ <= 1100 && forestBlendWidth > 1e-6 &&
