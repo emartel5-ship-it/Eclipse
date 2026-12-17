@@ -12,6 +12,11 @@ function makeMeshData() {
       1, 0, 0, 1, 0, 1, 0, 0, 1,
       1, 0, 1, 2, 0, 1, 2, 0, 2
     ],
+    normals: [
+      0, 1, 0, 0, 1, 0, 0, 1, 0,
+      0, 1, 0, 0, 1, 0, 0, 1, 0,
+      0, 1, 0, 0, 1, 0, 0, 1, 0
+    ],
     uvs: [0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 2, 1, 2, 2],
     indices: [0, 1, 2, 3, 4, 5, 6, 7, 8],
     triangleMaterialIds: ["forest-floor", "forest-floor", "rock"],
@@ -28,6 +33,7 @@ test("Three.js adapter welds shared vertices for continuous terrain normals", ()
   assert.equal(geometry.getAttribute("uv").count, 9);
   assert.equal(geometry.getAttribute("uv2").count, 9);
   assert.equal(geometry.getAttribute("normal").count, 9);
+  assert.equal(geometry.getAttribute("normal").getY(0), 1);
   assert.deepEqual(result.blendMaterialIds, ["forest-floor", "forest-moss"]);
   assert.equal(geometry.getAttribute("blendMaterialIndex").count, 9);
   assert.equal(geometry.getAttribute("blendWeight").count, 9);
@@ -55,6 +61,12 @@ test("Three.js adapter rejects malformed or non-finite terrain mesh data", () =>
   assert.throws(
     () => createWorldTerrainChunkBufferGeometry(invalidIndex),
     /indices must reference existing vertices/
+  );
+  const invalidNormal = makeMeshData();
+  invalidNormal.normals[0] = Number.NaN;
+  assert.throws(
+    () => createWorldTerrainChunkBufferGeometry(invalidNormal),
+    /positions and UVs must be finite/
   );
   const invalidPosition = makeMeshData();
   invalidPosition.positions[0] = Number.NaN;
