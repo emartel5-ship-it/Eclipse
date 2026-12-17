@@ -28,7 +28,11 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
 
   // A secondary map enables UV attributes even when the primary surface only
   // has a palette color. Restore that palette before applying the blend.
-  if (!primaryMap && secondaryMap) material.map = secondaryMap;
+  if (!primaryMap && (secondaryMap || secondaryRoughnessMap)) {
+    // Keep a UV-enabled standard material even for palette albedo + secondary
+    // roughness-only blends. map_fragment is reset to the primary palette below.
+    material.map = secondaryMap ?? secondaryRoughnessMap;
+  }
   material.onBeforeCompile = shader => {
     shader.uniforms.terrainBlendColor = { value: secondaryColor };
     shader.uniforms.terrainPrimaryColor = { value: primaryColor };
