@@ -128,8 +128,8 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
 
   const shader = {
     uniforms: {},
-    vertexShader: "#include <common>\\nvoid main() {\\n#include <begin_vertex>\\n}",
-    fragmentShader: "#include <common>\\nvoid main() {\\n#include <map_fragment>\\n#include <roughnessmap_fragment>\\n}"
+    vertexShader: "#include <common>\nvoid main() {\n#include <begin_vertex>\n}",
+    fragmentShader: "#include <common>\nvoid main() {\n#include <map_fragment>\n#include <roughnessmap_fragment>\n}"
   };
   mesh.material[0].onBeforeCompile(shader, {});
   assert.match(shader.vertexShader, /attribute float blendWeight/);
@@ -166,8 +166,8 @@ test("palette-only terrain blends do not depend on UV shader attributes", () => 
   const blended = mesh.material[0];
   const shader = {
     uniforms: {},
-    vertexShader: "#include <common>\\nvoid main() {\\n#include <begin_vertex>\\n}",
-    fragmentShader: "#include <common>\\nvoid main() {\\n#include <map_fragment>\\n#include <roughnessmap_fragment>\\n}"
+    vertexShader: "#include <common>\nvoid main() {\n#include <begin_vertex>\n}",
+    fragmentShader: "#include <common>\nvoid main() {\n#include <map_fragment>\n#include <roughnessmap_fragment>\n}"
   };
 
   blended.onBeforeCompile(shader, {});
@@ -196,8 +196,8 @@ test("terrain blend shader rejects incompatible Three.js shader chunks explicitl
   });
   const shader = {
     uniforms: {},
-    vertexShader: "#include <common>\\n#include <begin_vertex>",
-    fragmentShader: "#include <common>\\n#include <map_fragment>"
+    vertexShader: "#include <common>\n#include <begin_vertex>",
+    fragmentShader: "#include <common>\n#include <map_fragment>"
   };
 
   assert.throws(
