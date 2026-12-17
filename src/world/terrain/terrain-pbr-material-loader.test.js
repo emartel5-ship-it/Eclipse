@@ -84,3 +84,29 @@ test("imported terrain definitions require a loader and report failed assets", a
     /Failed to load terrain texture set/
   );
 });
+
+test("failed partial PBR loads dispose every texture that did succeed", async () => {
+  const base = getAllTerrainMaterialDefinitions().find(item => item.id === "forest-floor");
+  const imported = { ...base, textureStatus: "imported" };
+  const textures = [];
+  const textureLoader = {
+    async loadAsync(url) {
+      if (url.endsWith("/normal.webp")) {
+        throw new Error("normal map unavailable");
+      }
+      const texture = makeTexture();
+      textures.push(texture);
+      return texture;
+    }
+  };
+
+  await assert.rejects(
+    createTerrainPbrMaterialSet({
+      textureLoader,
+      materialDefinitions: [imported]
+    }),
+    /Failed to load terrain texture set 'forest-floor': normal map unavailable/
+  );
+  assert.equal(textures.length, 3);
+  assert.ok(textures.every(texture => texture.disposed));
+});
