@@ -28,6 +28,10 @@ test("world chunk mesh data contains finite sampled geometry and world-space UVs
   assert.equal(mesh.positions.length, mesh.vertexCount * 3);
   assert.equal(mesh.normals.length, mesh.vertexCount * 3);
   assert.ok(mesh.normals.every(Number.isFinite));
+  for (let i = 0; i < mesh.normals.length; i += 3) {
+    const length = Math.hypot(mesh.normals[i], mesh.normals[i + 1], mesh.normals[i + 2]);
+    assert.ok(Math.abs(length - 1) < 1e-5, "terrain normals should be unit length");
+  }
   assert.equal(mesh.uvs.length, mesh.vertexCount * 2);
   assert.equal(mesh.indices.length, mesh.triangleCount * 3);
   assert.equal(mesh.triangleMaterialIds.length, mesh.triangleCount);
