@@ -5,6 +5,42 @@ import {
   Uint32BufferAttribute
 } from "three";
 
+function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
+  if (typeof primaryMaterial?.clone !== "function" || !secondaryMaterial) {
+    throw new Error("Terrain blend materials require cloneable primary and loaded secondary materials.");
+  }
+  const material = primaryMaterial.clone();
+  const secondaryMap = secondaryMaterial.map ?? null;
+  const secondaryColor = secondaryMaterial.color ?? primaryMaterial.color;
+  const repeat = secondaryMap?.repeat ?? { x: 1, y: 1 };
+  const offset = secondaryMap?.offset ?? { x: 0, y: 0 };
+  material.onBeforeCompile = shader => {
+    shader.uniforms.terrainBlendMap = { value: secondaryMap };
+    shader.uniforms.terrainBlendColor = { value: secondaryColor };
+    shader.uniforms.terrainBlendRepeat = { value: repeat };
+    shader.uniforms.terrainBlendOffset = { value: offset };
+    shader.uniforms.terrainBlendHasMap = { value: Boolean(secondaryMap) };
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <common>",
+      "#include <common>\nattribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec2 vTerrainBlendUv;"
+    ).replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\nvTerrainBlendWeight = blendWeight;\nvTerrainBlendUv = uv;"
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <common>",
+      "#include <common>\nuniform sampler2D terrainBlendMap;\nuniform vec3 terrainBlendColor;\nuniform vec2 terrainBlendRepeat;\nuniform vec2 terrainBlendOffset;\nuniform bool terrainBlendHasMap;\nvarying float vTerrainBlendWeight;\nvarying vec2 vTerrainBlendUv;"
+    ).replace(
+      "#include <map_fragment>",
+      "#include <map_fragment>\nvec3 terrainBlendRgb = terrainBlendColor;\nif (terrainBlendHasMap) { terrainBlendRgb *= texture2D(terrainBlendMap, vTerrainBlendUv * terrainBlendRepeat + terrainBlendOffset).rgb; }\ndiffuseColor.rgb = mix(diffuseColor.rgb, terrainBlendRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
+    );
+  };
+  material.customProgramCacheKey = () => "eclipse-terrain-surface-blend-v1";
+  material.userData = { ...(material.userData ?? {}), eclipseTerrainBlend: true };
+  material.needsUpdate = true;
+  return material;
+}
+
 /**
  * Converts renderer-independent chunk data into a welded Three.js geometry.
  * Coincident vertices with matching UVs are shared so normals can be averaged
@@ -143,25 +179,32 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   geometry.setIndex(new Uint32BufferAttribute(weldedIndices, 1));
 
   const materialIds = [...new Set(meshData.triangleMaterialIds)].sort();
-  const materialIndexById = new Map(
-    materialIds.map((materialId, index) => [materialId, index])
-  );
+  const materialPairs = [];
+  const materialPairIndexByKey = new Map();
+  const trianglePairKeys = meshData.triangleMaterialIds.map((materialId, index) => {
+    const blendMaterialId = triangleBlendMaterialIds[index];
+    const key = materialId + "\\u0000" + (blendMaterialId ?? "");
+    if (!materialPairIndexByKey.has(key)) {
+      materialPairIndexByKey.set(key, materialPairs.length);
+      materialPairs.push(Object.freeze({ materialId, blendMaterialId }));
+    }
+    return key;
+  });
 
   let runStart = 0;
-  let runMaterialId = meshData.triangleMaterialIds[0];
+  let runPairKey = trianglePairKeys[0];
   for (let triangleIndex = 1;
-       triangleIndex <= meshData.triangleMaterialIds.length;
+       triangleIndex <= trianglePairKeys.length;
        triangleIndex++) {
-    const nextMaterialId = meshData.triangleMaterialIds[triangleIndex];
-    if (triangleIndex === meshData.triangleMaterialIds.length ||
-        nextMaterialId !== runMaterialId) {
+    const nextPairKey = trianglePairKeys[triangleIndex];
+    if (triangleIndex === trianglePairKeys.length || nextPairKey !== runPairKey) {
       geometry.addGroup(
         runStart * 3,
         (triangleIndex - runStart) * 3,
-        materialIndexById.get(runMaterialId)
+        materialPairIndexByKey.get(runPairKey)
       );
       runStart = triangleIndex;
-      runMaterialId = nextMaterialId;
+      runPairKey = nextPairKey;
     }
   }
 
@@ -172,6 +215,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   return Object.freeze({
     geometry,
     materialIds: Object.freeze(materialIds),
+    materialPairs: Object.freeze(materialPairs),
     blendMaterialIds: Object.freeze(blendMaterialIds)
   });
 }
