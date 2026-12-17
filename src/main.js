@@ -8,7 +8,8 @@ import { buildPrototypeTerrainPatchMesh } from "./world/terrain/prototype-terrai
 import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-sampler.js";
 import { sceneToWorldCoordinates, worldHeightToSceneHeight } from "./world/terrain/prototype-world-transform.js";
 import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
-import { PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
+import { PROTOTYPE_WORLD_ORIGIN, sceneToWorldCoordinates } from "./world/terrain/prototype-world-transform.js";
+import { createWorldMapView } from "./world/terrain/world-map-view.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -1311,6 +1312,8 @@ function animate() {
   updateTrainingShots(dt);
   updatePlayer(dt);
   updateCamera(dt);
+  const mapPosition = sceneToWorldCoordinates(player.position.x, player.position.z);
+  worldMapView.update(mapPosition?.x, mapPosition?.z);
   renderer.render(scene, camera);
 }
 // Load the first real forest vegetation assets into the live Ranger's Clearing slice.
@@ -1338,4 +1341,5 @@ void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
   console.error("ECLIPSE forest vegetation could not be loaded:", error);
 });
 
+const worldMapView = createWorldMapView(document.querySelector("#game"));
 animate();

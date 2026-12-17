@@ -18,3 +18,16 @@ p { color: #c1c9bd; line-height: 1.5; }
 .controls b { color: #d1e6a9; font-size: 10px; letter-spacing: .04em; }
 .controls span { color: #8b9b83; padding: 0 3px; }
 @media (max-width: 600px) { .brand { top: 14px; left: 14px; } #status { top: 14px; right: 14px; } .controls { bottom: 10px; font-size: 9px; } }
+
+.world-map-toggle { position: absolute; z-index: 4; top: 76px; right: 25px; pointer-events: auto; padding: 9px 13px; border: 1px solid rgba(226,235,211,.4); border-radius: 8px; color: #f2f0df; background: rgba(17,31,26,.82); font: 800 10px system-ui; letter-spacing: .14em; cursor: pointer; }
+.world-map-toggle:hover, .world-map-close:hover { background: #405b48; }
+.world-map-overlay { position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(4,10,8,.82); backdrop-filter: blur(5px); }
+.world-map-panel { width: min(980px, 100%); height: min(760px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid rgba(217,230,204,.25); border-radius: 14px; background: #111d19; box-shadow: 0 22px 80px rgba(0,0,0,.5); }
+.world-map-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.world-map-header strong, .world-map-header span { display: block; }
+.world-map-header strong { color: #e8ebd8; font-size: 13px; letter-spacing: .18em; }
+.world-map-header span { margin-top: 4px; color: #aebca9; font-size: 10px; }
+.world-map-close { pointer-events: auto; padding: 8px 12px; border: 1px solid rgba(226,235,211,.3); border-radius: 7px; color: #f2f0df; background: #25372e; font: 700 10px system-ui; cursor: pointer; }
+.world-map-canvas { width: 100%; height: 100%; min-height: 0; border-radius: 8px; background: #182521; }
+.world-map-legend { color: #b9c6b2; font-size: 10px; line-height: 1.5; text-align: center; }
+@media (max-width: 600px) { .world-map-toggle { top: 64px; right: 14px; } .world-map-overlay { padding: 8px; } .world-map-panel { padding: 10px; gap: 8px; } .world-map-legend { font-size: 8px; } }
