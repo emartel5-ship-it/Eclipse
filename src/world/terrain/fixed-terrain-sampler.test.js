@@ -212,8 +212,10 @@ test("Forest–Kingdom connector has continuous sampled terrain from both author
   const samples = [];
   for (let step = 0; step <= 30; step++) {
     const progress = step / 30;
-    const z = 350 + (1100 - 350) * progress;
-    const boundaryX = 150 - (z - 350) / 15;
+    const z = 290 + (1100 - 290) * progress;
+    const boundaryX = z < 350
+      ? 2.5 * z - 725
+      : 150 - (z - 350) / 15;
     const x = boundaryX * progress;
     const sample = sampleFixedTerrainAt(x, z);
     assert.ok(sample, "connector sample at " + x + "," + z);
@@ -231,4 +233,13 @@ test("Forest–Kingdom connector has continuous sampled terrain from both author
       Math.abs(samples[i].terrainHeight - samples[i - 1].terrainHeight));
   }
   assert.ok(maximumStep < 5, "connector must not create a sharp height discontinuity");
+});
+
+
+test("Forest–Kingdom road transition control has real terrain beneath it", () => {
+  const sample = sampleFixedTerrainAt(23.3, 304.75);
+  assert.ok(sample);
+  assert.equal(sample.regionId, "ancient-forest");
+  assert.ok(Number.isFinite(sample.terrainHeight));
+  assert.ok(sample.transition);
 });
