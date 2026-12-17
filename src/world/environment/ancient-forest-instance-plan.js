@@ -60,6 +60,28 @@ export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
   return Math.max(minimums[role] ?? 5, zoneMinSpacing * (multipliers[role] ?? 0.5));
 }
 
+const zoneInstanceCache = new Map();
+const MAX_CACHED_ZONE_VARIANTS = 64;
+
+function getCachedZoneInstances(zone, maxSpeciesPerZone) {
+  const key = zone.id + ":" + maxSpeciesPerZone;
+  const cached = zoneInstanceCache.get(key);
+  if (cached) {
+    // Refresh insertion order so frequently queried chunk variants stay warm.
+    zoneInstanceCache.delete(key);
+    zoneInstanceCache.set(key, cached);
+    return cached;
+  }
+
+  const generated = Object.freeze(buildZoneInstances(zone, maxSpeciesPerZone));
+  zoneInstanceCache.set(key, generated);
+  if (zoneInstanceCache.size > MAX_CACHED_ZONE_VARIANTS) {
+    const oldestKey = zoneInstanceCache.keys().next().value;
+    zoneInstanceCache.delete(oldestKey);
+  }
+  return generated;
+}
+
 function buildZoneInstances(zone, maxSpeciesPerZone) {
   const random = makeRandom(hashString("eclipse:ancient-forest:" + zone.id));
   const instances = [];
@@ -135,7 +157,7 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
   const spacingByZone = new Map(placement.zones.map(zone => [zone.id, zone.minSpacing]));
   for (const zone of placement.zones) {
     if (instances.length >= maxInstances) break;
-    const candidates = buildZoneInstances(zone, maxSpeciesPerZone).filter(point => isInsideBounds(point, bounds));
+    const candidates = getCachedZoneInstances(zone, maxSpeciesPerZone).filter(point => isInsideBounds(point, bounds));
     let acceptedFromZone = 0;
     for (const candidate of candidates) {
       if (acceptedFromZone >= zone.budget || instances.length >= maxInstances) break;
