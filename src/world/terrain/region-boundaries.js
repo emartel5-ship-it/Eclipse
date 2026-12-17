@@ -15,6 +15,9 @@ import { getForestSanctuaryTransitionAt } from "./region-transitions.js";
 // Authored world outlines are stable design data. Prepare their bounds and
 // edge vectors once so terrain sampling can reject distant polygons cheaply.
 const preparedAuthoredOutlines = new WeakMap();
+const authoredOutlineSet = new WeakSet(
+  WORLD_REGIONS.map(region => region.outline)
+);
 
 function prepareOutline(outline) {
   let prepared = preparedAuthoredOutlines.get(outline);
@@ -47,7 +50,7 @@ function prepareOutline(outline) {
   }
 
   prepared = Object.freeze({ minX, minZ, maxX, maxZ, segments });
-  if (outline === WORLD_REGIONS.find(region => region.outline === outline)?.outline) {
+  if (authoredOutlineSet.has(outline)) {
     preparedAuthoredOutlines.set(outline, prepared);
   }
   return prepared;
