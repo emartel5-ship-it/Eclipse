@@ -184,6 +184,36 @@ test("palette-only terrain blends do not depend on UV shader attributes", () => 
   mossMaterial.dispose();
 });
 
+test("roughness-only secondary textures still provide valid terrain UVs", () => {
+  const materials = [
+    new MeshStandardMaterial({ color: 0xffffff }),
+    new MeshStandardMaterial({ color: 0x777777 }),
+    new MeshStandardMaterial({ color: 0x99aa66, roughness: 0.9 })
+  ];
+  const roughnessTexture = new Texture();
+  roughnessTexture.repeat.set(2, 2);
+  materials[2].roughnessMap = roughnessTexture;
+  const mesh = createWorldTerrainChunkMesh(makeMeshData(), {
+    materials,
+    materialIndexById: { "forest-floor": 0, rock: 1, "forest-moss": 2 }
+  });
+  const shader = {
+    uniforms: {},
+    vertexShader: "#include <common>\\n#include <begin_vertex>",
+    fragmentShader: "#include <common>\\n#include <map_fragment>\\n#include <roughnessmap_fragment>"
+  };
+
+  assert.equal(mesh.material[0].map, roughnessTexture);
+  mesh.material[0].onBeforeCompile(shader, {});
+  assert.match(shader.vertexShader, /vTerrainBlendUv = uv/);
+  assert.match(shader.fragmentShader, /terrainBlendRoughnessMap/);
+  assert.match(shader.fragmentShader, /terrainBlendRgb = terrainBlendColor/);
+
+  disposeWorldTerrainChunkMesh(mesh);
+  for (const material of materials) material.dispose();
+  roughnessTexture.dispose();
+});
+
 test("terrain blend shader rejects incompatible Three.js shader chunks explicitly", () => {
   const materials = [
     new MeshStandardMaterial({ color: 0xffffff }),
