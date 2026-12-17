@@ -25,6 +25,41 @@ async function loadTexture(textureLoader, url, definition, colorSpace) {
   );
 }
 
+function validateMaterialDefinition(definition) {
+  if (!definition || typeof definition.id !== "string" ||
+      definition.id.length === 0 || !definition.pbr || !definition.uv ||
+      !definition.maps) {
+    throw new Error("Invalid terrain PBR material definition.");
+  }
+  if (definition.textureStatus !== "imported" &&
+      definition.textureStatus !== "not-imported") {
+    throw new Error("Terrain textureStatus must be 'imported' or 'not-imported'.");
+  }
+  if (!Number.isFinite(definition.uv.repeatPerMeter) ||
+      definition.uv.repeatPerMeter <= 0) {
+    throw new Error("Terrain texture repeatPerMeter must be a positive finite number.");
+  }
+  for (const key of ["roughness", "metalness"]) {
+    if (!Number.isFinite(definition.pbr[key]) ||
+        definition.pbr[key] < 0 || definition.pbr[key] > 1) {
+      throw new Error("Terrain PBR " + key + " must be between 0 and 1.");
+    }
+  }
+  if (definition.textureStatus === "imported") {
+    const requiredMaps = ["albedo"];
+    if (definition.pbr.useNormalMap) requiredMaps.push("normal");
+    if (definition.pbr.useRoughnessMap) requiredMaps.push("roughness");
+    if (definition.pbr.useAmbientOcclusionMap) requiredMaps.push("ambientOcclusion");
+    for (const key of requiredMaps) {
+      if (typeof definition.maps[key] !== "string" ||
+          definition.maps[key].trim().length === 0) {
+        throw new Error("Imported terrain material '" + definition.id +
+          "' is missing its " + key + " texture path.");
+      }
+    }
+  }
+}
+
 /**
  * Creates the material array expected by the terrain chunk adapter.
  * Reserved paths are never requested until a texture set is explicitly
@@ -43,10 +78,7 @@ export async function createTerrainPbrMaterialSet({
 
   try {
     for (const definition of materialDefinitions) {
-      if (!definition || typeof definition.id !== "string" ||
-          !definition.pbr || !definition.uv || !definition.maps) {
-        throw new Error("Invalid terrain PBR material definition.");
-      }
+      validateMaterialDefinition(definition);
 
       const palette = TERRAIN_SURFACE_PALETTES[definition.id];
       const material = new MeshStandardMaterial({
