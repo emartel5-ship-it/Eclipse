@@ -95,7 +95,15 @@ export async function createWorldTerrainRuntime(scene, {
   let disposed = false;
 
   function buildChunk(chunk) {
-    const data = buildWorldTerrainChunkMeshData(chunk, { sampleSpacing });
+    // The mountain skyline benefits from a tighter mesh lattice. Keep the
+    // other broad regions at the configured spacing to limit Chromebook GPU
+    // and geometry costs across the 4 km world.
+    const chunkSampleSpacing = chunk.regionId === "highlands"
+      ? Math.min(sampleSpacing, 16)
+      : sampleSpacing;
+    const data = buildWorldTerrainChunkMeshData(chunk, {
+      sampleSpacing: chunkSampleSpacing
+    });
     if (data.empty) return null;
     const mesh = createWorldTerrainChunkMesh(data, ownedMaterialSet);
     const positions = mesh.geometry.getAttribute("position");
@@ -116,6 +124,7 @@ export async function createWorldTerrainRuntime(scene, {
     mesh.frustumCulled = true;
     mesh.userData.worldChunkId = chunk.id;
     mesh.userData.regionId = chunk.regionId;
+    mesh.userData.sampleSpacing = chunkSampleSpacing;
     mesh.userData.worldBounds = chunk.bounds;
     scene.add(mesh);
     return mesh;
