@@ -88,3 +88,44 @@ test("custom region lists use their own declared order as priority", () => {
     "second"
   ]);
 });
+
+
+function referencePointInPolygon(x, z, outline) {
+  let inside = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [xi, zi] = outline[i];
+    const [xj, zj] = outline[j];
+    const crosses = (zi > z) !== (zj > z);
+    if (crosses && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+test("cached polygon preparation preserves point-in-polygon results across the world grid", () => {
+  const regions = WORLD_REGIONS.filter(region =>
+    !region.underground && Array.isArray(region.outline)
+  );
+
+  for (let z = -2000; z <= 2000; z += 80) {
+    for (let x = -2000; x <= 2000; x += 80) {
+      for (const region of regions) {
+        const expected = referencePointInPolygon(x, z, region.outline);
+        const actual = isPointInRegionPolygon(x, z, region.outline);
+        assert.equal(actual, expected,
+          `${region.id} at (${x}, ${z})`
+        );
+      }
+    }
+  }
+});
+
+test("polygon bounding-box rejection handles distant and malformed outlines", () => {
+  const triangle = [[0, 0], [20, 0], [0, 20]];
+  assert.equal(isPointInRegionPolygon(19, 19, triangle), false);
+  assert.equal(isPointInRegionPolygon(21, 1, triangle), false);
+  assert.equal(isPointInRegionPolygon(0, 0, triangle), true);
+  assert.equal(isPointInRegionPolygon(1, 1, [[0, 0], [10, 0], [NaN, 10]]), false);
+  assert.equal(distanceToRegionBoundary(1, 1, [[0, 0], [10, 0], [NaN, 10]]), null);
+});
