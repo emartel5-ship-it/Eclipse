@@ -216,3 +216,12 @@ test("Forgotten Kingdom southern ridge forms a broad connected landform", () => 
   assert.ok(crest > flank + 3);
   assert.ok(Math.abs(nearby - crest) < 2);
 });
+
+
+test("Eclipse Sanctuary southern rim closes the broad caldera landform", () => {
+  const rim = sampleAuthoredTerrainDetail("eclipse-sanctuary", -850, -1570);
+  const innerSlope = sampleAuthoredTerrainDetail("eclipse-sanctuary", -850, -1350);
+  const nearby = sampleAuthoredTerrainDetail("eclipse-sanctuary", -845, -1565);
+  assert.ok(rim > innerSlope + 3);
+  assert.ok(Math.abs(nearby - rim) < 2);
+});
