@@ -22,14 +22,27 @@ function areaOf(polygon) {
   return Math.abs(sum) * 0.5;
 }
 
-function sampleSlope(x, z, step) {
+function sampleAxisSlope(negative, positive, centerHeight, step) {
+  if (negative && positive) {
+    return (positive.terrainHeight - negative.terrainHeight) / (2 * step);
+  }
+  if (positive) return (positive.terrainHeight - centerHeight) / step;
+  if (negative) return (centerHeight - negative.terrainHeight) / step;
+  return null;
+}
+
+function sampleSlope(x, z, step, centerSample) {
   const west = sampleFixedTerrainAt(x - step, z);
   const east = sampleFixedTerrainAt(x + step, z);
   const north = sampleFixedTerrainAt(x, z - step);
   const south = sampleFixedTerrainAt(x, z + step);
-  if (!west || !east || !north || !south) return null;
-  const dx = (east.terrainHeight - west.terrainHeight) / (2 * step);
-  const dz = (south.terrainHeight - north.terrainHeight) / (2 * step);
+
+  // At authored region edges, one side of the finite-difference stencil may
+  // fall outside the world. Use a one-sided derivative there instead of
+  // discarding valid terrain triangles and creating a boundary gap.
+  const dx = sampleAxisSlope(west, east, centerSample.terrainHeight, step);
+  const dz = sampleAxisSlope(north, south, centerSample.terrainHeight, step);
+  if (dx === null || dz === null) return null;
   return Math.hypot(dx, dz);
 }
 
@@ -122,7 +135,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
             continue;
           }
 
-          const slope = sampleSlope(centroidX, centroidZ, Math.min(2, sampleSpacing / 4));
+          const slope = sampleSlope(centroidX, centroidZ, Math.min(2, sampleSpacing / 4), centerSample);
           if (slope === null) {
             rejectedOwnershipArea += areaOf(triangle);
             continue;
