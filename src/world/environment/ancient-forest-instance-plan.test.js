@@ -160,3 +160,20 @@ test("instance generation respects each zone's authored density target", () => {
   assert.ok(elderInstances.length > 0);
   assert.ok(elderInstances.length <= Math.floor(elder.maxInstances * elder.density));
 });
+
+
+test("zone ecology roles constrain which imported models can be placed", () => {
+  const bounds = { minX: -1950, maxX: -100, minZ: -720, maxZ: 1450 };
+  const plan = getAncientForestInstancePlan(bounds, {
+    maxInstances: 1000,
+    maxUniqueAssets: 32,
+    maxSpeciesPerZone: 16
+  });
+  assert.ok(plan.instanceCount > 0);
+  for (const instance of plan.instances) {
+    const zone = ANCIENT_FOREST_PLACEMENT_ZONES.find(candidate => candidate.id === instance.zoneId);
+    assert.ok(zone, "every instance must belong to an authored ecology zone");
+    assert.ok(zone.roles.includes(instance.role),
+      instance.assetId + " has role " + instance.role + " which is not authored for " + zone.id);
+  }
+});

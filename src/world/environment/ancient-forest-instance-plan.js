@@ -91,9 +91,11 @@ function getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidat
 function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) {
   const random = makeRandom(hashString("eclipse:ancient-forest:" + zone.id));
   const instances = [];
-  const availableSpecies = [...new Set(zone.species)].filter(assetId =>
-    isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates)
-  );
+  const availableSpecies = [...new Set(zone.species)].filter(assetId => {
+    const definition = getAncientForestAssetDefinition(assetId);
+    return isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates) &&
+      Array.isArray(zone.roles) && zone.roles.includes(definition.role);
+  });
   const selectedSpecies = [];
   while (selectedSpecies.length < Math.min(maxSpeciesPerZone, availableSpecies.length)) {
     const index = Math.floor(random() * availableSpecies.length);
