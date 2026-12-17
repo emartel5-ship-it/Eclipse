@@ -21,6 +21,7 @@ test("Three.js adapter builds indexed attributes, normals and material groups", 
   assert.deepEqual(materialIds, ["forest-floor", "rock"]);
   assert.equal(geometry.getAttribute("position").count, 9);
   assert.equal(geometry.getAttribute("uv").count, 9);
+  assert.equal(geometry.getAttribute("uv2").count, 9);
   assert.equal(geometry.getAttribute("normal").count, 9);
   assert.equal(geometry.index.count, 9);
   assert.deepEqual(geometry.groups, [
