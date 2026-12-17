@@ -15,7 +15,7 @@ ECLIPSE terrain is authored in world-space data and streamed as bounded Three.js
 
 Terrain blend weights are stored as a per-vertex `blendWeight` attribute. Each triangle has a single material pair, so its three vertices carry the same transition weight. The renderer creates a small material variant for each pair and injects a blend into the standard material shader.
 
-The current shader blends the secondary albedo (or palette color) and roughness into the primary surface. It uses the secondary albedo/roughness texture tiling and retains the primary material's lighting setup. Secondary normal and ambient-occlusion maps are **not yet blended**; those channels still come from the primary material. Tangent-space normal blending and AO blending remain later refinements.
+The current shader blends the secondary albedo (or palette color) and roughness into the primary surface. It uses the secondary albedo/roughness texture tiling and retains the primary material's lighting setup. Secondary normal and ambient-occlusion maps are **not yet blended**; those channels still come from the primary material. Tangent-space normal blending and AO blending remain later refinements. Shader injection checks that each required Three.js chunk exists and fails the chunk build explicitly if the upstream shader layout changes.
 
 Blend variants are owned by their terrain chunk and disposed when that chunk leaves the streaming window. Base materials and shared textures remain owned by the runtime material set.
 
