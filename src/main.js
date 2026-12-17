@@ -854,6 +854,9 @@ renderer.domElement.addEventListener("wheel", e => {
 }, { passive: false });
 
 function canOccupyPosition(x, z, feetY = player.position.y) {
+  const worldPosition = sceneToWorldCoordinates(x, z);
+  if (!worldPosition || !sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)) return false;
+
   for (const obstacle of environmentColliders) {
     if (obstacle.type === "climbable") {
       const insideWall = Math.abs(x - obstacle.x) < obstacle.width / 2 + playerCollisionRadius &&
@@ -879,9 +882,6 @@ function canOccupyPosition(x, z, feetY = player.position.y) {
       if (rockTopHere !== null && feetY >= rockTopHere - 0.1) continue;
       return false;
     }
-
-    const worldPosition = sceneToWorldCoordinates(x, z);
-  if (!worldPosition || !sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)) return false;
 
     const minDistance = obstacle.radius + playerCollisionRadius;
     const dx = x - obstacle.x;
