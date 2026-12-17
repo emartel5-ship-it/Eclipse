@@ -1,4 +1,5 @@
 import { TERRAIN_SURFACE_MATERIAL_IDS } from "./terrain-surface-style.js";
+import { IMPORTED_TERRAIN_TEXTURE_SETS } from "./terrain-texture-catalog.js";
 
 const TEXTURE_ROOT = "/assets/textures/terrain";
 
@@ -24,6 +25,8 @@ const DEFINITIONS = {
 
 function makeTextureMapSet(textureSetId) {
   const base = TEXTURE_ROOT + "/" + textureSetId;
+  const imported = IMPORTED_TERRAIN_TEXTURE_SETS[textureSetId];
+  if (imported?.maps) return imported.maps;
   return Object.freeze({
     albedo: base + "/albedo.webp",
     normal: base + "/normal.webp",
@@ -40,7 +43,7 @@ const MATERIAL_LIBRARY = Object.freeze(Object.fromEntries(
     return [materialId, Object.freeze({
       id: materialId,
       textureSetId,
-      textureStatus: "not-imported",
+      textureStatus: IMPORTED_TERRAIN_TEXTURE_SETS[textureSetId] ? "imported" : "not-imported",
       maps: makeTextureMapSet(textureSetId),
       uv: Object.freeze({
         worldSpace: true,

@@ -25,7 +25,12 @@ function makeTexture() {
 
 test("unimported terrain definitions create safe palette materials without network loads", async () => {
   let loadCount = 0;
+  const unimportedDefinitions = getAllTerrainMaterialDefinitions().map(definition => ({
+    ...definition,
+    textureStatus: "not-imported"
+  }));
   const materialSet = await createTerrainPbrMaterialSet({
+    materialDefinitions: unimportedDefinitions,
     textureLoader: { async loadAsync() { loadCount++; throw new Error("must not load"); } }
   });
   assert.equal(loadCount, 0);
