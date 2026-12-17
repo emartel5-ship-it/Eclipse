@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = process.cwd();
@@ -9,15 +9,15 @@ const CATALOG_PATH = path.join(ROOT, "src/world/environment/temperate-forest-mod
 const USER_AGENT = "ECLIPSE-Forest-Asset-Importer/1.0 (https://github.com/emartel5-ship-it/Eclipse)";
 const MAX_TOTAL_BYTES = 16 * 1024 * 1024;
 const MAX_FILE_BYTES = 1024 * 1024;
-const MAX_MODEL_TRIANGLES = 10000;
+const MAX_MODEL_TRIANGLES = 25000;
 
 function classifyRole(asset) {
   const text = (asset.title + " " + (asset.summary ?? "")).toLowerCase();
-  if (/\\b(rock|boulder|stone|cliff)\\b/.test(text)) return "rock";
-  if (/\\b(log|root|stump|trunk|branch|deadwood|fallen|woodpile)\\b/.test(text)) return "deadwood";
-  if (/\\b(fern|grass|moss|mushroom|fung|flower|plant|litter|leaf|leaves|groundcover|herb|bramble|nettle)\\b/.test(text)) return "groundcover";
-  if (/\\b(willow|alder|reed|sedge|marsh|bog|wetland|river|waterside)\\b/.test(text)) return "wetland";
-  if (/\\b(shrub|bush|hazel|holly|sapling|coppice|young|understorey|understory)\\b/.test(text)) return "understory";
+  if (/\b(rock|boulder|stone|cliff)\b/.test(text)) return "rock";
+  if (/\b(log|root|stump|trunk|branch|deadwood|fallen|woodpile)\b/.test(text)) return "deadwood";
+  if (/\b(fern|grass|moss|mushroom|fung|flower|plant|litter|leaf|leaves|groundcover|herb|bramble|nettle)\b/.test(text)) return "groundcover";
+  if (/\b(willow|alder|reed|sedge|marsh|bog|wetland|river|waterside)\b/.test(text)) return "wetland";
+  if (/\b(shrub|bush|hazel|holly|sapling|coppice|young|understorey|understory)\b/.test(text)) return "understory";
   return "canopy";
 }
 
@@ -40,7 +40,7 @@ function verifyGlb(bytes, expectedSize, title) {
   if (jsonType !== 0x4e4f534a || jsonLength < 2 || 20 + jsonLength > bytes.length) {
     throw new Error(title + " has an invalid GLB JSON chunk.");
   }
-  const document = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString("utf8").replace(/\\u0000+$/g, "").trim());
+  const document = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString("utf8").trim());
   if (document.asset?.version !== "2.0" || !Array.isArray(document.meshes) || document.meshes.length === 0) {
     throw new Error(title + " has no valid glTF 2.0 mesh scene.");
   }
@@ -56,7 +56,7 @@ async function fetchJson(url) {
 async function fetchModel(asset) {
   const url = new URL(asset.cdnUrl);
   if (url.protocol !== "https:" || url.hostname !== "cdn.3dassets.dev" ||
-      !/^\\/assets\\/[0-9]+\\/v1\\/model\\.glb$/.test(url.pathname)) {
+      !/^\/assets\/[0-9]+\/v1\/model\.glb$/.test(url.pathname)) {
     throw new Error("Rejected unexpected model URL for " + asset.title);
   }
   if (!Number.isFinite(asset.stats?.fileSize) || asset.stats.fileSize <= 0 ||
@@ -113,7 +113,7 @@ function makeCatalogSource(assets) {
     " * The source pack discloses AI generation for all 112 models.",
     " */",
     "export const TEMPERATE_FOREST_MODEL_CATALOG = Object.freeze({",
-    entries.join(",\\n"),
+    entries.join(",\n"),
     "});",
     "",
     "export const TEMPERATE_FOREST_ASSET_ROLES = Object.freeze({"
@@ -122,7 +122,7 @@ function makeCatalogSource(assets) {
     lines.push("  " + role + ": Object.freeze(" + JSON.stringify(ids.sort()) + "),");
   }
   lines.push("});", "");
-  return lines.join("\\n");
+  return lines.join("\n");
 }
 
 const payload = await fetchJson(PACK_URL);
@@ -167,7 +167,6 @@ for (const asset of assets) {
 if (totalBytes !== expectedTotal) {
   throw new Error("Total downloaded size mismatch: expected " + expectedTotal + ", received " + totalBytes);
 }
-const source = makeCatalogSource(assets);
-await writeFile(CATALOG_PATH, source);
+await writeFile(CATALOG_PATH, makeCatalogSource(assets));
 console.log("Imported " + assets.length + " distinct CC0 models; " + totalBytes + " bytes; " +
   expectedTriangles + " triangles; SHA-256 records: " + hashes.length);

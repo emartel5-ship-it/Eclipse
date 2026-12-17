@@ -1,4 +1,5 @@
-import { WORLD_REGIONS, WORLD_LANDMARKS } from "../terrain/world-layout.js";\nimport { TEMPERATE_FOREST_ASSET_ROLES } from "./temperate-forest-model-catalog.js";
+import { WORLD_REGIONS, WORLD_LANDMARKS } from "../terrain/world-layout.js";
+import { TEMPERATE_FOREST_ASSET_ROLES } from "./temperate-forest-model-catalog.js";
 
 /**
  * Authored Ancient Forest ecology plan. Coordinates are world-space metres.
@@ -8,7 +9,10 @@ import { WORLD_REGIONS, WORLD_LANDMARKS } from "../terrain/world-layout.js";\nim
 export const FOREST_ASSET_ROLES = Object.freeze({
   canopy: Object.freeze(["ancient_broadleaf_a", "ancient_broadleaf_b", "old_growth_conifer", "river_willow", ...TEMPERATE_FOREST_ASSET_ROLES.canopy]),
   understory: Object.freeze(["fern_cluster", "moss_boulder", "fallen_log", "fern_patch", "mushroom_cluster", "shrub_02", "shrub_03", "shrub_04", "tree_stump_01", "tree_stump_02", "single_root", "nettle_plant", "periwinkle_plant", ...TEMPERATE_FOREST_ASSET_ROLES.understory]),
-  wetland: Object.freeze(["marsh_reed", "bog_shrub", "waterlogged_log", "shrub_04", "single_root", "tree_stump_02", ...TEMPERATE_FOREST_ASSET_ROLES.wetland]),\n  groundcover: TEMPERATE_FOREST_ASSET_ROLES.groundcover,\n  deadwood: TEMPERATE_FOREST_ASSET_ROLES.deadwood,\n  rock: TEMPERATE_FOREST_ASSET_ROLES.rock,
+  wetland: Object.freeze(["marsh_reed", "bog_shrub", "waterlogged_log", "shrub_04", "single_root", "tree_stump_02", ...TEMPERATE_FOREST_ASSET_ROLES.wetland]),
+  groundcover: TEMPERATE_FOREST_ASSET_ROLES.groundcover,
+  deadwood: TEMPERATE_FOREST_ASSET_ROLES.deadwood,
+  rock: TEMPERATE_FOREST_ASSET_ROLES.rock,
   landmark: Object.freeze(["hero_tree", "waterfall_rockwork", "ruin_set", "cave_dressing"])
 });
 

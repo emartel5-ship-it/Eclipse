@@ -1,3 +1,5 @@
+import { TEMPERATE_FOREST_MODEL_CATALOG } from "./temperate-forest-model-catalog.js";
+
 /**
  * Canonical model-file slots for the Ancient Forest.
  *
@@ -5,7 +7,8 @@
  * dependencies. Pending entries remain unavailable to the runtime loader.
  * Poly Haven models in this manifest are CC0.
  */
-export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({\n  ...TEMPERATE_FOREST_MODEL_CATALOG,
+export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
+  ...TEMPERATE_FOREST_MODEL_CATALOG,
   ancient_broadleaf_a: Object.freeze({ path: "/assets/models/forest/ancient-broadleaf-a.glb", role: "canopy", status: "pending" }),
   ancient_broadleaf_b: Object.freeze({ path: "/assets/models/forest/ancient-broadleaf-b.glb", role: "canopy", status: "pending" }),
   old_growth_conifer: Object.freeze({ path: "/assets/models/forest/old-growth-conifer.glb", role: "canopy", status: "pending" }),
