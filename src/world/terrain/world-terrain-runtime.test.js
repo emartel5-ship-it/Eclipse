@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { Group } from "three";
 import { buildWorldTerrainChunkPlan } from "./world-terrain-chunk-plan.js";
-import { selectWorldTerrainChunks } from "./world-terrain-runtime.js";
+import { createWorldTerrainRuntime, selectWorldTerrainChunks } from "./world-terrain-runtime.js";
 
 test("terrain runtime selects a bounded nearest-first window around the player", () => {
   const plan = buildWorldTerrainChunkPlan();
@@ -30,4 +31,37 @@ test("terrain runtime validates selection limits", () => {
   const plan = buildWorldTerrainChunkPlan();
   assert.throws(() => selectWorldTerrainChunks(plan, 0, 0, { radius: -1 }), /valid coordinates/);
   assert.throws(() => selectWorldTerrainChunks(plan, 0, 0, { maxChunks: 0 }), /valid coordinates/);
+});
+
+
+test("live terrain runtime loads imported PBR maps and disposes its owned textures", async () => {
+  const textures = [];
+  const textureLoader = {
+    async loadAsync(url) {
+      const texture = {
+        url,
+        wrapS: null,
+        wrapT: null,
+        colorSpace: null,
+        needsUpdate: false,
+        repeat: { x: 1, y: 1, set(x, y) { this.x = x; this.y = y; } },
+        disposed: false,
+        dispose() { this.disposed = true; }
+      };
+      textures.push(texture);
+      return texture;
+    }
+  };
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    textureLoader,
+    maxActiveChunks: 4
+  });
+
+  assert.equal(runtime.getStats().materialMode, "pbr");
+  assert.equal(textures.length, 16);
+  assert.ok(textures.every(texture => texture.wrapS !== null && texture.wrapT !== null));
+  runtime.dispose();
+  assert.ok(textures.every(texture => texture.disposed));
+  assert.equal(runtime.getStats().disposed, true);
 });
