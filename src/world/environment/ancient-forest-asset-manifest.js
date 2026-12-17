@@ -38,7 +38,21 @@ export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
   waterfall_rockwork: Object.freeze({ path: "/assets/models/forest/waterfall-rockwork.glb", role: "landmark", status: "pending" }),
   ruin_set: Object.freeze({ path: "/assets/models/forest/ruin-set.glb", role: "landmark", status: "pending" }),
   cave_dressing: Object.freeze({ path: "/assets/models/forest/cave-dressing.glb", role: "landmark", status: "pending" }),
-  marsh_heart: Object.freeze({ path: "/assets/models/forest/marsh-heart.glb", role: "landmark", status: "pending" })
+  marsh_heart: Object.freeze({ path: "/assets/models/forest/marsh-heart.glb", role: "landmark", status: "pending" }),
+  freegameui_broadleaf_kit: Object.freeze({
+    path: "/assets/models/forest/candidates/freegameui-broadleaf-kit.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Nature Tree Broadleaf Kit (oak, beech, linden, birch forms)",
+    source: "Free Game 3D Assets",
+    sourceUrl: "https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit",
+    license: "CC0-1.0",
+    artDirectionTier: "candidate",
+    artDirectionReview: "unreviewed",
+    triangles: 9198,
+    bytes: 8770844,
+    bundledSourceModels: 1
+  })
 });
 
 export function getAncientForestAssetDefinition(assetId) {

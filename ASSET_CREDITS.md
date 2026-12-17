@@ -68,3 +68,12 @@ Four 1K JPG PBR texture sets are imported for the Ancient Forest. Each set inclu
 
 License: https://polyhaven.com/license (CC0-1.0). The generated terrain texture catalogue records the exact local map paths and source metadata.
 
+
+
+## Free Game 3D Assets — Nature Tree Broadleaf Kit
+
+| Asset | Project ID | Source |
+|---|---|---|
+| Nature Tree Broadleaf Kit (one GLB containing oak, beech, linden and birch forms) | `freegameui_broadleaf_kit` | https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit |
+
+License: CC0 1.0. The model is stored as a review-only candidate. Its imported manifest entry remains marked `artDirectionReview: "unreviewed"`, so the default Ancient Forest planner must not place it until in-engine review is complete. The kit is one bundled source asset, not four independent source models.
