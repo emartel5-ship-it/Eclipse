@@ -76,6 +76,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const rolling = 1.1 *
         Math.sin(worldX * 0.011 + worldZ * 0.007) *
         Math.cos(worldZ * 0.013 - worldX * 0.005);
+      // Broad regional masses establish the forest's large-scale silhouette;
+      // these are hundreds of metres wide, not small prop-scale detail.
+      const westernUplandMass = radial(worldX, worldZ, -1640, 360, 390, 7.5);
+      const northernLowBasin = radial(worldX, worldZ, -760, -430, 330, -3.8);
+      const southernWoodlandShelf = radial(worldX, worldZ, -1120, 1190, 430, 4.2);
       const westernSpine = 8.5 * gaussian(
         distanceToPolyline(worldX, worldZ, FOREST_WESTERN_SPINE), 118
       );
@@ -98,13 +103,18 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
-      return rolling + westernSpine + southernRidge + northRootwoodRidge + riverValley +
-        riverbed + tributaryValley + tributaryBed + elderHummock + mossfallCut + marshBasin;
+      return rolling + westernUplandMass + northernLowBasin +
+        southernWoodlandShelf + westernSpine + southernRidge +
+        northRootwoodRidge + riverValley + riverbed + tributaryValley +
+        tributaryBed + elderHummock + mossfallCut + marshBasin;
     }
 
     case "highlands": {
       const ridgeDistance = distanceToPolyline(worldX, worldZ, WORLD_MOUNTAIN_RIDGE);
       const mainSpine = 22 * gaussian(ridgeDistance, 82);
+      // Widen the main massif into a coherent mountain body beneath the ridge.
+      const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 26);
+      const westernFoothillBench = radial(worldX, worldZ, 430, -1370, 310, 7);
       const easternSpur = 13 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
       );
@@ -113,11 +123,15 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
-      return mainSpine + easternSpur + glacialValley +
-        northwatchShoulder + brokenPassSaddle;
+      return mainSpine + massifShoulder + westernFoothillBench +
+        easternSpur + glacialValley + northwatchShoulder + brokenPassSaddle;
     }
 
     case "forgotten-kingdom": {
+      // A broad high table supports Crownkeep; the lower western approach
+      // keeps the ruined settlement region from reading as one flat plateau.
+      const crownkeepTableland = radial(worldX, worldZ, 1510, 1320, 390, 7);
+      const westernApproachLowland = radial(worldX, worldZ, 650, 760, 410, -3.5);
       const westernEscarpment = 6.5 * gaussian(
         distanceToPolyline(worldX, worldZ, KINGDOM_WESTERN_ESCARPMENT), 92
       );
@@ -125,7 +139,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
       const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -12);
       const villageRise = radial(worldX, worldZ, 720, 780, 210, 2.5);
-      return westernEscarpment + easternTerrace + crownkeepCrest +
+      return crownkeepTableland + westernApproachLowland +
+        westernEscarpment + easternTerrace + crownkeepCrest +
         sunkenCourtyard + villageRise;
     }
 
@@ -134,14 +149,17 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, SANCTUARY_OUTER_RIM
       );
       const outerRimRidge = 7.5 * gaussian(outerRimDistance, 92);
+      // The sanctuary sits inside a broad enclosed basin, not merely a set
+      // of isolated landmark bumps.
+      const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -5.8);
       const innerApproach = -3.8 * gaussian(
         Math.hypot(worldX + 650, worldZ + 1080), 185
       );
       const sanctumShelf = radial(worldX, worldZ, -880, -1210, 245, 8);
       const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -17.5);
       const outerShoulder = radial(worldX, worldZ, -1040, -920, 310, 3.5);
-      return outerRimRidge + innerApproach + sanctumShelf +
-        moonwellHollow + outerShoulder;
+      return outerRimRidge + innerCalderaBasin + innerApproach +
+        sanctumShelf + moonwellHollow + outerShoulder;
     }
 
     default:
