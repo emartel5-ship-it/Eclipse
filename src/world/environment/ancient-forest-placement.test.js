@@ -62,3 +62,41 @@ test("invalid chunk bounds and budgets return an empty safe plan", () => {
   assert.equal(getAncientForestPlacementPlan({ minX: 5, maxX: 1, minZ: 0, maxZ: 1 }).zones.length, 0);
   assert.equal(getAncientForestPlacementPlan(forestBounds, { maxInstances: -1 }).instanceBudget, 0);
 });
+
+
+test("chunk-local budgets are prorated instead of repeating each zone's full cap", () => {
+  const zone = ANCIENT_FOREST_PLACEMENT_ZONES.find(item => item.id === "elder-grove");
+  const full = getAncientForestPlacementPlan({
+    minX: zone.center[0] - zone.radius,
+    maxX: zone.center[0] + zone.radius,
+    minZ: zone.center[1] - zone.radius,
+    maxZ: zone.center[1] + zone.radius
+  });
+  const west = getAncientForestPlacementPlan({
+    minX: zone.center[0] - zone.radius,
+    maxX: zone.center[0],
+    minZ: zone.center[1] - zone.radius,
+    maxZ: zone.center[1] + zone.radius
+  });
+  const east = getAncientForestPlacementPlan({
+    minX: zone.center[0],
+    maxX: zone.center[0] + zone.radius,
+    minZ: zone.center[1] - zone.radius,
+    maxZ: zone.center[1] + zone.radius
+  });
+  const fullZone = full.zones.find(item => item.id === zone.id);
+  const splitBudget = west.zones.find(item => item.id === zone.id).budget +
+    east.zones.find(item => item.id === zone.id).budget;
+  assert.equal(fullZone.budget, zone.maxInstances);
+  assert.ok(west.zones.every(item => item.budget <= item.maxInstances));
+  assert.ok(east.zones.every(item => item.budget <= item.maxInstances));
+  assert.ok(splitBudget <= fullZone.budget);
+  assert.ok(west.zones.find(item => item.id === zone.id).coverage <= 0.5);
+  assert.ok(east.zones.find(item => item.id === zone.id).coverage <= 0.5);
+});
+
+test("chunk-local instance caps remain hard limits after coverage allocation", () => {
+  const plan = getAncientForestPlacementPlan(forestBounds, { maxInstances: 17 });
+  assert.ok(plan.instanceBudget <= 17);
+  assert.ok(plan.zones.every(zone => zone.budget <= 17));
+});
