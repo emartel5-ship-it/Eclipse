@@ -203,8 +203,8 @@ test("regional macro relief creates broad terrain masses rather than isolated de
 test("Ancient Forest gains a connected western tributary valley and eastern ridge", () => {
   const tributary = sampleAuthoredTerrainDetail("ancient-forest", -1320, 700);
   const tributaryBank = sampleAuthoredTerrainDetail("ancient-forest", -1320, 560);
-  const ridge = sampleAuthoredTerrainDetail("ancient-forest", -390, 730);
-  const ridgeFlank = sampleAuthoredTerrainDetail("ancient-forest", -390, 500);
+  const ridge = sampleAuthoredTerrainDetail("ancient-forest", -200, 760);
+  const ridgeFlank = sampleAuthoredTerrainDetail("ancient-forest", -200, 500);
   assert.ok(tributary < tributaryBank - 1.5);
   assert.ok(ridge > ridgeFlank + 2.5);
 });
