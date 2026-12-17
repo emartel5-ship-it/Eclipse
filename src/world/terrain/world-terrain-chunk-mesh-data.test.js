@@ -23,6 +23,8 @@ test("world chunk mesh data contains finite sampled geometry and world-space UVs
   assert.ok(mesh.triangleCount > 0);
   assert.equal(mesh.vertexCount, mesh.triangleCount * 3);
   assert.equal(mesh.positions.length, mesh.vertexCount * 3);
+  assert.equal(mesh.normals.length, mesh.vertexCount * 3);
+  assert.ok(mesh.normals.every(Number.isFinite));
   assert.equal(mesh.uvs.length, mesh.vertexCount * 2);
   assert.equal(mesh.indices.length, mesh.triangleCount * 3);
   assert.equal(mesh.triangleMaterialIds.length, mesh.triangleCount);
@@ -110,20 +112,26 @@ test("adjacent same-region chunks agree on shared terrain edge heights", () => {
         const x = mesh.positions[i];
         const y = mesh.positions[i + 1];
         const z = mesh.positions[i + 2];
+        const normal = mesh.normals.slice(i, i + 3);
         const edgeValue = direction === "east" ? x : z;
         if (Math.abs(edgeValue - boundary) > 1e-6) continue;
         const along = direction === "east" ? z : x;
-        values.set(along.toFixed(5), y);
+        values.set(along.toFixed(5), { height: y, normal });
       }
       return values;
     };
     const edgeA = collect(meshA, direction);
     const edgeB = collect(meshB, direction);
     let shared = 0;
-    for (const [along, heightA] of edgeA) {
+    for (const [along, sampleA] of edgeA) {
       if (!edgeB.has(along)) continue;
-      assert.ok(Math.abs(heightA - edgeB.get(along)) <= 1e-5,
+      const sampleB = edgeB.get(along);
+      assert.ok(Math.abs(sampleA.height - sampleB.height) <= 1e-5,
         "shared edge height differs at " + along + " for " + a.id + " / " + b.id);
+      for (let axis = 0; axis < 3; axis++) {
+        assert.ok(Math.abs(sampleA.normal[axis] - sampleB.normal[axis]) <= 1e-5,
+          "shared edge normal differs at " + along + " for " + a.id + " / " + b.id);
+      }
       shared++;
     }
     if (shared >= 2) verifiedEdges++;
