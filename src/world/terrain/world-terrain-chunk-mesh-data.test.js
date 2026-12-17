@@ -164,3 +164,57 @@ test("Forest–Kingdom connector is emitted as real chunk terrain, not just a ro
   assert.ok(connectorVertices > 0,
     "chunk mesh should contain vertices in the newly authored connector area");
 });
+
+
+test("Highlands 16m chunks share consistent normals across mountain chunk edges", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const highlands = plan.chunks.filter(chunk => chunk.regionId === "highlands");
+  const byKey = new Map(highlands.map(chunk => [
+    chunk.column + ":" + chunk.row, chunk
+  ]));
+  let verified = false;
+
+  for (const chunk of highlands) {
+    const neighbours = [
+      [byKey.get((chunk.column + 1) + ":" + chunk.row), "east"],
+      [byKey.get(chunk.column + ":" + (chunk.row + 1)), "south"]
+    ];
+    for (const [neighbour, direction] of neighbours) {
+      if (!neighbour) continue;
+      const a = buildWorldTerrainChunkMeshData(chunk, { sampleSpacing: 16 });
+      const b = buildWorldTerrainChunkMeshData(neighbour, { sampleSpacing: 16 });
+      const boundary = direction === "east" ? chunk.bounds.maxX : chunk.bounds.maxZ;
+      const collect = mesh => {
+        const values = new Map();
+        for (let i = 0; i < mesh.positions.length; i += 3) {
+          const x = mesh.positions[i];
+          const z = mesh.positions[i + 2];
+          const edge = direction === "east" ? x : z;
+          if (Math.abs(edge - boundary) > 1e-6) continue;
+          const along = direction === "east" ? z : x;
+          values.set(along.toFixed(5), mesh.normals.slice(i, i + 3));
+        }
+        return values;
+      };
+      const edgeA = collect(a);
+      const edgeB = collect(b);
+      let shared = 0;
+      for (const [along, normalA] of edgeA) {
+        const normalB = edgeB.get(along);
+        if (!normalB) continue;
+        for (let axis = 0; axis < 3; axis++) {
+          assert.ok(Math.abs(normalA[axis] - normalB[axis]) < 1e-5,
+            "Highlands chunk normal differs at shared edge " + along);
+        }
+        shared++;
+      }
+      if (shared >= 2) {
+        verified = true;
+        break;
+      }
+    }
+    if (verified) break;
+  }
+
+  assert.ok(verified, "at least one adjacent Highlands chunk edge should share matching normals");
+});
