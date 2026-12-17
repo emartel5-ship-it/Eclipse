@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MeshStandardMaterial } from "three";
+import { MeshStandardMaterial, Texture } from "three";
 import {
   createWorldTerrainChunkBufferGeometry,
   createWorldTerrainChunkMesh,
@@ -92,6 +92,10 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   rockMaterial.name = "rock";
   const mossMaterial = new MeshStandardMaterial({ color: 0x99aa66, roughness: 0.98 });
   mossMaterial.name = "forest-moss";
+  const mossTexture = new Texture();
+  mossTexture.repeat.set(3, 3);
+  mossTexture.offset.set(0.25, 0.5);
+  mossMaterial.map = mossTexture;
   const materialSet = {
     materials: [forestMaterial, rockMaterial, mossMaterial],
     materialIndexById: { "forest-floor": 0, rock: 1, "forest-moss": 2 }
@@ -101,6 +105,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   assert.equal(mesh.material.length, 3);
   assert.notEqual(mesh.material[0], forestMaterial);
   assert.equal(mesh.material[0].userData.eclipseTerrainBlend, true);
+  assert.equal(mesh.material[0].map, mossTexture);
   assert.equal(mesh.material[1], forestMaterial);
   assert.notEqual(mesh.material[2], rockMaterial);
   assert.equal(mesh.material[2].userData.eclipseTerrainBlend, true);
@@ -113,14 +118,19 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   };
   mesh.material[0].onBeforeCompile(shader, {});
   assert.match(shader.vertexShader, /attribute float blendWeight/);
+  assert.match(shader.vertexShader, /vTerrainBlendUv = uv/);
   assert.match(shader.fragmentShader, /terrainBlendColor/);
   assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix/);
   assert.ok(shader.uniforms.terrainBlendColor);
+  assert.equal(shader.uniforms.terrainBlendHasMap.value, true);
+  assert.equal(shader.uniforms.terrainBlendRepeat.value, mossTexture.repeat);
+  assert.equal(shader.uniforms.terrainBlendOffset.value, mossTexture.offset);
 
   disposeWorldTerrainChunkMesh(mesh);
   forestMaterial.dispose();
   rockMaterial.dispose();
   mossMaterial.dispose();
+  mossTexture.dispose();
 });
 
 test("terrain chunk mesh rejects missing material IDs", () => {
