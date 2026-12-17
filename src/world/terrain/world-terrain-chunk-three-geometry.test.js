@@ -32,7 +32,7 @@ test("Three.js adapter welds shared vertices for continuous terrain normals", ()
   assert.equal(geometry.getAttribute("blendMaterialIndex").count, 9);
   assert.equal(geometry.getAttribute("blendWeight").count, 9);
   assert.equal(geometry.getAttribute("blendMaterialIndex").getX(0), 1);
-  assert.equal(geometry.getAttribute("blendWeight").getX(0), 0.35);
+  assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(0) - 0.35) < 1e-6);
   assert.equal(geometry.index.count, 9);
   assert.deepEqual(geometry.groups, [
     { start: 0, count: 6, materialIndex: 0 },
