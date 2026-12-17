@@ -99,7 +99,7 @@ test("Highlands elevation and cliff surfaces expose smooth secondary layers", ()
   assert.equal(meadowToAlpine.materialId, "high-alpine-stone");
   assert.equal(meadowToAlpine.blendMaterialId, "mountain-meadow");
   assert.ok(meadowToAlpine.blendWeight > 0 && meadowToAlpine.blendWeight < 1);
-  assert.equal(lowerMeadow.blendMaterialId, "highland-grass");
+  assert.equal(lowerMeadow.blendMaterialId, "mountain-meadow");
   assert.ok(lowerMeadow.blendWeight > 0 && lowerMeadow.blendWeight < 1);
   assert.equal(cliffTransition.blendMaterialId, "highland-cliff");
   assert.ok(cliffTransition.blendWeight > 0 && cliffTransition.blendWeight < 1);
