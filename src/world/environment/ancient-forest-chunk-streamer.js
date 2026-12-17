@@ -83,6 +83,14 @@ export function createAncientForestChunkStreamer(
     return Boolean(request || chunk);
   };
 
+  const getStats = () => Object.freeze({
+    loadedChunks: loaded.size,
+    pendingChunks: pending.size,
+    activeChunks: loaded.size + pending.size,
+    maxActiveChunks,
+    disposed
+  });
+
   /**
    * Keeps a square window of world-space chunks around a world-space point.
    * worldBounds is the authoritative rectangular region for this streamer.
@@ -157,7 +165,7 @@ export function createAncientForestChunkStreamer(
     return Object.freeze({
       desiredChunkKeys: Object.freeze([...desired.keys()]),
       results: Object.freeze(results),
-      stats: this.getStats?.()
+      stats: getStats()
     });
   };
 
@@ -173,12 +181,6 @@ export function createAncientForestChunkStreamer(
       for (const chunk of loaded.values()) chunk.dispose();
       loaded.clear();
     },
-    getStats: () => Object.freeze({
-      loadedChunks: loaded.size,
-      pendingChunks: pending.size,
-      activeChunks: loaded.size + pending.size,
-      maxActiveChunks,
-      disposed
-    })
+    getStats
   });
 }
