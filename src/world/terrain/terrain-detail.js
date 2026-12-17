@@ -97,6 +97,9 @@ const HIGHLANDS_GLACIAL_VALLEY = Object.freeze([
 const HIGHLANDS_SOUTHERN_SPUR = Object.freeze([
   [760, -1040], [880, -850], [1060, -700], [1290, -590], [1510, -520]
 ]);
+const HIGHLANDS_CIRQUE_OUTLET = Object.freeze([
+  [1620, -930], [1700, -820], [1760, -680], [1740, -550], [1660, -470]
+]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
 ]);
@@ -212,6 +215,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_CIRQUE_RIM), 82
       );
       const easternCirqueBowl = radial(worldX, worldZ, 1620, -930, 130, -11);
+      // Erosion carries the cirque hollow down through the eastern foothills.\n      // The broad trough and narrow channel remain terrain forms only; they\n      // do not imply water placement or a finished stream asset.\n      const cirqueOutletDistance = distanceToPolyline(\n        worldX, worldZ, HIGHLANDS_CIRQUE_OUTLET\n      );\n      const cirqueOutletTrough = -6.5 * gaussian(cirqueOutletDistance, 68);\n      const cirqueOutletCut = -1.8 * gaussian(cirqueOutletDistance, 19);
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where the broad summit shoulders approach the valley corridor.
       const glacialValley = -34 * gaussian(
@@ -223,7 +227,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtress + northernSpur + easternButtress + easternSpur +
-        easternCirqueRim + easternCirqueBowl + glacialValley + southernSpur +\n        southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
+        easternCirqueRim + easternCirqueBowl + cirqueOutletTrough +\n        cirqueOutletCut + glacialValley + southernSpur +\n        southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
     }
 
     case "forgotten-kingdom": {
