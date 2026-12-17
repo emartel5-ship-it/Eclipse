@@ -73,23 +73,24 @@ test("imported PBR maps load with correct color spaces and world-metre tiling", 
   assert.ok(loaded.every(entry => entry.texture.disposed));
 });
 
-test("imported terrain definitions require a loader and report failed assets", async () => {
+test("imported terrain definitions require a loader and fall back when assets fail", async () => {
   const base = getAllTerrainMaterialDefinitions()[0];
   const imported = { ...base, textureStatus: "imported" };
   await assert.rejects(
     createTerrainPbrMaterialSet({ materialDefinitions: [imported] }),
     /asynchronous Three.js texture loader/
   );
-  await assert.rejects(
-    createTerrainPbrMaterialSet({
-      materialDefinitions: [imported],
-      textureLoader: { async loadAsync() { throw new Error("missing image"); } }
-    }),
-    /Failed to load terrain texture set/
-  );
+  const materialSet = await createTerrainPbrMaterialSet({
+    materialDefinitions: [imported],
+    textureLoader: { async loadAsync() { throw new Error("missing image"); } }
+  });
+  assert.equal(materialSet.fallbackMaterialIds[0], imported.id);
+  assert.equal(materialSet.failedTextureSets[0].message, "missing image");
+  assert.equal(materialSet.materials[0].map, null);
+  disposeTerrainPbrMaterialSet(materialSet);
 });
 
-test("failed partial PBR loads dispose every texture that did succeed", async () => {
+test("failed partial PBR loads dispose successful maps and retain a palette fallback", async () => {
   const base = getAllTerrainMaterialDefinitions().find(item => item.id === "forest-floor");
   const imported = { ...base, textureStatus: "imported" };
   const textures = [];
@@ -104,15 +105,39 @@ test("failed partial PBR loads dispose every texture that did succeed", async ()
     }
   };
 
-  await assert.rejects(
-    createTerrainPbrMaterialSet({
-      textureLoader,
-      materialDefinitions: [imported]
-    }),
-    /Failed to load terrain texture set 'forest-floor': normal map unavailable/
-  );
+  const materialSet = await createTerrainPbrMaterialSet({
+    textureLoader,
+    materialDefinitions: [imported]
+  });
   assert.equal(textures.length, 3);
   assert.ok(textures.every(texture => texture.disposed));
+  assert.deepEqual(materialSet.fallbackMaterialIds, ["forest-floor"]);
+  assert.equal(materialSet.failedTextureSets[0].message, "normal map unavailable");
+  assert.equal(materialSet.materials[0].map, null);
+  disposeTerrainPbrMaterialSet(materialSet);
+});
+
+test("one failed Poly Haven set does not discard other successfully loaded PBR sets", async () => {
+  const definitions = getAllTerrainMaterialDefinitions()
+    .filter(item => item.textureStatus === "imported");
+  const loadedUrls = [];
+  const textureLoader = {
+    async loadAsync(url) {
+      loadedUrls.push(url);
+      if (url.includes("/mossy-soil/")) throw new Error("moss texture unavailable");
+      return makeTexture();
+    }
+  };
+  const materialSet = await createTerrainPbrMaterialSet({
+    textureLoader,
+    materialDefinitions: definitions
+  });
+  const pbrCount = materialSet.materials.filter(material => material.map).length;
+  assert.equal(pbrCount, 3);
+  assert.equal(materialSet.fallbackMaterialIds.length, 1);
+  assert.equal(materialSet.failedTextureSets[0].id, "forest-moss");
+  assert.ok(loadedUrls.length > 4);
+  disposeTerrainPbrMaterialSet(materialSet);
 });
 
 
