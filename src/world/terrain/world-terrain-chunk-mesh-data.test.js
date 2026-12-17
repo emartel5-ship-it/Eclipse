@@ -84,3 +84,51 @@ test("region-edge chunks retain valid terrain triangles", () => {
   assert.ok(mesh.coveredArea > 0);
   assert.ok(mesh.positions.every(Number.isFinite));
 });
+
+
+test("adjacent same-region chunks agree on shared terrain edge heights", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const pairs = [];
+  const byKey = new Map(plan.chunks.map(chunk => [
+    chunk.regionId + ":" + chunk.column + ":" + chunk.row, chunk
+  ]));
+  for (const chunk of plan.chunks) {
+    const east = byKey.get(chunk.regionId + ":" + (chunk.column + 1) + ":" + chunk.row);
+    const south = byKey.get(chunk.regionId + ":" + chunk.column + ":" + (chunk.row + 1));
+    if (east) pairs.push([chunk, east, "east"]);
+    if (south) pairs.push([chunk, south, "south"]);
+  }
+
+  let verifiedEdges = 0;
+  for (const [a, b, direction] of pairs) {
+    const meshA = buildWorldTerrainChunkMeshData(a, { sampleSpacing: 24 });
+    const meshB = buildWorldTerrainChunkMeshData(b, { sampleSpacing: 24 });
+    const boundary = direction === "east" ? a.bounds.maxX : a.bounds.maxZ;
+    const collect = (mesh, axis) => {
+      const values = new Map();
+      for (let i = 0; i < mesh.positions.length; i += 3) {
+        const x = mesh.positions[i];
+        const y = mesh.positions[i + 1];
+        const z = mesh.positions[i + 2];
+        const edgeValue = direction === "east" ? x : z;
+        if (Math.abs(edgeValue - boundary) > 1e-6) continue;
+        const along = direction === "east" ? z : x;
+        values.set(along.toFixed(5), y);
+      }
+      return values;
+    };
+    const edgeA = collect(meshA, direction);
+    const edgeB = collect(meshB, direction);
+    let shared = 0;
+    for (const [along, heightA] of edgeA) {
+      if (!edgeB.has(along)) continue;
+      assert.ok(Math.abs(heightA - edgeB.get(along)) <= 1e-5,
+        "shared edge height differs at " + along + " for " + a.id + " / " + b.id);
+      shared++;
+    }
+    if (shared >= 2) verifiedEdges++;
+    if (verifiedEdges >= 4) break;
+  }
+  assert.ok(verifiedEdges >= 4,
+    "expected at least four adjacent chunk edges with matching shared samples");
+});
