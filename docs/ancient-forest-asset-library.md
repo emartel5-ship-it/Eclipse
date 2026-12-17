@@ -110,9 +110,9 @@ ECLIPSE now has a download-manifest audit for all 13 tree candidates. It compare
 
 ## Broadleaf canopy source candidate
 
-A separate CC0 source has been identified for a compact broadleaf kit: **Nature Tree Broadleaf Kit** from Free Game 3D Assets. Its published GLB is 8.4 MB with 9,198 triangles, 12 meshes, five materials and 15 textures up to 1K. The listing describes oak, beech, linden and birch; its preview shows four different tree forms together. The package is one bundled GLB, so it counts as **one source kit**, not four independently verified models. The asset is a promising candidate for extraction and visual review, not an approved or imported game asset.
+A separate CC0 source has been identified for a compact broadleaf kit: **Nature Tree Broadleaf Kit** from Free Game 3D Assets. Its published GLB is 8.4 MB with 9,198 triangles, 12 meshes, five materials and 15 textures up to 1K. The listing describes oak, beech, linden and birch; its preview shows four different tree forms together. The package is one bundled GLB, so it counts as **one source kit**, not four independently verified models. The GLB has now been downloaded into the project candidate directory and registered in the asset manifest. It remains unreviewed and excluded from default forest placement; the bundled tree forms still need individual visual and in-engine review.
 
-The audit workflow downloads the public GLB in CI, validates the GLB 2.0 container, records the actual byte size, mesh/node/material/texture counts and triangle estimate, and rejects external file dependencies. It does not add the model to the runtime manifest or forest placement. A successful package audit still does not replace an in-engine visual review or performance test.
+The audit workflow downloads the public GLBs in CI, validates each GLB 2.0 container, records actual byte sizes, mesh/node/material/texture counts and triangle estimates, and rejects external file dependencies. It stores the models in a review-only candidate directory and marks their manifest entries as imported but art-unreviewed. The default placement planner continues to exclude them. A successful package audit still does not replace in-engine visual review or performance testing.
 
 Source: https://3d.freegameui.net/en/models/nature-tree-broadleaf-kit (CC0 1.0).
 

@@ -14,6 +14,19 @@ test("every imported Ancient Forest model has a valid scene and all local depend
   assert.ok(imported.length >= 7, "the first verified forest batch should remain present");
 
   const uniquePaths = new Set(imported.map(([, definition]) => definition.path));
+  const candidateTreeKitIds = [
+    "freegameui_broadleaf_kit",
+    "freegameui_conifer_kit",
+    "freegameui_cherry_kit",
+    "freegameui_seasonal_kit"
+  ];
+  for (const assetId of candidateTreeKitIds) {
+    const definition = ANCIENT_FOREST_ASSET_MANIFEST[assetId];
+    assert.equal(definition?.status, "imported", `${assetId} must have a staged local model file`);
+    assert.equal(definition?.artDirectionReview, "unreviewed",
+      `${assetId} must remain excluded from approved art until visual review`);
+    assert.equal(definition?.artDirectionTier, "candidate");
+  }
   assert.equal(uniquePaths.size, imported.length, "each imported slot must point to its own source model");
 
   for (const [assetId, definition] of imported) {
