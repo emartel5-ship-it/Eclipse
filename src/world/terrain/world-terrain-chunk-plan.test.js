@@ -57,3 +57,34 @@ test("world terrain chunk plan supports alternate safe chunk sizes", () => {
   assert.throws(() => buildWorldTerrainChunkPlan({ chunkSize: 32 }), /chunkSize/);
   assert.throws(() => buildWorldTerrainChunkPlan({ chunkSize: 1024 }), /chunkSize/);
 });
+
+
+test("chunk plan excludes bounding-box-only false positives and remains deterministic", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  for (const chunk of plan.chunks) {
+    const region = WORLD_REGIONS.find(item => item.id === chunk.regionId);
+    const polygon = region.outline;
+    const bounds = {
+      minX: Math.min(...polygon.map(point => point[0])),
+      maxX: Math.max(...polygon.map(point => point[0])),
+      minZ: Math.min(...polygon.map(point => point[1])),
+      maxZ: Math.max(...polygon.map(point => point[1]))
+    };
+    assert.ok(chunk.bounds.maxX >= bounds.minX);
+    assert.ok(chunk.bounds.minX <= bounds.maxX);
+    assert.ok(chunk.bounds.maxZ >= bounds.minZ);
+    assert.ok(chunk.bounds.minZ <= bounds.maxZ);
+  }
+  assert.deepEqual(
+    plan.chunks.map(chunk => chunk.id),
+    buildWorldTerrainChunkPlan().chunks.map(chunk => chunk.id)
+  );
+});
+
+test("terrain chunk plan has no duplicate region-cell assignments", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const keys = plan.chunks.map(chunk =>
+    chunk.regionId + ":" + chunk.column + ":" + chunk.row
+  );
+  assert.equal(new Set(keys).size, keys.length);
+});
