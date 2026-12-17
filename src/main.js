@@ -8,7 +8,7 @@ import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-s
 import { sceneToWorldCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
-import { syncCameraCollisionObjects } from "./world/collisions/camera-collision-objects.js";
+import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -1027,6 +1027,8 @@ const cameraRaycaster = new THREE.Raycaster();
 const cameraBlockers = [];
 const cameraBlockerSnapshot = [];
 const cameraHits = [];
+const cameraCollisionClock = { elapsed: 1 / 30 };
+let cameraSafeDistance = 10.5;
 
 function updatePlayer(dt) {
   if (!modelReady) return;
@@ -1282,15 +1284,23 @@ function updateCamera(dt) {
   cameraDirection.normalize();
   cameraRaycaster.set(cameraTarget, cameraDirection);
   cameraRaycaster.far = desiredLength;
-  // Reuse the blocker list and hit array. Scene child identity checks catch
-  // terrain chunk swaps even when the total child count stays unchanged.
-  syncCameraCollisionObjects(scene, player, cameraBlockers, cameraBlockerSnapshot);
-  cameraHits.length = 0;
-  cameraRaycaster.intersectObjects(cameraBlockers, true, cameraHits);
-  if (cameraHits.length > 0) {
-    const safeDistance = Math.max(1.15, cameraHits[0].distance - 0.3);
-    desiredCamera.copy(cameraLookTarget).addScaledVector(cameraDirection, safeDistance);
+  // Refresh expensive recursive raycasts at 30 Hz; camera follow and smoothing
+  // still run every frame. This limits collision-query cost on lower-power devices.
+  if (shouldRefreshCameraCollision(cameraCollisionClock, dt)) {
+    syncCameraCollisionObjects(scene, player, cameraBlockers, cameraBlockerSnapshot);
+    cameraHits.length = 0;
+    cameraRaycaster.intersectObjects(cameraBlockers, true, cameraHits);
+    cameraSafeDistance = desiredLength;
+    if (cameraHits.length > 0) {
+      cameraSafeDistance = Math.max(1.15, cameraHits[0].distance - 0.3);
+    }
   }
+  // Clamp the cached clearance if the requested camera arm becomes shorter
+  // between collision refreshes.
+  desiredCamera.copy(cameraLookTarget).addScaledVector(
+    cameraDirection,
+    Math.min(cameraSafeDistance, desiredLength)
+  );
 
   camera.position.lerp(desiredCamera, 1 - Math.pow(.001, dt));
   camera.lookAt(cameraLookTarget);
