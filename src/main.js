@@ -8,6 +8,7 @@ import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-s
 import { sceneToWorldCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
+import { syncCameraCollisionObjects } from "./world/collisions/camera-collision-objects.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -1024,6 +1025,8 @@ const desiredCamera = new THREE.Vector3();
 const cameraDirection = new THREE.Vector3();
 const cameraRaycaster = new THREE.Raycaster();
 const cameraBlockers = [];
+const cameraBlockerSnapshot = [];
+const cameraHits = [];
 
 function updatePlayer(dt) {
   if (!modelReady) return;
@@ -1279,13 +1282,13 @@ function updateCamera(dt) {
   cameraDirection.normalize();
   cameraRaycaster.set(cameraTarget, cameraDirection);
   cameraRaycaster.far = desiredLength;
-  cameraBlockers.length = 0;
-  for (const object of scene.children) {
-    if (object !== player && (object.isMesh || object.isGroup)) cameraBlockers.push(object);
-  }
-  const hits = cameraRaycaster.intersectObjects(cameraBlockers, true);
-  if (hits.length > 0) {
-    const safeDistance = Math.max(1.15, hits[0].distance - 0.3);
+  // Reuse the blocker list and hit array. Scene child identity checks catch
+  // terrain chunk swaps even when the total child count stays unchanged.
+  syncCameraCollisionObjects(scene, player, cameraBlockers, cameraBlockerSnapshot);
+  cameraHits.length = 0;
+  cameraRaycaster.intersectObjects(cameraBlockers, true, cameraHits);
+  if (cameraHits.length > 0) {
+    const safeDistance = Math.max(1.15, cameraHits[0].distance - 0.3);
     desiredCamera.copy(cameraLookTarget).addScaledVector(cameraDirection, safeDistance);
   }
 
