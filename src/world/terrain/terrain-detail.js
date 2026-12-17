@@ -5,20 +5,41 @@ function gaussian(distance, radius) {
   return Math.exp(-0.5 * scaled * scaled);
 }
 
-function distanceToSegment(x, z, a, b) {
-  const dx = b[0] - a[0];
-  const dz = b[1] - a[1];
-  const lengthSquared = dx * dx + dz * dz;
-  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
-    ((x - a[0]) * dx + (z - a[1]) * dz) / lengthSquared
-  ));
-  return Math.hypot(x - (a[0] + dx * t), z - (a[1] + dz * t));
+// Polyline segment geometry is immutable, so prepare it once on first use.
+// Terrain meshes sample these same design lines thousands of times; caching
+// segment deltas avoids repeating setup arithmetic for every terrain vertex.
+const preparedPolylineSegments = new WeakMap();
+
+function getPreparedPolylineSegments(points) {
+  let segments = preparedPolylineSegments.get(points);
+  if (segments) return segments;
+
+  segments = points.slice(0, -1).map((a, index) => {
+    const b = points[index + 1];
+    const dx = b[0] - a[0];
+    const dz = b[1] - a[1];
+    return Object.freeze({
+      ax: a[0],
+      az: a[1],
+      dx,
+      dz,
+      lengthSquared: dx * dx + dz * dz
+    });
+  });
+  preparedPolylineSegments.set(points, segments);
+  return segments;
 }
 
 function distanceToPolyline(x, z, points) {
   let minimum = Infinity;
-  for (let i = 0; i < points.length - 1; i++) {
-    minimum = Math.min(minimum, distanceToSegment(x, z, points[i], points[i + 1]));
+  for (const segment of getPreparedPolylineSegments(points)) {
+    const t = segment.lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
+      ((x - segment.ax) * segment.dx + (z - segment.az) * segment.dz) /
+        segment.lengthSquared
+    ));
+    const closestX = segment.ax + segment.dx * t;
+    const closestZ = segment.az + segment.dz * t;
+    minimum = Math.min(minimum, Math.hypot(x - closestX, z - closestZ));
   }
   return minimum;
 }
