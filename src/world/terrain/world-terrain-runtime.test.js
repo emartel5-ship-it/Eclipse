@@ -65,3 +65,31 @@ test("live terrain runtime loads imported PBR maps and disposes its owned textur
   assert.ok(textures.every(texture => texture.disposed));
   assert.equal(runtime.getStats().disposed, true);
 });
+
+
+test("terrain runtime rejects unsafe streaming limits before allocating materials", async () => {
+  const scene = new Group();
+  await assert.rejects(
+    createWorldTerrainRuntime(scene, { radius: -1 }),
+    /chunk radius must be an integer from 0 to 4/
+  );
+  await assert.rejects(
+    createWorldTerrainRuntime(scene, { radius: 5 }),
+    /chunk radius must be an integer from 0 to 4/
+  );
+  await assert.rejects(
+    createWorldTerrainRuntime(scene, { maxActiveChunks: 17 }),
+    /active chunk limit must be an integer from 1 to 16/
+  );
+});
+
+test("terrain runtime rejects invalid player coordinates without clearing loaded chunks", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, { maxActiveChunks: 4 });
+  runtime.update(-1120, 520);
+  const before = runtime.getStats();
+  assert.throws(() => runtime.update(Number.NaN, 520), /finite world coordinates/);
+  assert.throws(() => runtime.update(-1120, Infinity), /finite world coordinates/);
+  assert.deepEqual(runtime.getStats(), before);
+  runtime.dispose();
+});
