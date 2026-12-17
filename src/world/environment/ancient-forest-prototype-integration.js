@@ -1,0 +1,77 @@
+import { loadAncientForestAssetCatalog } from "./ancient-forest-asset-loader.js";
+import { getAncientForestInstancePlan } from "./ancient-forest-instance-plan.js";
+import { createAncientForestInstancedGroup } from "./ancient-forest-instanced-renderer.js";
+import {
+  worldToSceneCoordinates,
+  worldHeightToSceneHeight
+} from "../terrain/prototype-world-transform.js";
+
+/**
+ * Adds the authored forest's vegetation to the bounded live prototype patch.
+ * World-space placements are translated into the Ranger's Clearing scene
+ * origin. Only imported GLTF models are rendered; pending slots stay absent.
+ */
+export async function addAncientForestPrototypeVegetation(
+  scene,
+  worldBounds,
+  {
+    maxInstances = 64,
+    castShadow = false,
+    receiveShadow = false,
+    loadCatalog = loadAncientForestAssetCatalog
+  } = {}
+) {
+  if (!scene?.isObject3D) throw new Error("A Three.js scene or group is required.");
+  if (!Number.isInteger(maxInstances) || maxInstances < 0) {
+    throw new Error("Forest prototype maxInstances must be a non-negative integer.");
+  }
+  if (typeof loadCatalog !== "function") {
+    throw new Error("A forest asset catalog loader is required.");
+  }
+
+  const worldPlan = getAncientForestInstancePlan(worldBounds, { maxInstances });
+  const localInstances = worldPlan.instances.map(instance => {
+    const local = worldToSceneCoordinates(instance.x, instance.z);
+    const localY = worldHeightToSceneHeight(instance.y);
+    if (!local || !Number.isFinite(localY)) {
+      throw new Error("Forest instance could not be transformed into prototype scene space.");
+    }
+    return Object.freeze({
+      ...instance,
+      x: local.x,
+      y: localY,
+      z: local.z
+    });
+  });
+  const localPlan = Object.freeze({
+    ...worldPlan,
+    instances: Object.freeze(localInstances)
+  });
+
+  const requestedAssetIds = [...new Set(localInstances.map(instance => instance.assetId))];
+  const assetResult = await loadCatalog(requestedAssetIds);
+  if (!assetResult?.catalog) {
+    throw new Error("Forest asset loader returned no model catalog.");
+  }
+
+  const rendered = createAncientForestInstancedGroup(localPlan, assetResult.catalog, {
+    castShadow,
+    receiveShadow
+  });
+  scene.add(rendered.group);
+
+  const missingAssetIds = [...new Set([
+    ...(assetResult.missingAssetIds ?? []),
+    ...rendered.missingAssetIds
+  ])].sort();
+
+  return Object.freeze({
+    group: rendered.group,
+    plannedInstanceCount: worldPlan.instanceCount,
+    renderedInstanceCount: rendered.renderedInstanceCount,
+    meshCount: rendered.meshCount,
+    loadedAssetIds: Object.freeze([...(assetResult.loadedAssetIds ?? [])]),
+    missingAssetIds: Object.freeze(missingAssetIds),
+    localInstancePlan: localPlan
+  });
+}

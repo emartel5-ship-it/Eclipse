@@ -7,6 +7,8 @@ import { createAnimationLookup } from "./player/animations/action-lookup.js";
 import { buildPrototypeTerrainPatchMesh } from "./world/terrain/prototype-terrain-patch.js";
 import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-sampler.js";
 import { sceneToWorldCoordinates, worldHeightToSceneHeight } from "./world/terrain/prototype-world-transform.js";
+import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
+import { PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -1311,4 +1313,27 @@ function animate() {
   updateCamera(dt);
   renderer.render(scene, camera);
 }
+// Load the first real forest vegetation assets into the live Ranger's Clearing slice.
+// The model catalog is chunk-scoped; pending slots are reported, never replaced with fake meshes.
+const rangerClearingWorldBounds = {
+  minX: PROTOTYPE_WORLD_ORIGIN.worldX - 256,
+  maxX: PROTOTYPE_WORLD_ORIGIN.worldX + 256,
+  minZ: PROTOTYPE_WORLD_ORIGIN.worldZ - 256,
+  maxZ: PROTOTYPE_WORLD_ORIGIN.worldZ + 256
+};
+void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
+  maxInstances: 64,
+  castShadow: false,
+  receiveShadow: false
+}).then(result => {
+  if (result.renderedInstanceCount > 0) {
+    status.textContent = `Ancient Forest vegetation loaded · ${result.renderedInstanceCount} instances`;
+  }
+  if (result.missingAssetIds.length > 0) {
+    console.info("ECLIPSE forest models still pending:", result.missingAssetIds);
+  }
+}).catch(error => {
+  console.error("ECLIPSE forest vegetation could not be loaded:", error);
+});
+
 animate();
