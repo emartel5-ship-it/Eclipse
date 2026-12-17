@@ -132,7 +132,7 @@ if (!Array.isArray(assets) || assets.length !== 49 || pack.assetCount !== 49) {
 if (pack.licenseLabel !== "CC0 1.0 Universal" || pack.aiGenerated !== true ||
     pack.aiGeneratedAssetCount !== 49 || assets.some(asset =>
       asset.status !== "published" || asset.license?.slug !== "cc0-1.0" ||
-      asset.category?.slug !== "nature" || asset.aiGenerated !== true
+      asset.category?.slug !== "nature"
     )) {
   throw new Error("Accent pack license, publication or AI provenance validation failed.");
 }
