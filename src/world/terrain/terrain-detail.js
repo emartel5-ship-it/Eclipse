@@ -70,7 +70,7 @@ const FOREST_WESTERN_TRIBUTARY = Object.freeze([
   [-1540, 620], [-1320, 700], [-1110, 820], [-930, 960], [-760, 1120]
 ]);
 const FOREST_EASTERN_RIDGE = Object.freeze([
-  [-650, 430], [-500, 570], [-390, 730], [-300, 890], [-190, 1010]
+  [-80, 430], [-130, 600], [-200, 760], [-260, 900], [-170, 1030]
 ]);
 const HIGHLANDS_NORTHERN_SPUR = Object.freeze([
   [700, -1900], [900, -1770], [1150, -1650], [1400, -1500],
