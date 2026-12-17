@@ -140,6 +140,32 @@ test("terrain runtime rejects unsafe streaming limits before allocating material
   );
 });
 
+test("streamed terrain chunks dispose their private blend materials when unloaded", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    radius: 0,
+    maxActiveChunks: 4
+  });
+
+  runtime.update(-1120, 520);
+  const forestMesh = scene.children.find(mesh =>
+    mesh.userData.regionId === "ancient-forest"
+  );
+  assert.ok(forestMesh, "Forest chunk should be generated");
+  const blendMaterials = forestMesh.userData.terrainBlendMaterials;
+  assert.ok(blendMaterials.length > 0, "Forest chunk should own blend variants");
+
+  let disposedBlendCount = 0;
+  for (const material of blendMaterials) {
+    material.addEventListener("dispose", () => disposedBlendCount++);
+  }
+
+  runtime.update(1400, -1200);
+  assert.equal(scene.children.includes(forestMesh), false);
+  assert.equal(disposedBlendCount, blendMaterials.length);
+  runtime.dispose();
+});
+
 test("terrain runtime rejects invalid player coordinates without clearing loaded chunks", async () => {
   const scene = new Group();
   const runtime = await createWorldTerrainRuntime(scene, { maxActiveChunks: 4 });
