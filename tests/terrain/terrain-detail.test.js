@@ -91,3 +91,33 @@ test("Crownkeep's eastern shoulder connects into the southern ridge", () => {
   assert.ok(spur > flank,
     "the rounded Crownkeep spur should rise above its adjacent flank");
 });
+
+test("Sunken Courtyard has an asymmetric raised rim around its lower basin", () => {
+  const basin = sampleAuthoredTerrainDetail("forgotten-kingdom", 280, 1280);
+  const rim = sampleAuthoredTerrainDetail("forgotten-kingdom", 250, 1040);
+
+  assert.ok(rim > basin + 4,
+    "the broken courtyard rim should rise above the sunken basin");
+});
+
+test("Sunken Courtyard drains through a lower southern outlet notch", () => {
+  const outlet = sampleAuthoredTerrainDetail("forgotten-kingdom", 500, 1460);
+  const shoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 500, 1390);
+
+  assert.ok(outlet < shoulder,
+    "the outlet notch should sit below the adjacent southern shoulder");
+});
+
+test("Old Village and Sunken Courtyard are joined by a shallow approach", () => {
+  const route = sampleAuthoredTerrainDetail("forgotten-kingdom", 500, 1080);
+  const routeFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 570, 1080);
+  const liveRoute = sampleFixedTerrainAt(500, 1080);
+  const liveFlank = sampleFixedTerrainAt(570, 1080);
+
+  assert.ok(route < routeFlank,
+    "the approach should form a shallow lower corridor");
+  assert.ok(liveRoute && liveFlank,
+    "the approach and flank should both be part of the live Kingdom surface");
+  assert.ok(liveRoute.terrainHeight < liveFlank.terrainHeight,
+    "the live terrain should preserve the lower village-to-courtyard route");
+});
