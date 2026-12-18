@@ -141,6 +141,20 @@ test("Sunken Courtyard drains through a lower southern outlet notch", () => {
     "the outlet notch should sit below the adjacent southern shoulder");
 });
 
+test("Sunken Courtyard outlet continues as a lower foothill swale", () => {
+  const outlet = sampleAuthoredTerrainDetail("forgotten-kingdom", 900, 1510);
+  const shoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 900, 1430);
+  const liveOutlet = sampleFixedTerrainAt(900, 1510);
+  const liveShoulder = sampleFixedTerrainAt(900, 1430);
+
+  assert.ok(outlet < shoulder,
+    "the outlet swale should remain below its northern foothill shoulder");
+  assert.ok(liveOutlet && liveShoulder,
+    "the outlet swale and shoulder should belong to the live Kingdom surface");
+  assert.ok(liveOutlet.terrainHeight < liveShoulder.terrainHeight,
+    "the live terrain should preserve the lower courtyard drainage corridor");
+});
+
 test("Old Village and Sunken Courtyard are joined by a shallow approach", () => {
   const route = sampleAuthoredTerrainDetail("forgotten-kingdom", 400, 1170);
   const routeFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 400, 1100);
