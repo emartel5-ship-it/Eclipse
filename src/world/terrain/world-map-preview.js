@@ -142,7 +142,9 @@ const regionSummary = Object.entries(data.regionCounts)
   .map(([id, count]) => id + ": " + count.toLocaleString())
   .join("  ·  ");
 status.textContent = "4,000 × 4,000 m  ·  " + data.vertexCount.toLocaleString() +
-  " terrain samples  ·  " + data.triangleCount.toLocaleString() + " triangles";
+  " terrain samples  ·  " + data.triangleCount.toLocaleString() + " triangles  ·  " +
+  (data.coverageRatio * 100).toFixed(1) + "% sampled-cell coverage  ·  " +
+  data.minElevation.toFixed(1) + " to " + data.maxElevation.toFixed(1) + " m elevation";
 document.querySelector("#regions").textContent = regionSummary;
 
 function animate() {
