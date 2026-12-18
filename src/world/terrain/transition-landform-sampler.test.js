@@ -122,3 +122,61 @@ test("invalid optional bank-relief settings fail safely", () => {
   };
   assert.equal(sampleTransitionLandformAt(50, 0, malformed), null);
 });
+
+
+test("shape-preserving interpolation keeps station slopes continuous without overshoot", () => {
+  const landform = {
+    ...TEST_LANDFORM,
+    stations: [
+      {
+        progress: 0,
+        crossSection: [
+          { offset: -10, height: 110 },
+          { offset: 0, height: 100 },
+          { offset: 10, height: 110 }
+        ]
+      },
+      {
+        progress: 0.5,
+        crossSection: [
+          { offset: -10, height: 91 },
+          { offset: 0, height: 82 },
+          { offset: 10, height: 91 }
+        ]
+      },
+      {
+        progress: 1,
+        crossSection: [
+          { offset: -10, height: 79 },
+          { offset: 0, height: 70 },
+          { offset: 10, height: 79 }
+        ]
+      }
+    ]
+  };
+
+  const sampleAt = progress =>
+    sampleTransitionLandformAt(progress * 100, 0, landform).terrainHeight;
+  const epsilon = 0.001;
+  const leftSlope = (sampleAt(0.5) - sampleAt(0.5 - epsilon)) / epsilon;
+  const rightSlope = (sampleAt(0.5 + epsilon) - sampleAt(0.5)) / epsilon;
+  assert.ok(Math.abs(leftSlope - rightSlope) < 0.1,
+    "longitudinal grade should not kink at a measured station");
+
+  const centerValues = Array.from({ length: 101 }, (_, index) =>
+    sampleAt(index / 100)
+  );
+  assert.ok(Math.min(...centerValues) >= 69.999);
+  assert.ok(Math.max(...centerValues) <= 100.001);
+  for (let i = 1; i < centerValues.length; i++) {
+    assert.ok(centerValues[i] <= centerValues[i - 1] + 1e-8,
+      "downhill profile should remain monotonic between measured stations");
+  }
+
+  for (let index = 0; index <= 100; index++) {
+    const offset = -10 + index * 0.2;
+    const height = sampleTransitionLandformAt(50, offset, landform).terrainHeight;
+    assert.ok(height >= 81.999 && height <= 91.001,
+      "lateral cubic interpolation must not overshoot the measured bank profile");
+  }
+});
