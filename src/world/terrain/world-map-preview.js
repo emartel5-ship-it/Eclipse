@@ -173,7 +173,9 @@ document.querySelector("#regions").textContent = regionSummary +
   "  ·  max adjacent grade: " + data.maxAdjacentGrade.toFixed(2) +
   " m/m  ·  region seam edges: " + data.regionBoundaryEdgeCount.toLocaleString() +
   "  ·  max seam height delta: " +
-  data.maxRegionBoundaryHeightDelta.toFixed(1) + " m";
+  data.maxRegionBoundaryHeightDelta.toFixed(1) + " m" +
+  "  ·  river net drop: " + data.riverProfile.netDrop.toFixed(1) +
+  " m  ·  uphill along river: " + data.riverProfile.cumulativeUphill.toFixed(1) + " m";
 
 function animate() {
   requestAnimationFrame(animate);
