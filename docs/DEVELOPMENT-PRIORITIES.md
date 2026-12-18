@@ -42,7 +42,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Continue the Sunken Courtyard outlet as a broader, graded foothill swale; live-sampler tests protect its upper fan and downstream corridor.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
 - [ ] Check that region boundaries do not create cliffs, shelves, holes or abrupt material/height changes.
-- [x] Generalize transition-corridor geometry into a reusable deterministic helper and register the Highlands–Forest river route as design-only. The descriptor does not supply elevations or claim surface ownership; live activation remains blocked on authored source heights, cross-sections and region polygon integration.
+- [x] Generalize transition-corridor geometry into a reusable deterministic helper and register the Highlands–Forest river route as design-only. Add a reusable authored cross-section height sampler with no extrapolation/fallback and synthetic regression tests. The descriptor does not yet supply real elevations or claim surface ownership; live activation remains blocked on authored source heights, cross-sections and region polygon integration.
 - [ ] Compare any procedural-geology replacement against the authored map before considering integration.
 - [x] Add an isolated multi-flow, priority-flood and stream-power terrain experiment; compare its output against the droplet baseline before any live integration.
 - [ ] Preserve the existing live terrain until a replacement has passed visual and technical review.
