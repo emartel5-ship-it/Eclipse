@@ -114,76 +114,116 @@ function sampleGrid(data, columns, rows, x, z) {
     (c + (d - c) * tx) * tz;
 }
 
+function sampleHeightAndGradient(heights, columns, rows, x, z) {
+  const cellX = Math.min(columns - 2, Math.floor(x));
+  const cellZ = Math.min(rows - 2, Math.floor(z));
+  const tx = x - cellX;
+  const tz = z - cellZ;
+  const i = cellZ * columns + cellX;
+  const h00 = heights[i];
+  const h10 = heights[i + 1];
+  const h01 = heights[i + columns];
+  const h11 = heights[i + columns + 1];
+  const north = h00 + (h10 - h00) * tx;
+  const south = h01 + (h11 - h01) * tx;
+  const height = north + (south - north) * tz;
+  const gradientX = (h10 - h00) * (1 - tz) + (h11 - h01) * tz;
+  const gradientZ = (h01 - h00) * (1 - tx) + (h11 - h10) * tx;
+  return { height, gradientX, gradientZ, cellX, cellZ, tx, tz };
+}
+
+function distributeAtCell(heights, columns, sample, amount) {
+  const { cellX, cellZ, tx, tz } = sample;
+  const index = cellZ * columns + cellX;
+  const northWest = (1 - tx) * (1 - tz);
+  const northEast = tx * (1 - tz);
+  const southWest = (1 - tx) * tz;
+  const southEast = tx * tz;
+  heights[index] += amount * northWest;
+  heights[index + 1] += amount * northEast;
+  heights[index + columns] += amount * southWest;
+  heights[index + columns + 1] += amount * southEast;
+}
+
 function erodeHydraulically(heights, columns, rows, {
-  dropletCount, maxSteps, erosionRate, seed
+  dropletCount, maxSteps, erosionRate, seed, inertia = 0.28
 }) {
-  const sediment = new Float32Array(heights.length);
-  const directions = [[-1, 0], [1, 0], [0, -1], [0, 1],
-    [-1, -1], [1, -1], [-1, 1], [1, 1]];
   let randomState = seed >>> 0;
   const random = () => {
     randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
     return randomState / 4294967296;
   };
+  const safeInertia = clamp(inertia, 0, 0.95);
+  const depositRate = 0.3;
+  const capacityFactor = 3.2;
+  const minimumCapacity = 0.015;
+  const evaporation = 0.985;
+  const gravity = 4;
 
   for (let drop = 0; drop < dropletCount; drop++) {
     let x = 1 + random() * (columns - 3);
     let z = 1 + random() * (rows - 3);
+    let directionX = 0;
+    let directionZ = 0;
+    let speed = 1;
     let water = 1;
-    let carried = 0;
+    let sediment = 0;
+
     for (let step = 0; step < maxSteps && water > 0.025; step++) {
-      const oldHeight = sampleGrid(heights, columns, rows, x, z);
-      let bestX = x;
-      let bestZ = z;
-      let bestHeight = oldHeight;
-      for (const [dx, dz] of directions) {
-        const candidateX = x + dx * 0.75;
-        const candidateZ = z + dz * 0.75;
-        if (candidateX < 1 || candidateX > columns - 2 ||
-            candidateZ < 1 || candidateZ > rows - 2) continue;
-        const candidate = sampleGrid(heights, columns, rows, candidateX, candidateZ);
-        if (candidate < bestHeight) {
-          bestHeight = candidate;
-          bestX = candidateX;
-          bestZ = candidateZ;
+      const current = sampleHeightAndGradient(heights, columns, rows, x, z);
+      directionX = directionX * safeInertia -
+        current.gradientX * (1 - safeInertia);
+      directionZ = directionZ * safeInertia -
+        current.gradientZ * (1 - safeInertia);
+      const directionLength = Math.hypot(directionX, directionZ);
+      if (directionLength < 1e-6) break;
+      directionX /= directionLength;
+      directionZ /= directionLength;
+
+      const nextX = x + directionX;
+      const nextZ = z + directionZ;
+      if (nextX < 1 || nextX >= columns - 2 ||
+          nextZ < 1 || nextZ >= rows - 2) break;
+
+      const next = sampleHeightAndGradient(heights, columns, rows, nextX, nextZ);
+      const deltaHeight = next.height - current.height;
+      const capacity = Math.max(
+        -deltaHeight * speed * water * capacityFactor,
+        minimumCapacity
+      );
+
+      if (sediment > capacity || deltaHeight > 0) {
+        const deposit = deltaHeight > 0
+          ? Math.min(sediment, deltaHeight)
+          : (sediment - capacity) * depositRate;
+        if (deposit > 0) {
+          distributeAtCell(heights, columns, current, deposit);
+          sediment -= deposit;
+        }
+      } else {
+        const erosion = Math.min(
+          (capacity - sediment) * erosionRate,
+          Math.max(0, -deltaHeight) * 0.9
+        );
+        if (erosion > 0) {
+          distributeAtCell(heights, columns, current, -erosion);
+          sediment += erosion;
         }
       }
-      const descent = oldHeight - bestHeight;
-      if (descent <= 0.0001) {
-        const deposit = carried * 0.35;
-        const ix = Math.round(x);
-        const iz = Math.round(z);
-        const index = iz * columns + ix;
-        heights[index] += deposit;
-        carried -= deposit;
-        break;
-      }
-      const capacity = Math.max(0.015, descent * water * 2.2);
-      if (carried > capacity) {
-        const deposit = (carried - capacity) * 0.28;
-        const index = Math.round(z) * columns + Math.round(x);
-        heights[index] += deposit;
-        carried -= deposit;
-      } else {
-        const erosion = Math.min((capacity - carried) * erosionRate,
-          descent * 0.42, 0.7);
-        const index = Math.round(z) * columns + Math.round(x);
-        heights[index] -= erosion;
-        carried += erosion;
-      }
-      x = bestX;
-      z = bestZ;
-      water *= 0.965;
+
+      speed = Math.sqrt(Math.max(0.01,
+        speed * speed - deltaHeight * gravity));
+      water *= evaporation;
+      x = nextX;
+      z = nextZ;
     }
-    if (carried > 0) {
-      const index = Math.round(z) * columns + Math.round(x);
-      heights[index] += carried;
-      sediment[index] += carried;
+
+    if (sediment > 0) {
+      const finalSample = sampleHeightAndGradient(heights, columns, rows, x, z);
+      distributeAtCell(heights, columns, finalSample, sediment);
     }
   }
-  return sediment;
 }
-
 function relaxThermally(heights, columns, rows, iterations, talus, rate) {
   const delta = new Float32Array(heights.length);
   const neighbours = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -341,6 +381,7 @@ export function generateProceduralTerrain(options = {}) {
       dropletCount: Math.round(clamp(options.dropletCount ?? 18000, 0, 120000) * scale),
       maxSteps: Math.round(clamp(options.maxDropletSteps ?? 36, 4, 100)),
       erosionRate: clamp(options.erosionRate ?? 0.16, 0, 0.5),
+      inertia: options.erosionInertia ?? 0.28,
       seed
     });
   }
