@@ -48,6 +48,14 @@ function radial(x, z, centerX, centerZ, radius, amplitude) {
   return amplitude * gaussian(Math.hypot(x - centerX, z - centerZ), radius);
 }
 
+function ellipticalRadial(x, z, centerX, centerZ, radiusX, radiusZ, amplitude) {
+  const normalizedDistance = Math.hypot(
+    (x - centerX) / radiusX,
+    (z - centerZ) / radiusZ
+  );
+  return amplitude * gaussian(normalizedDistance, 1);
+}
+
 // Secondary landforms are fixed world-space design lines, separate from the
 // broad 17x17 heightmaps. Their smooth distance fields add readable relief
 // without runtime randomness or sharp height discontinuities.
@@ -252,6 +260,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
+      // Spread the wetland into a broad east-west lowland. The elongated
+      // shelf joins the feeder valley while avoiding a circular crater shape.
+      const marshWetlandLowland = ellipticalRadial(
+        worldX, worldZ, -360, 760, 250, 145, -2.8
+      );
       return rolling + westernUplandMass + northernLowBasin +
         southernWoodlandShelf + westernSpine + southernRidge +
         northRootwoodRidge + riverValley + riverFloodplain +
@@ -260,7 +273,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         marshFeederCut + marshRiverConfluence +
         westernTributaryValley + westernTributaryBed +
         westernRiverConfluence + easternRidge + elderHummock +
-        mossfallCut + marshBasin;
+        mossfallCut + marshBasin + marshWetlandLowland;
     }
 
     case "highlands": {
