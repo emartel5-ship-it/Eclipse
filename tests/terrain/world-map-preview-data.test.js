@@ -14,6 +14,14 @@ test("builds a complete bounded overview of the authored 4 km surface", () => {
   assert.ok(data.cellCount > 0);
   assert.ok(data.coveredCellCount > 0);
   assert.ok(data.coverageRatio > 0 && data.coverageRatio <= 1);
+  assert.ok(Number.isFinite(data.maxAdjacentHeightDelta));
+  assert.ok(Number.isFinite(data.maxAdjacentGrade));
+  assert.ok(data.maxAdjacentHeightDelta >= 0);
+  assert.ok(data.maxAdjacentGrade >= 0);
+  assert.ok(data.regionBoundaryEdgeCount >= 0);
+  assert.ok(Number.isFinite(data.maxRegionBoundaryHeightDelta));
+  assert.ok(data.maxRegionBoundaryHeightDelta >= 0);
+  assert.ok(data.maxRegionBoundaryHeightDelta <= data.maxAdjacentHeightDelta);
   assert.ok(data.minElevation <= data.maxElevation);
   assert.equal(data.positions.length, data.vertexCount * 3);
   assert.equal(data.colors.length, data.vertexCount * 3);
