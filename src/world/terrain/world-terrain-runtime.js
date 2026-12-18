@@ -66,7 +66,8 @@ export async function createWorldTerrainRuntime(scene, {
   maxActiveChunks = 12,
   materialSet = null,
   textureLoader = null,
-  sampleCacheEntries = 16384
+  sampleCacheEntries = 16384,
+  now = () => globalThis.performance?.now?.() ?? Date.now()
 } = {}) {
   if (!scene?.isObject3D) throw new Error("World terrain runtime requires a Three.js scene or group.");
   if (!Number.isFinite(sampleSpacing) || sampleSpacing < 4 || sampleSpacing > 64) {
@@ -79,6 +80,7 @@ export async function createWorldTerrainRuntime(scene, {
     throw new Error("World terrain active chunk limit must be an integer from 1 to 16.");
   }
 
+  if (typeof now !== "function") throw new Error("World terrain runtime requires a timing function.");
   if (!Number.isInteger(sampleCacheEntries) || sampleCacheEntries < 256 || sampleCacheEntries > 65536) {
     throw new Error("World terrain sample cache must contain between 256 and 65536 entries.");
   }
@@ -102,6 +104,10 @@ export async function createWorldTerrainRuntime(scene, {
   let desiredChunks = [];
   let lastCellKey = null;
   let disposed = false;
+  let chunkBuildCount = 0;
+  let lastChunkBuildMs = 0;
+  let totalChunkBuildMs = 0;
+  let maxChunkBuildMs = 0;
 
   function buildChunk(chunk) {
     // The mountain skyline benefits from a tighter mesh lattice. Keep the
@@ -164,12 +170,19 @@ export async function createWorldTerrainRuntime(scene, {
     const next = desiredChunks.find(chunk => !built.has(chunk.id) && !failed.has(chunk.id));
     if (next) {
       built.add(next.id);
+      const buildStartedAt = now();
       try {
         const mesh = buildChunk(next);
         if (mesh) loaded.set(next.id, mesh);
       } catch (error) {
         failed.add(next.id);
         console.error("ECLIPSE terrain chunk failed:", next.id, error);
+      } finally {
+        const elapsed = Math.max(0, now() - buildStartedAt);
+        chunkBuildCount++;
+        lastChunkBuildMs = elapsed;
+        totalChunkBuildMs += elapsed;
+        maxChunkBuildMs = Math.max(maxChunkBuildMs, elapsed);
       }
     }
     return getStats();
@@ -181,6 +194,10 @@ export async function createWorldTerrainRuntime(scene, {
       desiredChunks: desiredKeys.length,
       queuedChunks: desiredKeys.filter(key => !built.has(key) && !failed.has(key)).length,
       failedChunks: desiredKeys.filter(key => failed.has(key)).length,
+      chunkBuildCount,
+      lastChunkBuildMs,
+      averageChunkBuildMs: chunkBuildCount ? totalChunkBuildMs / chunkBuildCount : 0,
+      maxChunkBuildMs,
       maxActiveChunks,
       chunkSize,
       sampleSpacing,
