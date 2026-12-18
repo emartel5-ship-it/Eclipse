@@ -50,7 +50,7 @@ function createMinHeap(capacity) {
   }
 
   function pop() {
-    const result = { value: values[0], index: indices[0] };
+    const result = indices[0];
     const lastValue = values[--length];
     const lastIndex = indices[length];
     if (length > 0) {
@@ -109,8 +109,7 @@ function priorityFlood(input, columns, rows) {
 
   let ordered = 0;
   while (heap.size > 0) {
-    const current = heap.pop();
-    const index = current.index;
+    const index = heap.pop();
     order[ordered++] = index;
     const x = index % columns;
     const z = Math.floor(index / columns);
@@ -123,7 +122,7 @@ function priorityFlood(input, columns, rows) {
       if (visited[next]) continue;
       visited[next] = 1;
       parent[next] = index;
-      filled[next] = Math.max(input[next], current.value);
+      filled[next] = Math.max(input[next], filled[index]);
       heap.push(filled[next], next);
     }
   }
@@ -199,8 +198,29 @@ function routeRunoff(flood, columns, rows) {
   flow.fill(1);
   for (let k = count - 1; k >= 0; k--) {
     const index = flood.order[k];
-    forEachReceiver(index, flood.filled, flood.parent, columns, rows,
-      (next, weight) => { flow[next] += flow[index] * weight; });
+    const x = index % columns;
+    const z = Math.floor(index / columns);
+    let totalWeight = 0;
+    for (let d = 0; d < 8; d++) {
+      const nx = x + DX[d], nz = z + DZ[d];
+      if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
+      const next = nz * columns + nx;
+      const drop = flood.filled[index] - flood.filled[next];
+      if (drop > 1e-7) totalWeight += Math.pow(drop / DISTANCE[d], 1.1);
+    }
+    if (totalWeight > 0) {
+      for (let d = 0; d < 8; d++) {
+        const nx = x + DX[d], nz = z + DZ[d];
+        if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
+        const next = nz * columns + nx;
+        const drop = flood.filled[index] - flood.filled[next];
+        if (drop <= 1e-7) continue;
+        const weight = Math.pow(drop / DISTANCE[d], 1.1) / totalWeight;
+        flow[next] += flow[index] * weight;
+      }
+    } else if (flood.parent[index] >= 0) {
+      flow[flood.parent[index]] += flow[index];
+    }
   }
   return flow;
 }
@@ -225,8 +245,12 @@ export function evolveLandscape(input, options = {}) {
   const iterations = Math.round(clamp(options.iterations ?? 3, 1, 8));
   const incisionStrength = clamp(options.incisionStrength ?? 6, 0, 24);
   const transportCapacity = clamp(options.transportCapacity ?? 3, 0.1, 12);
-  const minHeight = Math.min(...height);
-  const maxHeight = Math.max(...height);
+  let minHeight = Infinity;
+  let maxHeight = -Infinity;
+  for (let i = 0; i < count; i++) {
+    minHeight = Math.min(minHeight, height[i]);
+    maxHeight = Math.max(maxHeight, height[i]);
+  }
   const relief = Math.max(1e-5, maxHeight - minHeight);
   const floor = minHeight - relief * 0.05;
   const wear = new Float32Array(count);
@@ -246,12 +270,24 @@ export function evolveLandscape(input, options = {}) {
     for (let k = count - 1; k >= 0; k--) {
       const index = flood.order[k];
       const relativeArea = Math.max(1 / count, flow[index] / count);
-      let localSlope = 0;
-      let receiverCount = 0;
-      localSlope = forEachReceiver(
-        index, flood.filled, flood.parent, columns, rows,
-        () => { receiverCount++; }
-      );
+      const x = index % columns;
+      const z = Math.floor(index / columns);
+      let totalWeight = 0;
+      let weightedSlope = 0;
+      for (let d = 0; d < 8; d++) {
+        const nx = x + DX[d], nz = z + DZ[d];
+        if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
+        const next = nz * columns + nx;
+        const drop = flood.filled[index] - flood.filled[next];
+        if (drop <= 1e-7) continue;
+        const slope = drop / DISTANCE[d];
+        const weight = Math.pow(slope, 1.1);
+        totalWeight += weight;
+        weightedSlope += slope * weight;
+      }
+      const localSlope = totalWeight > 0
+        ? weightedSlope / totalWeight
+        : (flood.parent[index] >= 0 ? 1e-5 : 0);
 
       const streamPower = Math.pow(relativeArea, 0.45) *
         Math.pow(Math.max(localSlope, 1e-5), 0.9);
@@ -279,20 +315,23 @@ export function evolveLandscape(input, options = {}) {
         sediment[index] = capacity;
       }
 
-      let routed = false;
       const load = sediment[index];
-      const actualSlope = forEachReceiver(
-        index, flood.filled, flood.parent, columns, rows,
-        (next, weight) => {
+      if (totalWeight > 0) {
+        for (let d = 0; d < 8; d++) {
+          const nx = x + DX[d], nz = z + DZ[d];
+          if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
+          const next = nz * columns + nx;
+          const drop = flood.filled[index] - flood.filled[next];
+          if (drop <= 1e-7) continue;
+          const weight = Math.pow(drop / DISTANCE[d], 1.1) / totalWeight;
           sediment[next] += load * weight;
-          routed = true;
         }
-      );
-      void actualSlope;
-      if (!routed && load > 0) {
+      } else if (flood.parent[index] >= 0) {
+        sediment[flood.parent[index]] += load;
+      } else if (load > 0) {
         exportedVolume += load * cellArea;
-        sediment[index] = 0;
       }
+      sediment[index] = 0;
     }
   }
 
