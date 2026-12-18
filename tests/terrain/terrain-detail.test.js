@@ -207,6 +207,21 @@ test("Highlands western cirque is a raised-rim basin above the glacial trough", 
     "the live heightfield should retain the western cirque relief");
 });
 
+test("Highlands western cirque outlet widens into a lower glacial confluence", () => {
+  const confluence = sampleAuthoredTerrainDetail("highlands", 220, -960);
+  const bank = sampleAuthoredTerrainDetail("highlands", 340, -960);
+  const liveConfluence = sampleFixedTerrainAt(220, -960);
+  const liveBank = sampleFixedTerrainAt(340, -960);
+
+  assert.ok(confluence < bank,
+    "the cirque outlet should widen into a lower confluence hollow");
+  assert.ok(liveConfluence && liveBank,
+    "the confluence and bank should belong to the live Highlands surface");
+  assert.ok(liveConfluence.terrainDetailHeight < liveBank.terrainDetailHeight,
+    "the authoritative surface should retain the confluence relief");
+});
+
+
 test("Highlands western cirque outlet joins the main glacial trough", () => {
   const outlet = sampleAuthoredTerrainDetail("highlands", 330, -1030);
   const shoulder = sampleAuthoredTerrainDetail("highlands", 400, -1030);
