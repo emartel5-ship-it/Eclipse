@@ -109,10 +109,10 @@ test("Sunken Courtyard drains through a lower southern outlet notch", () => {
 });
 
 test("Old Village and Sunken Courtyard are joined by a shallow approach", () => {
-  const route = sampleAuthoredTerrainDetail("forgotten-kingdom", 500, 1080);
-  const routeFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 570, 1080);
-  const liveRoute = sampleFixedTerrainAt(500, 1080);
-  const liveFlank = sampleFixedTerrainAt(570, 1080);
+  const route = sampleAuthoredTerrainDetail("forgotten-kingdom", 400, 1170);
+  const routeFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 400, 1100);
+  const liveRoute = sampleFixedTerrainAt(400, 1170);
+  const liveFlank = sampleFixedTerrainAt(400, 1100);
 
   assert.ok(route < routeFlank,
     "the approach should form a shallow lower corridor");
