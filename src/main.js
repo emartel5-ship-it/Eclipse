@@ -203,6 +203,49 @@ if (!highlandsForestRiverData.empty) {
   gorgeRiverMesh.receiveShadow = false;
   gorgeRiverMesh.castShadow = false;
   scene.add(gorgeRiverMesh);
+
+  // Broken whitewater streaks are placed only in the measured steep-grade
+  // section. Their positions are sampled from the same gorge water profile.
+  if (highlandsForestRiverData.foamPositions.length > 0) {
+    const rapidsFoamGeometry = new THREE.BufferGeometry();
+    const rapidsFoamPositions = [];
+    for (let i = 0; i < highlandsForestRiverData.foamPositions.length; i += 3) {
+      const worldX = highlandsForestRiverData.foamPositions[i];
+      const worldY = highlandsForestRiverData.foamPositions[i + 1];
+      const worldZ = highlandsForestRiverData.foamPositions[i + 2];
+      const scenePoint = worldToSceneCoordinates(worldX, worldZ);
+      rapidsFoamPositions.push(
+        scenePoint.x,
+        worldHeightToSceneHeight(worldY),
+        scenePoint.z
+      );
+    }
+    rapidsFoamGeometry.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(rapidsFoamPositions, 3)
+    );
+    rapidsFoamGeometry.setAttribute(
+      "uv",
+      new THREE.Float32BufferAttribute(highlandsForestRiverData.foamUvs, 2)
+    );
+    rapidsFoamGeometry.setIndex(highlandsForestRiverData.foamIndices);
+    rapidsFoamGeometry.computeVertexNormals();
+    rapidsFoamGeometry.computeBoundingBox();
+    rapidsFoamGeometry.computeBoundingSphere();
+
+    const rapidsFoamMaterial = createFlowingWaterMaterial({
+      color: 0xa9d8dc,
+      opacity: 0.48,
+      flowSpeed: 3.65,
+      rippleAmplitude: 0.012
+    });
+    const rapidsFoamMesh = new THREE.Mesh(rapidsFoamGeometry, rapidsFoamMaterial);
+    rapidsFoamMesh.name = "ECLIPSE Highlands gorge rapids foam";
+    rapidsFoamMesh.renderOrder = 3;
+    rapidsFoamMesh.castShadow = false;
+    rapidsFoamMesh.receiveShadow = false;
+    scene.add(rapidsFoamMesh);
+  }
 }
 
 // Mossfall's waterfall is generated from the actual downhill break sampled
