@@ -13,6 +13,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
 - [x] Shape the Broken Pass outlet as a connected ravine and lower fan into the western Highlands foothills.
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
+- [x] Broaden the Ancient Forest river into a low floodplain with a softer inner terrace around the channel.
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
 - [ ] Check that region boundaries do not create cliffs, shelves, holes or abrupt material/height changes.
@@ -77,4 +78,5 @@ Do these after the broad map forms and region layout are stable:
 - ECLIPSE now has an optional independent priority-flood/MFD/stream-power solver in `src/world/terrain/landscape-evolution.js`; it remains isolated and is not connected to live terrain.
 - The existing droplet solver remains the default so both methods can be compared on identical seeds and dimensions.
 - The live Highlands heightfield now includes a shallow Broken Pass outlet ravine and foothill fan; regression tests verify the lower corridor through both the authored detail sampler and authoritative live terrain sampler.
+- The live Ancient Forest heightfield now widens the main river's valley into a broad floodplain with a gentle inner terrace; tests compare the channel and bank through both the authored detail and authoritative live samplers.
 - Initial tests cover drainage routing, deterministic output, input immutability, finite results and sediment accounting. CI #555 passed before the final routing refinements; those refinements still need a fresh run. Actual 3D comparison is outstanding.
