@@ -325,6 +325,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const westernCirqueOutlet = -5.2 * gaussian(westernCirqueOutletDistance, 52);
       const westernCirqueOutletCut = -1.35 * gaussian(westernCirqueOutletDistance, 17);
+      // Widen the western cirque outlet where it joins the main glacial
+      // trough, forming a soft depositional hollow instead of a sharp junction.
+      const westernCirqueConfluence = radial(worldX, worldZ, 220, -960, 92, -3.4);
       // Erosion carries the eastern cirque hollow through the foothills and
       // into the lower southern shoulder, extending its drainage corridor.
       const easternFoothillOutletDistance = distanceToPolyline(
@@ -389,7 +392,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernButtress + northernSpur + easternButtress + northeastShoulderRidge + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
         westernCirqueBowl + westernCirqueShoulder + westernCirqueOutlet +
-        westernCirqueOutletCut + easternFoothillOutlet +
+        westernCirqueOutletCut + westernCirqueConfluence + easternFoothillOutlet +
         easternFoothillIncision + easternFoothillFan +
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
