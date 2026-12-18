@@ -23,8 +23,8 @@ export const FOREST_SANCTUARY_TRANSITION = Object.freeze({
  * endpoint, the source heightmap covers only the south-west bank; the
  * opposite bank mirrors that measured relief to complete a coherent valley
  * profile without inventing an unrelated elevation scale. A restrained,
- * progress-faded bank-relief pass adds rounded rock shoulders and a shallow
- * channel incision between the source-anchored endpoint cross-sections.
+ * progress-faded bank-relief pass adds rounded rock shoulders between the
+ * source-anchored endpoint cross-sections while preserving the measured bed.
  *
  * The approximately 166 m descent over 1.29 km is intentionally a steep
  * mountain-river gorge; the live water profile derives rapids from its grade.
@@ -47,8 +47,6 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
     leftShoulderAmplitude: 4.0,
     rightShoulderAmplitude: 3.4,
     shoulderWidth: 29,
-    channelDepth: 0,
-    channelWidth: 17
   }),
   status: "active",
   stations: Object.freeze([
