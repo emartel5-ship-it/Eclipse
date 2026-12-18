@@ -232,3 +232,43 @@ test("terrain runtime rejects unsafe shared sample-cache capacities", async () =
     /sample cache must contain/
   );
 });
+
+
+test("live chunk generation exposes deterministic per-build timing diagnostics", async () => {
+  const scene = new Group();
+  let clock = 0;
+  const runtime = await createWorldTerrainRuntime(scene, {
+    radius: 0,
+    maxActiveChunks: 2,
+    now: () => {
+      const value = clock;
+      clock += 2;
+      return value;
+    }
+  });
+
+  const initial = runtime.getStats();
+  assert.equal(initial.chunkBuildCount, 0);
+  assert.equal(initial.averageChunkBuildMs, 0);
+
+  runtime.update(-1120, 520);
+  const afterBuild = runtime.getStats();
+  assert.equal(afterBuild.chunkBuildCount, 1,
+    "one update must build at most one chunk to cap synchronous frame work");
+  assert.equal(afterBuild.lastChunkBuildMs, 2);
+  assert.equal(afterBuild.averageChunkBuildMs, 2);
+  assert.equal(afterBuild.maxChunkBuildMs, 2);
+  assert.ok(afterBuild.loadedChunks <= afterBuild.maxActiveChunks);
+
+  runtime.update(-1120, 520);
+  assert.equal(runtime.getStats().chunkBuildCount, 2,
+    "queued chunks should progress one per update rather than burst-building");
+  runtime.dispose();
+});
+
+test("live terrain runtime rejects an invalid timing hook", async () => {
+  await assert.rejects(
+    createWorldTerrainRuntime(new Group(), { now: null }),
+    /requires a timing function/
+  );
+});
