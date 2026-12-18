@@ -18,6 +18,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Add a second broad north-east shoulder ridge parallel to the hanging-valley wall, strengthening the connected outer massif.
 - [x] Broaden the Highlands northern spur into a low outer shoulder; a live-sampler regression checks its crest-to-flank taper.
 - [x] Broaden the Highlands eastern spur into a low outer shoulder, preserving its crest-to-flank transition on the authoritative live surface.
+- [x] Broaden both the western and eastern Highlands buttresses into wider mountain shoulders; each has authored and live-sampler relief checks.
 - [x] Audit the live Northwatch summit against the western gateway foothills so mountain scale is checked in the authoritative sampler, not inferred from the base heightmap alone.
 - [x] Shape the Broken Pass outlet as a connected ravine and lower fan into the western Highlands foothills.
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
