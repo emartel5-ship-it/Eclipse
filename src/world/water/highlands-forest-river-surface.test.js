@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildHighlandsForestRiverSurfaceData } from "./highlands-forest-river-surface.js";
+import { buildAncientForestRiverSurfaceData } from "./ancient-forest-river-surface.js";
 
 test("Highlands–Forest gorge river follows the live transition from mountain source to Forest outlet", () => {
   const data = buildHighlandsForestRiverSurfaceData();
@@ -49,4 +50,26 @@ test("gorge profile does not fabricate a waterfall where no vertical break is au
   const data = buildHighlandsForestRiverSurfaceData();
   assert.equal(data.rapidsSections.some(section => section.type === "waterfall"), false);
   assert.ok(data.rapidsSections.every(section => section.averageGrade < 0.4));
+});
+
+test("gorge water joins the Forest river at a shared outlet elevation", () => {
+  const gorge = buildHighlandsForestRiverSurfaceData();
+  const forest = buildAncientForestRiverSurfaceData();
+  const outlet = [-260, 520];
+  const findCenterlineSample = data => {
+    let best = null;
+    for (let i = 0; i < data.positions.length; i += 6) {
+      const x = (data.positions[i] + data.positions[i + 3]) / 2;
+      const y = (data.positions[i + 1] + data.positions[i + 4]) / 2;
+      const z = (data.positions[i + 2] + data.positions[i + 5]) / 2;
+      const distance = Math.hypot(x - outlet[0], z - outlet[1]);
+      if (!best || distance < best.distance) best = { distance, y, x, z };
+    }
+    return best;
+  };
+  const gorgeOutlet = findCenterlineSample(gorge);
+  const forestOutlet = findCenterlineSample(forest);
+  assert.ok(gorgeOutlet.distance < 0.01);
+  assert.ok(forestOutlet.distance < 0.01);
+  assert.ok(Math.abs(gorgeOutlet.y - forestOutlet.y) < 1e-6);
 });
