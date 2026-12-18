@@ -44,10 +44,10 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
   bankRelief: Object.freeze({
     leftShoulderOffset: -94,
     rightShoulderOffset: 88,
-    leftShoulderAmplitude: 3.1,
-    rightShoulderAmplitude: 2.6,
+    leftShoulderAmplitude: 4.0,
+    rightShoulderAmplitude: 3.4,
     shoulderWidth: 29,
-    channelDepth: 0.85,
+    channelDepth: 0,
     channelWidth: 17
   }),
   status: "active",
