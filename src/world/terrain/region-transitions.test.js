@@ -8,6 +8,7 @@ import {
   getTransitionCorridorAt
 } from "./region-transitions.js";
 import { findSurfaceRegionAt } from "./region-boundaries.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 test("authored transition centreline progresses smoothly from Forest to Sanctuary", () => {
   const [start, bend, end] = FOREST_SANCTUARY_TRANSITION.centerline;
@@ -85,13 +86,13 @@ test("invalid transition coordinates and malformed corridor data return null", (
   }), null);
 });
 
-test("Highlands–Forest river corridor is registered as design-only geometry", () => {
+test("Highlands–Forest river corridor is active authored terrain geometry", () => {
   const [start, middle, end] = HIGHLANDS_FOREST_TRANSITION_DESIGN.centerline;
   const atStart = getHighlandsForestTransitionDesignAt(...start);
   const atMiddle = getHighlandsForestTransitionDesignAt(...middle);
   const atEnd = getHighlandsForestTransitionDesignAt(...end);
 
-  assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "design-only");
+  assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
   assert.equal(atStart.fromRegionId, "highlands");
   assert.equal(atStart.toRegionId, "ancient-forest");
   assert.equal(atStart.progress, 0);
@@ -101,13 +102,18 @@ test("Highlands–Forest river corridor is registered as design-only geometry", 
   assert.equal(atStart.toWeight, 0);
   assert.ok(Math.abs(atMiddle.toWeight - 0.5) < 0.02);
   assert.equal(atEnd.toWeight, 1);
-  assert.equal(atMiddle.status, "design-only");
+  assert.equal(atMiddle.status, "active");
 });
 
-test("design-only river corridor metadata does not claim terrain coverage", () => {
+test("active river corridor resolves terrain ownership without changing biome count", () => {
   const middle = HIGHLANDS_FOREST_TRANSITION_DESIGN.centerline[1];
   const corridor = getHighlandsForestTransitionDesignAt(...middle);
+  const sample = sampleFixedTerrainAt(...middle);
   assert.ok(corridor);
-  assert.equal(corridor.status, "design-only");
-  assert.equal(findSurfaceRegionAt(...middle), null);
+  assert.equal(corridor.status, "active");
+  assert.equal(findSurfaceRegionAt(...middle), null,
+    "the corridor remains an authored transition rather than a fifth biome polygon");
+  assert.ok(sample);
+  assert.equal(sample.regionId, "ancient-forest");
+  assert.equal(sample.transition.corridorId, "highlands-forest-river");
 });
