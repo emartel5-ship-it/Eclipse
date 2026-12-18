@@ -179,3 +179,12 @@ test("Eastern cirque drainage continues through the lower southern foothills", (
   assert.ok(liveOutlet.terrainHeight < liveShoulder.terrainHeight,
     "the live terrain should preserve the eastern foothill drainage");
 });
+
+
+test("Highlands north-east shoulder ridge forms a second connected outer spine", () => {
+  const crest = sampleAuthoredTerrainDetail("highlands", 1740, -1370);
+  const flank = sampleAuthoredTerrainDetail("highlands", 1850, -1370);
+
+  assert.ok(crest > flank + 2,
+    "the outer shoulder ridge should rise above its adjacent mountain flank");
+});
