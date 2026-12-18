@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildWorldMapPreviewData } from "./world-map-preview-data.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 const status = document.querySelector("#status");
 const data = buildWorldMapPreviewData({ spacing: 16 });
@@ -77,7 +78,8 @@ for (const region of data.regionOutlines) {
   const point = regionLabelPoints[region.id];
   if (!point) continue;
   const label = makeLabel(region.name.toUpperCase(), "#eee6c9");
-  label.position.set(point[0], point[1] + 75, point[2]);
+  const anchor = sampleFixedTerrainAt(point[0], point[2]);
+  label.position.set(point[0], (anchor?.terrainHeight ?? 0) + 75, point[2]);
   scene.add(label);
 }
 
