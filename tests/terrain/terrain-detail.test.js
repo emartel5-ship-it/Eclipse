@@ -121,3 +121,19 @@ test("Old Village and Sunken Courtyard are joined by a shallow approach", () => 
   assert.ok(liveRoute.terrainHeight < liveFlank.terrainHeight,
     "the live terrain should preserve the lower village-to-courtyard route");
 });
+
+test("Sanctuary southern gate forms a lower entry saddle through the caldera rim", () => {
+  const gate = sampleAuthoredTerrainDetail("eclipse-sanctuary", -790, -1430);
+  const shoulder = sampleAuthoredTerrainDetail("eclipse-sanctuary", -900, -1430);
+
+  assert.ok(gate < shoulder,
+    "the southern gate should sit below the adjacent caldera rim");
+});
+
+test("Sanctuary eastern basin bench adds a raised inner-wall shelf", () => {
+  const bench = sampleAuthoredTerrainDetail("eclipse-sanctuary", -610, -870);
+  const flank = sampleAuthoredTerrainDetail("eclipse-sanctuary", -690, -870);
+
+  assert.ok(bench > flank,
+    "the eastern basin bench should rise above its adjacent inner-wall flank");
+});
