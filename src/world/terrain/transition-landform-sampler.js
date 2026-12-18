@@ -96,7 +96,7 @@ export function sampleTransitionLandformAt(x, z, definition) {
   }
   const lateralSpan = offsets[lateralIndex + 1] - offsets[lateralIndex];
   const lateralAmount = (lateralOffset - offsets[lateralIndex]) / lateralSpan;
-  const terrainHeight = interpolate(
+  let terrainHeight = interpolate(
     profileHeights[lateralIndex],
     profileHeights[lateralIndex + 1],
     lateralAmount
