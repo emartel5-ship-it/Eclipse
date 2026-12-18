@@ -146,6 +146,13 @@ const SANCTUARY_SOUTHERN_RIM = Object.freeze([
   [-320, -1210], [-500, -1450], [-850, -1570], [-1200, -1480],
   [-1500, -1260]
 ]);
+const SANCTUARY_SOUTHERN_GATE = Object.freeze([
+  [-850, -1630], [-820, -1530], [-790, -1430], [-760, -1340],
+  [-760, -1260]
+]);
+const SANCTUARY_EASTERN_BENCH = Object.freeze([
+  [-650, -930], [-540, -970], [-440, -1030], [-350, -1110]
+]);
 
 /**
  * Samples authored, multi-scale landform refinements in world-space metres.
@@ -392,8 +399,21 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const sanctumShelf = radial(worldX, worldZ, -880, -1210, 80, 26);
       const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -17.5);
       const outerShoulder = radial(worldX, worldZ, -1040, -920, 310, 3.5);
+      // A low southern gate interrupts the caldera rim and gives the basin a
+      // natural entry saddle. The narrow cut is nested inside a wider pass.
+      const southernGateDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_SOUTHERN_GATE
+      );
+      const southernGateSaddle = -5.8 * gaussian(southernGateDistance, 62);
+      const southernGateCut = -1.4 * gaussian(southernGateDistance, 19);
+      // A broad inner bench follows the eastern basin wall toward Moonwell.
+      // It is a traversable shelf, not a flat platform or separate structure.
+      const easternBasinBench = 4.4 * gaussian(
+        distanceToPolyline(worldX, worldZ, SANCTUARY_EASTERN_BENCH), 82
+      );
       return outerRimRidge + southernRimRidge + innerCalderaBasin +
-        innerApproach + sanctumShelf + moonwellHollow + outerShoulder;
+        innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
+        southernGateSaddle + southernGateCut + easternBasinBench;
     }
 
     default:
