@@ -122,28 +122,17 @@ function makeTransitionPolygon(start, end, startWidth, endWidth) {
 }
 
 function appendTransitionChunks(chunks, transition, chunkSize) {
-  const taperStart = transition.endTaperStartProgress ?? 1;
+  const ownershipSwitch = transition.ownershipSwitchProgress ?? 0.5;
   const parts = [
     {
       startProgress: 0,
-      endProgress: 0.5,
-      regionId: transition.fromRegionId,
-      startWidth: transition.halfWidth,
-      endWidth: transition.halfWidth
+      endProgress: ownershipSwitch,
+      regionId: transition.fromRegionId
     },
     {
-      startProgress: 0.5,
-      endProgress: taperStart,
-      regionId: transition.toRegionId,
-      startWidth: transition.halfWidth,
-      endWidth: transition.halfWidth
-    },
-    {
-      startProgress: taperStart,
+      startProgress: ownershipSwitch,
       endProgress: 1,
-      regionId: transition.toRegionId,
-      startWidth: transition.halfWidth,
-      endWidth: transition.endHalfWidth ?? transition.halfWidth
+      regionId: transition.toRegionId
     }
   ];
 
@@ -152,11 +141,10 @@ function appendTransitionChunks(chunks, transition, chunkSize) {
     const polygon = makeTransitionPolygon(
       pointAtTransitionProgress(transition, part.startProgress),
       pointAtTransitionProgress(transition, part.endProgress),
-      part.startWidth,
-      part.endWidth
+      transition.halfWidth,
+      transition.halfWidth
     );
-    const half = { regionId: part.regionId, polygon };
-    const bounds = getPolygonBounds(half.polygon);
+    const bounds = getPolygonBounds(polygon);
     const minColumn = Math.max(0,
       Math.floor((bounds.minX - WORLD_SIZE.minX) / chunkSize));
     const maxColumn = Math.min(
@@ -180,11 +168,11 @@ function appendTransitionChunks(chunks, transition, chunkSize) {
           minZ,
           maxZ: Math.min(minZ + chunkSize, WORLD_SIZE.maxZ)
         };
-        if (!polygonIntersectsRect(half.polygon, rect, bounds)) continue;
+        if (!polygonIntersectsRect(polygon, rect, bounds)) continue;
         chunks.push(Object.freeze({
           id: "transition:highlands-forest-river:" +
-            partIndex + ":" + half.regionId + ":" + column + ":" + row,
-          regionId: half.regionId,
+            partIndex + ":" + part.regionId + ":" + column + ":" + row,
+          regionId: part.regionId,
           column,
           row,
           bounds: Object.freeze(rect),
@@ -192,7 +180,7 @@ function appendTransitionChunks(chunks, transition, chunkSize) {
             x: (rect.minX + rect.maxX) / 2,
             z: (rect.minZ + rect.maxZ) / 2
           }),
-          clipPolygon: half.polygon,
+          clipPolygon: polygon,
           transitionOnly: true,
           transitionCorridorId: "highlands-forest-river"
         }));
