@@ -27,6 +27,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Carve a shallow, connected western gate approach through the Forgotten Kingdom escarpment foot to the outskirts of the Old Village terrace while preserving the settlement rise.
 - [x] Connect Crownkeep's rounded eastern shoulder into the southern ridge with a broad spur.
 - [x] Widen the Crownkeep spur into a low outer hill shoulder, with authored and live-sampler crest-to-flank regression coverage.
+- [x] Cross-biome ridge-shoulder batch complete in the authored surface sampler: Forest north/south ridges, both Highlands buttresses, Sanctuary outer rim and Crownkeep spur. Each feature has focused relief regression coverage; the live-sampler checks confirm integration where the regional ownership geometry permits direct comparison.
 - [x] Broaden the Forgotten Kingdom southern ridge into a low outer shoulder; test the crest-to-foothill taper on the live surface.
 - [x] Broaden the Sanctuary southern caldera rim into a low outer shoulder, with authored/live sampler regression coverage.
 - [x] Broaden the Sanctuary's northern and western outer caldera rim into a low connected shoulder, protected by authored and live-sampler checks.
