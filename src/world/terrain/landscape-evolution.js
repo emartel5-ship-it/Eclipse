@@ -31,7 +31,7 @@ function validateGrid(input, columns, rows) {
 
 /** Fixed-capacity binary min-heap; each grid cell is inserted at most once. */
 function createMinHeap(capacity) {
-  const values = new Float32Array(capacity);
+  const values = new Float64Array(capacity);
   const indices = new Int32Array(capacity);
   let length = 0;
 
@@ -90,7 +90,7 @@ function createMinHeap(capacity) {
  */
 function priorityFlood(input, columns, rows) {
   const count = input.length;
-  const filled = new Float32Array(count);
+  const filled = new Float64Array(count);
   const parent = new Int32Array(count);
   const rank = new Int32Array(count);
   const visited = new Uint8Array(count);
@@ -204,7 +204,9 @@ export function evolveLandscape(input, options = {}) {
     throw new Error("Landscape dimensions must be positive and finite.");
   }
 
-  const height = input.slice();
+  // Keep simulation elevations in Float64 so small incision/deposition steps
+  // are not rounded away by the source Float32 heightfield representation.
+  const height = Float64Array.from(input);
   const count = height.length;
   const iterations = Math.round(clamp(options.iterations ?? 3, 1, 8));
   const incisionStrength = clamp(options.incisionStrength ?? 6, 0, 24);
@@ -223,7 +225,7 @@ export function evolveLandscape(input, options = {}) {
   let erodedVolume = 0;
   let depositedVolume = 0;
   let exportedVolume = 0;
-  let flow = new Float32Array(count);
+  let flow = new Float64Array(count);
   let flood;
 
   for (let iteration = 0; iteration < iterations; iteration++) {
@@ -332,7 +334,7 @@ export function evolveLandscape(input, options = {}) {
 
   const balanceError = erodedVolume - depositedVolume - exportedVolume;
   return Object.freeze({
-    height,
+    height: Float32Array.from(height),
     flowAccumulation: flowMap,
     rawFlowAccumulation: flow,
     slope,
