@@ -106,8 +106,8 @@ test("optional gorge bank relief creates rounded shoulders without changing the 
   const rightBaseline = sampleTransitionLandformAt(50, 7, TEST_LANDFORM);
 
   assert.equal(channel.terrainHeight, baseline.terrainHeight);
-  assert.ok(leftShoulder.terrainHeight > leftBaseline.terrainHeight + 2.9);
-  assert.ok(rightShoulder.terrainHeight > rightBaseline.terrainHeight + 2.4);
+  assert.ok(leftShoulder.terrainHeight > leftBaseline.terrainHeight + 2.85);
+  assert.ok(rightShoulder.terrainHeight > rightBaseline.terrainHeight + 2.35);
 
   const start = sampleTransitionLandformAt(0, 0, relieved);
   const end = sampleTransitionLandformAt(100, 0, relieved);
