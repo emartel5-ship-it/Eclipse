@@ -82,11 +82,11 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
   }
 
   const regionCounts = Object.fromEntries(
-    [...regionRanges.keys()].sort().map(regionId => [
-      regionId,
-      samples.filter(sample => sample.regionId === regionId).length
-    ])
+    [...regionRanges.keys()].sort().map(regionId => [regionId, 0])
   );
+  for (const sample of samples) {
+    regionCounts[sample.regionId]++;
+  }
   const landmarks = WORLD_LANDMARKS.map(landmark => {
     const sample = sampleFixedTerrainAt(landmark.x, landmark.z);
     return sample ? Object.freeze({
