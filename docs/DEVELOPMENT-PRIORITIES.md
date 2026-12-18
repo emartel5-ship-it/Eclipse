@@ -6,12 +6,13 @@ This file is the durable work queue for the project. Keep it updated as work is 
 
 The map is the immediate priority. The game does not need to be content-complete before the player can explore a substantial world.
 
-- [x] Implement an isolated full-world 3D view of the 4 km × 4 km authored surface.
+- [x] Implement an isolated full-world 3D view of the 4 km × 4 km authored surface, with orbit and overhead inspection cameras.
 - [ ] Open and visually inspect the rendered preview on a real browser; implementation and CI success do not count as visual inspection.
 - [ ] Inspect the rendered terrain visually; numerical tests alone do not establish visual quality.
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
+- [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
 - [ ] Check that region boundaries do not create cliffs, shelves, holes or abrupt material/height changes.
 - [ ] Compare any procedural-geology replacement against the authored map before considering integration.
 - [x] Add an isolated multi-flow, priority-flood and stream-power terrain experiment; compare its output against the droplet baseline before any live integration.
@@ -52,8 +53,9 @@ Do these after the broad map forms and region layout are stable:
 - Preview is a separate Vite build entry and does not modify the live streamed terrain.
 - Preview region sample counting uses linear-time accumulation. The preview also stores compact region IDs instead of retaining every full sample object, reducing Chromebook-side memory overhead.
 - The overview now reports maximum adjacent grade, region-boundary edge count and maximum height delta across region seams; the scan checks each grid edge once without allocating per-sample temporary arrays.
+- The preview now offers an overhead camera for map reading and reports the authored river's net elevation drop, cumulative uphill sections and maximum grade. These measurements identify where the actual river/terrain needs refinement.
 - Automated tests cover preview grid dimensions, valid mesh data, region membership totals, landmarks and spacing validation.
-- CI run #555 passed automated tests and the Vite build for the first integrated landscape-solver revision (commit `3573f11816eb7f1d121978976fa8de33377acfa3`). The later actual-downhill routing refinements and enclosed-depression assertion were committed afterward and still need a fresh completed CI run.
+- CI run #562 passed all 356 automated tests and the Vite build after the landscape solver's double-precision correction (commit `c3c11a74047279f5a2ca0783522a0f1ff5801ea9`). Later map-preview river diagnostics and camera controls were committed afterward; their next CI result is still pending.
 
 ## Working rules
 
