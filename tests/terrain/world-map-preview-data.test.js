@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildWorldMapPreviewData } from "../../src/world/terrain/world-map-preview-data.js";
 
 test("builds a complete bounded overview of the authored 4 km surface", () => {
-  const data = buildWorldMapPreviewData({ spacing: 500 });
+  const data = buildWorldMapPreviewData({ spacing: 50 });
   assert.equal(data.width, 4000);
   assert.equal(data.depth, 4000);
   assert.equal(data.columns, 9);
@@ -19,7 +19,7 @@ test("builds a complete bounded overview of the authored 4 km surface", () => {
 });
 
 test("includes authored surface regions and reachable landmark samples", () => {
-  const data = buildWorldMapPreviewData({ spacing: 250 });
+  const data = buildWorldMapPreviewData({ spacing: 50 });
   assert.ok(data.regionOutlines.length >= 4);
   assert.ok(data.regionCounts["ancient-forest"] > 0);
   assert.ok(data.regionCounts.highlands > 0);
