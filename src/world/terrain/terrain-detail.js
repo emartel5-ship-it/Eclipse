@@ -122,6 +122,9 @@ const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
 const KINGDOM_SOUTHERN_RIDGE = Object.freeze([
   [430, 1510], [720, 1610], [1050, 1660], [1390, 1610], [1710, 1470]
 ]);
+const KINGDOM_WESTERN_GATE_CUT = Object.freeze([
+  [220, 390], [300, 500], [410, 600], [540, 690], [680, 770]
+]);
 const SANCTUARY_OUTER_RIM = Object.freeze([
   [-1530, -1160], [-1320, -850], [-1010, -730], [-700, -770],
   [-430, -940], [-320, -1210]
@@ -307,6 +310,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // the Old Village terrace instead of jumping straight onto the plateau.
       const westernGateBasin = radial(worldX, worldZ, 300, 500, 520, -5.5);
       const westernGateDepression = radial(worldX, worldZ, 400, 500, 250, -26);
+      // A shallow cut carries the western approach through the escarpment
+      // foot and into the Old Village terrace. The broad trough and narrow
+      // inner groove add a connected landform without imposing a hard trench.
+      const gateCutDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_WESTERN_GATE_CUT
+      );
+      const gateApproachTrough = -4.8 * gaussian(gateCutDistance, 68);
+      const gateApproachIncision = -1.25 * gaussian(gateCutDistance, 20);
       const villageApproachTerrace = radial(worldX, worldZ, 760, 800, 330, 4.5);
       const westernEscarpment = 12 * gaussian(
         distanceToPolyline(worldX, worldZ, KINGDOM_WESTERN_ESCARPMENT), 92
@@ -319,7 +330,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         distanceToPolyline(worldX, worldZ, KINGDOM_SOUTHERN_RIDGE), 138
       );
       return crownkeepTableland + westernApproachLowland +
-        westernGateBasin + westernGateDepression + villageApproachTerrace + westernEscarpment +
+        westernGateBasin + westernGateDepression + gateApproachTrough +
+        gateApproachIncision + villageApproachTerrace + westernEscarpment +
         easternTerrace + crownkeepCrest + sunkenCourtyard + villageRise +
         southernRidge;
     }
