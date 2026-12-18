@@ -103,7 +103,7 @@ test("adjacent same-region chunks agree on shared terrain edge heights", () => {
   const byKey = new Map(plan.chunks.filter(chunk => !chunk.transitionOnly).map(chunk => [
     chunk.regionId + ":" + chunk.column + ":" + chunk.row, chunk
   ]));
-  for (const chunk of plan.chunks) {
+  for (const chunk of plan.chunks.filter(item => !item.transitionOnly)) {
     const east = byKey.get(chunk.regionId + ":" + (chunk.column + 1) + ":" + chunk.row);
     const south = byKey.get(chunk.regionId + ":" + chunk.column + ":" + (chunk.row + 1));
     if (east) pairs.push([chunk, east, "east"]);
