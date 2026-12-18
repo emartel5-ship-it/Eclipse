@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   FOREST_SANCTUARY_TRANSITION,
-  getForestSanctuaryTransitionAt
+  HIGHLANDS_FOREST_TRANSITION_DESIGN,
+  getForestSanctuaryTransitionAt,
+  getHighlandsForestTransitionDesignAt,
+  getTransitionCorridorAt
 } from "./region-transitions.js";
 import { findSurfaceRegionAt } from "./region-boundaries.js";
 
@@ -18,6 +21,7 @@ test("authored transition centreline progresses smoothly from Forest to Sanctuar
   assert.equal(atStart.distanceToCenterline, 0);
   assert.equal(atBend.distanceToCenterline, 0);
   assert.equal(atEnd.distanceToCenterline, 0);
+  assert.equal(atStart.status, "active");
 });
 
 test("transition corridor includes its authored half-width and rejects points beyond it", () => {
@@ -73,4 +77,36 @@ test("invalid transition coordinates and malformed corridor data return null", (
     centerline: [[0, 0]],
     halfWidth: 10
   }), null);
+  assert.equal(getTransitionCorridorAt(0, 0, {
+    fromRegionId: "a",
+    toRegionId: "b",
+    centerline: [[0, 0], [Number.NaN, 1]],
+    halfWidth: 10
+  }), null);
+});
+
+test("Highlands–Forest river corridor is registered as design-only geometry", () => {
+  const [start, middle, end] = HIGHLANDS_FOREST_TRANSITION_DESIGN.centerline;
+  const atStart = getHighlandsForestTransitionDesignAt(...start);
+  const atMiddle = getHighlandsForestTransitionDesignAt(...middle);
+  const atEnd = getHighlandsForestTransitionDesignAt(...end);
+
+  assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "design-only");
+  assert.equal(atStart.fromRegionId, "highlands");
+  assert.equal(atStart.toRegionId, "ancient-forest");
+  assert.equal(atStart.progress, 0);
+  assert.ok(Math.abs(atMiddle.progress - 0.5) < 1e-8);
+  assert.equal(atEnd.progress, 1);
+  assert.equal(atStart.toWeight, 0);
+  assert.ok(Math.abs(atMiddle.toWeight - 0.5) < 1e-8);
+  assert.equal(atEnd.toWeight, 1);
+  assert.equal(atMiddle.status, "design-only");
+});
+
+test("design-only river corridor metadata does not claim terrain coverage", () => {
+  const middle = HIGHLANDS_FOREST_TRANSITION_DESIGN.centerline[1];
+  const corridor = getHighlandsForestTransitionDesignAt(...middle);
+  assert.ok(corridor);
+  assert.equal(corridor.status, "design-only");
+  assert.equal(findSurfaceRegionAt(...middle), null);
 });
