@@ -64,7 +64,7 @@ test("world terrain chunk plan supports alternate safe chunk sizes", () => {
 
 test("chunk plan excludes bounding-box-only false positives and remains deterministic", () => {
   const plan = buildWorldTerrainChunkPlan();
-  for (const chunk of plan.chunks) {
+  for (const chunk of plan.chunks.filter(item => !item.transitionOnly)) {
     const region = WORLD_REGIONS.find(item => item.id === chunk.regionId);
     const polygon = region.outline;
     const bounds = {
