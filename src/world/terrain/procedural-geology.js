@@ -1,3 +1,5 @@
+import { analyzeLandscapeDrainage, evolveLandscape } from "./landscape-evolution.js";
+
 /**
  * Deterministic, standalone geological terrain generator.
  *
@@ -375,7 +377,19 @@ export function generateProceduralTerrain(options = {}) {
   });
 
   const erosion = options.hydraulicErosion !== false;
-  if (erosion) {
+  const erosionMethod = options.erosionMethod === "landscape"
+    ? "landscape"
+    : "droplet";
+  let landscapeResult = null;
+  if (erosion && erosionMethod === "landscape") {
+    landscapeResult = evolveLandscape(heights, {
+      ...dimensions,
+      iterations: options.landscapeIterations ?? 3,
+      incisionStrength: options.incisionStrength ?? 6,
+      transportCapacity: options.transportCapacity ?? 3
+    });
+    heights.set(landscapeResult.height);
+  } else if (erosion) {
     const scale = (dimensions.columns * dimensions.rows) / (129 * 129);
     erodeHydraulically(heights, dimensions.columns, dimensions.rows, {
       dropletCount: Math.round(clamp(options.dropletCount ?? 18000, 0, 120000) * scale),
@@ -394,10 +408,12 @@ export function generateProceduralTerrain(options = {}) {
 
   const drainage = options.calculateDrainage === false
     ? null
-    : deriveDrainageAndSlope(
-      heights, dimensions.columns, dimensions.rows,
-      dimensions.width, dimensions.depth
-    );
+    : erosionMethod === "landscape"
+      ? analyzeLandscapeDrainage(heights, dimensions)
+      : deriveDrainageAndSlope(
+        heights, dimensions.columns, dimensions.rows,
+        dimensions.width, dimensions.depth
+      );
 
   return Object.freeze({
     ...dimensions,
@@ -405,6 +421,7 @@ export function generateProceduralTerrain(options = {}) {
     heights,
     flowAccumulation: drainage?.flowAccumulation ?? null,
     slope: drainage?.slope ?? null,
+    sedimentBudget: landscapeResult?.sedimentBudget ?? null,
     toHeightmapRows: () => toHeightmapRows({
       ...dimensions, heights
     }),
@@ -412,6 +429,7 @@ export function generateProceduralTerrain(options = {}) {
     metadata: Object.freeze({
       generator: "eclipse-procedural-geology-v1",
       hydraulicErosion: erosion,
+      erosionMethod,
       thermalIterations
     })
   });
