@@ -33,11 +33,11 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
   centerline: Object.freeze([
     Object.freeze([610, -420]),
     Object.freeze([280, -120]),
-    Object.freeze([-40, 180])
+    Object.freeze([-40, 180]),
+    Object.freeze([-260, 520])
   ]),
   halfWidth: 120,
-  endTaperStartProgress: 0.85,
-  endHalfWidth: 0,
+  ownershipSwitchProgress: 0.755,
   finiteEnds: true,
   status: "active",
   stations: Object.freeze([
@@ -54,7 +54,7 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
       ])
     }),
     Object.freeze({
-      progress: 0.5,
+      progress: 0.345833667,
       crossSection: Object.freeze([
         Object.freeze({ offset: -180, height: 155.813 }),
         Object.freeze({ offset: -120, height: 149.976 }),
@@ -66,7 +66,7 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
       ])
     }),
     Object.freeze({
-      progress: 1,
+      progress: 0.685969520,
       crossSection: Object.freeze([
         Object.freeze({ offset: -180, height: 41.982 }),
         Object.freeze({ offset: -120, height: 35.145 }),
@@ -75,6 +75,18 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
         Object.freeze({ offset: 60, height: 27.210 }),
         Object.freeze({ offset: 120, height: 35.145 }),
         Object.freeze({ offset: 180, height: 41.982 })
+      ])
+    }),
+    Object.freeze({
+      progress: 1,
+      crossSection: Object.freeze([
+        Object.freeze({ offset: -180, height: 34.3746230708168 }),
+        Object.freeze({ offset: -120, height: 26.43949928228932 }),
+        Object.freeze({ offset: -60, height: 15.214824664249235 }),
+        Object.freeze({ offset: 0, height: 3.3738292198707054 }),
+        Object.freeze({ offset: 60, height: 7.435405866445843 }),
+        Object.freeze({ offset: 120, height: 11.070056576905246 }),
+        Object.freeze({ offset: 180, height: 18.48887780414892 })
       ])
     })
   ])
