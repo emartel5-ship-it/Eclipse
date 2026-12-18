@@ -1,5 +1,5 @@
 import { HIGHLANDS_FOREST_TRANSITION_DESIGN } from "./region-transitions.js";
-import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+import { sampleAuthoredRegionTerrainAt, sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 function pointAtProgress(centerline, progress) {
   const lengths = [];
@@ -43,14 +43,16 @@ function pointAtProgress(centerline, progress) {
 export function surveyHighlandsForestTransition({
   alongSpacing = 32,
   lateralOffsets = [-180, -120, -60, 0, 60, 120, 180],
-  sampleTerrainAt = sampleFixedTerrainAt
+  sampleTerrainAt = sampleFixedTerrainAt,
+  sampleSourceTerrainAt = sampleAuthoredRegionTerrainAt
 } = {}) {
   if (!Number.isFinite(alongSpacing) || alongSpacing < 4 || alongSpacing > 128 ||
       !Array.isArray(lateralOffsets) || lateralOffsets.length < 3 ||
       !lateralOffsets.every(Number.isFinite) ||
       lateralOffsets.some((offset, index) => index > 0 &&
         offset <= lateralOffsets[index - 1]) ||
-      typeof sampleTerrainAt !== "function") {
+      typeof sampleTerrainAt !== "function" ||
+      typeof sampleSourceTerrainAt !== "function") {
     throw new Error("Transition survey requires valid spacing, ordered offsets and a terrain sampler.");
   }
 
@@ -89,7 +91,11 @@ export function surveyHighlandsForestTransition({
         regionId: sample?.regionId ?? null,
         terrainHeight: Number.isFinite(sample?.terrainHeight)
           ? Number(sample.terrainHeight.toFixed(3))
-          : null
+          : null,
+        sourceHeights: Object.freeze({
+          highlands: sampleSourceTerrainAt("highlands", x, z)?.terrainHeight ?? null,
+          ancientForest: sampleSourceTerrainAt("ancient-forest", x, z)?.terrainHeight ?? null
+        })
       };
     });
     stations.push({
