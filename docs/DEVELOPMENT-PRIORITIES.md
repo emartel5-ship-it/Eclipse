@@ -96,3 +96,5 @@ Do these after the broad map forms and region layout are stable:
 - Initial tests cover drainage routing, deterministic output, input immutability, finite results and sediment accounting. CI #555 passed before the final routing refinements; those refinements still need a fresh run. Actual 3D comparison is outstanding.
 
 - The north-east Highlands massif now has a second broad outer shoulder ridge running parallel to the hanging-valley wall; a focused relief regression test protects the crest against flattening.
+
+- The Ancient Forest now has a lower Mossfall drainage feeder continuing south-east into Whispering Marsh, joining the stream valley to the marsh basin in the live height sampler.
