@@ -116,6 +116,16 @@ const HIGHLANDS_CENTRAL_BENCH = Object.freeze([
 const HIGHLANDS_BROKEN_PASS_OUTLET = Object.freeze([
   [520, -780], [460, -700], [370, -630], [260, -560]
 ]);
+const HIGHLANDS_WESTERN_CIRQUE_RIM = Object.freeze([
+  [280, -1330], [360, -1190], [500, -1120], [640, -1160],
+  [720, -1290]
+]);
+const HIGHLANDS_WESTERN_CIRQUE_OUTLET = Object.freeze([
+  [500, -1250], [420, -1130], [330, -1020], [220, -920]
+]);
+const HIGHLANDS_EASTERN_FOOTHILL_OUTLET = Object.freeze([
+  [1660, -470], [1530, -360], [1370, -285], [1190, -245]
+]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
 ]);
@@ -259,6 +269,27 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_CIRQUE_RIM), 82
       );
       const easternCirqueBowl = radial(worldX, worldZ, 1620, -930, 130, -11);
+      // A second, western cirque cuts into the massif above the main glacial
+      // trough. Its broken rim and outlet make it a connected headwater basin.
+      const westernCirqueRimDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_WESTERN_CIRQUE_RIM
+      );
+      const westernCirqueRim = 8.2 * gaussian(westernCirqueRimDistance, 78);
+      const westernCirqueBowl = radial(worldX, worldZ, 500, -1250, 145, -13);
+      const westernCirqueShoulder = radial(worldX, worldZ, 515, -1360, 205, 5.5);
+      const westernCirqueOutletDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_WESTERN_CIRQUE_OUTLET
+      );
+      const westernCirqueOutlet = -5.2 * gaussian(westernCirqueOutletDistance, 52);
+      const westernCirqueOutletCut = -1.35 * gaussian(westernCirqueOutletDistance, 17);
+      // Erosion carries the eastern cirque hollow through the foothills and
+      // into the lower southern shoulder, extending its drainage corridor.
+      const easternFoothillOutletDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_EASTERN_FOOTHILL_OUTLET
+      );
+      const easternFoothillOutlet = -4.6 * gaussian(easternFoothillOutletDistance, 64);
+      const easternFoothillIncision = -1.15 * gaussian(easternFoothillOutletDistance, 19);
+      const easternFoothillFan = radial(worldX, worldZ, 1190, -245, 145, -1.8);
       // Erosion carries the cirque hollow down through the eastern foothills.
       // The broad trough and narrow channel remain terrain forms only; they
       // do not imply water placement or a finished stream asset.
@@ -313,8 +344,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtress + northernSpur + easternButtress + easternSpur +
-        easternCirqueRim + easternCirqueBowl + cirqueOutletTrough +
-        cirqueOutletCut + glacialValley + centralValleyBench +
+        easternCirqueRim + easternCirqueBowl + westernCirqueRim +
+        westernCirqueBowl + westernCirqueShoulder + westernCirqueOutlet +
+        westernCirqueOutletCut + easternFoothillOutlet +
+        easternFoothillIncision + easternFoothillFan +
+        cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
         passOutletFan + southernSpur +
