@@ -9,6 +9,7 @@ import {
 
 function findChunk(plan, regionId, column, row) {
   return plan.chunks.find(chunk =>
+    !chunk.transitionOnly &&
     chunk.regionId === regionId &&
     chunk.column === column &&
     chunk.row === row
@@ -99,7 +100,7 @@ test("region-edge chunks retain valid terrain triangles", () => {
 test("adjacent same-region chunks agree on shared terrain edge heights", () => {
   const plan = buildWorldTerrainChunkPlan();
   const pairs = [];
-  const byKey = new Map(plan.chunks.map(chunk => [
+  const byKey = new Map(plan.chunks.filter(chunk => !chunk.transitionOnly).map(chunk => [
     chunk.regionId + ":" + chunk.column + ":" + chunk.row, chunk
   ]));
   for (const chunk of plan.chunks) {
@@ -150,6 +151,19 @@ test("adjacent same-region chunks agree on shared terrain edge heights", () => {
 });
 
 
+test("Highlands–Forest river transition is emitted as real streamed terrain", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const chunk = plan.chunks.find(item =>
+    item.transitionOnly &&
+    item.transitionCorridorId === "highlands-forest-river" &&
+    item.regionId === "highlands"
+  );
+  assert.ok(chunk, "river transition chunk should be part of the streamed plan");
+  const mesh = buildWorldTerrainChunkMeshData(chunk, { sampleSpacing: 8 });
+  assert.ok(mesh.triangleCount > 0, "river transition chunk should contain real terrain triangles");
+  assert.ok(mesh.positions.every(Number.isFinite));
+});
+
 test("Forest–Kingdom connector is emitted as real chunk terrain, not just a route overlay", () => {
   const plan = buildWorldTerrainChunkPlan();
   const chunk = findChunk(plan, "ancient-forest", 8, 10);
@@ -169,7 +183,9 @@ test("Forest–Kingdom connector is emitted as real chunk terrain, not just a ro
 
 test("Highlands 16m chunks share consistent normals across mountain chunk edges", () => {
   const plan = buildWorldTerrainChunkPlan();
-  const highlands = plan.chunks.filter(chunk => chunk.regionId === "highlands");
+  const highlands = plan.chunks.filter(chunk =>
+    chunk.regionId === "highlands" && !chunk.transitionOnly
+  );
   const byKey = new Map(highlands.map(chunk => [
     chunk.column + ":" + chunk.row, chunk
   ]));
@@ -223,7 +239,7 @@ test("Highlands 16m chunks share consistent normals across mountain chunk edges"
 
 test("adjacent chunk builds reuse a bounded shared world-sample cache", () => {
   const plan = buildWorldTerrainChunkPlan();
-  const byKey = new Map(plan.chunks.map(chunk => [
+  const byKey = new Map(plan.chunks.filter(chunk => !chunk.transitionOnly).map(chunk => [
     chunk.regionId + ":" + chunk.column + ":" + chunk.row, chunk
   ]));
   let pair = null;
