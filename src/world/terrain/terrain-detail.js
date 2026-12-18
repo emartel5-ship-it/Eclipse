@@ -214,9 +214,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernRidge = 5.2 * gaussian(
         distanceToPolyline(worldX, worldZ, FOREST_SOUTH_RIDGE), 105
       );
-      const northRootwoodRidge = 7.5 * gaussian(
-        distanceToPolyline(worldX, worldZ, FOREST_NORTH_ROOTWOOD_RIDGE), 96
+      const northRootwoodDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_NORTH_ROOTWOOD_RIDGE
       );
+      const northRootwoodShoulder = 2.4 * gaussian(northRootwoodDistance, 205);
+      const northRootwoodRidge = 7.5 * gaussian(northRootwoodDistance, 96);
       const riverDistance = distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS);
       const riverValley = -5.5 * gaussian(riverDistance, 72);
       // Extend the channel into a broad, low floodplain. A soft inner terrace
