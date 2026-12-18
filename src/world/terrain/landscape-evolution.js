@@ -130,46 +130,6 @@ function priorityFlood(input, columns, rows) {
   return { filled, parent, order };
 }
 
-function forEachReceiver(index, filled, parent, columns, rows, callback) {
-  const x = index % columns;
-  const z = Math.floor(index / columns);
-  let totalWeight = 0;
-  let weightedSlope = 0;
-
-  for (let d = 0; d < 8; d++) {
-    const nx = x + DX[d];
-    const nz = z + DZ[d];
-    if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
-    const next = nz * columns + nx;
-    const drop = filled[index] - filled[next];
-    if (drop <= 1e-7) continue;
-    const slope = drop / DISTANCE[d];
-    const weight = Math.pow(slope, 1.1);
-    totalWeight += weight;
-    weightedSlope += slope * weight;
-  }
-
-  if (totalWeight > 0) {
-    for (let d = 0; d < 8; d++) {
-      const nx = x + DX[d];
-      const nz = z + DZ[d];
-      if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
-      const next = nz * columns + nx;
-      const drop = filled[index] - filled[next];
-      if (drop <= 1e-7) continue;
-      const weight = Math.pow(drop / DISTANCE[d], 1.1) / totalWeight;
-      callback(next, weight);
-    }
-    return weightedSlope / totalWeight;
-  }
-
-  const receiver = parent[index];
-  if (receiver >= 0) {
-    callback(receiver, 1);
-    return 1e-5;
-  }
-  return 0;
-}
 
 function deriveSlope(heights, columns, rows, width, depth) {
   const slope = new Float32Array(heights.length);
@@ -194,7 +154,7 @@ function deriveSlope(heights, columns, rows, width, depth) {
 
 function routeRunoff(flood, columns, rows) {
   const count = columns * rows;
-  const flow = new Float32Array(count);
+  const flow = new Float64Array(count);
   flow.fill(1);
   for (let k = count - 1; k >= 0; k--) {
     const index = flood.order[k];
@@ -265,7 +225,7 @@ export function evolveLandscape(input, options = {}) {
   for (let iteration = 0; iteration < iterations; iteration++) {
     flood = priorityFlood(height, columns, rows);
     flow = routeRunoff(flood, columns, rows);
-    const sediment = new Float32Array(count);
+    const sediment = new Float64Array(count);
 
     for (let k = count - 1; k >= 0; k--) {
       const index = flood.order[k];
@@ -300,19 +260,23 @@ export function evolveLandscape(input, options = {}) {
         requestedIncision
       );
       if (removed > 0) {
-        height[index] -= removed;
-        wear[index] += removed;
-        erodedVolume += removed * cellArea;
-        sediment[index] += removed;
+        const before = height[index];
+        height[index] = before - removed;
+        const actualRemoved = before - height[index];
+        wear[index] += actualRemoved;
+        erodedVolume += actualRemoved * cellArea;
+        sediment[index] += actualRemoved;
       }
 
       const capacity = transportCapacity * streamPower + 1e-6;
       if (sediment[index] > capacity) {
         const settled = sediment[index] - capacity;
-        height[index] += settled;
-        deposition[index] += settled;
-        depositedVolume += settled * cellArea;
-        sediment[index] = capacity;
+        const before = height[index];
+        height[index] = before + settled;
+        const actualSettled = height[index] - before;
+        deposition[index] += actualSettled;
+        depositedVolume += actualSettled * cellArea;
+        sediment[index] = Math.max(0, sediment[index] - actualSettled);
       }
 
       const load = sediment[index];
