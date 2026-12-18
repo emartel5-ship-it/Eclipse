@@ -72,15 +72,34 @@ test("Ancient Forest river has a broad floodplain and lower inner channel", () =
 test("Ancient Forest southern river outlet opens into a lower alluvial apron", () => {
   const outlet = sampleAuthoredTerrainDetail("ancient-forest", -1120, 1420);
   const bank = sampleAuthoredTerrainDetail("ancient-forest", -1120, 1260);
-  const liveOutlet = sampleFixedTerrainAt(-1120, 1420);
-  const liveBank = sampleFixedTerrainAt(-1120, 1260);
+  // The authored river endpoint lies on the Forest's southern polygon edge.
+  // Check the apron through the live sampler at an interior point instead.
+  const liveOutlet = sampleFixedTerrainAt(-1250, 1250);
+  const liveBank = sampleFixedTerrainAt(-1250, 1100);
 
   assert.ok(outlet < bank,
     "the river outlet apron should remain lower than its northern bank");
   assert.ok(liveOutlet && liveBank,
-    "the outlet and bank should both belong to the live Forest surface");
+    "the outlet apron and comparison bank should both belong to the live Forest surface");
   assert.ok(liveOutlet.terrainHeight < liveBank.terrainHeight,
-    "the live terrain should preserve the lower southern river outlet");
+    "the live terrain should preserve the lower southern river outlet apron");
+});
+
+test("Ancient Forest western tributary widens into the main river confluence", () => {
+  const confluence = sampleAuthoredTerrainDetail("ancient-forest", -760, 1120);
+  const tributaryBank = sampleAuthoredTerrainDetail("ancient-forest", -850, 1120);
+  const riverBank = sampleAuthoredTerrainDetail("ancient-forest", -690, 1190);
+  const liveConfluence = sampleFixedTerrainAt(-760, 1120);
+  const liveTributaryBank = sampleFixedTerrainAt(-850, 1120);
+  const liveRiverBank = sampleFixedTerrainAt(-690, 1190);
+
+  assert.ok(confluence < tributaryBank && confluence < riverBank,
+    "the western confluence shelf should sit below both adjacent banks");
+  assert.ok(liveConfluence && liveTributaryBank && liveRiverBank,
+    "the confluence and both banks should belong to the live Forest surface");
+  assert.ok(liveConfluence.terrainHeight < liveTributaryBank.terrainHeight &&
+    liveConfluence.terrainHeight < liveRiverBank.terrainHeight,
+    "the live terrain should preserve the lower western tributary confluence");
 });
 
 test("Forgotten Kingdom western gate cut forms a lower approach into the village terrace", () => {
