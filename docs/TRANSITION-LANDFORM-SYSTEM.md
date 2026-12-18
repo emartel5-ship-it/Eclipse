@@ -38,6 +38,10 @@ The river data continues from there toward (-260, 520) and the Ancient Forest ri
 
 The first implementation milestone is to survey valid source heights around both ends and author a broad, asymmetric valley cross-section between them. The transition should descend naturally from the Highlands foothills into the Forest river valley, with a floodplain that widens toward the Forest. Do not choose final station elevations from a straight linear interpolation alone; inspect the adjacent landform profiles and drainage grade first.
 
-## Reusable transition corridor helper
+## Reusable transition corridor and height sampler
 
-The existing region-transition helper already provides deterministic closest-point, along-corridor progress and smoothstep blend weights. The new Highlands–Forest route is registered as design-only until the elevation surface and ownership polygons are authored together. This avoids activating a corridor whose blend weights exist but whose source heights do not.
+- `region-transitions.js` provides deterministic closest-point projection, along-corridor progress, signed cross-valley offset and smoothstep biome weights.
+- `transition-landform-sampler.js` samples authored longitudinal stations and matching lateral cross-sections. It rejects malformed profiles and points outside the corridor; it never extrapolates or invents fallback elevations.
+- Synthetic regression tests verify downhill interpolation and raised valley banks. These tests validate the reusable math, not the actual Highlands–Forest terrain.
+
+The new Highlands–Forest route is registered as design-only until real elevation stations and ownership polygons are authored together. The sampler is not connected to the live fixed-terrain source yet. This prevents a corridor whose blend weights exist but whose source heights do not from becoming visible terrain.
