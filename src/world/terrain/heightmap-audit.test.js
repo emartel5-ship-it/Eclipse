@@ -4,6 +4,7 @@ import { ANCIENT_FOREST_TERRAIN } from "./ancient-forest-heightmap.js";
 import { HIGHLANDS_TERRAIN } from "./highlands-heightmap.js";
 import { FORGOTTEN_KINGDOM_TERRAIN } from "./forgotten-kingdom-heightmap.js";
 import { ECLIPSE_SANCTUARY_TERRAIN } from "./eclipse-sanctuary-heightmap.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 const HEIGHTMAPS = [
   ANCIENT_FOREST_TERRAIN,
@@ -98,4 +99,19 @@ test("authored heightmap slopes stay within the broad-landform design limit", ()
       terrain.id + " maximum adjacent-cell gradient " + maximumGradient
     );
   }
+});
+
+
+test("Northwatch is a genuinely high summit above the western gateway foothills", () => {
+  const northwatch = sampleFixedTerrainAt(1120, -1510);
+  const gateway = sampleFixedTerrainAt(260, -650);
+
+  assert.ok(northwatch, "Northwatch must be sampled from the live Highlands terrain");
+  assert.ok(gateway, "the western gateway foothills must be sampled from live terrain");
+  assert.equal(northwatch.regionId, "highlands");
+  assert.equal(gateway.regionId, "highlands");
+  assert.ok(northwatch.terrainHeight > 700,
+    "the live Northwatch summit should rise above 700 terrain-height units");
+  assert.ok(northwatch.terrainHeight - gateway.terrainHeight > 450,
+    "Northwatch should stand substantially above its western foothill approach");
 });
