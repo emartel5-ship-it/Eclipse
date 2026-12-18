@@ -110,24 +110,18 @@ export function sampleTransitionLandformAt(x, z, definition) {
       bankRelief.leftShoulderAmplitude,
       bankRelief.rightShoulderAmplitude,
       bankRelief.shoulderWidth,
-      bankRelief.channelDepth,
-      bankRelief.channelWidth
     ];
     if (!values.every(Number.isFinite) ||
-        bankRelief.shoulderWidth <= 0 || bankRelief.channelWidth <= 0 ||
-        bankRelief.channelDepth < 0) return null;
+        bankRelief.shoulderWidth <= 0) return null;
 
-    // Fade the secondary rock shoulders and channel cut to zero at both
+    // Fade the secondary rock shoulders to zero at both
     // measured source cross-sections. This preserves exact endpoint matching.
     const longitudinalEnvelope = Math.sin(Math.PI * corridor.progress) ** 2;
     const leftShoulder = bankRelief.leftShoulderAmplitude *
       gaussian(lateralOffset - bankRelief.leftShoulderOffset, bankRelief.shoulderWidth);
     const rightShoulder = bankRelief.rightShoulderAmplitude *
       gaussian(lateralOffset - bankRelief.rightShoulderOffset, bankRelief.shoulderWidth);
-    const channelIncision = bankRelief.channelDepth *
-      gaussian(lateralOffset, bankRelief.channelWidth);
-    terrainHeight += longitudinalEnvelope *
-      (leftShoulder + rightShoulder - channelIncision);
+    terrainHeight += longitudinalEnvelope * (leftShoulder + rightShoulder);
   }
 
   if (!Number.isFinite(terrainHeight)) return null;
