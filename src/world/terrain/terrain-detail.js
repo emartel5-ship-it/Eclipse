@@ -304,9 +304,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A broad western buttress descends from the main massif toward the
       // foothills, giving the mountain a connected shoulder rather than a
       // single narrow ridge line.
-      const westernButtress = 10 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_WESTERN_BUTTRESS), 105
+      const westernButtressDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_WESTERN_BUTTRESS
       );
+      const westernButtressShoulder = 2.2 * gaussian(westernButtressDistance, 210);
+      const westernButtress = 10 * gaussian(westernButtressDistance, 105);
       // A second, broad ridge branch runs along the northern face of the
       // massif. Its overlapping rounded field adds a layered alpine skyline
       // rather than leaving the range as three isolated summit bumps.
@@ -317,9 +319,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northernSpur = 9 * gaussian(northernSpurDistance, 100);
       // The eastern buttress carries the ridge down into the lower mountain
       // shoulders, avoiding a thin crest that abruptly ends above the valley.
-      const easternButtress = 8 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_BUTTRESS), 112
+      const easternButtressDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_EASTERN_BUTTRESS
       );
+      const easternButtressShoulder = 2.0 * gaussian(easternButtressDistance, 195);
+      const easternButtress = 8 * gaussian(easternButtressDistance, 112);
       // A broad outer shoulder ridge parallels the hanging-valley wall. It
       // gives the north-east massif a second connected spine instead of a
       // single wall rising abruptly above the tributary floor.
@@ -420,7 +424,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       return mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
-        westernButtress + northernSpur + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
+        westernButtressShoulder + westernButtress + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
         westernCirqueBowl + westernCirqueShoulder + westernCirqueOutlet +
         westernCirqueOutletCut + westernCirqueConfluence + easternFoothillOutlet +
