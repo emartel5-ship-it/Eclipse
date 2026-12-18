@@ -98,3 +98,4 @@ Do these after the broad map forms and region layout are stable:
 - The north-east Highlands massif now has a second broad outer shoulder ridge running parallel to the hanging-valley wall; a focused relief regression test protects the crest against flattening.
 
 - The Ancient Forest now has a lower Mossfall drainage feeder continuing south-east into Whispering Marsh, joining the stream valley to the marsh basin in the live height sampler.
+- Mossfall's lower feeder now broadens into a soft confluence hollow where it reaches the main Ancient Forest river; regression coverage compares the confluence against both banks in the live terrain sampler.
