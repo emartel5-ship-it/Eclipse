@@ -266,3 +266,18 @@ test("Sanctuary southwest gully carries runoff from the gate into the inner basi
   assert.ok(liveGully.terrainDetailHeight < liveBank.terrainDetailHeight,
     "the authoritative live surface should retain the gully incision relative to its bank");
 });
+
+
+test("Highlands eastern outlet broadens into a shallow lower-foothill confluence hollow", () => {
+  const hollow = sampleAuthoredTerrainDetail("highlands", 1320, -610);
+  const northernBank = sampleAuthoredTerrainDetail("highlands", 1320, -450);
+  const liveHollow = sampleFixedTerrainAt(1320, -610);
+  const liveBank = sampleFixedTerrainAt(1320, -450);
+
+  assert.ok(hollow < northernBank - 1,
+    "the lower outlet junction should sit below its northern foothill bank");
+  assert.ok(liveHollow && liveBank,
+    "the confluence and bank should belong to the authoritative Highlands surface");
+  assert.ok(liveHollow.terrainDetailHeight < liveBank.terrainDetailHeight - 1,
+    "the live Highlands surface should retain the broadened confluence hollow");
+});
