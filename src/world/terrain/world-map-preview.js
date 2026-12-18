@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildWorldMapPreviewData } from "./world-map-preview-data.js";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+import { WORLD_RIVER_POINTS } from "./world-layout.js";
 
 const status = document.querySelector("#status");
 const data = buildWorldMapPreviewData({ spacing: 16 });
@@ -40,6 +41,24 @@ const terrain = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
 }));
 terrain.name = "ECLIPSE complete authored surface overview";
 scene.add(terrain);
+
+// The main river is shown as a restrained map-scale route, sampled directly
+// against the same terrain surface so it cannot float above the landform.
+const riverCurvePoints = WORLD_RIVER_POINTS.map(([x, z]) => {
+  const sample = sampleFixedTerrainAt(x, z);
+  return sample ? new THREE.Vector3(x, sample.terrainHeight + 1.5, z) : null;
+}).filter(Boolean);
+if (riverCurvePoints.length >= 2) {
+  const riverCurve = new THREE.CatmullRomCurve3(riverCurvePoints);
+  const riverGeometry = new THREE.TubeGeometry(riverCurve, 180, 5.5, 6, false);
+  const river = new THREE.Mesh(riverGeometry, new THREE.MeshStandardMaterial({
+    color: 0x5f9fa5,
+    roughness: 0.34,
+    metalness: 0
+  }));
+  river.name = "Map-scale main river";
+  scene.add(river);
+}
 
 const grid = new THREE.GridHelper(4000, 20, 0x667367, 0x465449);
 grid.position.y = -2;
