@@ -228,7 +228,7 @@ test("Eclipse Sanctuary southern rim closes the broad caldera landform", () => {
 });
 
 
-test("Sanctuary southwest gully descends toward the southern gate", () => {
+test("Sanctuary southwest gully carries runoff from the gate into the inner basin", () => {
   const gully = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1220, -1240);
   const bank = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1220, -1170);
   const liveGully = sampleFixedTerrainAt(-1220, -1240);
