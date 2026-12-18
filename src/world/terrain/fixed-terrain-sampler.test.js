@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { WORLD_LANDMARKS, WORLD_REGIONS } from "./world-layout.js";
-import { FOREST_SANCTUARY_TRANSITION } from "./region-transitions.js";
+import {
+  FOREST_SANCTUARY_TRANSITION,
+  HIGHLANDS_FOREST_TRANSITION_DESIGN
+} from "./region-transitions.js";
 import { sampleAuthoredRegionTerrainAt, sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
 import { sampleTerrainHeight } from "./terrain-grid.js";
 
@@ -46,13 +49,53 @@ test("Forest / Sanctuary overlap uses the same deterministic transition ownershi
   assert.ok(Number.isFinite(sanctuaryOverlap?.terrainHeight));
 });
 
+test("Highlands–Forest river gorge supplies continuous authored terrain through the former gap", () => {
+  const samples = [
+    [610, -420],
+    [445, -270],
+    [280, -120],
+    [120, 30],
+    [-40, 180]
+  ].map(([x, z]) => sampleFixedTerrainAt(x, z));
+
+  for (const sample of samples) {
+    assert.ok(sample, "river connector sample must be covered");
+    assert.ok(Number.isFinite(sample.terrainHeight));
+    assert.equal(sample.transition?.corridorId, "highlands-forest-river");
+    assert.equal(sample.heightSource, "authored-transition-cross-sections");
+  }
+  assert.equal(samples[0].regionId, "highlands");
+  assert.equal(samples.at(-1).regionId, "ancient-forest");
+  for (let i = 1; i < samples.length; i++) {
+    assert.ok(samples[i].terrainHeight < samples[i - 1].terrainHeight,
+      "river connector must descend downstream");
+  }
+  assert.ok(Math.abs(
+    samples[0].terrainHeight - 169.741
+  ) < 0.01, "upstream anchor must match measured Highlands source elevation");
+  assert.ok(Math.abs(
+    samples.at(-1).terrainHeight - 19.325
+  ) < 0.01, "downstream anchor must match measured Forest source elevation");
+});
+
+test("river transition preserves measured endpoint banks and complete authored cross-sections", () => {
+  assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
+  for (const station of HIGHLANDS_FOREST_TRANSITION_DESIGN.stations) {
+    assert.equal(station.crossSection.length, 7);
+    assert.ok(station.crossSection.every(point => Number.isFinite(point.height)));
+  }
+  const bank = sampleFixedTerrainAt(610 - 120.721, -420 - 133.207);
+  assert.ok(bank);
+  assert.equal(bank.transition?.corridorId, "highlands-forest-river");
+});
+
 test("transition design can inspect valid regional source heights without granting ownership", () => {
   const highlandsSource = sampleAuthoredRegionTerrainAt("highlands", 282.718, -122.471);
   const forestSource = sampleAuthoredRegionTerrainAt("ancient-forest", -40, 180);
   assert.ok(Number.isFinite(highlandsSource?.terrainHeight));
   assert.ok(Number.isFinite(forestSource?.terrainHeight));
-  assert.equal(sampleFixedTerrainAt(282.718, -122.471), null,
-    "source-height availability must not silently create surface ownership");
+  assert.ok(sampleFixedTerrainAt(282.718, -122.471),
+    "the authored transition now supplies the former ownership gap");
 });
 
 test("unassigned space and points outside heightmap coverage return null", () => {
