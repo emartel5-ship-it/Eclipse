@@ -71,7 +71,7 @@ test("invalid inputs and points outside the corridor return null", () => {
 });
 
 
-test("Forest–Kingdom road route stays over finite, continuous fixed terrain", () => {
+test("Forest–Kingdom road remains continuous across its river bridge deck", () => {
   const points = FOREST_KINGDOM_ROUTE.points;
   let previousHeight = null;
   let maximumStep = 0;
@@ -85,14 +85,22 @@ test("Forest–Kingdom road route stays over finite, continuous fixed terrain", 
       const t = step / 20;
       const x = a.x + (b.x - a.x) * t;
       const z = a.z + (b.z - a.z) * t;
-      const sample = sampleFixedTerrainAt(x, z);
-      assert.ok(sample, "route terrain at segment " + segment + ", step " + step);
-      assert.ok(Number.isFinite(sample.terrainHeight));
+      const terrain = sampleFixedTerrainAt(x, z);
+      assert.ok(terrain, "route terrain at segment " + segment + ", step " + step);
+      assert.ok(Number.isFinite(terrain.terrainHeight));
+      const onRiverBridge = segment >= 4 && segment <= 5;
+      const roadSurface = onRiverBridge
+        ? sampleForestKingdomRoadCrossSection(x, z, terrain.terrainHeight)
+        : null;
+      const routeHeight = roadSurface?.zone === "road"
+        ? roadSurface.surfaceHeight
+        : terrain.terrainHeight;
+      assert.ok(Number.isFinite(routeHeight));
       if (previousHeight !== null) {
         maximumStep = Math.max(maximumStep,
-          Math.abs(sample.terrainHeight - previousHeight));
+          Math.abs(routeHeight - previousHeight));
       }
-      previousHeight = sample.terrainHeight;
+      previousHeight = routeHeight;
       sampleCount++;
     }
   }
