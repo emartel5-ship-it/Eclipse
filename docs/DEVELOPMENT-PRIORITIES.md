@@ -12,6 +12,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Inspect the rendered terrain visually; numerical tests alone do not establish visual quality.
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
 - [x] Add a second western cirque above the main glacial trough, with a raised broken rim and a connected outlet.
+- [x] Widen the western cirque outlet into a shallow confluence hollow where it joins the main glacial trough; guard the live relief with a regression test.
 - [x] Extend eastern cirque drainage through the lower southern Highlands foothills.
 - [x] Add a second broad north-east shoulder ridge parallel to the hanging-valley wall, strengthening the connected outer massif.
 - [x] Audit the live Northwatch summit against the western gateway foothills so mountain scale is checked in the authoritative sampler, not inferred from the base heightmap alone.
