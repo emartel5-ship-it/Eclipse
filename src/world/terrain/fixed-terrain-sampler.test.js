@@ -89,7 +89,7 @@ test("river transition preserves measured endpoint banks and complete authored c
   assert.equal(bank.transition?.corridorId, "highlands-forest-river");
 });
 
-test("transition design can inspect valid regional source heights without granting ownership", () => {
+test("regional source heights remain inspectable beneath the active transition", () => {
   const highlandsSource = sampleAuthoredRegionTerrainAt("highlands", 282.718, -122.471);
   const forestSource = sampleAuthoredRegionTerrainAt("ancient-forest", -40, 180);
   assert.ok(Number.isFinite(highlandsSource?.terrainHeight));
@@ -435,30 +435,21 @@ test("eastern cirque outlet is a smooth eroded landform connected to the foothil
 });
 
 
-test("main river exposes the documented unowned connector gaps instead of masking them", () => {
-  // The source river remains continuous design data, but the surface polygons
-  // and regional heightmaps do not yet provide a complete terrain corridor.
-  // These anchors deliberately guard the known holes until a coherent
-  // four-biome landform and source-height design is authored.
-  const unownedRiverSamples = [
+test("main river now has finite terrain through the central connector and outlet", () => {
+  for (const [x, z] of [
+    [610, -420],
     [445, -270],
     [280, -120],
     [120, 30],
-    [-40, 180]
-  ];
-
-  for (const [x, z] of unownedRiverSamples) {
-    assert.equal(sampleFixedTerrainAt(x, z), null,
-      "unowned river corridor must remain explicit at (" + x + ", " + z + ")");
-  }
-
-  for (const [x, z] of [
-    [850, -820],
+    [-40, 180],
+    [-100, 280],
     [-260, 520],
-    [-760, 1120]
+    [-760, 1120],
+    [-1108, 1410],
+    [-1120, 1420]
   ]) {
     const sample = sampleFixedTerrainAt(x, z);
-    assert.ok(sample, "authored river approach should have terrain at (" + x + ", " + z + ")");
+    assert.ok(sample, "main river must have terrain at (" + x + ", " + z + ")");
     assert.ok(Number.isFinite(sample.terrainHeight));
   }
 });
