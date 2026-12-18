@@ -492,9 +492,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const courtyardApproach = -2.4 * gaussian(courtyardApproachDistance, 43);
       const villageRise = radial(worldX, worldZ, 720, 780, 210, 12.5);
-      const southernRidge = 7.2 * gaussian(
-        distanceToPolyline(worldX, worldZ, KINGDOM_SOUTHERN_RIDGE), 138
+      const southernRidgeDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_SOUTHERN_RIDGE
       );
+      const southernRidgeShoulder = 2.4 * gaussian(southernRidgeDistance, 235);
+      const southernRidge = 7.2 * gaussian(southernRidgeDistance, 138);
       // A rounded spur ties Crownkeep's eastern shoulder into the southern
       // ridge, giving the castle hill a continuous landform connection.
       const crownkeepSpur = 5.8 * gaussian(
