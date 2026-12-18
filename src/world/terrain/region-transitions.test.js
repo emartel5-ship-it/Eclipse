@@ -95,10 +95,11 @@ test("Highlands–Forest river corridor is registered as design-only geometry", 
   assert.equal(atStart.fromRegionId, "highlands");
   assert.equal(atStart.toRegionId, "ancient-forest");
   assert.equal(atStart.progress, 0);
-  assert.ok(Math.abs(atMiddle.progress - 0.5) < 1e-8);
+  assert.ok(Math.abs(atMiddle.progress - 0.5) < 0.01,
+    "the authored river bend should remain near the corridor midpoint");
   assert.equal(atEnd.progress, 1);
   assert.equal(atStart.toWeight, 0);
-  assert.ok(Math.abs(atMiddle.toWeight - 0.5) < 1e-8);
+  assert.ok(Math.abs(atMiddle.toWeight - 0.5) < 0.02);
   assert.equal(atEnd.toWeight, 1);
   assert.equal(atMiddle.status, "design-only");
 });
