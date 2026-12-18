@@ -235,6 +235,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const westernTributaryValley = -3.8 * gaussian(westernTributaryDistance, 58);
       const westernTributaryBed = -1.1 * gaussian(westernTributaryDistance, 12);
+      // Widen the western tributary's meeting with the main river into a
+      // shallow confluence shelf. This gives the two valleys a shared floor
+      // rather than a narrow point-to-point junction.
+      const westernRiverConfluence = radial(worldX, worldZ, -760, 1120, 88, -2.4);
       const easternRidge = 6.2 * gaussian(
         distanceToPolyline(worldX, worldZ, FOREST_EASTERN_RIDGE), 108
       );
@@ -248,7 +252,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         tributaryValley + tributaryBed + marshFeederValley +
         marshFeederCut + marshRiverConfluence +
         westernTributaryValley + westernTributaryBed +
-        easternRidge + elderHummock + mossfallCut + marshBasin;
+        westernRiverConfluence + easternRidge + elderHummock +
+        mossfallCut + marshBasin;
     }
 
     case "highlands": {
