@@ -7,8 +7,6 @@
  * has been visually reviewed and its region boundaries have been reconciled.
  */
 
-const TAU = Math.PI * 2;
-
 function hash2(x, z, seed) {
   let h = Math.imul(x | 0, 0x1f123bb5) ^
     Math.imul(z | 0, 0x5f356495) ^ Math.imul(seed | 0, 0x6c8e9cf5);
@@ -216,6 +214,99 @@ function relaxThermally(heights, columns, rows, iterations, talus, rate) {
   }
 }
 
+
+function deriveDrainageAndSlope(heights, columns, rows, width, depth) {
+  const count = heights.length;
+  const accumulation = new Float32Array(count);
+  const slope = new Float32Array(count);
+  const downstream = new Int32Array(count);
+  const cellWidth = width / (columns - 1);
+  const cellDepth = depth / (rows - 1);
+  const neighbours = [
+    [-1, 0, 1], [1, 0, 1], [0, -1, 1], [0, 1, 1],
+    [-1, -1, Math.SQRT2], [1, -1, Math.SQRT2],
+    [-1, 1, Math.SQRT2], [1, 1, Math.SQRT2]
+  ];
+
+  for (let z = 0; z < rows; z++) {
+    for (let x = 0; x < columns; x++) {
+      const index = z * columns + x;
+      accumulation[index] = 1;
+      downstream[index] = -1;
+      const left = heights[z * columns + Math.max(0, x - 1)];
+      const right = heights[z * columns + Math.min(columns - 1, x + 1)];
+      const north = heights[Math.max(0, z - 1) * columns + x];
+      const south = heights[Math.min(rows - 1, z + 1) * columns + x];
+      const dxSpan = (x === 0 || x === columns - 1) ? cellWidth : 2 * cellWidth;
+      const dzSpan = (z === 0 || z === rows - 1) ? cellDepth : 2 * cellDepth;
+      slope[index] = Math.hypot((right - left) / dxSpan, (south - north) / dzSpan);
+
+      let lowest = heights[index];
+      let target = -1;
+      for (const [dx, dz, distance] of neighbours) {
+        const nx = x + dx;
+        const nz = z + dz;
+        if (nx < 0 || nx >= columns || nz < 0 || nz >= rows) continue;
+        const candidate = heights[nz * columns + nx];
+        if (candidate < lowest) {
+          lowest = candidate;
+          target = nz * columns + nx;
+        }
+      }
+      downstream[index] = target;
+    }
+  }
+
+  // High cells are processed first so every upstream contribution reaches
+  // its downstream cell before that cell is itself visited.
+  const order = Array.from({ length: count }, (_, index) => index);
+  order.sort((a, b) => heights[b] - heights[a]);
+  for (const index of order) {
+    const target = downstream[index];
+    if (target >= 0) accumulation[target] += accumulation[index];
+  }
+
+  let maximumFlow = 1;
+  for (const value of accumulation) maximumFlow = Math.max(maximumFlow, value);
+  const flow = new Float32Array(count);
+  const denominator = Math.log1p(maximumFlow);
+  for (let i = 0; i < count; i++) {
+    flow[i] = Math.log1p(accumulation[i]) / denominator;
+  }
+
+  return { flowAccumulation: flow, slope };
+}
+
+function toHeightmapRows(terrain) {
+  if (!terrain || !Number.isInteger(terrain.columns) ||
+      !Number.isInteger(terrain.rows) ||
+      !(terrain.heights instanceof Float32Array) ||
+      terrain.heights.length !== terrain.columns * terrain.rows) {
+    throw new Error("A valid generated terrain heightfield is required.");
+  }
+  return Array.from({ length: terrain.rows }, (_, row) =>
+    Array.from(terrain.heights.subarray(
+      row * terrain.columns, (row + 1) * terrain.columns
+    ))
+  );
+}
+
+export function sampleProceduralTerrainHeight(terrain, worldX, worldZ) {
+  if (!terrain || !Number.isFinite(worldX) || !Number.isFinite(worldZ) ||
+      !(terrain.width > 0) || !(terrain.depth > 0) ||
+      !Number.isInteger(terrain.columns) || !Number.isInteger(terrain.rows) ||
+      !(terrain.heights instanceof Float32Array)) return null;
+  const u = worldX / terrain.width + 0.5;
+  const v = worldZ / terrain.depth + 0.5;
+  if (u < 0 || u > 1 || v < 0 || v > 1) return null;
+  return sampleGrid(
+    terrain.heights, terrain.columns, terrain.rows,
+    u * (terrain.columns - 1), v * (terrain.rows - 1)
+  );
+}
+
+export { toHeightmapRows };
+
 function calculateStats(heights) {
   let min = Infinity;
   let max = -Infinity;
@@ -260,10 +351,22 @@ export function generateProceduralTerrain(options = {}) {
       thermalIterations, options.talus ?? 0.9, clamp(options.thermalRate ?? 0.18, 0, 0.5));
   }
 
+  const drainage = options.calculateDrainage === false
+    ? null
+    : deriveDrainageAndSlope(
+      heights, dimensions.columns, dimensions.rows,
+      dimensions.width, dimensions.depth
+    );
+
   return Object.freeze({
     ...dimensions,
     seed,
     heights,
+    flowAccumulation: drainage?.flowAccumulation ?? null,
+    slope: drainage?.slope ?? null,
+    toHeightmapRows: () => toHeightmapRows({
+      ...dimensions, heights
+    }),
     stats: calculateStats(heights),
     metadata: Object.freeze({
       generator: "eclipse-procedural-geology-v1",
