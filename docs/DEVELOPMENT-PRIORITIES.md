@@ -43,6 +43,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
 - [ ] Check that region boundaries do not create cliffs, shelves, holes or abrupt material/height changes.
 - [x] Generalize transition-corridor geometry into a reusable deterministic helper and authored cross-section sampler. The Highlands–Forest gorge now uses measured endpoint profiles, an active four-station cross-section landform, and a progress-faded bank-relief pass. Synthetic and live-sampler regressions protect rounded shoulders and exact endpoint preservation.
+- [x] Replace piecewise-linear gorge station and bank interpolation with shape-preserving cubic interpolation. This removes grade kinks at measured stations while preventing overshoot beyond the authored elevation/profile samples; synthetic tests cover derivative continuity, monotonic descent and bank bounds.
 - [ ] Compare any procedural-geology replacement against the authored map before considering integration.
 - [x] Add an isolated multi-flow, priority-flood and stream-power terrain experiment; compare its output against the droplet baseline before any live integration.
 - [ ] Preserve the existing live terrain until a replacement has passed visual and technical review.
