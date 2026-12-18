@@ -38,8 +38,80 @@ function validateDefinition(definition) {
     referenceOffsets.at(-1) >= definition.halfWidth;
 }
 
-function interpolate(a, b, amount) {
-  return a + (b - a) * amount;
+/**
+ * Shape-preserving cubic interpolation (PCHIP). Unlike independent linear
+ * station segments, this keeps the first derivative continuous at authored
+ * stations without overshooting measured elevations or bank profiles.
+ */
+function interpolateMonotone(points, values, target) {
+  const count = points.length;
+  if (count !== values.length || count < 2 ||
+      !Number.isFinite(target)) return null;
+
+  const intervals = [];
+  const secants = [];
+  for (let i = 0; i < count - 1; i++) {
+    const width = points[i + 1] - points[i];
+    if (!(width > 0)) return null;
+    intervals.push(width);
+    secants.push((values[i + 1] - values[i]) / width);
+  }
+
+  const slopes = new Array(count);
+  if (count === 2) {
+    slopes[0] = secants[0];
+    slopes[1] = secants[0];
+  } else {
+    const endpointSlope = (h0, h1, d0, d1) => {
+      let slope = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+      if (Math.sign(slope) !== Math.sign(d0)) slope = 0;
+      else if (Math.sign(d0) !== Math.sign(d1) &&
+          Math.abs(slope) > Math.abs(3 * d0)) slope = 3 * d0;
+      return slope;
+    };
+    slopes[0] = endpointSlope(
+      intervals[0], intervals[1], secants[0], secants[1]
+    );
+    slopes[count - 1] = endpointSlope(
+      intervals[count - 2], intervals[count - 3],
+      secants[count - 2], secants[count - 3]
+    );
+    for (let i = 1; i < count - 1; i++) {
+      const before = secants[i - 1];
+      const after = secants[i];
+      if (before === 0 || after === 0 ||
+          Math.sign(before) !== Math.sign(after)) {
+        slopes[i] = 0;
+      } else {
+        const leftWeight = 2 * intervals[i] + intervals[i - 1];
+        const rightWeight = intervals[i] + 2 * intervals[i - 1];
+        slopes[i] = (leftWeight + rightWeight) /
+          (leftWeight / before + rightWeight / after);
+      }
+    }
+  }
+
+  let index = count - 2;
+  for (let i = 0; i < count - 1; i++) {
+    if (target >= points[i] && target <= points[i + 1]) {
+      index = i;
+      break;
+    }
+  }
+  const width = intervals[index];
+  const amount = Math.max(0, Math.min(1,
+    (target - points[index]) / width
+  ));
+  const amount2 = amount * amount;
+  const amount3 = amount2 * amount;
+  const h00 = 2 * amount3 - 3 * amount2 + 1;
+  const h10 = amount3 - 2 * amount2 + amount;
+  const h01 = -2 * amount3 + 3 * amount2;
+  const h11 = amount3 - amount2;
+  return h00 * values[index] +
+    h10 * width * slopes[index] +
+    h01 * values[index + 1] +
+    h11 * width * slopes[index + 1];
 }
 
 function gaussian(distance, radius) {
@@ -60,47 +132,24 @@ export function sampleTransitionLandformAt(x, z, definition) {
   if (!corridor) return null;
 
   const stations = definition.stations;
-  let lowerIndex = -1;
-  for (let i = 0; i < stations.length - 1; i++) {
-    if (corridor.progress >= stations[i].progress &&
-        corridor.progress <= stations[i + 1].progress) {
-      lowerIndex = i;
-      break;
-    }
-  }
-  if (lowerIndex < 0) return null;
-
-  const lower = stations[lowerIndex];
-  const upper = stations[lowerIndex + 1];
-  const alongSpan = upper.progress - lower.progress;
-  if (alongSpan <= 0) return null;
-  const alongAmount = (corridor.progress - lower.progress) / alongSpan;
-  const offsets = lower.crossSection.map(point => point.offset);
-  const profileHeights = offsets.map((_, index) =>
-    interpolate(
-      lower.crossSection[index].height,
-      upper.crossSection[index].height,
-      alongAmount
+  const progressValues = stations.map(station => station.progress);
+  const offsets = stations[0].crossSection.map(point => point.offset);
+  const profileHeights = offsets.map((_, offsetIndex) =>
+    interpolateMonotone(
+      progressValues,
+      stations.map(station => station.crossSection[offsetIndex].height),
+      corridor.progress
     )
   );
 
   const lateralOffset = corridor.signedOffset;
   if (lateralOffset < offsets[0] || lateralOffset > offsets.at(-1)) return null;
-
-  let lateralIndex = offsets.length - 2;
-  for (let i = 0; i < offsets.length - 1; i++) {
-    if (lateralOffset >= offsets[i] && lateralOffset <= offsets[i + 1]) {
-      lateralIndex = i;
-      break;
-    }
-  }
-  const lateralSpan = offsets[lateralIndex + 1] - offsets[lateralIndex];
-  const lateralAmount = (lateralOffset - offsets[lateralIndex]) / lateralSpan;
-  let terrainHeight = interpolate(
-    profileHeights[lateralIndex],
-    profileHeights[lateralIndex + 1],
-    lateralAmount
+  let terrainHeight = interpolateMonotone(
+    offsets,
+    profileHeights,
+    lateralOffset
   );
+  if (!Number.isFinite(terrainHeight)) return null;
 
   const bankRelief = definition.bankRelief;
   if (bankRelief) {
