@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildWorldTerrainChunkPlan } from "./world-terrain-chunk-plan.js";
+import { createTerrainSampleCache } from "./terrain-sample-cache.js";
 import {
   buildWorldTerrainChunkMeshData,
   WORLD_TERRAIN_DEFAULT_SAMPLE_SPACING
@@ -217,4 +218,35 @@ test("Highlands 16m chunks share consistent normals across mountain chunk edges"
   }
 
   assert.ok(verified, "at least one adjacent Highlands chunk edge should share matching normals");
+});
+
+
+test("adjacent chunk builds reuse a bounded shared world-sample cache", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const byKey = new Map(plan.chunks.map(chunk => [
+    chunk.regionId + ":" + chunk.column + ":" + chunk.row, chunk
+  ]));
+  let pair = null;
+  for (const chunk of plan.chunks) {
+    const east = byKey.get(chunk.regionId + ":" + (chunk.column + 1) + ":" + chunk.row);
+    if (east) { pair = [chunk, east]; break; }
+  }
+  assert.ok(pair, "the world should contain adjacent chunks in one region");
+  const cache = createTerrainSampleCache({ maxEntries: 4096 });
+  const first = buildWorldTerrainChunkMeshData(pair[0], {
+    sampleSpacing: 16,
+    sampleTerrainAt: cache.sampleAt
+  });
+  const before = cache.getStats();
+  const second = buildWorldTerrainChunkMeshData(pair[1], {
+    sampleSpacing: 16,
+    sampleTerrainAt: cache.sampleAt
+  });
+  const after = cache.getStats();
+  assert.ok(first.triangleCount > 0 && second.triangleCount > 0);
+  assert.ok(after.hits > before.hits,
+    "shared boundary samples should be reused by the neighbouring chunk");
+  assert.ok(after.entries <= after.maxEntries);
+  cache.clear();
+  assert.equal(cache.getStats().entries, 0);
 });
