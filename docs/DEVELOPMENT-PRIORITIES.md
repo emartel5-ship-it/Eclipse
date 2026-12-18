@@ -28,6 +28,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Connect Crownkeep's rounded eastern shoulder into the southern ridge with a broad spur.
 - [x] Broaden the Forgotten Kingdom southern ridge into a low outer shoulder; test the crest-to-foothill taper on the live surface.
 - [x] Broaden the Sanctuary southern caldera rim into a low outer shoulder, with authored/live sampler regression coverage.
+- [x] Broaden the Sanctuary's northern and western outer caldera rim into a low connected shoulder, protected by authored and live-sampler checks.
 - [x] Shape the Sunken Courtyard as an asymmetric basin with a broken rim, a southern outlet notch and a shallow approach from the Old Village.
 - [x] Broaden the Ancient Forest river into a low floodplain with a softer inner terrace around the channel.
 - [x] Broaden the Ancient Forest eastern ridge with a rounded low-amplitude shoulder; the live sampler regression protects the crest-to-flank relief.
