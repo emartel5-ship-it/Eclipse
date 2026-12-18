@@ -20,7 +20,7 @@ function distanceSquared(a, b) {
 function rankRegionChunks(plan, regionId) {
   const anchor = WORLD_TERRAIN_BENCHMARK_ANCHORS[regionId];
   return plan.chunks
-    .filter(chunk => chunk.regionId === regionId)
+    .filter(chunk => chunk.regionId === regionId && !chunk.transitionOnly)
     .sort((a, b) => distanceSquared(a.center, anchor) - distanceSquared(b.center, anchor) ||
       a.id.localeCompare(b.id));
 }
