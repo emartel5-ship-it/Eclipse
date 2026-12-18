@@ -13,6 +13,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
 - [x] Add a second western cirque above the main glacial trough, with a raised broken rim and a connected outlet.
 - [x] Extend eastern cirque drainage through the lower southern Highlands foothills.
+- [x] Add a second broad north-east shoulder ridge parallel to the hanging-valley wall, strengthening the connected outer massif.
 - [x] Audit the live Northwatch summit against the western gateway foothills so mountain scale is checked in the authoritative sampler, not inferred from the base heightmap alone.
 - [x] Shape the Broken Pass outlet as a connected ravine and lower fan into the western Highlands foothills.
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
@@ -93,3 +94,5 @@ Do these after the broad map forms and region layout are stable:
 - The Eclipse Sanctuary now has a southwest entry saddle through its caldera rim and a broad bench on the northern/eastern inner wall; the gate was shifted away from the southern rim summit to preserve the main caldera silhouette. Tests cover both local relief relationships.
 - The Highlands now include a second western cirque above the main glacial trough, with a raised rim, deeper sheltered hollow and incised outlet joining the main valley. The eastern cirque's drainage corridor also continues through the southern foothills; its lower outlet is routed south of the eastern ridge buttress so the drainage does not notch the mountain crest. Regression tests check authored relief and live-sampler continuity. A new live-height audit compares Northwatch Peak with the western gateway foothills and requires the summit to exceed 700 terrain-height units and stand more than 450 units above the approach.
 - Initial tests cover drainage routing, deterministic output, input immutability, finite results and sediment accounting. CI #555 passed before the final routing refinements; those refinements still need a fresh run. Actual 3D comparison is outstanding.
+
+- The north-east Highlands massif now has a second broad outer shoulder ridge running parallel to the hanging-valley wall; a focused relief regression test protects the crest against flattening.
