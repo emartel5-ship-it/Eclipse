@@ -268,6 +268,20 @@ test("Sanctuary southwest gully carries runoff from the gate into the inner basi
 });
 
 
+test("Highlands northern spur tapers through a broad outer shoulder on the live surface", () => {
+  const crest = sampleAuthoredTerrainDetail("highlands", 1150, -1650);
+  const outerShoulder = sampleAuthoredTerrainDetail("highlands", 1150, -1400);
+  const liveCrest = sampleFixedTerrainAt(1150, -1650);
+  const liveShoulder = sampleFixedTerrainAt(1150, -1400);
+
+  assert.ok(crest > outerShoulder + 0.5,
+    "the northern spur should taper gradually into its outer shoulder");
+  assert.ok(liveCrest && liveShoulder,
+    "the spur and shoulder should belong to the authoritative Highlands surface");
+  assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 0.5,
+    "the live Highlands surface should preserve the broad spur shoulder");
+});
+
 test("Highlands eastern outlet broadens into a shallow lower-foothill confluence hollow", () => {
   const hollow = sampleAuthoredTerrainDetail("highlands", 1320, -610);
   const northernBank = sampleAuthoredTerrainDetail("highlands", 1320, -450);
