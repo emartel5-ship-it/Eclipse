@@ -126,3 +126,5 @@ Do these after the broad map forms and region layout are stable:
 
 - The Eclipse Sanctuary's western inner basin now drains toward the southern gate through a broad, shallow gully. Authored-detail and live-sampler tests compare its floor against the adjacent bank; visual inspection remains outstanding.
 - The Sanctuary gate gully now opens into an elongated low apron on the inner basin floor, softening the transition from the caldera descent; authored-detail and live-sampler regression checks compare the apron against the outer basin floor.
+
+- The Highlands southern spur now has a continuous low-amplitude shoulder along its length, broadening the connection between the central massif and eastern foothills; regression coverage checks its crest against the outer flank and confirms both samples are on the live Highlands surface. Rendered appearance still requires in-game inspection.
