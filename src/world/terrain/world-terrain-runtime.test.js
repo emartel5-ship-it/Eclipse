@@ -201,3 +201,34 @@ test("Highlands use a finer terrain mesh while other regions keep the lighter sp
   assert.equal(forestMesh.userData.sampleSpacing, 24);
   runtime.dispose();
 });
+
+
+test("terrain runtime bounds and reports its shared cross-chunk sample cache", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    radius: 0,
+    maxActiveChunks: 4,
+    sampleCacheEntries: 512
+  });
+  const initial = runtime.getStats().terrainSampleCache;
+  assert.equal(initial.entries, 0);
+  assert.equal(initial.maxEntries, 512);
+  runtime.update(-1120, 520);
+  const afterFirstChunk = runtime.getStats().terrainSampleCache;
+  assert.ok(afterFirstChunk.entries > 0);
+  assert.ok(afterFirstChunk.entries <= 512);
+  runtime.update(-900, 520);
+  const afterNeighbour = runtime.getStats().terrainSampleCache;
+  assert.ok(afterNeighbour.entries <= 512);
+  assert.ok(afterNeighbour.misses >= afterFirstChunk.misses);
+  runtime.dispose();
+  assert.equal(runtime.getStats().terrainSampleCache.entries, 0);
+});
+
+test("terrain runtime rejects unsafe shared sample-cache capacities", async () => {
+  const scene = new Group();
+  await assert.rejects(
+    createWorldTerrainRuntime(scene, { sampleCacheEntries: 64 }),
+    /sample cache must contain/
+  );
+});
