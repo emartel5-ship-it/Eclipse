@@ -114,3 +114,4 @@ Do these after the broad map forms and region layout are stable:
 - The Sunken Courtyard outlet fan now forms a broader, graded swale across the rising southern foothill shelf. Regression coverage checks two positions against adjacent banks in the authoritative live sampler; this is a numerical terrain check, not visual verification.
 
 - The Eclipse Sanctuary's western inner basin now drains toward the southern gate through a broad, shallow gully. Authored-detail and live-sampler tests compare its floor against the adjacent bank; visual inspection remains outstanding.
+- The Sanctuary gate gully now opens into an elongated low apron on the inner basin floor, softening the transition from the caldera descent; authored-detail and live-sampler regression checks compare the apron against the outer basin floor.
