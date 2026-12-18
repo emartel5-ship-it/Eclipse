@@ -55,7 +55,7 @@ Do these after the broad map forms and region layout are stable:
 - The overview now reports maximum adjacent grade, region-boundary edge count and maximum height delta across region seams; the scan checks each grid edge once without allocating per-sample temporary arrays.
 - The preview now offers an overhead camera for map reading and reports the authored river's net elevation drop, cumulative uphill sections and maximum grade. These measurements identify where the actual river/terrain needs refinement.
 - Automated tests cover preview grid dimensions, valid mesh data, region membership totals, landmarks and spacing validation.
-- CI run #562 passed all 356 automated tests and the Vite build after the landscape solver's double-precision correction (commit `c3c11a74047279f5a2ca0783522a0f1ff5801ea9`). Later map-preview river diagnostics and camera controls were committed afterward; their next CI result is still pending.
+- CI run #562 passed all 356 automated tests and the Vite build after the landscape solver's double-precision correction (commit `c3c11a74047279f5a2ca0783522a0f1ff5801ea9`). CI run #569 also passed all tests and the Vite build with the river-profile diagnostics and overhead camera (commit `08013d4b90b83de16aafa2f86422e41ec77f5f08`). A small follow-up removes distance fog in overhead mode.
 
 ## Working rules
 
