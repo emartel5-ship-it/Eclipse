@@ -13,7 +13,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
 - [x] Shape the Broken Pass outlet as a connected ravine and lower fan into the western Highlands foothills.
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
-- [x] Carve a shallow, connected western gate approach through the Forgotten Kingdom escarpment foot into the Old Village terrace.
+- [x] Carve a shallow, connected western gate approach through the Forgotten Kingdom escarpment foot to the outskirts of the Old Village terrace while preserving the settlement rise.
 - [x] Connect Crownkeep's rounded eastern shoulder into the southern ridge with a broad spur.
 - [x] Broaden the Ancient Forest river into a low floodplain with a softer inner terrace around the channel.
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
@@ -82,6 +82,6 @@ Do these after the broad map forms and region layout are stable:
 - The existing droplet solver remains the default so both methods can be compared on identical seeds and dimensions.
 - The live Highlands heightfield now includes a shallow Broken Pass outlet ravine and foothill fan; regression tests verify the lower corridor through both the authored detail sampler and authoritative live terrain sampler.
 - The live Ancient Forest heightfield now widens the main river's valley into a broad floodplain with a gentle inner terrace; tests compare the channel and bank through both the authored detail and authoritative live samplers.
-- The live Forgotten Kingdom heightfield now has a shallow western gate cut connecting the escarpment foot to the village approach; regression coverage checks that the live approach floor remains below its adjacent shoulder.
+- The live Forgotten Kingdom heightfield now has a shallow western gate cut connecting the escarpment foot to the outskirts of the village approach while preserving the settlement rise; regression coverage checks that the live approach floor remains below its adjacent shoulder.
 - Crownkeep now has a rounded terrain spur joining its eastern shoulder to the southern ridge; a regression test checks that the spur stands above its adjacent flank.
 - Initial tests cover drainage routing, deterministic output, input immutability, finite results and sediment accounting. CI #555 passed before the final routing refinements; those refinements still need a fresh run. Actual 3D comparison is outstanding.
