@@ -125,10 +125,34 @@ controls.maxDistance = 8500;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.update();
 
-document.querySelector("#reset").addEventListener("click", () => {
+function setOrbitView() {
+  camera.up.set(0, 1, 0);
   camera.position.set(0, 2500, 3900);
+  controls.maxPolarAngle = Math.PI * 0.49;
   controls.target.set(0, 0, 0);
   controls.update();
+}
+
+function setTopDownView() {
+  camera.up.set(0, 0, -1);
+  camera.position.set(0, 6200, 0.01);
+  controls.maxPolarAngle = Math.PI;
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+
+document.querySelector("#reset").addEventListener("click", setOrbitView);
+document.querySelector("#top-down").addEventListener("click", event => {
+  const isTopDown = event.currentTarget.dataset.active === "true";
+  if (isTopDown) {
+    setOrbitView();
+    event.currentTarget.dataset.active = "false";
+    event.currentTarget.textContent = "TOP-DOWN";
+  } else {
+    setTopDownView();
+    event.currentTarget.dataset.active = "true";
+    event.currentTarget.textContent = "3D ORBIT";
+  }
 });
 document.querySelector("#toggle-landmarks").addEventListener("click", event => {
   const visible = event.currentTarget.dataset.visible !== "false";
