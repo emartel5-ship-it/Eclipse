@@ -25,6 +25,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Connect Crownkeep's rounded eastern shoulder into the southern ridge with a broad spur.
 - [x] Shape the Sunken Courtyard as an asymmetric basin with a broken rim, a southern outlet notch and a shallow approach from the Old Village.
 - [x] Broaden the Ancient Forest river into a low floodplain with a softer inner terrace around the channel.
+- [x] Broaden the Ancient Forest eastern ridge with a rounded low-amplitude shoulder; the live sampler regression protects the crest-to-flank relief.
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
 - [x] Continue the Sunken Courtyard outlet as a broader, graded foothill swale; live-sampler tests protect its upper fan and downstream corridor.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
