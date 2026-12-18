@@ -507,9 +507,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernRidge = 7.2 * gaussian(southernRidgeDistance, 138);
       // A rounded spur ties Crownkeep's eastern shoulder into the southern
       // ridge, giving the castle hill a continuous landform connection.
-      const crownkeepSpur = 5.8 * gaussian(
-        distanceToPolyline(worldX, worldZ, KINGDOM_CROWNKEEP_SPUR), 88
+      const crownkeepSpurDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_CROWNKEEP_SPUR
       );
+      const crownkeepSpurBroadShoulder = 2.1 * gaussian(crownkeepSpurDistance, 205);
+      const crownkeepSpur = 5.8 * gaussian(crownkeepSpurDistance, 88);
       const crownkeepSpurShoulder = radial(worldX, worldZ, 1540, 1390, 205, 3.2);
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
@@ -517,7 +519,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         easternTerrace + crownkeepCrest + sunkenCourtyard + courtyardRim +
         courtyardOutletSwale + courtyardOutletCut + courtyardOutletFan +
         courtyardOutletFanCut + courtyardApproach + villageRise +
-        southernRidge + crownkeepSpur + crownkeepSpurShoulder;
+        southernRidge + crownkeepSpurBroadShoulder + crownkeepSpur + crownkeepSpurShoulder;
     }
 
     case "eclipse-sanctuary": {
