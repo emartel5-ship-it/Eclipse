@@ -38,7 +38,10 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
     Object.freeze([-40, 180]),
     Object.freeze([-260, 520])
   ]),
-  halfWidth: 120,
+  // The measured cross-sections span ±180 m. Keeping the live corridor at
+  // that full surveyed width avoids a hard terrain edge at ±120 m where the
+  // road approaches the outer gorge bank.
+  halfWidth: 180,
   ownershipSwitchProgress: 0.755,
   finiteEnds: true,
   bankRelief: Object.freeze({
