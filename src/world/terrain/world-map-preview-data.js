@@ -106,7 +106,7 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
     indices: new Uint32Array(indices),
     vertexCount: positions.length / 3,
     triangleCount: indices.length / 3,
-    sampleCount: samples.length,
+    sampleCount: sampleRegionIds.length,
     cellCount: (columns - 1) * (rows - 1),
     coveredCellCount: indices.length / 6,
     coverageRatio: indices.length / 6 / ((columns - 1) * (rows - 1)),
