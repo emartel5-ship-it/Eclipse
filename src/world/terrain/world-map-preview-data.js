@@ -30,6 +30,8 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
   const colors = [];
   const samples = [];
   const regionRanges = new Map();
+  let minElevation = Infinity;
+  let maxElevation = -Infinity;
 
   for (let row = 0; row < rows; row++) {
     const worldZ = WORLD_SIZE.minZ + row * spacing;
@@ -41,6 +43,8 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
       grid[row * columns + column] = index;
       positions.push(worldX, sample.terrainHeight, worldZ);
       samples.push(sample);
+      minElevation = Math.min(minElevation, sample.terrainHeight);
+      maxElevation = Math.max(maxElevation, sample.terrainHeight);
       const range = regionRanges.get(sample.regionId) ?? {
         min: Infinity, max: -Infinity
       };
@@ -102,6 +106,12 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
     indices: new Uint32Array(indices),
     vertexCount: positions.length / 3,
     triangleCount: indices.length / 3,
+    sampleCount: samples.length,
+    cellCount: (columns - 1) * (rows - 1),
+    coveredCellCount: indices.length / 6,
+    coverageRatio: indices.length / 6 / ((columns - 1) * (rows - 1)),
+    minElevation,
+    maxElevation,
     regionCounts: Object.freeze(regionCounts),
     regionOutlines: Object.freeze(WORLD_REGIONS
       .filter(region => !region.underground)
