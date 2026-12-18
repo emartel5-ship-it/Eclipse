@@ -116,7 +116,12 @@ function createMonotoneCurve(points, values) {
 const preparedLandforms = new WeakMap();
 
 function getPreparedLandform(definition) {
-  let prepared = preparedLandforms.get(definition);
+  const canCache = Object.isFrozen(definition) &&
+    Object.isFrozen(definition.stations) &&
+    definition.stations.every(station =>
+      Object.isFrozen(station) && Object.isFrozen(station.crossSection)
+    );
+  let prepared = canCache ? preparedLandforms.get(definition) : null;
   if (prepared) return prepared;
 
   const stations = definition.stations;
@@ -129,7 +134,7 @@ function getPreparedLandform(definition) {
     )
   );
   prepared = Object.freeze({ offsets, longitudinalCurves });
-  preparedLandforms.set(definition, prepared);
+  if (canCache) preparedLandforms.set(definition, prepared);
   return prepared;
 }
 
