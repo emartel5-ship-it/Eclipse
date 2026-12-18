@@ -348,6 +348,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const easternFoothillOutlet = -24 * gaussian(easternFoothillOutletDistance, 48);
       const easternFoothillIncision = -3 * gaussian(easternFoothillOutletDistance, 16);
+      // Broaden the outlet's lower junction into a shallow foothill hollow.
+      // This softens the meeting of the southern spur and the descending
+      // drainage corridor without erasing either surrounding ridge.
+      const easternFoothillConfluence = radial(
+        worldX, worldZ, 1320, -610, 128, -3.2
+      );
       const easternFoothillFan = radial(worldX, worldZ, 1190, -245, 145, -1.8);
       // Erosion carries the cirque hollow down through the eastern foothills.
       // The broad trough and narrow channel remain terrain forms only; they
@@ -406,7 +412,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
         westernCirqueBowl + westernCirqueShoulder + westernCirqueOutlet +
         westernCirqueOutletCut + westernCirqueConfluence + easternFoothillOutlet +
-        easternFoothillIncision + easternFoothillFan +
+        easternFoothillIncision + easternFoothillConfluence + easternFoothillFan +
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
