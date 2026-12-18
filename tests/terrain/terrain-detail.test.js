@@ -54,3 +54,17 @@ test("Broken Pass outlet relief is present in the authoritative live terrain sam
   assert.ok(outlet.terrainHeight < shoulder.terrainHeight,
     "the live terrain should preserve a lower outlet corridor");
 });
+
+test("Ancient Forest river has a broad floodplain and lower inner channel", () => {
+  const channel = sampleAuthoredTerrainDetail("ancient-forest", -520, 820);
+  const bank = sampleAuthoredTerrainDetail("ancient-forest", -588, 761);
+  const liveChannel = sampleFixedTerrainAt(-520, 820);
+  const liveBank = sampleFixedTerrainAt(-588, 761);
+
+  assert.ok(channel < bank,
+    "the inner river channel should sit below its broad floodplain bank");
+  assert.ok(liveChannel && liveBank,
+    "both channel and bank should be sampled from the live forest terrain");
+  assert.ok(liveChannel.terrainHeight < liveBank.terrainHeight,
+    "the live forest terrain should retain the lower river channel");
+});
