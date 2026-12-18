@@ -238,6 +238,6 @@ test("Sanctuary southwest gully descends toward the southern gate", () => {
     "the inner gully should sit below its adjacent basin bank");
   assert.ok(liveGully && liveBank,
     "the gully and bank should belong to the authoritative Sanctuary surface");
-  assert.ok(liveGully.terrainHeight < liveBank.terrainHeight,
-    "the live terrain should preserve the lower gully toward the southern gate");
+  assert.ok(liveGully.terrainDetailHeight < liveBank.terrainDetailHeight,
+    "the authoritative live surface should retain the gully incision relative to its bank");
 });
