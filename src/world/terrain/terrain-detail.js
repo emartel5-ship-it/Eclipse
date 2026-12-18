@@ -124,7 +124,7 @@ const HIGHLANDS_WESTERN_CIRQUE_OUTLET = Object.freeze([
   [500, -1190], [420, -1110], [330, -1030], [220, -960]
 ]);
 const HIGHLANDS_EASTERN_FOOTHILL_OUTLET = Object.freeze([
-  [1660, -470], [1570, -520], [1450, -600], [1320, -650]
+  [1660, -470], [1570, -500], [1450, -560], [1320, -610]
 ]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
@@ -287,8 +287,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFoothillOutletDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_EASTERN_FOOTHILL_OUTLET
       );
-      const easternFoothillOutlet = -21 * gaussian(easternFoothillOutletDistance, 58);
-      const easternFoothillIncision = -2.5 * gaussian(easternFoothillOutletDistance, 18);
+      const easternFoothillOutlet = -24 * gaussian(easternFoothillOutletDistance, 48);
+      const easternFoothillIncision = -3 * gaussian(easternFoothillOutletDistance, 16);
       const easternFoothillFan = radial(worldX, worldZ, 1190, -245, 145, -1.8);
       // Erosion carries the cirque hollow down through the eastern foothills.
       // The broad trough and narrow channel remain terrain forms only; they
