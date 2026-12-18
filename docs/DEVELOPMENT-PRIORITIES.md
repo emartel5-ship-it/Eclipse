@@ -31,6 +31,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Broaden the Ancient Forest river into a low floodplain with a softer inner terrace around the channel.
 - [x] Broaden the Ancient Forest eastern ridge with a rounded low-amplitude shoulder; the live sampler regression protects the crest-to-flank relief.
 - [x] Broaden the Ancient Forest western spine into a low connected upland shoulder; a live-sampler regression protects the ridge-to-outer-slope transition.
+- [x] Broaden the northern Rootwood ridge into a connected upland shoulder, checked against the authoritative live terrain sampler.
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
 - [x] Continue the Sunken Courtyard outlet as a broader, graded foothill swale; live-sampler tests protect its upper fan and downstream corridor.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
