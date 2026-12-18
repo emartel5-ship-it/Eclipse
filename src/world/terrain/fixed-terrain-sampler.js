@@ -1,6 +1,10 @@
 import { sampleTerrainHeight } from "./terrain-grid.js";
 import { findSurfaceRegionAt, getRegionMaskAt } from "./region-boundaries.js";
-import { getForestSanctuaryTransitionAt } from "./region-transitions.js";
+import {
+  getForestSanctuaryTransitionAt,
+  HIGHLANDS_FOREST_TRANSITION_DESIGN
+} from "./region-transitions.js";
+import { sampleTransitionLandformAt } from "./transition-landform-sampler.js";
 import { ANCIENT_FOREST_TERRAIN } from "./ancient-forest-heightmap.js";
 import { HIGHLANDS_TERRAIN } from "./highlands-heightmap.js";
 import { FORGOTTEN_KINGDOM_TERRAIN } from "./forgotten-kingdom-heightmap.js";
@@ -57,6 +61,33 @@ export function sampleAuthoredRegionTerrainAt(regionId, worldX, worldZ) {
  */
 export function sampleFixedTerrainAt(worldX, worldZ) {
   if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return null;
+
+  const riverTransition = sampleTransitionLandformAt(
+    worldX,
+    worldZ,
+    HIGHLANDS_FOREST_TRANSITION_DESIGN
+  );
+  if (riverTransition) {
+    const regionId = riverTransition.progress < 0.5
+      ? riverTransition.fromRegionId
+      : riverTransition.toRegionId;
+    return Object.freeze({
+      worldX,
+      worldZ,
+      regionId,
+      terrainHeight: riverTransition.terrainHeight,
+      baseHeightmapHeight: riverTransition.terrainHeight,
+      terrainDetailHeight: 0,
+      transition: Object.freeze({
+        corridorId: "highlands-forest-river",
+        fromRegionId: riverTransition.fromRegionId,
+        toRegionId: riverTransition.toRegionId,
+        progress: riverTransition.progress,
+        lateralOffset: riverTransition.lateralOffset
+      }),
+      heightSource: riverTransition.heightSource
+    });
+  }
 
   const region = findSurfaceRegionAt(worldX, worldZ);
   if (!region) return null;
