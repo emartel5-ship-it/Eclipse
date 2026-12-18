@@ -8,9 +8,8 @@ test("main-river coverage audit is deterministic and reports complete authored r
   assert.deepEqual(first, second);
   assert.ok(first.totalSamples > 100);
   assert.ok(first.coveredSamples > 0);
-  assert.ok(first.coverageRatio > 0.95,
-    "the central connector should be complete while the Forest handoff is being extended");
-  assert.ok(first.missingSamples > 0);
+  assert.equal(first.missingSamples, 0);
+  assert.equal(first.coverageRatio, 1);
 
   const centralGapSegments = first.segments.filter(segment =>
     segment.segmentIndex === 3 || segment.segmentIndex === 4
