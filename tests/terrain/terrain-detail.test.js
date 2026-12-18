@@ -140,9 +140,9 @@ test("Sanctuary eastern basin bench adds a raised inner-wall shelf", () => {
 
 test("Highlands western cirque is a raised-rim basin above the glacial trough", () => {
   const basin = sampleAuthoredTerrainDetail("highlands", 500, -1250);
-  const rim = sampleAuthoredTerrainDetail("highlands", 500, -1120);
+  const rim = sampleAuthoredTerrainDetail("highlands", 500, -1440);
   const liveBasin = sampleFixedTerrainAt(500, -1250);
-  const liveRim = sampleFixedTerrainAt(500, -1120);
+  const liveRim = sampleFixedTerrainAt(500, -1440);
 
   assert.ok(rim > basin + 5,
     "the western cirque rim should stand above its sheltered hollow");
@@ -153,10 +153,10 @@ test("Highlands western cirque is a raised-rim basin above the glacial trough", 
 });
 
 test("Highlands western cirque outlet joins the main glacial trough", () => {
-  const outlet = sampleAuthoredTerrainDetail("highlands", 330, -1020);
-  const shoulder = sampleAuthoredTerrainDetail("highlands", 400, -1020);
-  const liveOutlet = sampleFixedTerrainAt(330, -1020);
-  const liveShoulder = sampleFixedTerrainAt(400, -1020);
+  const outlet = sampleAuthoredTerrainDetail("highlands", 330, -1030);
+  const shoulder = sampleAuthoredTerrainDetail("highlands", 400, -1030);
+  const liveOutlet = sampleFixedTerrainAt(330, -1030);
+  const liveShoulder = sampleFixedTerrainAt(400, -1030);
 
   assert.ok(outlet < shoulder,
     "the western cirque outlet should sit below its adjacent shoulder");
@@ -167,10 +167,10 @@ test("Highlands western cirque outlet joins the main glacial trough", () => {
 });
 
 test("Eastern cirque drainage continues through the lower southern foothills", () => {
-  const outlet = sampleAuthoredTerrainDetail("highlands", 1370, -285);
-  const shoulder = sampleAuthoredTerrainDetail("highlands", 1370, -205);
-  const liveOutlet = sampleFixedTerrainAt(1370, -285);
-  const liveShoulder = sampleFixedTerrainAt(1370, -205);
+  const outlet = sampleAuthoredTerrainDetail("highlands", 1450, -600);
+  const shoulder = sampleAuthoredTerrainDetail("highlands", 1450, -520);
+  const liveOutlet = sampleFixedTerrainAt(1450, -600);
+  const liveShoulder = sampleFixedTerrainAt(1450, -520);
 
   assert.ok(outlet < shoulder,
     "the eastern foothill outlet should sit below its southern shoulder");
