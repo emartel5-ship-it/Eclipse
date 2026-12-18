@@ -1,4 +1,5 @@
 import { WORLD_REGIONS, WORLD_SIZE } from "./world-layout.js";
+import { HIGHLANDS_FOREST_TRANSITION_DESIGN } from "./region-transitions.js";
 
 export const WORLD_TERRAIN_CHUNK_SIZE = 256;
 
@@ -77,6 +78,113 @@ function getPolygonBounds(polygon) {
   });
 }
 
+function pointAtTransitionProgress(transition, progress) {
+  const points = transition.centerline;
+  const lengths = points.slice(1).map((point, index) =>
+    Math.hypot(
+      point[0] - points[index][0],
+      point[1] - points[index][1]
+    )
+  );
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  let remaining = Math.max(0, Math.min(1, progress)) * total;
+  for (let index = 0; index < lengths.length; index++) {
+    if (remaining <= lengths[index] || index === lengths.length - 1) {
+      const a = points[index];
+      const b = points[index + 1];
+      const amount = lengths[index] === 0 ? 0 :
+        Math.min(1, remaining / lengths[index]);
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const length = lengths[index] || 1;
+      return {
+        x: a[0] + dx * amount,
+        z: a[1] + dz * amount,
+        normalX: -dz / length,
+        normalZ: dx / length
+      };
+    }
+    remaining -= lengths[index];
+  }
+  return null;
+}
+
+function makeTransitionPolygon(start, end, halfWidth) {
+  return [
+    [start.x + start.normalX * halfWidth, start.z + start.normalZ * halfWidth],
+    [end.x + end.normalX * halfWidth, end.z + end.normalZ * halfWidth],
+    [end.x - end.normalX * halfWidth, end.z - end.normalZ * halfWidth],
+    [start.x - start.normalX * halfWidth, start.z - start.normalZ * halfWidth]
+  ];
+}
+
+function appendTransitionChunks(chunks, transition, chunkSize) {
+  const midpoint = pointAtTransitionProgress(transition, 0.5);
+  const halves = [
+    {
+      regionId: transition.fromRegionId,
+      polygon: makeTransitionPolygon(
+        pointAtTransitionProgress(transition, 0),
+        midpoint,
+        transition.halfWidth
+      )
+    },
+    {
+      regionId: transition.toRegionId,
+      polygon: makeTransitionPolygon(
+        midpoint,
+        pointAtTransitionProgress(transition, 1),
+        transition.halfWidth
+      )
+    }
+  ];
+
+  for (const half of halves) {
+    const bounds = getPolygonBounds(half.polygon);
+    const minColumn = Math.max(0,
+      Math.floor((bounds.minX - WORLD_SIZE.minX) / chunkSize));
+    const maxColumn = Math.min(
+      Math.ceil(WORLD_SIZE.width / chunkSize) - 1,
+      Math.floor((bounds.maxX - WORLD_SIZE.minX) / chunkSize)
+    );
+    const minRow = Math.max(0,
+      Math.floor((bounds.minZ - WORLD_SIZE.minZ) / chunkSize));
+    const maxRow = Math.min(
+      Math.ceil(WORLD_SIZE.depth / chunkSize) - 1,
+      Math.floor((bounds.maxZ - WORLD_SIZE.minZ) / chunkSize)
+    );
+
+    for (let row = minRow; row <= maxRow; row++) {
+      for (let column = minColumn; column <= maxColumn; column++) {
+        const minX = WORLD_SIZE.minX + column * chunkSize;
+        const minZ = WORLD_SIZE.minZ + row * chunkSize;
+        const rect = {
+          minX,
+          maxX: Math.min(minX + chunkSize, WORLD_SIZE.maxX),
+          minZ,
+          maxZ: Math.min(minZ + chunkSize, WORLD_SIZE.maxZ)
+        };
+        if (!polygonIntersectsRect(half.polygon, rect, bounds)) continue;
+        chunks.push(Object.freeze({
+          id: "transition:highlands-forest-river:" +
+            half.regionId + ":" + column + ":" + row,
+          regionId: half.regionId,
+          column,
+          row,
+          bounds: Object.freeze(rect),
+          center: Object.freeze({
+            x: (rect.minX + rect.maxX) / 2,
+            z: (rect.minZ + rect.maxZ) / 2
+          }),
+          clipPolygon: half.polygon,
+          transitionOnly: true,
+          transitionCorridorId: "highlands-forest-river"
+        }));
+      }
+    }
+  }
+}
+
 /**
  * Builds the deterministic chunk partition used by the live player-centered
  * terrain streamer. Each surface region is clipped independently so region
@@ -125,8 +233,15 @@ export function buildWorldTerrainChunkPlan({ chunkSize = WORLD_TERRAIN_CHUNK_SIZ
     }
   }
 
+  appendTransitionChunks(
+    chunks,
+    HIGHLANDS_FOREST_TRANSITION_DESIGN,
+    chunkSize
+  );
+
   chunks.sort((a, b) =>
-    a.regionId.localeCompare(b.regionId) || a.row - b.row || a.column - b.column
+    a.regionId.localeCompare(b.regionId) || a.row - b.row ||
+    a.column - b.column || a.id.localeCompare(b.id)
   );
 
   const countsByRegion = Object.fromEntries(surfaceRegions.map(region => [
