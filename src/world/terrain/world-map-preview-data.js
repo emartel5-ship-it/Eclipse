@@ -84,6 +84,39 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
     }
   }
 
+  // Measure adjacent-sample grades and region-boundary height changes.
+  // These diagnostics expose abrupt joins without altering the authored surface.
+  let maxAdjacentHeightDelta = 0;
+  let maxAdjacentGrade = 0;
+  let regionBoundaryEdgeCount = 0;
+  let maxRegionBoundaryHeightDelta = 0;
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const index = grid[row * columns + column];
+      if (index < 0) continue;
+      const height = positions[index * 3 + 1];
+      for (const [nextRow, nextColumn] of [
+        [row, column + 1],
+        [row + 1, column]
+      ]) {
+        if (nextRow >= rows || nextColumn >= columns) continue;
+        const nextIndex = grid[nextRow * columns + nextColumn];
+        if (nextIndex < 0) continue;
+        const nextHeight = positions[nextIndex * 3 + 1];
+        const delta = Math.abs(nextHeight - height);
+        maxAdjacentHeightDelta = Math.max(maxAdjacentHeightDelta, delta);
+        maxAdjacentGrade = Math.max(maxAdjacentGrade, delta / spacing);
+        if (sampleRegionIds[index] !== sampleRegionIds[nextIndex]) {
+          regionBoundaryEdgeCount++;
+          maxRegionBoundaryHeightDelta = Math.max(
+            maxRegionBoundaryHeightDelta,
+            delta
+          );
+        }
+      }
+    }
+  }
+
   const sortedRegionCounts = Object.fromEntries(
     [...regionCounts.entries()].sort(([a], [b]) => a.localeCompare(b))
   );
@@ -110,6 +143,11 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
     cellCount: (columns - 1) * (rows - 1),
     coveredCellCount: indices.length / 6,
     coverageRatio: indices.length / 6 / ((columns - 1) * (rows - 1)),
+    // Maximum adjacent height delta is in metres; grade is rise/run (m/m).
+    maxAdjacentHeightDelta,
+    maxAdjacentGrade,
+    regionBoundaryEdgeCount,
+    maxRegionBoundaryHeightDelta,
     minElevation,
     maxElevation,
     regionCounts: Object.freeze(sortedRegionCounts),
