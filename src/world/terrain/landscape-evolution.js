@@ -351,7 +351,7 @@ export function analyzeLandscapeDrainage(input, options = {}) {
     throw new Error("Landscape dimensions must be positive and finite.");
   }
   const flood = priorityFlood(input, columns, rows);
-  const rawFlowAccumulation = routeRunoff(flood, columns, rows);
+  const rawFlowAccumulation = routeRunoff(flood, input, columns, rows);
   let maxFlow = 1;
   for (const value of rawFlowAccumulation) maxFlow = Math.max(maxFlow, value);
   const divisor = Math.log1p(maxFlow);
