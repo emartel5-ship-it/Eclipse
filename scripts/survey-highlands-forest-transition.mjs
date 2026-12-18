@@ -18,7 +18,7 @@ const outletNormal = [
   -outletDirection[1] / outletLength,
   outletDirection[0] / outletLength
 ];
-const forestOutletCrossSection = [-120, -80, -40, 0, 40, 80, 120].map(offset => {
+const forestOutletCrossSection = [-180, -120, -60, 0, 60, 120, 180].map(offset => {
   const x = forestOutlet[0] + outletNormal[0] * offset;
   const z = forestOutlet[1] + outletNormal[1] * offset;
   const sample = sampleAuthoredRegionTerrainAt("ancient-forest", x, z);
