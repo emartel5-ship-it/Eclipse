@@ -10,7 +10,8 @@
     "audit:polyhaven-trees": "node scripts/audit-polyhaven-tree-candidates.mjs",
     "test": "node --test",
     "audit:broadleaf-kit": "node scripts/audit-freegameui-broadleaf-kit.mjs",
-    "benchmark:terrain": "node scripts/benchmark-world-terrain.mjs"
+    "benchmark:terrain": "node scripts/benchmark-world-terrain.mjs",
+    "audit:main-river": "node scripts/audit-main-river-coverage.mjs"
   },
   "dependencies": {
     "three": "^0.170.0"
