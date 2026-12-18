@@ -243,7 +243,7 @@ test("adjacent chunk builds reuse a bounded shared world-sample cache", () => {
     chunk.regionId + ":" + chunk.column + ":" + chunk.row, chunk
   ]));
   let pair = null;
-  for (const chunk of plan.chunks) {
+  for (const chunk of plan.chunks.filter(item => !item.transitionOnly)) {
     const east = byKey.get(chunk.regionId + ":" + (chunk.column + 1) + ":" + chunk.row);
     if (east) { pair = [chunk, east]; break; }
   }
