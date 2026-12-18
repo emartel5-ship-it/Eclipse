@@ -146,13 +146,21 @@ test("Sunken Courtyard outlet continues as a lower foothill swale", () => {
   const shoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 900, 1430);
   const liveOutlet = sampleFixedTerrainAt(900, 1510);
   const liveShoulder = sampleFixedTerrainAt(900, 1430);
+  const upperFan = sampleAuthoredTerrainDetail("forgotten-kingdom", 760, 1515);
+  const upperBank = sampleAuthoredTerrainDetail("forgotten-kingdom", 760, 1435);
+  const liveUpperFan = sampleFixedTerrainAt(760, 1515);
+  const liveUpperBank = sampleFixedTerrainAt(760, 1435);
 
   assert.ok(outlet < shoulder,
     "the outlet swale should remain below its northern foothill shoulder");
-  assert.ok(liveOutlet && liveShoulder,
-    "the outlet swale and shoulder should belong to the live Kingdom surface");
+  assert.ok(upperFan < upperBank,
+    "the upper fan should remain below its northern bank");
+  assert.ok(liveOutlet && liveShoulder && liveUpperFan && liveUpperBank,
+    "the outlet swale, fan and comparison banks should belong to the live Kingdom surface");
   assert.ok(liveOutlet.terrainHeight < liveShoulder.terrainHeight,
     "the live terrain should preserve the lower courtyard drainage corridor");
+  assert.ok(liveUpperFan.terrainHeight < liveUpperBank.terrainHeight,
+    "the live terrain should preserve the upper foothill drainage corridor");
 });
 
 test("Old Village and Sunken Courtyard are joined by a shallow approach", () => {
