@@ -282,6 +282,20 @@ test("Highlands northern spur tapers through a broad outer shoulder on the live 
     "the live Highlands surface should preserve the broad spur shoulder");
 });
 
+test("Highlands eastern spur tapers into a broad outer shoulder on the live surface", () => {
+  const crest = sampleAuthoredTerrainDetail("highlands", 1710, -1120);
+  const outerShoulder = sampleAuthoredTerrainDetail("highlands", 1880, -1120);
+  const liveCrest = sampleFixedTerrainAt(1710, -1120);
+  const liveShoulder = sampleFixedTerrainAt(1880, -1120);
+
+  assert.ok(crest > outerShoulder + 0.5,
+    "the eastern spur should taper into its outer shoulder");
+  assert.ok(liveCrest && liveShoulder,
+    "the eastern spur and shoulder should belong to the authoritative Highlands surface");
+  assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 0.5,
+    "the live Highlands surface should preserve the eastern spur shoulder");
+});
+
 test("Highlands eastern outlet broadens into a shallow lower-foothill confluence hollow", () => {
   const hollow = sampleAuthoredTerrainDetail("highlands", 1320, -610);
   const northernBank = sampleAuthoredTerrainDetail("highlands", 1320, -450);
