@@ -26,6 +26,7 @@ test("builds a complete bounded overview of the authored 4 km surface", () => {
 test("includes authored surface regions and reachable landmark samples", () => {
   const data = buildWorldMapPreviewData({ spacing: 50 });
   assert.ok(data.regionOutlines.length >= 4);
+  assert.equal(Object.values(data.regionCounts).reduce((sum, count) => sum + count, 0), data.sampleCount);
   assert.ok(data.regionCounts["ancient-forest"] > 0);
   assert.ok(data.regionCounts.highlands > 0);
   assert.ok(data.regionCounts["forgotten-kingdom"] > 0);
