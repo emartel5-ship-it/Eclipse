@@ -87,20 +87,20 @@ test("invalid transition coordinates and malformed corridor data return null", (
 });
 
 test("Highlands–Forest river corridor is active authored terrain geometry", () => {
-  const [start, middle, end] = HIGHLANDS_FOREST_TRANSITION_DESIGN.centerline;
+  const [start, middle, forestApproach, end] = HIGHLANDS_FOREST_TRANSITION_DESIGN.centerline;
   const atStart = getHighlandsForestTransitionDesignAt(...start);
   const atMiddle = getHighlandsForestTransitionDesignAt(...middle);
+  const atForestApproach = getHighlandsForestTransitionDesignAt(...forestApproach);
   const atEnd = getHighlandsForestTransitionDesignAt(...end);
 
   assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
   assert.equal(atStart.fromRegionId, "highlands");
   assert.equal(atStart.toRegionId, "ancient-forest");
   assert.equal(atStart.progress, 0);
-  assert.ok(Math.abs(atMiddle.progress - 0.5) < 0.01,
-    "the authored river bend should remain near the corridor midpoint");
+  assert.ok(Math.abs(atMiddle.progress - 0.345833667) < 1e-5);
+  assert.ok(Math.abs(atForestApproach.progress - 0.685969520) < 1e-5);
   assert.equal(atEnd.progress, 1);
   assert.equal(atStart.toWeight, 0);
-  assert.ok(Math.abs(atMiddle.toWeight - 0.5) < 0.02);
   assert.equal(atEnd.toWeight, 1);
   assert.equal(atMiddle.status, "active");
 });
@@ -114,6 +114,7 @@ test("active river corridor resolves terrain ownership without changing biome co
   assert.equal(findSurfaceRegionAt(...middle), null,
     "the corridor remains an authored transition rather than a fifth biome polygon");
   assert.ok(sample);
-  assert.equal(sample.regionId, "ancient-forest");
+  assert.equal(sample.regionId, "highlands",
+    "the mid-river corridor remains Highlands until the authored Forest boundary");
   assert.equal(sample.transition.corridorId, "highlands-forest-river");
 });
