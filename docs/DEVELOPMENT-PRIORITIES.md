@@ -11,6 +11,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Open and visually inspect the rendered preview on a real browser; implementation and CI success do not count as visual inspection.
 - [ ] Inspect the rendered terrain visually; numerical tests alone do not establish visual quality.
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
+- [x] Shape the Broken Pass outlet as a connected ravine and lower fan into the western Highlands foothills.
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
@@ -29,7 +30,8 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware.
 - [ ] Verify river and waterfall geometry sits on the terrain surface and does not float or cut through banks.
 - [ ] Check landmark anchor heights and route grades against the actual terrain.
-- [ ] Maintain regression tests for Highlands ridge, cirque and pass continuity.
+- [x] Maintain regression tests for the Highlands hanging valley, bench, wall and Broken Pass outlet corridor.
+- [ ] Expand regression coverage for ridge, cirque and cross-region pass continuity.
 - [ ] Keep preview-only tooling isolated from the live game scene.
 
 ## Later environmental detail pass
@@ -57,6 +59,7 @@ Do these after the broad map forms and region layout are stable:
 - The preview now offers an overhead camera for map reading and reports the authored river's net elevation drop, cumulative uphill sections and maximum grade. These measurements identify where the actual river/terrain needs refinement.
 - Automated tests cover preview grid dimensions, valid mesh data, region membership totals, landmarks and spacing validation.
 - CI run #562 passed all 356 automated tests and the Vite build after the landscape solver's double-precision correction (commit `c3c11a74047279f5a2ca0783522a0f1ff5801ea9`). CI run #569 also passed all tests and the Vite build with the river-profile diagnostics and overhead camera (commit `08013d4b90b83de16aafa2f86422e41ec77f5f08`). A small follow-up removes distance fog in overhead mode.
+- CI run #579 passed the corrected Highlands landform regression tests and Vite build (commit `af379f9513b7cd81e2efe4757b896391496c8a38`).
 
 ## Working rules
 
@@ -73,4 +76,5 @@ Do these after the broad map forms and region layout are stable:
 - Normal Height source inspection and the ECLIPSE comparison are documented in `docs/TERRAIN-GENERATION-BENCHMARK.md`.
 - ECLIPSE now has an optional independent priority-flood/MFD/stream-power solver in `src/world/terrain/landscape-evolution.js`; it remains isolated and is not connected to live terrain.
 - The existing droplet solver remains the default so both methods can be compared on identical seeds and dimensions.
+- The live Highlands heightfield now includes a shallow Broken Pass outlet ravine and foothill fan; regression tests verify the lower corridor through both the authored detail sampler and authoritative live terrain sampler.
 - Initial tests cover drainage routing, deterministic output, input immutability, finite results and sediment accounting. CI #555 passed before the final routing refinements; those refinements still need a fresh run. Actual 3D comparison is outstanding.
