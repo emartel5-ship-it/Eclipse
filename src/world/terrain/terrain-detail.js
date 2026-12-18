@@ -206,9 +206,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernUplandMass = radial(worldX, worldZ, -1640, 360, 390, 7.5);
       const northernLowBasin = radial(worldX, worldZ, -760, -430, 330, -3.8);
       const southernWoodlandShelf = radial(worldX, worldZ, -1120, 1190, 430, 4.2);
-      const westernSpine = 8.5 * gaussian(
-        distanceToPolyline(worldX, worldZ, FOREST_WESTERN_SPINE), 118
+      const westernSpineDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_WESTERN_SPINE
       );
+      const westernSpineShoulder = 2.6 * gaussian(westernSpineDistance, 205);
+      const westernSpine = 8.5 * gaussian(westernSpineDistance, 118);
       const southernRidge = 5.2 * gaussian(
         distanceToPolyline(worldX, worldZ, FOREST_SOUTH_RIDGE), 105
       );
@@ -268,7 +270,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, -360, 760, 250, 145, -2.8
       );
       return rolling + westernUplandMass + northernLowBasin +
-        southernWoodlandShelf + westernSpine + southernRidge +
+        southernWoodlandShelf + westernSpineShoulder + westernSpine + southernRidge +
         northRootwoodRidge + riverValley + riverFloodplain +
         riverTerrace + riverbed + southernRiverOutletApron +
         tributaryValley + tributaryBed + marshFeederValley +
