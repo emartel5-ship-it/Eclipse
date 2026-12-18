@@ -35,7 +35,7 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
     Object.freeze([280, -120]),
     Object.freeze([-40, 180])
   ]),
-  halfWidth: 180,
+  halfWidth: 120,
   status: "active",
   stations: Object.freeze([
     Object.freeze({
