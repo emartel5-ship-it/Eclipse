@@ -35,6 +35,17 @@ jobs:
           path: artifacts/main-river-coverage.json
           if-no-files-found: error
           retention-days: 14
+      - name: Survey Highlands–Forest transition source heights
+        run: npm run survey:highlands-forest
+        env:
+          ECLIPSE_TRANSITION_SURVEY_OUTPUT: artifacts/highlands-forest-transition-survey.json
+      - name: Upload Highlands–Forest transition survey
+        uses: actions/upload-artifact@v4
+        with:
+          name: highlands-forest-transition-survey-${{ github.sha }}
+          path: artifacts/highlands-forest-transition-survey.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Run four-biome terrain benchmark
         run: npm run benchmark:terrain
         env:
