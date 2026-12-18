@@ -173,6 +173,10 @@ const SANCTUARY_SOUTHERN_GATE = Object.freeze([
 const SANCTUARY_EASTERN_BENCH = Object.freeze([
   [-720, -840], [-610, -870], [-500, -920], [-390, -990]
 ]);
+const SANCTUARY_SOUTHWEST_GULLY = Object.freeze([
+  [-1370, -1110], [-1290, -1170], [-1220, -1240], [-1160, -1320],
+  [-1110, -1380]
+]);
 
 /**
  * Samples authored, multi-scale landform refinements in world-space metres.
@@ -493,9 +497,18 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternBasinBench = 4.4 * gaussian(
         distanceToPolyline(worldX, worldZ, SANCTUARY_EASTERN_BENCH), 82
       );
+      // A shallow gully carries runoff from the western inner basin toward
+      // the southern gate. Its broad floor and softer incision blend into
+      // the existing saddle rather than cutting a sharp artificial trench.
+      const southwestGullyDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_SOUTHWEST_GULLY
+      );
+      const southwestGullyValley = -4.2 * gaussian(southwestGullyDistance, 42);
+      const southwestGullyCut = -1.1 * gaussian(southwestGullyDistance, 13);
       return outerRimRidge + southernRimRidge + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
-        southernGateSaddle + southernGateCut + easternBasinBench;
+        southernGateSaddle + southernGateCut + easternBasinBench +
+        southwestGullyValley + southwestGullyCut;
     }
 
     default:
