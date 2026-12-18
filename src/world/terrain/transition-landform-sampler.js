@@ -61,6 +61,7 @@ function interpolateMonotone(points, values, target) {
     return slope;
   };
   const slopeAt = index => {
+    if (count === 2) return secantAt(0);
     if (index === 0) {
       return endpointSlope(
         widthAt(0), widthAt(1), secantAt(0), secantAt(1)
