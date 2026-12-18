@@ -274,8 +274,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, -360, 760, 250, 145, -2.8
       );
       return rolling + westernUplandMass + northernLowBasin +
-        southernWoodlandShelf + westernSpineShoulder + westernSpine + southernRidge +
-        northRootwoodRidge + riverValley + riverFloodplain +
+        southernWoodlandShelf + westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
+        northRootwoodShoulder + northRootwoodRidge + riverValley + riverFloodplain +
         riverTerrace + riverbed + southernRiverOutletApron +
         tributaryValley + tributaryBed + marshFeederValley +
         marshFeederCut + marshRiverConfluence +
