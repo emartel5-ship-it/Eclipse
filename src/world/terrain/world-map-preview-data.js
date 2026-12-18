@@ -1,0 +1,115 @@
+import { WORLD_LANDMARKS, WORLD_REGIONS, WORLD_SIZE } from "./world-layout.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+
+const REGION_COLORS = Object.freeze({
+  "ancient-forest": [0.24, 0.39, 0.27],
+  "highlands": [0.48, 0.52, 0.49],
+  "forgotten-kingdom": [0.48, 0.43, 0.30],
+  "eclipse-sanctuary": [0.35, 0.39, 0.43]
+});
+
+function validateSpacing(spacing) {
+  if (!Number.isFinite(spacing) || spacing < 4 || spacing > 64 ||
+      WORLD_SIZE.width % spacing !== 0 || WORLD_SIZE.depth % spacing !== 0) {
+    throw new Error("World map preview spacing must divide the 4 km world and be between 4m and 64m.");
+  }
+}
+
+/**
+ * Builds a complete, renderer-independent overview of the authored surface.
+ * This is deliberately separate from live chunk streaming: previewing the
+ * whole world never inserts, replaces, or mutates live scene terrain.
+ */
+export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
+  validateSpacing(spacing);
+  const columns = WORLD_SIZE.width / spacing + 1;
+  const rows = WORLD_SIZE.depth / spacing + 1;
+  const grid = new Int32Array(columns * rows);
+  grid.fill(-1);
+  const positions = [];
+  const colors = [];
+  const samples = [];
+  const regionRanges = new Map();
+
+  for (let row = 0; row < rows; row++) {
+    const worldZ = WORLD_SIZE.minZ + row * spacing;
+    for (let column = 0; column < columns; column++) {
+      const worldX = WORLD_SIZE.minX + column * spacing;
+      const sample = sampleFixedTerrainAt(worldX, worldZ);
+      if (!sample || !Number.isFinite(sample.terrainHeight)) continue;
+      const index = positions.length / 3;
+      grid[row * columns + column] = index;
+      positions.push(worldX, sample.terrainHeight, worldZ);
+      samples.push(sample);
+      const range = regionRanges.get(sample.regionId) ?? {
+        min: Infinity, max: -Infinity
+      };
+      range.min = Math.min(range.min, sample.terrainHeight);
+      range.max = Math.max(range.max, sample.terrainHeight);
+      regionRanges.set(sample.regionId, range);
+    }
+  }
+
+  for (let index = 0; index < samples.length; index++) {
+    const sample = samples[index];
+    const base = REGION_COLORS[sample.regionId] ?? [0.42, 0.42, 0.42];
+    const range = regionRanges.get(sample.regionId);
+    const elevation = range.max > range.min
+      ? (sample.terrainHeight - range.min) / (range.max - range.min)
+      : 0.5;
+    const shade = 0.82 + elevation * 0.24;
+    colors.push(
+      Math.min(1, base[0] * shade),
+      Math.min(1, base[1] * shade),
+      Math.min(1, base[2] * shade)
+    );
+  }
+
+  const indices = [];
+  for (let row = 0; row < rows - 1; row++) {
+    for (let column = 0; column < columns - 1; column++) {
+      const a = grid[row * columns + column];
+      const b = grid[row * columns + column + 1];
+      const c = grid[(row + 1) * columns + column];
+      const d = grid[(row + 1) * columns + column + 1];
+      if (a < 0 || b < 0 || c < 0 || d < 0) continue;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const regionCounts = Object.fromEntries(
+    [...regionRanges.keys()].sort().map(regionId => [
+      regionId,
+      samples.filter(sample => sample.regionId === regionId).length
+    ])
+  );
+  const landmarks = WORLD_LANDMARKS.map(landmark => {
+    const sample = sampleFixedTerrainAt(landmark.x, landmark.z);
+    return sample ? Object.freeze({
+      ...landmark,
+      terrainHeight: sample.terrainHeight
+    }) : null;
+  }).filter(Boolean);
+
+  return Object.freeze({
+    width: WORLD_SIZE.width,
+    depth: WORLD_SIZE.depth,
+    spacing,
+    columns,
+    rows,
+    positions: new Float32Array(positions),
+    colors: new Float32Array(colors),
+    indices: new Uint32Array(indices),
+    vertexCount: positions.length / 3,
+    triangleCount: indices.length / 3,
+    regionCounts: Object.freeze(regionCounts),
+    regionOutlines: Object.freeze(WORLD_REGIONS
+      .filter(region => !region.underground)
+      .map(region => Object.freeze({
+        id: region.id,
+        name: region.name,
+        points: region.outline
+      }))),
+    landmarks: Object.freeze(landmarks)
+  });
+}
