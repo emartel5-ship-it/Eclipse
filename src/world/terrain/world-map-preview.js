@@ -145,7 +145,11 @@ status.textContent = "4,000 × 4,000 m  ·  " + data.vertexCount.toLocaleString(
   " terrain samples  ·  " + data.triangleCount.toLocaleString() + " triangles  ·  " +
   (data.coverageRatio * 100).toFixed(1) + "% sampled-cell coverage  ·  " +
   data.minElevation.toFixed(1) + " to " + data.maxElevation.toFixed(1) + " m elevation";
-document.querySelector("#regions").textContent = regionSummary;
+document.querySelector("#regions").textContent = regionSummary +
+  "  ·  max adjacent grade: " + data.maxAdjacentGrade.toFixed(2) +
+  " m/m  ·  region seam edges: " + data.regionBoundaryEdgeCount.toLocaleString() +
+  "  ·  max seam height delta: " +
+  data.maxRegionBoundaryHeightDelta.toFixed(1) + " m";
 
 function animate() {
   requestAnimationFrame(animate);
