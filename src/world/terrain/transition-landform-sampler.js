@@ -117,10 +117,14 @@ export function sampleTransitionLandformAt(x, z, definition) {
     // Fade the secondary rock shoulders to zero at both
     // measured source cross-sections. This preserves exact endpoint matching.
     const longitudinalEnvelope = Math.sin(Math.PI * corridor.progress) ** 2;
-    const leftShoulder = bankRelief.leftShoulderAmplitude *
-      gaussian(lateralOffset - bankRelief.leftShoulderOffset, bankRelief.shoulderWidth);
-    const rightShoulder = bankRelief.rightShoulderAmplitude *
-      gaussian(lateralOffset - bankRelief.rightShoulderOffset, bankRelief.shoulderWidth);
+    const leftShoulder = bankRelief.leftShoulderAmplitude * (
+      gaussian(lateralOffset - bankRelief.leftShoulderOffset, bankRelief.shoulderWidth) -
+      gaussian(bankRelief.leftShoulderOffset, bankRelief.shoulderWidth)
+    );
+    const rightShoulder = bankRelief.rightShoulderAmplitude * (
+      gaussian(lateralOffset - bankRelief.rightShoulderOffset, bankRelief.shoulderWidth) -
+      gaussian(bankRelief.rightShoulderOffset, bankRelief.shoulderWidth)
+    );
     terrainHeight += longitudinalEnvelope * (leftShoulder + rightShoulder);
   }
 
