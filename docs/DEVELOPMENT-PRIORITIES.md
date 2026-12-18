@@ -13,6 +13,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
 - [ ] Check that region boundaries do not create cliffs, shelves, holes or abrupt material/height changes.
 - [ ] Compare any procedural-geology replacement against the authored map before considering integration.
+- [x] Add an isolated multi-flow, priority-flood and stream-power terrain experiment; compare its output against the droplet baseline before any live integration.
 - [ ] Preserve the existing live terrain until a replacement has passed visual and technical review.
 
 ## Small terrain and engineering improvements to keep progressing alongside the map
@@ -51,3 +52,11 @@ Do these after the broad map forms and region layout are stable:
 4. Keep experimental terrain separate from the live map until comparison and regression checks pass.
 5. Avoid adding decorative props before the large-scale landforms and region layout are stable.
 6. Do not start shader work ahead of the map milestone.
+
+
+## External terrain benchmark
+
+- Normal Height source inspection and the ECLIPSE comparison are documented in `docs/TERRAIN-GENERATION-BENCHMARK.md`.
+- ECLIPSE now has an optional independent priority-flood/MFD/stream-power solver in `src/world/terrain/landscape-evolution.js`; it remains isolated and is not connected to live terrain.
+- The existing droplet solver remains the default so both methods can be compared on identical seeds and dimensions.
+- Initial tests cover drainage routing, deterministic output, input immutability, finite results and sediment accounting. Actual 3D comparison is still outstanding.
