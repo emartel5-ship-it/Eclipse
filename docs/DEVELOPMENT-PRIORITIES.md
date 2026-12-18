@@ -23,6 +23,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Shape the Sunken Courtyard as an asymmetric basin with a broken rim, a southern outlet notch and a shallow approach from the Old Village.
 - [x] Broaden the Ancient Forest river into a low floodplain with a softer inner terrace around the channel.
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
+- [x] Continue the Sunken Courtyard outlet as a broader, graded foothill swale; live-sampler tests protect its upper fan and downstream corridor.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
 - [ ] Check that region boundaries do not create cliffs, shelves, holes or abrupt material/height changes.
 - [ ] Compare any procedural-geology replacement against the authored map before considering integration.
@@ -103,3 +104,5 @@ Do these after the broad map forms and region layout are stable:
 - The western Ancient Forest tributary now joins the main river through a broad, shallow confluence shelf; live-sampler regression coverage compares the joined floor with both banks. The southern outlet's live-sampler checks use interior Forest points because the authored river endpoint lies on the region polygon edge.
 - The Sunken Courtyard's southern notch now continues into a low foothill swale north of the Kingdom's southern ridge, extending the basin's drainage beyond its immediate rim; regression coverage checks authored and live terrain against the adjacent shoulder.
 - The western Ancient Forest tributary now joins the main river through a broad, shallow confluence shelf; live-sampler regression coverage compares the joined floor with both banks. The southern outlet's live-sampler checks use interior Forest points because the authored river endpoint lies on the region polygon edge.
+
+- The Sunken Courtyard outlet fan now forms a broader, graded swale across the rising southern foothill shelf. Regression coverage checks two positions against adjacent banks in the authoritative live sampler; this is a numerical terrain check, not visual verification.
