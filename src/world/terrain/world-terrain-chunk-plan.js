@@ -109,37 +109,53 @@ function pointAtTransitionProgress(transition, progress) {
   return null;
 }
 
-function makeTransitionPolygon(start, end, halfWidth) {
-  return [
-    [start.x + start.normalX * halfWidth, start.z + start.normalZ * halfWidth],
-    [end.x + end.normalX * halfWidth, end.z + end.normalZ * halfWidth],
-    [end.x - end.normalX * halfWidth, end.z - end.normalZ * halfWidth],
-    [start.x - start.normalX * halfWidth, start.z - start.normalZ * halfWidth]
+function makeTransitionPolygon(start, end, startWidth, endWidth) {
+  const polygon = [
+    [start.x + start.normalX * startWidth, start.z + start.normalZ * startWidth],
+    [end.x + end.normalX * endWidth, end.z + end.normalZ * endWidth],
+    [end.x - end.normalX * endWidth, end.z - end.normalZ * endWidth],
+    [start.x - start.normalX * startWidth, start.z - start.normalZ * startWidth]
   ];
+  if (endWidth === 0) polygon.splice(2, 1);
+  if (startWidth === 0) polygon.shift();
+  return polygon;
 }
 
 function appendTransitionChunks(chunks, transition, chunkSize) {
-  const midpoint = pointAtTransitionProgress(transition, 0.5);
-  const halves = [
+  const taperStart = transition.endTaperStartProgress ?? 1;
+  const parts = [
     {
+      startProgress: 0,
+      endProgress: 0.5,
       regionId: transition.fromRegionId,
-      polygon: makeTransitionPolygon(
-        pointAtTransitionProgress(transition, 0),
-        midpoint,
-        transition.halfWidth
-      )
+      startWidth: transition.halfWidth,
+      endWidth: transition.halfWidth
     },
     {
+      startProgress: 0.5,
+      endProgress: taperStart,
       regionId: transition.toRegionId,
-      polygon: makeTransitionPolygon(
-        midpoint,
-        pointAtTransitionProgress(transition, 1),
-        transition.halfWidth
-      )
+      startWidth: transition.halfWidth,
+      endWidth: transition.halfWidth
+    },
+    {
+      startProgress: taperStart,
+      endProgress: 1,
+      regionId: transition.toRegionId,
+      startWidth: transition.halfWidth,
+      endWidth: transition.endHalfWidth ?? transition.halfWidth
     }
   ];
 
-  for (const half of halves) {
+  for (let partIndex = 0; partIndex < parts.length; partIndex++) {
+    const part = parts[partIndex];
+    const polygon = makeTransitionPolygon(
+      pointAtTransitionProgress(transition, part.startProgress),
+      pointAtTransitionProgress(transition, part.endProgress),
+      part.startWidth,
+      part.endWidth
+    );
+    const half = { regionId: part.regionId, polygon };
     const bounds = getPolygonBounds(half.polygon);
     const minColumn = Math.max(0,
       Math.floor((bounds.minX - WORLD_SIZE.minX) / chunkSize));
@@ -167,7 +183,7 @@ function appendTransitionChunks(chunks, transition, chunkSize) {
         if (!polygonIntersectsRect(half.polygon, rect, bounds)) continue;
         chunks.push(Object.freeze({
           id: "transition:highlands-forest-river:" +
-            half.regionId + ":" + column + ":" + row,
+            partIndex + ":" + half.regionId + ":" + column + ":" + row,
           regionId: half.regionId,
           column,
           row,
