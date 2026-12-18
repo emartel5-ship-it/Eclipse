@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { WORLD_LANDMARKS, WORLD_REGIONS } from "./world-layout.js";
 import { FOREST_SANCTUARY_TRANSITION } from "./region-transitions.js";
-import { sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
+import { sampleAuthoredRegionTerrainAt, sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
 import { sampleTerrainHeight } from "./terrain-grid.js";
 
 test("every authored surface landmark receives a finite height from its own region", () => {
@@ -44,6 +44,15 @@ test("Forest / Sanctuary overlap uses the same deterministic transition ownershi
   assert.ok(Number.isFinite(forestSide?.terrainHeight));
   assert.ok(Number.isFinite(sanctuarySide?.terrainHeight));
   assert.ok(Number.isFinite(sanctuaryOverlap?.terrainHeight));
+});
+
+test("transition design can inspect valid regional source heights without granting ownership", () => {
+  const highlandsSource = sampleAuthoredRegionTerrainAt("highlands", 282.718, -122.471);
+  const forestSource = sampleAuthoredRegionTerrainAt("ancient-forest", -40, 180);
+  assert.ok(Number.isFinite(highlandsSource?.terrainHeight));
+  assert.ok(Number.isFinite(forestSource?.terrainHeight));
+  assert.equal(sampleFixedTerrainAt(282.718, -122.471), null,
+    "source-height availability must not silently create surface ownership");
 });
 
 test("unassigned space and points outside heightmap coverage return null", () => {
