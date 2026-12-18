@@ -50,7 +50,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Keep chunk-edge heights and normals continuous across neighboring chunks.
 - [x] Test region ownership and triangle coverage at polygon boundaries; the preview now reports adjacent terrain grades and region-seam height deltas.
 - [ ] Measure full-world preview coverage and identify gaps rather than silently filling them.
-- [ ] Coverage audit finding: the authored main-river centerline crosses unowned surface gaps around the central Highlands-to-Forest connector, especially between (610, -420) and (-40, 180), with smaller gaps near the Forest approach/outlet. Do not mask these with arbitrary terrain; define the intended landform/region ownership and valid source heights first.
+- [x] Coverage audit finding: the authored main-river centerline crosses unowned surface gaps around the central Highlands-to-Forest connector, especially between (610, -420) and (-40, 180), with a smaller gap around the Forest marsh approach. Fixed-sampler regression anchors now ensure these holes remain explicit rather than being hidden by fallback heights. The actual connector remains unresolved pending a coherent four-biome landform/ownership and source-height design.
 - [x] Keep preview sampling deterministic and reduce temporary memory overhead for Chromebook-class hardware.
 - [ ] Keep live terrain sampling deterministic and cache repeated sample requests where useful.
 - [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware.
@@ -129,3 +129,15 @@ Do these after the broad map forms and region layout are stable:
 - The Sanctuary gate gully now opens into an elongated low apron on the inner basin floor, softening the transition from the caldera descent; authored-detail and live-sampler regression checks compare the apron against the outer basin floor.
 
 - The Highlands southern spur now has a continuous low-amplitude shoulder along its length, broadening the connection between the central massif and eastern foothills; regression coverage checks its crest against the outer flank and confirms both samples are on the live Highlands surface. Rendered appearance still requires in-game inspection.
+
+
+## Central river connector: design gate
+
+The midnight coverage investigation confirms this is not merely a polygon-edge sampling defect:
+
+- The river centreline is authored continuously, but the Highlands ownership polygon ends before the Forest ownership polygon begins along part of the central route.
+- The Highlands heightmap covers X [-250, 2000], Z [-2000, -100]; the Ancient Forest heightmap covers X [-2000, 0], Z [-900, 1600]. Neither source supplies valid elevations throughout the central diagonal connector.
+- The existing four surface biome polygons therefore leave real unowned intervals, and parts of the authored river also pass outside the available source-height domains.
+- A new fifth surface biome is not justified by the current world design. Extending either existing biome would require authored terrain elevations and a deliberate boundary/transition shape, not extrapolated edge values or a flat bridge patch.
+
+Regression anchors in `src/world/terrain/fixed-terrain-sampler.test.js` now lock representative null samples in the known gaps while confirming nearby authored river approaches remain finite. This is an intentional guardrail, not a claim that the river has been connected. Next design work must author a broad lowland/valley landform that belongs to the existing Highlands/Forest transition, supply valid elevation data across its full footprint, and only then update ownership, chunk clipping and river geometry together.
