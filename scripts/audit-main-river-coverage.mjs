@@ -1,0 +1,11 @@
+import { writeFile } from "node:fs/promises";
+import { auditWorldRiverTerrainCoverage } from "../src/world/terrain/world-river-coverage-audit.js";
+
+const spacing = Number(process.env.ECLIPSE_RIVER_AUDIT_SPACING ?? 16);
+const report = auditWorldRiverTerrainCoverage({ spacing });
+const output = JSON.stringify(report, null, 2);
+console.log(output);
+
+if (process.env.ECLIPSE_RIVER_AUDIT_OUTPUT) {
+  await writeFile(process.env.ECLIPSE_RIVER_AUDIT_OUTPUT, output + "\n", "utf8");
+}
