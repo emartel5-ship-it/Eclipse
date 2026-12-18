@@ -267,6 +267,20 @@ test("Eclipse Sanctuary southern rim closes the broad caldera landform", () => {
 });
 
 
+test("Sanctuary southern caldera rim broadens into a low outer shoulder", () => {
+  const crest = sampleAuthoredTerrainDetail("eclipse-sanctuary", -850, -1570);
+  const outerShoulder = sampleAuthoredTerrainDetail("eclipse-sanctuary", -850, -1320);
+  const liveCrest = sampleFixedTerrainAt(-850, -1570);
+  const liveShoulder = sampleFixedTerrainAt(-850, -1320);
+
+  assert.ok(crest > outerShoulder + 0.5,
+    "the southern caldera rim should taper into a broad outer shoulder");
+  assert.ok(liveCrest && liveShoulder,
+    "the rim and shoulder should belong to the authoritative Sanctuary surface");
+  assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 0.5,
+    "the live Sanctuary surface should preserve the southern rim shoulder");
+});
+
 test("Sanctuary southwest gully carries runoff from the gate into the inner basin", () => {
   const gully = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1220, -1240);
   const bank = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1220, -1170);
