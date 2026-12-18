@@ -162,6 +162,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const riverDistance = distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS);
       const riverValley = -5.5 * gaussian(riverDistance, 72);
+      // Extend the channel into a broad, low floodplain. A soft inner terrace
+      // gives the banks a second scale of relief without creating a hard ledge.
+      const riverFloodplain = -2.8 * gaussian(riverDistance, 165);
+      const riverTerrace = 1.2 * gaussian(riverDistance, 92);
       // A narrow, authored channel sits inside the broader floodplain so the
       // river has a real bed rather than being only a wide terrain depression.
       const riverbed = -2.1 * gaussian(riverDistance, 13);
@@ -183,7 +187,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
       return rolling + westernUplandMass + northernLowBasin +
         southernWoodlandShelf + westernSpine + southernRidge +
-        northRootwoodRidge + riverValley + riverbed + tributaryValley +
+        northRootwoodRidge + riverValley + riverFloodplain +
+        riverTerrace + riverbed + tributaryValley +
         tributaryBed + westernTributaryValley + westernTributaryBed +
         easternRidge + elderHummock + mossfallCut + marshBasin;
     }
