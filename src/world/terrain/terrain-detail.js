@@ -517,9 +517,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, SANCTUARY_OUTER_RIM
       );
       const outerRimRidge = 7.5 * gaussian(outerRimDistance, 92);
-      const southernRimRidge = 6.5 * gaussian(
-        distanceToPolyline(worldX, worldZ, SANCTUARY_SOUTHERN_RIM), 110
+      const southernRimDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_SOUTHERN_RIM
       );
+      const southernRimShoulder = 2.5 * gaussian(southernRimDistance, 225);
+      const southernRimRidge = 6.5 * gaussian(southernRimDistance, 110);
       // The sanctuary sits inside a broad enclosed basin, not merely a set
       // of isolated landmark bumps.
       const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -18);
@@ -555,7 +557,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southwestGateApron = ellipticalRadial(
         worldX, worldZ, -1130, -1330, 175, 130, -2.4
       );
-      return outerRimRidge + southernRimRidge + innerCalderaBasin +
+      return outerRimRidge + southernRimShoulder + southernRimRidge + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
         southernGateSaddle + southernGateCut + easternBasinBench +
         southwestGullyValley + southwestGullyCut + southwestGateApron;
