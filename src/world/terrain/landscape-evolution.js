@@ -285,7 +285,18 @@ export function evolveLandscape(input, options = {}) {
       }
 
       const load = sediment[index];
-      if (totalWeight > 0) {
+      let sedimentWeightTotal = 0;
+      for (let d = 0; d < 8; d++) {
+        const nx = x + DX[d], nz = z + DZ[d];
+        if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
+        const next = nz * columns + nx;
+        if (flood.rank[next] >= flood.rank[index]) continue;
+        const drop = height[index] - height[next];
+        if (drop > 1e-7) {
+          sedimentWeightTotal += Math.pow(drop / DISTANCE[d], 1.1);
+        }
+      }
+      if (sedimentWeightTotal > 0) {
         for (let d = 0; d < 8; d++) {
           const nx = x + DX[d], nz = z + DZ[d];
           if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
@@ -293,7 +304,7 @@ export function evolveLandscape(input, options = {}) {
           if (flood.rank[next] >= flood.rank[index]) continue;
           const drop = height[index] - height[next];
           if (drop <= 1e-7) continue;
-          const weight = Math.pow(drop / DISTANCE[d], 1.1) / totalWeight;
+          const weight = Math.pow(drop / DISTANCE[d], 1.1) / sedimentWeightTotal;
           sediment[next] += load * weight;
         }
       } else if (flood.parent[index] >= 0) {
