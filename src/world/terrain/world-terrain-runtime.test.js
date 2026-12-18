@@ -238,8 +238,8 @@ test("live chunk generation exposes deterministic per-build timing diagnostics",
   const scene = new Group();
   let clock = 0;
   const runtime = await createWorldTerrainRuntime(scene, {
-    radius: 0,
-    maxActiveChunks: 2,
+    radius: 1,
+    maxActiveChunks: 4,
     now: () => {
       const value = clock;
       clock += 2;
