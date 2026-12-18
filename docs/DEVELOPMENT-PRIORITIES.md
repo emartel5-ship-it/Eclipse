@@ -13,7 +13,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
 - [x] Shape the Broken Pass outlet as a connected ravine and lower fan into the western Highlands foothills.
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
-- [x] Add a lower southern entry saddle and a raised inner-wall bench to the Eclipse Sanctuary caldera.
+- [x] Add a lower southwest entry saddle and a raised inner-wall bench to the Eclipse Sanctuary caldera while preserving the southern rim summit.
 - [x] Carve a shallow, connected western gate approach through the Forgotten Kingdom escarpment foot to the outskirts of the Old Village terrace while preserving the settlement rise.
 - [x] Connect Crownkeep's rounded eastern shoulder into the southern ridge with a broad spur.
 - [x] Shape the Sunken Courtyard as an asymmetric basin with a broken rim, a southern outlet notch and a shallow approach from the Old Village.
@@ -87,5 +87,5 @@ Do these after the broad map forms and region layout are stable:
 - The live Forgotten Kingdom heightfield now has a shallow western gate cut connecting the escarpment foot to the outskirts of the village approach while preserving the settlement rise; regression coverage checks that the live approach floor remains below its adjacent shoulder.
 - Crownkeep now has a rounded terrain spur joining its eastern shoulder to the southern ridge; a regression test checks that the spur stands above its adjacent flank.
 - The Sunken Courtyard now has an asymmetric raised rim, a shallow southern drainage notch and a lower approach from the Old Village. Regression tests cover the basin/rim relationship, outlet relief and live-sampler approach corridor.
-- The Eclipse Sanctuary now has a southern entry saddle through its caldera rim and a broad bench on the northern/eastern inner wall; tests cover both local relief relationships.
+- The Eclipse Sanctuary now has a southwest entry saddle through its caldera rim and a broad bench on the northern/eastern inner wall; the gate was shifted away from the southern rim summit to preserve the main caldera silhouette. Tests cover both local relief relationships.
 - Initial tests cover drainage routing, deterministic output, input immutability, finite results and sediment accounting. CI #555 passed before the final routing refinements; those refinements still need a fresh run. Actual 3D comparison is outstanding.
