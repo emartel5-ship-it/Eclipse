@@ -40,6 +40,17 @@ function sampleRegionHeight(regionId, worldX, worldZ) {
 }
 
 /**
+ * Samples one authored regional height source without requiring its polygon
+ * to own the point. This is for transition design/survey only; it does not
+ * grant surface ownership or extrapolate beyond the source heightmap.
+ */
+export function sampleAuthoredRegionTerrainAt(regionId, worldX, worldZ) {
+  if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return null;
+  const sample = sampleRegionHeight(regionId, worldX, worldZ);
+  return sample ? Object.freeze({ regionId, worldX, worldZ, ...sample }) : null;
+}
+
+/**
  * Samples the authoritative fixed surface terrain at world-space X/Z.
  * The Forest / Sanctuary overlap corridor blends both authored heightfields
  * using the same transition weights that define region ownership.
