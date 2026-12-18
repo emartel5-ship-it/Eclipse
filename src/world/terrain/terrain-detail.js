@@ -322,9 +322,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northeastShoulderRidge = 7.2 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHEAST_SHOULDER_RIDGE), 92
       );
-      const easternSpur = 13 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
+      const easternSpurDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_EASTERN_SPUR
       );
+      const easternSpurShoulder = 2.6 * gaussian(easternSpurDistance, 190);
+      const easternSpur = 13 * gaussian(easternSpurDistance, 74);
       // A broad horseshoe headwall and sheltered hollow add an eroded
       // cirque form to the eastern massif instead of another isolated peak.
       const easternCirqueRim = 9 * gaussian(
@@ -414,7 +416,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       return mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
-        westernButtress + northernSpur + easternButtress + northeastShoulderRidge + easternSpur +
+        westernButtress + northernSpur + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
         westernCirqueBowl + westernCirqueShoulder + westernCirqueOutlet +
         westernCirqueOutletCut + westernCirqueConfluence + easternFoothillOutlet +
