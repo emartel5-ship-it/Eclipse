@@ -252,10 +252,10 @@ test("Eastern cirque drainage continues through the lower southern foothills", (
 
 
 test("Highlands southern spur has a broad connected shoulder", () => {
-  const crest = sampleAuthoredTerrainDetail("highlands", 1135, -780);
-  const outerFlank = sampleAuthoredTerrainDetail("highlands", 1135, -980);
-  const liveCrest = sampleFixedTerrainAt(1135, -780);
-  const liveFlank = sampleFixedTerrainAt(1135, -980);
+  const crest = sampleAuthoredTerrainDetail("highlands", 1060, -700);
+  const outerFlank = sampleAuthoredTerrainDetail("highlands", 1060, -400);
+  const liveCrest = sampleFixedTerrainAt(1060, -700);
+  const liveFlank = sampleFixedTerrainAt(1060, -400);
 
   assert.ok(crest > outerFlank,
     "the southern spur shoulder should rise above its outer flank");
