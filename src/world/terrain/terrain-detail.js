@@ -414,9 +414,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A broad southern spur descends from the central massif toward the
       // lower eastern foothills. Its rounded shoulders keep the range
       // connected instead of ending as a single high ridge line.
-      const southernSpur = 8.5 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_SOUTHERN_SPUR), 92
+      const southernSpurDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_SOUTHERN_SPUR
       );
+      const southernSpurShoulderLine = 2.3 * gaussian(southernSpurDistance, 205);
+      const southernSpur = 8.5 * gaussian(southernSpurDistance, 92);
       const southernSpurShoulder = radial(worldX, worldZ, 1190, -690, 245, 5.5);
       const spurSaddle = radial(worldX, worldZ, 1010, -760, 115, -4.5);
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
@@ -432,7 +434,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
-        passOutletFan + southernSpur +
+        passOutletFan + southernSpurShoulderLine + southernSpur +
         southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
     }
 
