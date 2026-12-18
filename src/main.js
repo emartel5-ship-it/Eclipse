@@ -13,6 +13,7 @@ import {
   buildForestKingdomRoadShoulderData
 } from "./world/terrain/forest-kingdom-road-surface.js";
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
+import { buildHighlandsForestRiverSurfaceData } from "./world/water/highlands-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 import { attachWorldProgressPreview } from "./world/terrain/world-progress-preview.js";
@@ -158,6 +159,50 @@ if (!forestRiverData.empty) {
   riverMesh.castShadow = false;
 
   scene.add(riverMesh);
+}
+
+// Complete the upper main-river route through the active mountain gorge.
+// This ribbon uses the same fixed terrain samples as the streamed landscape.
+const highlandsForestRiverData = buildHighlandsForestRiverSurfaceData();
+if (!highlandsForestRiverData.empty) {
+  const gorgeRiverGeometry = new THREE.BufferGeometry();
+  const gorgeRiverPositions = [];
+  for (let i = 0; i < highlandsForestRiverData.positions.length; i += 3) {
+    const worldX = highlandsForestRiverData.positions[i];
+    const worldY = highlandsForestRiverData.positions[i + 1];
+    const worldZ = highlandsForestRiverData.positions[i + 2];
+    const scenePoint = worldToSceneCoordinates(worldX, worldZ);
+    gorgeRiverPositions.push(
+      scenePoint.x,
+      worldHeightToSceneHeight(worldY),
+      scenePoint.z
+    );
+  }
+  gorgeRiverGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(gorgeRiverPositions, 3)
+  );
+  gorgeRiverGeometry.setAttribute(
+    "uv",
+    new THREE.Float32BufferAttribute(highlandsForestRiverData.uvs, 2)
+  );
+  gorgeRiverGeometry.setIndex(highlandsForestRiverData.indices);
+  gorgeRiverGeometry.computeVertexNormals();
+  gorgeRiverGeometry.computeBoundingBox();
+  gorgeRiverGeometry.computeBoundingSphere();
+
+  const gorgeRiverMaterial = createFlowingWaterMaterial({
+    color: 0x4b858f,
+    opacity: 0.86,
+    flowSpeed: 2.05,
+    rippleAmplitude: 0.025
+  });
+  const gorgeRiverMesh = new THREE.Mesh(gorgeRiverGeometry, gorgeRiverMaterial);
+  gorgeRiverMesh.name = "ECLIPSE Highlands–Forest gorge river";
+  gorgeRiverMesh.renderOrder = 2;
+  gorgeRiverMesh.receiveShadow = false;
+  gorgeRiverMesh.castShadow = false;
+  scene.add(gorgeRiverMesh);
 }
 
 // Mossfall's waterfall is generated from the actual downhill break sampled
