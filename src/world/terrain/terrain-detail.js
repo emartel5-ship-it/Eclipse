@@ -432,8 +432,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const gateApproachTrough = -4.8 * gaussian(gateCutDistance, 68);
       const gateApproachIncision = -1.25 * gaussian(gateCutDistance, 20);
       const villageApproachTerrace = radial(worldX, worldZ, 760, 800, 330, 4.5);
+      const westernEscarpmentDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_WESTERN_ESCARPMENT
+      );
+      const westernEscarpmentShoulder = 4.2 * gaussian(
+        westernEscarpmentDistance, 190
+      );
       const westernEscarpment = 12 * gaussian(
-        distanceToPolyline(worldX, worldZ, KINGDOM_WESTERN_ESCARPMENT), 92
+        westernEscarpmentDistance, 92
       );
       const easternTerrace = radial(worldX, worldZ, 1660, 920, 260, 4.5);
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
@@ -477,7 +483,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const crownkeepSpurShoulder = radial(worldX, worldZ, 1540, 1390, 205, 3.2);
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
-        gateApproachIncision + villageApproachTerrace + westernEscarpment +
+        gateApproachIncision + villageApproachTerrace + westernEscarpmentShoulder + westernEscarpment +
         easternTerrace + crownkeepCrest + sunkenCourtyard + courtyardRim +
         courtyardOutletSwale + courtyardOutletCut + courtyardOutletFan +
         courtyardOutletFanCut + courtyardApproach + villageRise +
