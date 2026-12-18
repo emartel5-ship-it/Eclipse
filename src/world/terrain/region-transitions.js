@@ -38,6 +38,7 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
   halfWidth: 120,
   endTaperStartProgress: 0.85,
   endHalfWidth: 0,
+  finiteEnds: true,
   status: "active",
   stations: Object.freeze([
     Object.freeze({
@@ -150,8 +151,9 @@ export function getTransitionCorridorAt(x, z, transition) {
   const lastSegmentIndex = segmentLengths.length - 1;
   // A corridor ends at its authored cross-section planes; it must not create
   // rounded caps that overwrite valid upstream/downstream biome terrain.
-  if ((best.segmentIndex === 0 && best.rawT < 0) ||
-      (best.segmentIndex === lastSegmentIndex && best.rawT > 1)) return null;
+  if (transition.finiteEnds === true &&
+      ((best.segmentIndex === 0 && best.rawT < 0) ||
+       (best.segmentIndex === lastSegmentIndex && best.rawT > 1))) return null;
 
   const progress = Math.max(0, Math.min(1, best.along / totalLength));
   const taperStart = Number.isFinite(transition.endTaperStartProgress)
