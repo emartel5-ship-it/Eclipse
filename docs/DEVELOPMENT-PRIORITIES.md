@@ -101,7 +101,7 @@ Do these after the broad map forms and region layout are stable:
 - The north-east Highlands massif now has a second broad outer shoulder ridge running parallel to the hanging-valley wall; a focused relief regression test protects the crest against flattening.
 
 - The Ancient Forest now has a lower Mossfall drainage feeder continuing south-east into Whispering Marsh, joining the stream valley to the marsh basin in the live height sampler.
-- The Forgotten Kingdom's western escarpment now has a wider, low-amplitude foothill shoulder beneath its crest; a live-sampler regression guards the broader slope. A second, softer toe extends the slope into the outer foothills and is covered by the same live-surface regression.
+- The Forgotten Kingdom's western escarpment now has a wider, low-amplitude foothill shoulder beneath its crest; a live-sampler regression guards the broader slope. A second, softer toe extends the slope into the outer foothills; the regression also checks that its authored and live samples remain finite.
 - Whispering Marsh now spreads into an elongated east-west wetland lowland instead of a circular depression; live terrain checks compare its floor against the northern and western banks.
 - Mossfall's lower feeder now broadens into a soft confluence hollow where it reaches the main Ancient Forest river; regression coverage compares the confluence against both banks in the live terrain sampler.
 - The Ancient Forest's southern river exit now widens into a subtle low alluvial apron; regression coverage checks the outlet against its northern bank in the live terrain sampler.
