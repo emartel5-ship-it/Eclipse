@@ -43,69 +43,94 @@ function validateDefinition(definition) {
  * station segments, this keeps the first derivative continuous at authored
  * stations without overshooting measured elevations or bank profiles.
  */
-function interpolateMonotone(points, values, target) {
+function createMonotoneCurve(points, values) {
   const count = points.length;
-  if (count !== values.length || count < 2 ||
-      !Number.isFinite(target)) return null;
+  if (count !== values.length || count < 2) return null;
+  const widths = new Float64Array(count - 1);
+  const secants = new Float64Array(count - 1);
+  const slopes = new Float64Array(count);
 
-  const secantAt = index => {
-    const width = points[index + 1] - points[index];
-    return width > 0 ? (values[index + 1] - values[index]) / width : NaN;
-  };
-  const widthAt = index => points[index + 1] - points[index];
-  const endpointSlope = (h0, h1, d0, d1) => {
-    let slope = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
-    if (Math.sign(slope) !== Math.sign(d0)) return 0;
-    if (Math.sign(d0) !== Math.sign(d1) &&
-        Math.abs(slope) > Math.abs(3 * d0)) return 3 * d0;
-    return slope;
-  };
-  const slopeAt = index => {
-    if (count === 2) return secantAt(0);
-    if (index === 0) {
-      return endpointSlope(
-        widthAt(0), widthAt(1), secantAt(0), secantAt(1)
-      );
-    }
-    if (index === count - 1) {
-      return endpointSlope(
-        widthAt(count - 2), widthAt(count - 3),
-        secantAt(count - 2), secantAt(count - 3)
-      );
-    }
-    const before = secantAt(index - 1);
-    const after = secantAt(index);
-    if (before === 0 || after === 0 ||
-        Math.sign(before) !== Math.sign(after)) return 0;
-    const leftWeight = 2 * widthAt(index) + widthAt(index - 1);
-    const rightWeight = widthAt(index) + 2 * widthAt(index - 1);
-    return (leftWeight + rightWeight) /
-      (leftWeight / before + rightWeight / after);
-  };
-
-  let index = count - 2;
   for (let i = 0; i < count - 1; i++) {
-    if (!(widthAt(i) > 0)) return null;
-    if (target >= points[i] && target <= points[i + 1]) {
-      index = i;
-      break;
+    widths[i] = points[i + 1] - points[i];
+    if (!(widths[i] > 0)) return null;
+    secants[i] = (values[i + 1] - values[i]) / widths[i];
+  }
+
+  if (count === 2) {
+    slopes[0] = secants[0];
+    slopes[1] = secants[0];
+  } else {
+    const endpointSlope = (h0, h1, d0, d1) => {
+      let slope = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+      if (Math.sign(slope) !== Math.sign(d0)) return 0;
+      if (Math.sign(d0) !== Math.sign(d1) &&
+          Math.abs(slope) > Math.abs(3 * d0)) return 3 * d0;
+      return slope;
+    };
+    slopes[0] = endpointSlope(widths[0], widths[1], secants[0], secants[1]);
+    slopes[count - 1] = endpointSlope(
+      widths[count - 2], widths[count - 3],
+      secants[count - 2], secants[count - 3]
+    );
+    for (let i = 1; i < count - 1; i++) {
+      const before = secants[i - 1];
+      const after = secants[i];
+      if (before === 0 || after === 0 ||
+          Math.sign(before) !== Math.sign(after)) {
+        slopes[i] = 0;
+      } else {
+        const leftWeight = 2 * widths[i] + widths[i - 1];
+        const rightWeight = widths[i] + 2 * widths[i - 1];
+        slopes[i] = (leftWeight + rightWeight) /
+          (leftWeight / before + rightWeight / after);
+      }
     }
   }
-  const width = widthAt(index);
-  if (!(width > 0)) return null;
-  const amount = Math.max(0, Math.min(1,
-    (target - points[index]) / width
-  ));
-  const amount2 = amount * amount;
-  const amount3 = amount2 * amount;
-  const h00 = 2 * amount3 - 3 * amount2 + 1;
-  const h10 = amount3 - 2 * amount2 + amount;
-  const h01 = -2 * amount3 + 3 * amount2;
-  const h11 = amount3 - amount2;
-  return h00 * values[index] +
-    h10 * width * slopeAt(index) +
-    h01 * values[index + 1] +
-    h11 * width * slopeAt(index + 1);
+
+  return target => {
+    if (!Number.isFinite(target)) return NaN;
+    let index = count - 2;
+    for (let i = 0; i < count - 1; i++) {
+      if (target >= points[i] && target <= points[i + 1]) {
+        index = i;
+        break;
+      }
+    }
+    const width = widths[index];
+    const amount = Math.max(0, Math.min(1,
+      (target - points[index]) / width
+    ));
+    const amount2 = amount * amount;
+    const amount3 = amount2 * amount;
+    const h00 = 2 * amount3 - 3 * amount2 + 1;
+    const h10 = amount3 - 2 * amount2 + amount;
+    const h01 = -2 * amount3 + 3 * amount2;
+    const h11 = amount3 - amount2;
+    return h00 * values[index] +
+      h10 * width * slopes[index] +
+      h01 * values[index + 1] +
+      h11 * width * slopes[index + 1];
+  };
+}
+
+const preparedLandforms = new WeakMap();
+
+function getPreparedLandform(definition) {
+  let prepared = preparedLandforms.get(definition);
+  if (prepared) return prepared;
+
+  const stations = definition.stations;
+  const progressValues = stations.map(station => station.progress);
+  const offsets = stations[0].crossSection.map(point => point.offset);
+  const longitudinalCurves = offsets.map((_, offsetIndex) =>
+    createMonotoneCurve(
+      progressValues,
+      stations.map(station => station.crossSection[offsetIndex].height)
+    )
+  );
+  prepared = Object.freeze({ offsets, longitudinalCurves });
+  preparedLandforms.set(definition, prepared);
+  return prepared;
 }
 
 function gaussian(distance, radius) {
@@ -125,24 +150,18 @@ export function sampleTransitionLandformAt(x, z, definition) {
   const corridor = getTransitionCorridorAt(x, z, definition);
   if (!corridor) return null;
 
-  const stations = definition.stations;
-  const progressValues = stations.map(station => station.progress);
-  const offsets = stations[0].crossSection.map(point => point.offset);
-  const profileHeights = offsets.map((_, offsetIndex) =>
-    interpolateMonotone(
-      progressValues,
-      stations.map(station => station.crossSection[offsetIndex].height),
-      corridor.progress
-    )
-  );
+  const prepared = getPreparedLandform(definition);
+  const offsets = prepared.offsets;
+  const profileHeights = new Float64Array(offsets.length);
+  for (let i = 0; i < offsets.length; i++) {
+    profileHeights[i] = prepared.longitudinalCurves[i](corridor.progress);
+  }
 
   const lateralOffset = corridor.signedOffset;
-  if (lateralOffset < offsets[0] || lateralOffset > offsets.at(-1)) return null;
-  let terrainHeight = interpolateMonotone(
-    offsets,
-    profileHeights,
-    lateralOffset
-  );
+  if (lateralOffset < offsets[0] || lateralOffset > offsets[offsets.length - 1]) return null;
+  const lateralCurve = createMonotoneCurve(offsets, profileHeights);
+  if (!lateralCurve) return null;
+  let terrainHeight = lateralCurve(lateralOffset);
   if (!Number.isFinite(terrainHeight)) return null;
 
   const bankRelief = definition.bankRelief;
