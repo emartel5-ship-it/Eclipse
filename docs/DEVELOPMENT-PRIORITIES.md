@@ -100,3 +100,4 @@ Do these after the broad map forms and region layout are stable:
 - The Ancient Forest now has a lower Mossfall drainage feeder continuing south-east into Whispering Marsh, joining the stream valley to the marsh basin in the live height sampler.
 - Mossfall's lower feeder now broadens into a soft confluence hollow where it reaches the main Ancient Forest river; regression coverage compares the confluence against both banks in the live terrain sampler.
 - The Ancient Forest's southern river exit now widens into a subtle low alluvial apron; regression coverage checks the outlet against its northern bank in the live terrain sampler.
+- The western Ancient Forest tributary now joins the main river through a broad, shallow confluence shelf; live-sampler regression coverage compares the joined floor with both banks. The southern outlet's live-sampler checks use interior Forest points because the authored river endpoint lies on the region polygon edge.
