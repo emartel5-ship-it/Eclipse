@@ -128,6 +128,16 @@ const KINGDOM_CROWNKEEP_SPUR = Object.freeze([
 const KINGDOM_WESTERN_GATE_CUT = Object.freeze([
   [220, 390], [300, 500], [410, 600], [500, 650], [590, 690]
 ]);
+const KINGDOM_COURTYARD_RIM = Object.freeze([
+  [80, 1190], [130, 1090], [250, 1040], [380, 1060],
+  [480, 1140], [510, 1250]
+]);
+const KINGDOM_COURTYARD_OUTLET = Object.freeze([
+  [300, 1350], [390, 1410], [500, 1460], [620, 1500]
+]);
+const KINGDOM_COURTYARD_APPROACH = Object.freeze([
+  [680, 900], [590, 990], [500, 1080], [400, 1170], [320, 1250]
+]);
 const SANCTUARY_OUTER_RIM = Object.freeze([
   [-1530, -1160], [-1320, -850], [-1010, -730], [-700, -770],
   [-430, -940], [-320, -1210]
@@ -328,6 +338,25 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternTerrace = radial(worldX, worldZ, 1660, 920, 260, 4.5);
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
       const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -12);
+      // A broken, asymmetric rim gives the courtyard a natural enclosing
+      // landform while leaving its western side open to the approach.
+      const courtyardRimDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_COURTYARD_RIM
+      );
+      const courtyardRim = 6.2 * gaussian(courtyardRimDistance, 72);
+      // A low notch drains the courtyard toward the southern foothills. Its
+      // broad swale and fine inner cut avoid a perfectly circular closed bowl.
+      const courtyardOutletDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_COURTYARD_OUTLET
+      );
+      const courtyardOutletSwale = -3.6 * gaussian(courtyardOutletDistance, 54);
+      const courtyardOutletCut = -1.1 * gaussian(courtyardOutletDistance, 17);
+      // The old route descends from the village terrace to the courtyard's
+      // open western rim through a shallow saddle, not a straight cliff.
+      const courtyardApproachDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_COURTYARD_APPROACH
+      );
+      const courtyardApproach = -2.4 * gaussian(courtyardApproachDistance, 43);
       const villageRise = radial(worldX, worldZ, 720, 780, 210, 12.5);
       const southernRidge = 7.2 * gaussian(
         distanceToPolyline(worldX, worldZ, KINGDOM_SOUTHERN_RIDGE), 138
@@ -341,8 +370,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
         gateApproachIncision + villageApproachTerrace + westernEscarpment +
-        easternTerrace + crownkeepCrest + sunkenCourtyard + villageRise +
-        southernRidge + crownkeepSpur + crownkeepSpurShoulder;
+        easternTerrace + crownkeepCrest + sunkenCourtyard + courtyardRim +
+        courtyardOutletSwale + courtyardOutletCut + courtyardApproach +
+        villageRise + southernRidge + crownkeepSpur + crownkeepSpurShoulder;
     }
 
     case "eclipse-sanctuary": {
