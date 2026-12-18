@@ -286,6 +286,20 @@ test("Forgotten Kingdom southern ridge forms a broad connected landform", () => 
 });
 
 
+test("Sanctuary outer caldera rim widens into a broad natural shoulder", () => {
+  const crest = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1010, -730);
+  const outerShoulder = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1010, -530);
+  const liveCrest = sampleFixedTerrainAt(-1010, -730);
+  const liveShoulder = sampleFixedTerrainAt(-1010, -530);
+
+  assert.ok(crest > outerShoulder + 0.5,
+    "the outer caldera rim should rise above its broad outer shoulder");
+  assert.ok(liveCrest && liveShoulder,
+    "the rim and shoulder should belong to the authoritative Sanctuary surface");
+  assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 0.5,
+    "the live Sanctuary surface should preserve the outer-rim shoulder");
+});
+
 test("Eclipse Sanctuary southern rim closes the broad caldera landform", () => {
   const rim = sampleAuthoredTerrainDetail("eclipse-sanctuary", -850, -1570);
   const innerSlope = sampleAuthoredTerrainDetail("eclipse-sanctuary", -850, -1350);
