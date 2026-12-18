@@ -126,6 +126,33 @@ controls.maxDistance = 8500;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.update();
 
+const REGION_FOCI = {
+  "ancient-forest": { x: -1050, z: 420, distance: 1750 },
+  "highlands": { x: 1080, z: -1280, distance: 2050 },
+  "forgotten-kingdom": { x: 1120, z: 1120, distance: 1750 },
+  "eclipse-sanctuary": { x: -930, z: -1120, distance: 1550 }
+};
+
+function setRegionView(regionId) {
+  const focus = REGION_FOCI[regionId];
+  if (!focus) return;
+  scene.fog = worldFog;
+  const sample = sampleFixedTerrainAt(focus.x, focus.z);
+  const targetY = sample?.terrainHeight ?? 0;
+  camera.up.set(0, 1, 0);
+  controls.target.set(focus.x, targetY + 15, focus.z);
+  camera.position.set(
+    focus.x + focus.distance * 0.18,
+    targetY + focus.distance * 0.72,
+    focus.z + focus.distance
+  );
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.update();
+  const topDownButton = document.querySelector("#top-down");
+  topDownButton.dataset.active = "false";
+  topDownButton.textContent = "TOP-DOWN";
+}
+
 function setOrbitView() {
   scene.fog = worldFog;
   camera.up.set(0, 1, 0);
@@ -145,6 +172,9 @@ function setTopDownView() {
 }
 
 document.querySelector("#reset").addEventListener("click", setOrbitView);
+document.querySelectorAll("[data-region]").forEach(button => {
+  button.addEventListener("click", () => setRegionView(button.dataset.region));
+});
 document.querySelector("#top-down").addEventListener("click", event => {
   const isTopDown = event.currentTarget.dataset.active === "true";
   if (isTopDown) {
