@@ -75,6 +75,8 @@ test("Forest–Kingdom road remains continuous across its river bridge deck", ()
   const points = FOREST_KINGDOM_ROUTE.points;
   let previousHeight = null;
   let maximumStep = 0;
+  let maximumStepAt = null;
+  let previousPoint = null;
   let sampleCount = 0;
 
   for (let segment = 0; segment < points.length - 1; segment++) {
@@ -97,15 +99,21 @@ test("Forest–Kingdom road remains continuous across its river bridge deck", ()
         : terrain.terrainHeight;
       assert.ok(Number.isFinite(routeHeight));
       if (previousHeight !== null) {
-        maximumStep = Math.max(maximumStep,
-          Math.abs(routeHeight - previousHeight));
+        const stepHeight = Math.abs(routeHeight - previousHeight);
+        if (stepHeight > maximumStep) {
+          maximumStep = stepHeight;
+          maximumStepAt = { segment, step, x, z, previousPoint };
+        }
       }
       previousHeight = routeHeight;
+      previousPoint = { segment, step, x, z, routeHeight };
       sampleCount++;
     }
   }
 
   assert.ok(sampleCount > 200);
   assert.ok(maximumStep < 5,
-    "the authored route should not cross a sudden terrain height discontinuity");
+    "the authored route should not cross a sudden terrain height discontinuity; " +
+    "maximum step=" + maximumStep.toFixed(3) + " at " +
+    JSON.stringify(maximumStepAt));
 });
