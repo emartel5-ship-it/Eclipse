@@ -188,12 +188,26 @@ export function buildWorldTerrainChunkMeshData(chunk, {
             continue;
           }
 
+          const vertexSamples = triangle.map(([worldX, worldZ]) =>
+            sampleAt(worldX, worldZ)
+          );
+          const verticesMatchOwnership = vertexSamples.every(sample =>
+            sample &&
+            sample.regionId === chunk.regionId &&
+            Boolean(chunk.transitionOnly) === (
+              typeof chunk.transitionCorridorId === "string" &&
+              sample.transition?.corridorId === chunk.transitionCorridorId
+            )
+          );
+          if (!verticesMatchOwnership) {
+            rejectedOwnershipArea += areaOf(triangle);
+            continue;
+          }
+
           const baseIndex = positions.length / 3;
-          for (const [worldX, worldZ] of triangle) {
-            const sample = sampleAt(worldX, worldZ);
-            if (!sample) {
-              throw new Error("Terrain mesh vertex lies outside the fixed world heightfield.");
-            }
+          for (let vertex = 0; vertex < triangle.length; vertex++) {
+            const [worldX, worldZ] = triangle[vertex];
+            const sample = vertexSamples[vertex];
             positions.push(worldX, sample.terrainHeight, worldZ);
             normals.push(...sampleTerrainNormal(worldX, worldZ, sample, sampleAt));
             // UVs remain in world metres; the material contract controls tiling.
