@@ -432,13 +432,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const courtyardOutletSwale = -3.6 * gaussian(courtyardOutletDistance, 54);
       const courtyardOutletCut = -1.1 * gaussian(courtyardOutletDistance, 17);
       // Continue the courtyard's outlet into the lower foothill shelf north
-      // of the southern ridge. A broad swale and restrained inner cut make
-      // the basin drainage feel connected to the surrounding terrain.
+      // of the southern ridge. A broad, graded swale and restrained inner
+      // cut carry the basin drainage across the rising foothill shelf.
       const courtyardFanDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_COURTYARD_OUTLET_FAN
       );
-      const courtyardOutletFan = -2.6 * gaussian(courtyardFanDistance, 48);
-      const courtyardOutletFanCut = -0.8 * gaussian(courtyardFanDistance, 14);
+      const courtyardOutletFan = -18 * gaussian(courtyardFanDistance, 62);
+      const courtyardOutletFanCut = -1.4 * gaussian(courtyardFanDistance, 18);
       // The old route descends from the village terrace to the courtyard's
       // open western rim through a shallow saddle, not a straight cliff.
       const courtyardApproachDistance = distanceToPolyline(
