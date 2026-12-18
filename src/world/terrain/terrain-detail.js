@@ -222,6 +222,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const marshFeederValley = -3.8 * gaussian(marshFeederDistance, 55);
       const marshFeederCut = -1.2 * gaussian(marshFeederDistance, 13);
+      // Widen the meeting point where Mossfall's marsh feeder reaches the
+      // main river. A soft confluence hollow blends both drainage corridors
+      // instead of letting them meet as two narrow, unrelated cuts.
+      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 78, -2.6);
       const westernTributaryDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_TRIBUTARY
       );
@@ -237,7 +241,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         southernWoodlandShelf + westernSpine + southernRidge +
         northRootwoodRidge + riverValley + riverFloodplain +
         riverTerrace + riverbed + tributaryValley + tributaryBed +
-        marshFeederValley + marshFeederCut + westernTributaryValley + westernTributaryBed +
+        marshFeederValley + marshFeederCut + marshRiverConfluence +
+        westernTributaryValley + westernTributaryBed +
         easternRidge + elderHummock + mossfallCut + marshBasin;
     }
 
