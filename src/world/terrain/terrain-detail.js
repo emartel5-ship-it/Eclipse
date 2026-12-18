@@ -151,7 +151,7 @@ const SANCTUARY_SOUTHERN_GATE = Object.freeze([
   [-760, -1260]
 ]);
 const SANCTUARY_EASTERN_BENCH = Object.freeze([
-  [-650, -930], [-540, -970], [-440, -1030], [-350, -1110]
+  [-720, -840], [-610, -870], [-500, -920], [-390, -990]
 ]);
 
 /**
