@@ -88,3 +88,17 @@ test("height sampling uses centered world coordinates and rejects outside points
   );
   assert.equal(sampleProceduralTerrainHeight(terrain, 2001, 0), null);
 });
+
+test("procedural geology can opt into the isolated multi-flow landscape solver", () => {
+  const terrain = generateProceduralTerrain({
+    columns: 35, rows: 31, width: 3400, depth: 3000,
+    seed: 712, erosionMethod: "landscape", landscapeIterations: 2,
+    thermalIterations: 0
+  });
+  assert.equal(terrain.metadata.erosionMethod, "landscape");
+  assert.ok(terrain.sedimentBudget);
+  assert.ok(Number.isFinite(terrain.sedimentBudget.balanceError));
+  assert.equal(terrain.flowAccumulation.length, 35 * 31);
+  assert.equal(terrain.slope.length, 35 * 31);
+  assert.ok(Array.from(terrain.heights).every(Number.isFinite));
+});
