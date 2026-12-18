@@ -10,6 +10,11 @@ test("builds a complete bounded overview of the authored 4 km surface", () => {
   assert.equal(data.rows, 81);
   assert.ok(data.vertexCount > 0);
   assert.ok(data.triangleCount > 0);
+  assert.ok(data.sampleCount >= data.vertexCount);
+  assert.ok(data.cellCount > 0);
+  assert.ok(data.coveredCellCount > 0);
+  assert.ok(data.coverageRatio > 0 && data.coverageRatio <= 1);
+  assert.ok(data.minElevation <= data.maxElevation);
   assert.equal(data.positions.length, data.vertexCount * 3);
   assert.equal(data.colors.length, data.vertexCount * 3);
   assert.equal(data.indices.length, data.triangleCount * 3);
