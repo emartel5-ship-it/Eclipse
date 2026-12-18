@@ -43,8 +43,15 @@ function closestPointOnSegment(x, z, a, b) {
   ));
   const px = a[0] + dx * t;
   const pz = a[1] + dz * t;
+  const length = Math.sqrt(lengthSquared);
+  const signedOffset = length > 0
+    ? (dx * (z - pz) - dz * (x - px)) / length
+    : 0;
   return {
     t,
+    px,
+    pz,
+    signedOffset,
     distance: Math.hypot(x - px, z - pz)
   };
 }
@@ -85,6 +92,8 @@ export function getTransitionCorridorAt(x, z, transition) {
     if (!best || projected.distance < best.distance) {
       best = {
         distance: projected.distance,
+        signedOffset: projected.signedOffset,
+        segmentIndex: i,
         along: distanceBefore + projected.t * segmentLengths[i]
       };
     }
@@ -99,6 +108,9 @@ export function getTransitionCorridorAt(x, z, transition) {
     fromRegionId: transition.fromRegionId,
     toRegionId: transition.toRegionId,
     progress,
+    alongDistance: best.along,
+    signedOffset: best.signedOffset,
+    segmentIndex: best.segmentIndex,
     fromWeight: 1 - toWeight,
     toWeight,
     distanceToCenterline: best.distance,
