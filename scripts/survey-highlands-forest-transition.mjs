@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { surveyHighlandsForestTransition } from "../src/world/terrain/highlands-forest-transition-survey.js";
+import { sampleAuthoredRegionTerrainAt } from "../src/world/terrain/fixed-terrain-sampler.js";
 
 const spacing = Number(process.env.ECLIPSE_TRANSITION_SURVEY_SPACING ?? 32);
 const report = surveyHighlandsForestTransition({ alongSpacing: spacing });
@@ -10,8 +11,27 @@ if (output) {
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, JSON.stringify(report, null, 2));
 }
+const forestOutlet = [-260, 520];
+const outletDirection = [-220, 340];
+const outletLength = Math.hypot(...outletDirection);
+const outletNormal = [
+  -outletDirection[1] / outletLength,
+  outletDirection[0] / outletLength
+];
+const forestOutletCrossSection = [-120, -80, -40, 0, 40, 80, 120].map(offset => {
+  const x = forestOutlet[0] + outletNormal[0] * offset;
+  const z = forestOutlet[1] + outletNormal[1] * offset;
+  const sample = sampleAuthoredRegionTerrainAt("ancient-forest", x, z);
+  return {
+    offset,
+    worldX: Number(x.toFixed(3)),
+    worldZ: Number(z.toFixed(3)),
+    terrainHeight: sample?.terrainHeight ?? null
+  };
+});
 console.log(JSON.stringify({
   corridorId: report.corridorId,
+  forestOutletCrossSection,
   routeLength: report.routeLength,
   stationCount: report.stationCount,
   totalSamples: report.totalSamples,
