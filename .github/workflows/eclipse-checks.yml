@@ -24,5 +24,16 @@ jobs:
         run: npm install --no-package-lock
       - name: Run automated tests
         run: npm test
+      - name: Run four-biome terrain benchmark
+        run: npm run benchmark:terrain
+        env:
+          ECLIPSE_BENCHMARK_OUTPUT: artifacts/terrain-benchmark.json
+      - name: Upload terrain benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: terrain-benchmark-${{ github.sha }}
+          path: artifacts/terrain-benchmark.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Build the game
         run: npm run build
