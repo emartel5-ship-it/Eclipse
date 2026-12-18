@@ -306,9 +306,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A second, broad ridge branch runs along the northern face of the
       // massif. Its overlapping rounded field adds a layered alpine skyline
       // rather than leaving the range as three isolated summit bumps.
-      const northernSpur = 9 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHERN_SPUR), 100
+      const northernSpurDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_NORTHERN_SPUR
       );
+      const northernSpurShoulder = 2.8 * gaussian(northernSpurDistance, 205);
+      const northernSpur = 9 * gaussian(northernSpurDistance, 100);
       // The eastern buttress carries the ridge down into the lower mountain
       // shoulders, avoiding a thin crest that abruptly ends above the valley.
       const easternButtress = 8 * gaussian(
