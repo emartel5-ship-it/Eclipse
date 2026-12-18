@@ -497,9 +497,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternBasinBench = 4.4 * gaussian(
         distanceToPolyline(worldX, worldZ, SANCTUARY_EASTERN_BENCH), 82
       );
-      // A shallow gully carries runoff from the western inner basin toward
-      // the southern gate. Its broad floor and softer incision blend into
-      // the existing saddle rather than cutting a sharp artificial trench.
+      // A shallow gully carries runoff from the southern gate and caldera rim
+      // down toward the lower western inner basin. Its broad floor and soft
+      // incision blend into the basin rather than cutting an artificial trench.
       const southwestGullyDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_SOUTHWEST_GULLY
       );
