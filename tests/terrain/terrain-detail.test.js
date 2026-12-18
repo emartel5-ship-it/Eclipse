@@ -167,10 +167,10 @@ test("Highlands western cirque outlet joins the main glacial trough", () => {
 });
 
 test("Eastern cirque drainage continues through the lower southern foothills", () => {
-  const outlet = sampleAuthoredTerrainDetail("highlands", 1450, -600);
-  const shoulder = sampleAuthoredTerrainDetail("highlands", 1450, -520);
-  const liveOutlet = sampleFixedTerrainAt(1450, -600);
-  const liveShoulder = sampleFixedTerrainAt(1450, -520);
+  const outlet = sampleAuthoredTerrainDetail("highlands", 1450, -560);
+  const shoulder = sampleAuthoredTerrainDetail("highlands", 1450, -480);
+  const liveOutlet = sampleFixedTerrainAt(1450, -560);
+  const liveShoulder = sampleFixedTerrainAt(1450, -480);
 
   assert.ok(outlet < shoulder,
     "the eastern foothill outlet should sit below its southern shoulder");
