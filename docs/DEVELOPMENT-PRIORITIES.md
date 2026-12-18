@@ -14,6 +14,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Add a second western cirque above the main glacial trough, with a raised broken rim and a connected outlet.
 - [x] Widen the western cirque outlet into a shallow confluence hollow where it joins the main glacial trough; guard the live relief with a regression test.
 - [x] Extend eastern cirque drainage through the lower southern Highlands foothills.
+- [x] Broaden the eastern outlet's lower junction into a shallow foothill confluence hollow, protected by an authoritative-sampler regression.
 - [x] Add a second broad north-east shoulder ridge parallel to the hanging-valley wall, strengthening the connected outer massif.
 - [x] Audit the live Northwatch summit against the western gateway foothills so mountain scale is checked in the authoritative sampler, not inferred from the base heightmap alone.
 - [x] Shape the Broken Pass outlet as a connected ravine and lower fan into the western Highlands foothills.
