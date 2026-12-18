@@ -209,6 +209,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A narrow, authored channel sits inside the broader floodplain so the
       // river has a real bed rather than being only a wide terrain depression.
       const riverbed = -2.1 * gaussian(riverDistance, 13);
+      // The southern outlet broadens into a low alluvial apron as the river
+      // leaves the forest valley. Keep this subtle and wide so it reads as a
+      // terrain transition, not a circular crater around the river endpoint.
+      const southernRiverOutletApron = radial(worldX, worldZ, -1120, 1420, 190, -3);
       const tributaryDistance = distanceToPolyline(
         worldX, worldZ, FOREST_MOSSFALL_TRIBUTARY
       );
@@ -240,8 +244,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       return rolling + westernUplandMass + northernLowBasin +
         southernWoodlandShelf + westernSpine + southernRidge +
         northRootwoodRidge + riverValley + riverFloodplain +
-        riverTerrace + riverbed + tributaryValley + tributaryBed +
-        marshFeederValley + marshFeederCut + marshRiverConfluence +
+        riverTerrace + riverbed + southernRiverOutletApron +
+        tributaryValley + tributaryBed + marshFeederValley +
+        marshFeederCut + marshRiverConfluence +
         westernTributaryValley + westernTributaryBed +
         easternRidge + elderHummock + mossfallCut + marshBasin;
     }
