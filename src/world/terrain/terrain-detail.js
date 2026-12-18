@@ -254,9 +254,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // shallow confluence shelf. This gives the two valleys a shared floor
       // rather than a narrow point-to-point junction.
       const westernRiverConfluence = radial(worldX, worldZ, -760, 1120, 88, -2.4);
-      const easternRidge = 6.2 * gaussian(
-        distanceToPolyline(worldX, worldZ, FOREST_EASTERN_RIDGE), 108
+      const easternRidgeDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_EASTERN_RIDGE
       );
+      const easternRidgeShoulder = 2.2 * gaussian(easternRidgeDistance, 190);
+      const easternRidge = 6.2 * gaussian(easternRidgeDistance, 108);
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
@@ -272,7 +274,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         tributaryValley + tributaryBed + marshFeederValley +
         marshFeederCut + marshRiverConfluence +
         westernTributaryValley + westernTributaryBed +
-        westernRiverConfluence + easternRidge + elderHummock +
+        westernRiverConfluence + easternRidgeShoulder + easternRidge + elderHummock +
         mossfallCut + marshBasin + marshWetlandLowland;
     }
 
