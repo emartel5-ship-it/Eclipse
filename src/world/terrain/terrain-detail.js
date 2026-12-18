@@ -287,7 +287,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFoothillOutletDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_EASTERN_FOOTHILL_OUTLET
       );
-      const easternFoothillOutlet = -10.5 * gaussian(easternFoothillOutletDistance, 58);
+      const easternFoothillOutlet = -21 * gaussian(easternFoothillOutletDistance, 58);
       const easternFoothillIncision = -2.5 * gaussian(easternFoothillOutletDistance, 18);
       const easternFoothillFan = radial(worldX, worldZ, 1190, -245, 145, -1.8);
       // Erosion carries the cirque hollow down through the eastern foothills.
