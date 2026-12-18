@@ -18,6 +18,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Shape the Broken Pass outlet as a connected ravine and lower fan into the western Highlands foothills.
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
 - [x] Add a lower southwest entry saddle and a raised inner-wall bench to the Eclipse Sanctuary caldera while preserving the southern rim summit.
+- [x] Carry a shallow inner-basin gully toward the Sanctuary southern gate and protect its live-surface relief with a regression test.
 - [x] Carve a shallow, connected western gate approach through the Forgotten Kingdom escarpment foot to the outskirts of the Old Village terrace while preserving the settlement rise.
 - [x] Connect Crownkeep's rounded eastern shoulder into the southern ridge with a broad spur.
 - [x] Shape the Sunken Courtyard as an asymmetric basin with a broken rim, a southern outlet notch and a shallow approach from the Old Village.
@@ -106,3 +107,5 @@ Do these after the broad map forms and region layout are stable:
 - The western Ancient Forest tributary now joins the main river through a broad, shallow confluence shelf; live-sampler regression coverage compares the joined floor with both banks. The southern outlet's live-sampler checks use interior Forest points because the authored river endpoint lies on the region polygon edge.
 
 - The Sunken Courtyard outlet fan now forms a broader, graded swale across the rising southern foothill shelf. Regression coverage checks two positions against adjacent banks in the authoritative live sampler; this is a numerical terrain check, not visual verification.
+
+- The Eclipse Sanctuary's western inner basin now drains toward the southern gate through a broad, shallow gully. Authored-detail and live-sampler tests compare its floor against the adjacent bank; visual inspection remains outstanding.
