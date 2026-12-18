@@ -32,3 +32,14 @@ test("new Highlands landforms remain finite and deterministic", () => {
     assert.equal(first, second);
   }
 });
+
+test("Broken Pass drains through a connected western outlet ravine", () => {
+  const outletFloor = sampleAuthoredTerrainDetail("highlands", 370, -630);
+  const outletShoulder = sampleAuthoredTerrainDetail("highlands", 370, -550);
+  const lowerFan = sampleAuthoredTerrainDetail("highlands", 255, -555);
+
+  assert.ok(outletFloor < outletShoulder,
+    "the outlet floor should sit below its adjacent foothill shoulder");
+  assert.ok(Number.isFinite(lowerFan),
+    "the outlet fan should produce a finite terrain contribution");
+});
