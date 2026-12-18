@@ -92,6 +92,7 @@ function priorityFlood(input, columns, rows) {
   const count = input.length;
   const filled = new Float32Array(count);
   const parent = new Int32Array(count);
+  const rank = new Int32Array(count);
   const visited = new Uint8Array(count);
   const order = new Int32Array(count);
   const heap = createMinHeap(count);
@@ -110,6 +111,7 @@ function priorityFlood(input, columns, rows) {
   let ordered = 0;
   while (heap.size > 0) {
     const index = heap.pop();
+    rank[index] = ordered;
     order[ordered++] = index;
     const x = index % columns;
     const z = Math.floor(index / columns);
@@ -127,7 +129,7 @@ function priorityFlood(input, columns, rows) {
     }
   }
 
-  return { filled, parent, order };
+  return { filled, parent, rank, order };
 }
 
 
@@ -152,7 +154,7 @@ function deriveSlope(heights, columns, rows, width, depth) {
   return slope;
 }
 
-function routeRunoff(flood, columns, rows) {
+function routeRunoff(flood, heights, columns, rows) {
   const count = columns * rows;
   const flow = new Float64Array(count);
   flow.fill(1);
@@ -165,7 +167,8 @@ function routeRunoff(flood, columns, rows) {
       const nx = x + DX[d], nz = z + DZ[d];
       if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
       const next = nz * columns + nx;
-      const drop = flood.filled[index] - flood.filled[next];
+      if (flood.rank[next] >= flood.rank[index]) continue;
+      const drop = heights[index] - heights[next];
       if (drop > 1e-7) totalWeight += Math.pow(drop / DISTANCE[d], 1.1);
     }
     if (totalWeight > 0) {
@@ -173,7 +176,8 @@ function routeRunoff(flood, columns, rows) {
         const nx = x + DX[d], nz = z + DZ[d];
         if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
         const next = nz * columns + nx;
-        const drop = flood.filled[index] - flood.filled[next];
+        if (flood.rank[next] >= flood.rank[index]) continue;
+        const drop = heights[index] - heights[next];
         if (drop <= 1e-7) continue;
         const weight = Math.pow(drop / DISTANCE[d], 1.1) / totalWeight;
         flow[next] += flow[index] * weight;
@@ -224,7 +228,7 @@ export function evolveLandscape(input, options = {}) {
 
   for (let iteration = 0; iteration < iterations; iteration++) {
     flood = priorityFlood(height, columns, rows);
-    flow = routeRunoff(flood, columns, rows);
+    flow = routeRunoff(flood, height, columns, rows);
     const sediment = new Float64Array(count);
 
     for (let k = count - 1; k >= 0; k--) {
@@ -238,7 +242,8 @@ export function evolveLandscape(input, options = {}) {
         const nx = x + DX[d], nz = z + DZ[d];
         if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
         const next = nz * columns + nx;
-        const drop = flood.filled[index] - flood.filled[next];
+        if (flood.rank[next] >= flood.rank[index]) continue;
+        const drop = height[index] - height[next];
         if (drop <= 1e-7) continue;
         const slope = drop / DISTANCE[d];
         const weight = Math.pow(slope, 1.1);
@@ -285,7 +290,8 @@ export function evolveLandscape(input, options = {}) {
           const nx = x + DX[d], nz = z + DZ[d];
           if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue;
           const next = nz * columns + nx;
-          const drop = flood.filled[index] - flood.filled[next];
+          if (flood.rank[next] >= flood.rank[index]) continue;
+          const drop = height[index] - height[next];
           if (drop <= 1e-7) continue;
           const weight = Math.pow(drop / DISTANCE[d], 1.1) / totalWeight;
           sediment[next] += load * weight;
