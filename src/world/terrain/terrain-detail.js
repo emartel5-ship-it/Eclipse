@@ -87,6 +87,10 @@ const HIGHLANDS_EASTERN_CIRQUE_RIM = Object.freeze([
 const HIGHLANDS_EASTERN_BUTTRESS = Object.freeze([
   [1660, -1320], [1640, -1120], [1580, -900], [1450, -700]
 ]);
+const HIGHLANDS_NORTHEAST_SHOULDER_RIDGE = Object.freeze([
+  [1880, -1690], [1800, -1530], [1740, -1370], [1660, -1210],
+  [1570, -1080]
+]);
 const HIGHLANDS_WESTERN_BUTTRESS = Object.freeze([
   [390, -1710], [470, -1490], [590, -1280], [730, -1080]
 ]);
@@ -260,6 +264,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternButtress = 8 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_BUTTRESS), 112
       );
+      // A broad outer shoulder ridge parallels the hanging-valley wall. It
+      // gives the north-east massif a second connected spine instead of a
+      // single wall rising abruptly above the tributary floor.
+      const northeastShoulderRidge = 7.2 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHEAST_SHOULDER_RIDGE), 92
+      );
       const easternSpur = 13 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_SPUR), 74
       );
@@ -343,7 +353,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       return mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
-        westernButtress + northernSpur + easternButtress + easternSpur +
+        westernButtress + northernSpur + easternButtress + northeastShoulderRidge + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
         westernCirqueBowl + westernCirqueShoulder + westernCirqueOutlet +
         westernCirqueOutletCut + easternFoothillOutlet +
