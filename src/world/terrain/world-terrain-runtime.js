@@ -8,6 +8,7 @@ import {
 import { TERRAIN_SURFACE_PALETTES } from "./terrain-surface-style.js";
 import { createTerrainPbrMaterialSet, disposeTerrainPbrMaterialSet } from "./terrain-pbr-material-loader.js";
 import { PROTOTYPE_WORLD_ORIGIN, worldHeightToSceneHeight } from "./prototype-world-transform.js";
+import { createTerrainSampleCache } from "./terrain-sample-cache.js";
 
 function makeMaterialSet() {
   const ids = Object.keys(TERRAIN_SURFACE_PALETTES).sort();
@@ -64,7 +65,8 @@ export async function createWorldTerrainRuntime(scene, {
   radius = 1,
   maxActiveChunks = 12,
   materialSet = null,
-  textureLoader = null
+  textureLoader = null,
+  sampleCacheEntries = 16384
 } = {}) {
   if (!scene?.isObject3D) throw new Error("World terrain runtime requires a Three.js scene or group.");
   if (!Number.isFinite(sampleSpacing) || sampleSpacing < 4 || sampleSpacing > 64) {
@@ -77,7 +79,11 @@ export async function createWorldTerrainRuntime(scene, {
     throw new Error("World terrain active chunk limit must be an integer from 1 to 16.");
   }
 
+  if (!Number.isInteger(sampleCacheEntries) || sampleCacheEntries < 256 || sampleCacheEntries > 65536) {
+    throw new Error("World terrain sample cache must contain between 256 and 65536 entries.");
+  }
   const plan = buildWorldTerrainChunkPlan({ chunkSize });
+  const terrainSampleCache = createTerrainSampleCache({ maxEntries: sampleCacheEntries });
   let ownsMaterials = !materialSet;
   let ownedMaterialSet = materialSet;
   if (!ownedMaterialSet && textureLoader) {
@@ -105,7 +111,8 @@ export async function createWorldTerrainRuntime(scene, {
       ? Math.min(sampleSpacing, 16)
       : sampleSpacing;
     const data = buildWorldTerrainChunkMeshData(chunk, {
-      sampleSpacing: chunkSampleSpacing
+      sampleSpacing: chunkSampleSpacing,
+      sampleTerrainAt: terrainSampleCache.sampleAt
     });
     if (data.empty) return null;
     const mesh = createWorldTerrainChunkMesh(data, ownedMaterialSet);
@@ -177,6 +184,7 @@ export async function createWorldTerrainRuntime(scene, {
       maxActiveChunks,
       chunkSize,
       sampleSpacing,
+      terrainSampleCache: terrainSampleCache.getStats(),
       materialMode: ownedMaterialSet.materials.every(material => material.map)
         ? "pbr"
         : ownedMaterialSet.materials.some(material => material.map) ? "mixed" : "palette",
@@ -195,6 +203,7 @@ export async function createWorldTerrainRuntime(scene, {
       disposeWorldTerrainChunkMesh(mesh);
     }
     loaded.clear();
+    terrainSampleCache.clear();
     if (ownsMaterials) {
       if (ownedMaterialSet.materials.some(material => material.map || material.normalMap ||
           material.roughnessMap || material.aoMap)) {
