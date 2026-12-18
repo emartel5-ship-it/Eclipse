@@ -356,29 +356,41 @@ test("Sanctuary southern gate runoff opens into a broad inner-basin apron", () =
 test("Ancient Forest southern ridge broadens into a low foothill shoulder", () => {
   const crest = sampleAuthoredTerrainDetail("ancient-forest", -1010, 1020);
   const outerShoulder = sampleAuthoredTerrainDetail("ancient-forest", -1010, 800);
+  const farFlank = sampleAuthoredTerrainDetail("ancient-forest", -1010, 600);
   const liveCrest = sampleFixedTerrainAt(-1010, 1020);
   const liveShoulder = sampleFixedTerrainAt(-1010, 800);
+  const liveFarFlank = sampleFixedTerrainAt(-1010, 600);
 
   assert.ok(crest > outerShoulder + 0.5,
     "the southern ridge should taper into its low foothill shoulder");
-  assert.ok(liveCrest && liveShoulder,
-    "the ridge and shoulder should belong to the authoritative Forest surface");
+  assert.ok(outerShoulder > farFlank + 0.25,
+    "the low shoulder should remain raised above the distant southern flank");
+  assert.ok(liveCrest && liveShoulder && liveFarFlank,
+    "the ridge, shoulder and flank should belong to the authoritative Forest surface");
   assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 0.5,
     "the live Forest surface should preserve the southern ridge shoulder");
+  assert.ok(liveShoulder.terrainDetailHeight > liveFarFlank.terrainDetailHeight + 0.25,
+    "the live Forest surface should retain the low outer shoulder above the distant flank");
 });
 
 test("Ancient Forest northern Rootwood ridge broadens into a connected upland shoulder", () => {
   const crest = sampleAuthoredTerrainDetail("ancient-forest", -1200, -330);
   const outerShoulder = sampleAuthoredTerrainDetail("ancient-forest", -1200, -80);
+  const farFlank = sampleAuthoredTerrainDetail("ancient-forest", -1200, 170);
   const liveCrest = sampleFixedTerrainAt(-1200, -330);
   const liveShoulder = sampleFixedTerrainAt(-1200, -80);
+  const liveFarFlank = sampleFixedTerrainAt(-1200, 170);
 
   assert.ok(crest > outerShoulder + 0.5,
     "the northern Rootwood ridge should taper into its broad outer shoulder");
-  assert.ok(liveCrest && liveShoulder,
-    "the ridge and shoulder should belong to the authoritative Forest surface");
+  assert.ok(outerShoulder > farFlank + 0.25,
+    "the broad shoulder should remain raised above the distant Rootwood flank");
+  assert.ok(liveCrest && liveShoulder && liveFarFlank,
+    "the ridge, shoulder and flank should belong to the authoritative Forest surface");
   assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 0.5,
     "the live Forest surface should preserve the Rootwood ridge shoulder");
+  assert.ok(liveShoulder.terrainDetailHeight > liveFarFlank.terrainDetailHeight + 0.25,
+    "the live Forest surface should retain the low outer shoulder above the distant flank");
 });
 
 test("Ancient Forest western spine broadens into a low connected upland shoulder", () => {
