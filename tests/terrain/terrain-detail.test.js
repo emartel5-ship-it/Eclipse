@@ -123,8 +123,8 @@ test("Old Village and Sunken Courtyard are joined by a shallow approach", () => 
 });
 
 test("Sanctuary southern gate forms a lower entry saddle through the caldera rim", () => {
-  const gate = sampleAuthoredTerrainDetail("eclipse-sanctuary", -790, -1430);
-  const shoulder = sampleAuthoredTerrainDetail("eclipse-sanctuary", -900, -1430);
+  const gate = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1170, -1410);
+  const shoulder = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1300, -1410);
 
   assert.ok(gate < shoulder,
     "the southern gate should sit below the adjacent caldera rim");
