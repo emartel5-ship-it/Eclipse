@@ -3,7 +3,7 @@ import { dirname } from "node:path";
 import { runWorldTerrainBenchmark } from "../src/world/terrain/world-terrain-benchmark.js";
 
 const report = runWorldTerrainBenchmark({
-  iterations: Number(process.env.ECLIPSE_BENCHMARK_ITERATIONS ?? 3),
+  chunksPerRegion: Number(process.env.ECLIPSE_BENCHMARK_CHUNKS_PER_REGION ?? 3),
   sampleSpacing: Number(process.env.ECLIPSE_BENCHMARK_SPACING ?? 24)
 });
 
