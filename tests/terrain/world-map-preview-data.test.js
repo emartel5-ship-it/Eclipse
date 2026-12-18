@@ -6,8 +6,8 @@ test("builds a complete bounded overview of the authored 4 km surface", () => {
   const data = buildWorldMapPreviewData({ spacing: 50 });
   assert.equal(data.width, 4000);
   assert.equal(data.depth, 4000);
-  assert.equal(data.columns, 9);
-  assert.equal(data.rows, 9);
+  assert.equal(data.columns, 81);
+  assert.equal(data.rows, 81);
   assert.ok(data.vertexCount > 0);
   assert.ok(data.triangleCount > 0);
   assert.equal(data.positions.length, data.vertexCount * 3);
