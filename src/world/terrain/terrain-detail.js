@@ -211,9 +211,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const westernSpineShoulder = 2.6 * gaussian(westernSpineDistance, 205);
       const westernSpine = 8.5 * gaussian(westernSpineDistance, 118);
-      const southernRidge = 5.2 * gaussian(
-        distanceToPolyline(worldX, worldZ, FOREST_SOUTH_RIDGE), 105
+      const southernRidgeDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_SOUTH_RIDGE
       );
+      const southernRidgeShoulder = 2.1 * gaussian(southernRidgeDistance, 220);
+      const southernRidge = 5.2 * gaussian(southernRidgeDistance, 105);
       const northRootwoodDistance = distanceToPolyline(
         worldX, worldZ, FOREST_NORTH_ROOTWOOD_RIDGE
       );
