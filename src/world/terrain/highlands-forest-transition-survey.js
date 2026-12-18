@@ -42,7 +42,7 @@ function pointAtProgress(centerline, progress) {
  */
 export function surveyHighlandsForestTransition({
   alongSpacing = 32,
-  lateralOffsets = [-180, -120, -60, 0, 60, 120, 180],
+  lateralOffsets = [-120, -80, -40, 0, 40, 80, 120],
   sampleTerrainAt = sampleFixedTerrainAt,
   sampleSourceTerrainAt = sampleAuthoredRegionTerrainAt
 } = {}) {
