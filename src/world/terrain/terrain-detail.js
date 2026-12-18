@@ -113,6 +113,9 @@ const HIGHLANDS_NORTHEAST_VALLEY_WALL = Object.freeze([
 const HIGHLANDS_CENTRAL_BENCH = Object.freeze([
   [680, -1020], [900, -980], [1120, -990], [1320, -1030]
 ]);
+const HIGHLANDS_BROKEN_PASS_OUTLET = Object.freeze([
+  [520, -780], [460, -700], [370, -630], [260, -560]
+]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
 ]);
@@ -259,6 +262,15 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const valleyConfluence = -3.2 * gaussian(
         Math.hypot(worldX - 1300, worldZ + 1090), 92
       );
+      // The pass drains west into the gateway foothills through a shallow,
+      // connected outlet ravine. A wide trough and narrow inner incision
+      // preserve a natural valley shape at both traversal and terrain scale.
+      const passOutletDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_BROKEN_PASS_OUTLET
+      );
+      const passOutletTrough = -5.8 * gaussian(passOutletDistance, 58);
+      const passOutletIncision = -1.35 * gaussian(passOutletDistance, 17);
+      const passOutletFan = radial(worldX, worldZ, 255, -555, 155, -2.1);
       // A broad southern spur descends from the central massif toward the
       // lower eastern foothills. Its rounded shoulders keep the range
       // connected instead of ending as a single high ridge line.
@@ -276,7 +288,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         easternCirqueRim + easternCirqueBowl + cirqueOutletTrough +
         cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
-        valleyConfluence + southernSpur +
+        valleyConfluence + passOutletTrough + passOutletIncision +
+        passOutletFan + southernSpur +
         southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
     }
 
