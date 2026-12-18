@@ -15,6 +15,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
 - [x] Carve a shallow, connected western gate approach through the Forgotten Kingdom escarpment foot to the outskirts of the Old Village terrace while preserving the settlement rise.
 - [x] Connect Crownkeep's rounded eastern shoulder into the southern ridge with a broad spur.
+- [x] Shape the Sunken Courtyard as an asymmetric basin with a broken rim, a southern outlet notch and a shallow approach from the Old Village.
 - [x] Broaden the Ancient Forest river into a low floodplain with a softer inner terrace around the channel.
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
@@ -84,4 +85,5 @@ Do these after the broad map forms and region layout are stable:
 - The live Ancient Forest heightfield now widens the main river's valley into a broad floodplain with a gentle inner terrace; tests compare the channel and bank through both the authored detail and authoritative live samplers.
 - The live Forgotten Kingdom heightfield now has a shallow western gate cut connecting the escarpment foot to the outskirts of the village approach while preserving the settlement rise; regression coverage checks that the live approach floor remains below its adjacent shoulder.
 - Crownkeep now has a rounded terrain spur joining its eastern shoulder to the southern ridge; a regression test checks that the spur stands above its adjacent flank.
+- The Sunken Courtyard now has an asymmetric raised rim, a shallow southern drainage notch and a lower approach from the Old Village. Regression tests cover the basin/rim relationship, outlet relief and live-sampler approach corridor.
 - Initial tests cover drainage routing, deterministic output, input immutability, finite results and sediment accounting. CI #555 passed before the final routing refinements; those refinements still need a fresh run. Actual 3D comparison is outstanding.
