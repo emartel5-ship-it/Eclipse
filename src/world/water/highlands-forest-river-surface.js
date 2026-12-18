@@ -3,7 +3,7 @@ import { sampleFixedTerrainAt } from "../terrain/fixed-terrain-sampler.js";
 
 const DEFAULT_SPACING = 6;
 const DEFAULT_WIDTH = 7.5;
-const DEFAULT_WATER_OFFSET = 0.9;
+const DEFAULT_WATER_OFFSET = 1.25;
 const RAPIDS_GRADE_THRESHOLD = 0.12;
 const CORRIDOR_ID = "highlands-forest-river";
 
