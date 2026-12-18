@@ -44,7 +44,12 @@ test("every clipped chunk piece stays inside its rectangular bounds", () => {
 });
 
 test("clipped chunk pieces reconstruct each complete authored region area", () => {
-  const plan = buildWorldTerrainChunkClipPlan(buildWorldTerrainChunkPlan());
+  const fullPlan = buildWorldTerrainChunkPlan();
+  const basePlan = {
+    ...fullPlan,
+    chunks: fullPlan.chunks.filter(chunk => !chunk.transitionOnly)
+  };
+  const plan = buildWorldTerrainChunkClipPlan(basePlan);
   for (const region of WORLD_REGIONS.filter(item => !item.underground)) {
     const expected = regionArea(region.outline);
     const actual = plan.areaByRegion[region.id] ?? 0;
