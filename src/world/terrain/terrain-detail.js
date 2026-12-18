@@ -122,6 +122,9 @@ const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
 const KINGDOM_SOUTHERN_RIDGE = Object.freeze([
   [430, 1510], [720, 1610], [1050, 1660], [1390, 1610], [1710, 1470]
 ]);
+const KINGDOM_CROWNKEEP_SPUR = Object.freeze([
+  [1370, 1160], [1450, 1280], [1530, 1390], [1620, 1480], [1710, 1470]
+]);
 const KINGDOM_WESTERN_GATE_CUT = Object.freeze([
   [220, 390], [300, 500], [410, 600], [540, 690], [680, 770]
 ]);
@@ -329,11 +332,17 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernRidge = 7.2 * gaussian(
         distanceToPolyline(worldX, worldZ, KINGDOM_SOUTHERN_RIDGE), 138
       );
+      // A rounded spur ties Crownkeep's eastern shoulder into the southern
+      // ridge, giving the castle hill a continuous landform connection.
+      const crownkeepSpur = 5.8 * gaussian(
+        distanceToPolyline(worldX, worldZ, KINGDOM_CROWNKEEP_SPUR), 88
+      );
+      const crownkeepSpurShoulder = radial(worldX, worldZ, 1540, 1390, 205, 3.2);
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
         gateApproachIncision + villageApproachTerrace + westernEscarpment +
         easternTerrace + crownkeepCrest + sunkenCourtyard + villageRise +
-        southernRidge;
+        southernRidge + crownkeepSpur + crownkeepSpurShoulder;
     }
 
     case "eclipse-sanctuary": {
