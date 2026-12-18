@@ -438,6 +438,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernEscarpmentShoulder = 4.2 * gaussian(
         westernEscarpmentDistance, 190
       );
+      // A low, broad toe carries the escarpment into the western foothills.
+      // Its restrained amplitude softens the outer slope without making a
+      // second ridge or flattening the lower approach.
+      const westernEscarpmentToe = 1.8 * gaussian(
+        westernEscarpmentDistance, 300
+      );
       const westernEscarpment = 12 * gaussian(
         westernEscarpmentDistance, 92
       );
@@ -483,7 +489,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const crownkeepSpurShoulder = radial(worldX, worldZ, 1540, 1390, 205, 3.2);
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
-        gateApproachIncision + villageApproachTerrace + westernEscarpmentShoulder + westernEscarpment +
+        gateApproachIncision + villageApproachTerrace + westernEscarpmentToe + westernEscarpmentShoulder + westernEscarpment +
         easternTerrace + crownkeepCrest + sunkenCourtyard + courtyardRim +
         courtyardOutletSwale + courtyardOutletCut + courtyardOutletFan +
         courtyardOutletFanCut + courtyardApproach + villageRise +
