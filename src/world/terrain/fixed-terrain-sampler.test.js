@@ -7,6 +7,7 @@ import {
 } from "./region-transitions.js";
 import { sampleAuthoredRegionTerrainAt, sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
 import { sampleTerrainHeight } from "./terrain-grid.js";
+import { sampleTransitionLandformAt } from "./transition-landform-sampler.js";
 
 test("every authored surface landmark receives a finite height from its own region", () => {
   for (const landmark of WORLD_LANDMARKS) {
@@ -472,4 +473,31 @@ test("main river now has finite terrain through the central connector and outlet
     assert.ok(sample, "main river must have terrain at (" + x + ", " + z + ")");
     assert.ok(Number.isFinite(sample.terrainHeight));
   }
+});
+
+test("live Highlands–Forest gorge has rounded rock shoulders around its river channel", () => {
+  const [start, middle] = HIGHLANDS_FOREST_TRANSITION_DESIGN.centerline;
+  const dx = middle[0] - start[0];
+  const dz = middle[1] - start[1];
+  const length = Math.hypot(dx, dz);
+  const normal = [-dz / length, dx / length];
+  const offsets = [-94, 0, 88];
+  const samples = offsets.map(offset => sampleFixedTerrainAt(
+    middle[0] + normal[0] * offset,
+    middle[1] + normal[1] * offset
+  ));
+  const baseline = offsets.map(offset => sampleTransitionLandformAt(
+    middle[0] + normal[0] * offset,
+    middle[1] + normal[1] * offset,
+    { ...HIGHLANDS_FOREST_TRANSITION_DESIGN, bankRelief: undefined }
+  ));
+
+  for (const sample of samples) {
+    assert.ok(sample);
+    assert.equal(sample.transition?.corridorId, "highlands-forest-river");
+    assert.ok(Number.isFinite(sample.terrainHeight));
+  }
+  assert.ok(samples[0].terrainHeight > baseline[0].terrainHeight + 2.9);
+  assert.ok(samples[2].terrainHeight > baseline[2].terrainHeight + 2.4);
+  assert.ok(samples[1].terrainHeight < baseline[1].terrainHeight);
 });
