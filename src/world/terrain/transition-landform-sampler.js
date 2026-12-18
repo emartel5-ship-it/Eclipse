@@ -119,7 +119,8 @@ function getPreparedLandform(definition) {
   const canCache = Object.isFrozen(definition) &&
     Object.isFrozen(definition.stations) &&
     definition.stations.every(station =>
-      Object.isFrozen(station) && Object.isFrozen(station.crossSection)
+      Object.isFrozen(station) && Object.isFrozen(station.crossSection) &&
+      station.crossSection.every(point => Object.isFrozen(point))
     );
   let prepared = canCache ? preparedLandforms.get(definition) : null;
   if (prepared) return prepared;
