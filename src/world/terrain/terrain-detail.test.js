@@ -163,6 +163,10 @@ test("Forgotten Kingdom western escarpment broadens into a natural foothill shou
   const outerShoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 650, 1160);
   const liveCrest = sampleFixedTerrainAt(420, 1160);
   const liveShoulder = sampleFixedTerrainAt(650, 1160);
+  const foothillToe = sampleAuthoredTerrainDetail("forgotten-kingdom", 700, 1160);
+  const outerLowland = sampleAuthoredTerrainDetail("forgotten-kingdom", 1000, 1160);
+  const liveToe = sampleFixedTerrainAt(700, 1160);
+  const liveLowland = sampleFixedTerrainAt(1000, 1160);
 
   assert.ok(crest > outerShoulder + 1.5,
     "the escarpment shoulder should taper outward from its crest");
@@ -170,6 +174,12 @@ test("Forgotten Kingdom western escarpment broadens into a natural foothill shou
     "the escarpment and foothill should belong to the live Kingdom surface");
   assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 1.5,
     "the authoritative surface should retain the broad escarpment shoulder");
+  assert.ok(foothillToe > outerLowland + 0.5,
+    "the broad toe should carry a gentle rise into the outer foothills");
+  assert.ok(liveToe && liveLowland,
+    "the toe and lower foothills should belong to the live Kingdom surface");
+  assert.ok(liveToe.terrainDetailHeight > liveLowland.terrainDetailHeight + 0.5,
+    "the authoritative surface should retain the softened foothill toe");
 });
 
 
