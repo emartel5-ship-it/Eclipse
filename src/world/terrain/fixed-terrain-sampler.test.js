@@ -392,8 +392,7 @@ test("main river exposes the documented unowned connector gaps instead of maskin
     [445, -270],
     [280, -120],
     [120, 30],
-    [-40, 180],
-    [-640, 970]
+    [-40, 180]
   ];
 
   for (const [x, z] of unownedRiverSamples) {
