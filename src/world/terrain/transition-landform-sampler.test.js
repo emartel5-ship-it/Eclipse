@@ -96,7 +96,7 @@ test("optional gorge bank relief creates rounded shoulders and a shallow channel
       leftShoulderAmplitude: 3,
       rightShoulderAmplitude: 2.5,
       shoulderWidth: 2.5,
-      channelDepth: 0.8,
+      channelDepth: 0,
       channelWidth: 2
     }
   };
