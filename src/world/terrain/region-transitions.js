@@ -1,8 +1,9 @@
 /**
- * Fixed, authored transition between the Ancient Forest and Eclipse Sanctuary.
+ * Authored transition corridors between existing surface biomes.
  *
- * The corridor follows the existing Ranger's Clearing -> Eclipse Sanctum route.
- * Its geometry is world-space design data; it does not create terrain or meshes.
+ * Corridor geometry provides deterministic along-route progress and smooth
+ * blend weights. It does not create terrain or meshes; each live transition
+ * must separately prove that both source heightfields cover its footprint.
  */
 export const FOREST_SANCTUARY_TRANSITION = Object.freeze({
   fromRegionId: "ancient-forest",
@@ -12,7 +13,25 @@ export const FOREST_SANCTUARY_TRANSITION = Object.freeze({
     Object.freeze([-964, -590]),
     Object.freeze([-950, -680])
   ]),
-  halfWidth: 170
+  halfWidth: 170,
+  status: "active"
+});
+
+/**
+ * Design-only Highlands–Forest corridor following the central river route.
+ * It is deliberately not consumed by the fixed terrain sampler: neither
+ * regional source heightfield currently covers the full corridor.
+ */
+export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
+  fromRegionId: "highlands",
+  toRegionId: "ancient-forest",
+  centerline: Object.freeze([
+    Object.freeze([610, -420]),
+    Object.freeze([280, -120]),
+    Object.freeze([-40, 180])
+  ]),
+  halfWidth: 180,
+  status: "design-only"
 });
 
 function closestPointOnSegment(x, z, a, b) {
@@ -25,26 +44,23 @@ function closestPointOnSegment(x, z, a, b) {
   const px = a[0] + dx * t;
   const pz = a[1] + dz * t;
   return {
-    x: px,
-    z: pz,
     t,
-    distance: Math.hypot(x - px, z - pz),
-    length: Math.sqrt(lengthSquared)
+    distance: Math.hypot(x - px, z - pz)
   };
 }
 
 /**
- * Returns a deterministic forest-to-sanctuary blend for points inside the
- * authored corridor, or null outside it. toWeight ranges smoothly from 0 to 1.
+ * Returns deterministic corridor progress and smoothstep biome blend weights.
+ * This is geometry metadata only; callers must not treat it as a height source.
  */
-export function getForestSanctuaryTransitionAt(
-  x,
-  z,
-  transition = FOREST_SANCTUARY_TRANSITION
-) {
+export function getTransitionCorridorAt(x, z, transition) {
   if (!Number.isFinite(x) || !Number.isFinite(z) ||
-      !transition || !Array.isArray(transition.centerline) ||
+      !transition || typeof transition.fromRegionId !== "string" ||
+      typeof transition.toRegionId !== "string" ||
+      !Array.isArray(transition.centerline) ||
       transition.centerline.length < 2 ||
+      !transition.centerline.every(point => Array.isArray(point) &&
+        point.length >= 2 && Number.isFinite(point[0]) && Number.isFinite(point[1])) ||
       !Number.isFinite(transition.halfWidth) || transition.halfWidth <= 0) {
     return null;
   }
@@ -79,12 +95,26 @@ export function getForestSanctuaryTransitionAt(
 
   const progress = Math.max(0, Math.min(1, best.along / totalLength));
   const toWeight = progress * progress * (3 - 2 * progress);
-  return {
+  return Object.freeze({
     fromRegionId: transition.fromRegionId,
     toRegionId: transition.toRegionId,
+    progress,
     fromWeight: 1 - toWeight,
     toWeight,
     distanceToCenterline: best.distance,
-    corridorHalfWidth: transition.halfWidth
-  };
+    corridorHalfWidth: transition.halfWidth,
+    status: transition.status ?? "design-only"
+  });
+}
+
+export function getForestSanctuaryTransitionAt(
+  x,
+  z,
+  transition = FOREST_SANCTUARY_TRANSITION
+) {
+  return getTransitionCorridorAt(x, z, transition);
+}
+
+export function getHighlandsForestTransitionDesignAt(x, z) {
+  return getTransitionCorridorAt(x, z, HIGHLANDS_FOREST_TRANSITION_DESIGN);
 }
