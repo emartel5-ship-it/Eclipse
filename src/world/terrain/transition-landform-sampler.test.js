@@ -87,7 +87,7 @@ test("transition landform rejects inconsistent stations and missing endpoint cov
   assert.equal(sampleTransitionLandformAt(50, 0, mismatched), null);
 });
 
-test("optional gorge bank relief creates rounded shoulders and a shallow channel cut", () => {
+test("optional gorge bank relief creates rounded shoulders without changing the river bed", () => {
   const relieved = {
     ...TEST_LANDFORM,
     bankRelief: {
@@ -96,8 +96,6 @@ test("optional gorge bank relief creates rounded shoulders and a shallow channel
       leftShoulderAmplitude: 3,
       rightShoulderAmplitude: 2.5,
       shoulderWidth: 2.5,
-      channelDepth: 0,
-      channelWidth: 2
     }
   };
   const baseline = sampleTransitionLandformAt(50, 0, TEST_LANDFORM);
@@ -107,7 +105,7 @@ test("optional gorge bank relief creates rounded shoulders and a shallow channel
   const leftBaseline = sampleTransitionLandformAt(50, -7, TEST_LANDFORM);
   const rightBaseline = sampleTransitionLandformAt(50, 7, TEST_LANDFORM);
 
-  assert.ok(channel.terrainHeight < baseline.terrainHeight);
+  assert.equal(channel.terrainHeight, baseline.terrainHeight);
   assert.ok(leftShoulder.terrainHeight > leftBaseline.terrainHeight + 2.9);
   assert.ok(rightShoulder.terrainHeight > rightBaseline.terrainHeight + 2.4);
 
