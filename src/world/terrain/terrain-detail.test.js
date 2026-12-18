@@ -79,6 +79,20 @@ test("Highlands summits have broad rounded shoulders rather than narrow angular 
   }
 });
 
+test("Crownkeep spur widens into a connected outer hill shoulder", () => {
+  const crest = sampleAuthoredTerrainDetail("forgotten-kingdom", 1530, 1390);
+  const outerShoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 1530, 1150);
+  const liveCrest = sampleFixedTerrainAt(1530, 1390);
+  const liveShoulder = sampleFixedTerrainAt(1530, 1150);
+
+  assert.ok(crest > outerShoulder + 0.5,
+    "the Crownkeep spur crest should remain above its broad outer shoulder");
+  assert.ok(liveCrest && liveShoulder,
+    "the spur and shoulder should belong to the authoritative Kingdom surface");
+  assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 0.5,
+    "the live Kingdom surface should preserve the Crownkeep spur shoulder");
+});
+
 test("Forgotten Kingdom detail raises Crownkeep and deepens Sunken Courtyard", () => {
   const keep = sampleAuthoredTerrainDetail("forgotten-kingdom", 1510, 1320);
   const courtyard = sampleAuthoredTerrainDetail("forgotten-kingdom", 280, 1280);
