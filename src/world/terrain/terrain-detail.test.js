@@ -281,3 +281,18 @@ test("Highlands eastern outlet broadens into a shallow lower-foothill confluence
   assert.ok(liveHollow.terrainDetailHeight < liveBank.terrainDetailHeight - 1,
     "the live Highlands surface should retain the broadened confluence hollow");
 });
+
+
+test("Ancient Forest eastern ridge broadens into a rounded shoulder on the live surface", () => {
+  const crest = sampleAuthoredTerrainDetail("ancient-forest", -200, 760);
+  const westernShoulder = sampleAuthoredTerrainDetail("ancient-forest", -420, 760);
+  const liveCrest = sampleFixedTerrainAt(-200, 760);
+  const liveShoulder = sampleFixedTerrainAt(-420, 760);
+
+  assert.ok(crest > westernShoulder + 3,
+    "the ridge should rise clearly above its broad western shoulder");
+  assert.ok(liveCrest && liveShoulder,
+    "the ridge and shoulder should belong to the authoritative Forest surface");
+  assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 3,
+    "the live Forest surface should preserve the rounded ridge shoulder");
+});
