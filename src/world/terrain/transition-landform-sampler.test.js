@@ -180,3 +180,19 @@ test("shape-preserving interpolation keeps station slopes continuous without ove
       "lateral cubic interpolation must not overshoot the measured bank profile");
   }
 });
+
+
+test("mutable transition definitions are not served from the immutable-profile cache", () => {
+  const mutable = {
+    ...TEST_LANDFORM,
+    stations: TEST_LANDFORM.stations.map(station => ({
+      progress: station.progress,
+      crossSection: station.crossSection.map(point => ({ ...point }))
+    }))
+  };
+  const before = sampleTransitionLandformAt(50, 0, mutable).terrainHeight;
+  mutable.stations[1].crossSection[1].height = 60;
+  const after = sampleTransitionLandformAt(50, 0, mutable).terrainHeight;
+  assert.notEqual(after, before);
+  assert.equal(after, 60);
+});
