@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sampleAuthoredTerrainDetail } from "./terrain-detail.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 test("terrain detail is deterministic and rejects unknown regions or invalid coordinates", () => {
   const first = sampleAuthoredTerrainDetail("ancient-forest", -1420, 80);
