@@ -50,6 +50,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Keep chunk-edge heights and normals continuous across neighboring chunks.
 - [x] Test region ownership and triangle coverage at polygon boundaries; the preview now reports adjacent terrain grades and region-seam height deltas.
 - [ ] Measure full-world preview coverage and identify gaps rather than silently filling them.
+- [ ] Coverage audit finding: the authored main-river centerline crosses unowned surface gaps around the central Highlands-to-Forest connector, especially between (610, -420) and (-40, 180), with smaller gaps near the Forest approach/outlet. Do not mask these with arbitrary terrain; define the intended landform/region ownership and valid source heights first.
 - [x] Keep preview sampling deterministic and reduce temporary memory overhead for Chromebook-class hardware.
 - [ ] Keep live terrain sampling deterministic and cache repeated sample requests where useful.
 - [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware.
