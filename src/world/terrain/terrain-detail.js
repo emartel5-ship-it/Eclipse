@@ -541,10 +541,16 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const southwestGullyValley = -4.2 * gaussian(southwestGullyDistance, 42);
       const southwestGullyCut = -1.1 * gaussian(southwestGullyDistance, 13);
+      // The gully opens into a low, elongated apron inside the basin. This
+      // softens the transition from the gate descent to the wider inner floor
+      // without creating a circular pit or flattening the caldera wall.
+      const southwestGateApron = ellipticalRadial(
+        worldX, worldZ, -1130, -1330, 175, 130, -2.4
+      );
       return outerRimRidge + southernRimRidge + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
         southernGateSaddle + southernGateCut + easternBasinBench +
-        southwestGullyValley + southwestGullyCut;
+        southwestGullyValley + southwestGullyCut + southwestGateApron;
     }
 
     default:
