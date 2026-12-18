@@ -152,6 +152,9 @@ const KINGDOM_COURTYARD_RIM = Object.freeze([
 const KINGDOM_COURTYARD_OUTLET = Object.freeze([
   [300, 1350], [390, 1410], [500, 1460], [620, 1500]
 ]);
+const KINGDOM_COURTYARD_OUTLET_FAN = Object.freeze([
+  [620, 1500], [760, 1515], [900, 1510], [1040, 1490]
+]);
 const KINGDOM_COURTYARD_APPROACH = Object.freeze([
   [680, 900], [590, 990], [500, 1080], [400, 1170], [320, 1250]
 ]);
@@ -428,6 +431,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const courtyardOutletSwale = -3.6 * gaussian(courtyardOutletDistance, 54);
       const courtyardOutletCut = -1.1 * gaussian(courtyardOutletDistance, 17);
+      // Continue the courtyard's outlet into the lower foothill shelf north
+      // of the southern ridge. A broad swale and restrained inner cut make
+      // the basin drainage feel connected to the surrounding terrain.
+      const courtyardFanDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_COURTYARD_OUTLET_FAN
+      );
+      const courtyardOutletFan = -2.6 * gaussian(courtyardFanDistance, 48);
+      const courtyardOutletFanCut = -0.8 * gaussian(courtyardFanDistance, 14);
       // The old route descends from the village terrace to the courtyard's
       // open western rim through a shallow saddle, not a straight cliff.
       const courtyardApproachDistance = distanceToPolyline(
@@ -448,8 +459,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernGateBasin + westernGateDepression + gateApproachTrough +
         gateApproachIncision + villageApproachTerrace + westernEscarpment +
         easternTerrace + crownkeepCrest + sunkenCourtyard + courtyardRim +
-        courtyardOutletSwale + courtyardOutletCut + courtyardApproach +
-        villageRise + southernRidge + crownkeepSpur + crownkeepSpurShoulder;
+        courtyardOutletSwale + courtyardOutletCut + courtyardOutletFan +
+        courtyardOutletFanCut + courtyardApproach + villageRise +
+        southernRidge + crownkeepSpur + crownkeepSpurShoulder;
     }
 
     case "eclipse-sanctuary": {
