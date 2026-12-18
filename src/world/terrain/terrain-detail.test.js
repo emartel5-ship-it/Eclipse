@@ -297,6 +297,20 @@ test("Sanctuary southern gate runoff opens into a broad inner-basin apron", () =
     "the live Sanctuary surface should retain the broad low apron");
 });
 
+test("Ancient Forest western spine broadens into a low connected upland shoulder", () => {
+  const crest = sampleAuthoredTerrainDetail("ancient-forest", -1320, 410);
+  const outerShoulder = sampleAuthoredTerrainDetail("ancient-forest", -1320, 700);
+  const liveCrest = sampleFixedTerrainAt(-1320, 410);
+  const liveShoulder = sampleFixedTerrainAt(-1320, 700);
+
+  assert.ok(crest > outerShoulder + 1,
+    "the broad western spine should taper into its outer upland shoulder");
+  assert.ok(liveCrest && liveShoulder,
+    "the spine and shoulder should belong to the authoritative Forest surface");
+  assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 1,
+    "the live Forest surface should retain the western spine shoulder");
+});
+
 test("Ancient Forest eastern ridge broadens into a rounded shoulder on the live surface", () => {
   const crest = sampleAuthoredTerrainDetail("ancient-forest", -200, 760);
   const westernShoulder = sampleAuthoredTerrainDetail("ancient-forest", -420, 760);
