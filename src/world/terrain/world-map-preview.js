@@ -11,7 +11,8 @@ status.textContent = "Building 4 km surface · " + data.vertexCount.toLocaleStri
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x17211d);
-scene.fog = new THREE.Fog(0x17211d, 5200, 10500);
+const worldFog = new THREE.Fog(0x17211d, 5200, 10500);
+scene.fog = worldFog;
 const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 1, 14000);
 camera.position.set(0, 2500, 3900);
 
@@ -126,6 +127,7 @@ controls.maxPolarAngle = Math.PI * 0.49;
 controls.update();
 
 function setOrbitView() {
+  scene.fog = worldFog;
   camera.up.set(0, 1, 0);
   camera.position.set(0, 2500, 3900);
   controls.maxPolarAngle = Math.PI * 0.49;
@@ -134,9 +136,10 @@ function setOrbitView() {
 }
 
 function setTopDownView() {
+  scene.fog = null;
   camera.up.set(0, 0, -1);
   camera.position.set(0, 6200, 0.01);
-  controls.maxPolarAngle = Math.PI;
+  controls.maxPolarAngle = Math.PI * 0.49;
   controls.target.set(0, 0, 0);
   controls.update();
 }
