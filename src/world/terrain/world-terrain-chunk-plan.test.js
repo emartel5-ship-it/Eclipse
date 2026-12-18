@@ -99,7 +99,7 @@ test("live river transition is included in the terrain chunk plan for both biome
   assert.ok(transitionChunks.some(chunk => chunk.regionId === "ancient-forest"));
   assert.ok(transitionChunks.every(chunk =>
     chunk.transitionCorridorId === "highlands-forest-river" &&
-    chunk.clipPolygon.length >= 3 && chunk.clipPolygon.length <= 4
+    chunk.clipPolygon.length === 4
   ));
   assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
 });
