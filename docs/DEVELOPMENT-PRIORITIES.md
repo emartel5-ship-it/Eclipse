@@ -13,6 +13,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
 - [x] Shape the Broken Pass outlet as a connected ravine and lower fan into the western Highlands foothills.
 - [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
+- [x] Carve a shallow, connected western gate approach through the Forgotten Kingdom escarpment foot into the Old Village terrace.
 - [x] Broaden the Ancient Forest river into a low floodplain with a softer inner terrace around the channel.
 - [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
@@ -61,6 +62,7 @@ Do these after the broad map forms and region layout are stable:
 - Automated tests cover preview grid dimensions, valid mesh data, region membership totals, landmarks and spacing validation.
 - CI run #562 passed all 356 automated tests and the Vite build after the landscape solver's double-precision correction (commit `c3c11a74047279f5a2ca0783522a0f1ff5801ea9`). CI run #569 also passed all tests and the Vite build with the river-profile diagnostics and overhead camera (commit `08013d4b90b83de16aafa2f86422e41ec77f5f08`). A small follow-up removes distance fog in overhead mode.
 - CI run #579 passed the corrected Highlands landform regression tests and Vite build (commit `af379f9513b7cd81e2efe4757b896391496c8a38`).
+- CI run #585 passed all automated tests and the Vite build for the Broken Pass outlet and Ancient Forest floodplain changes.
 
 ## Working rules
 
@@ -79,4 +81,5 @@ Do these after the broad map forms and region layout are stable:
 - The existing droplet solver remains the default so both methods can be compared on identical seeds and dimensions.
 - The live Highlands heightfield now includes a shallow Broken Pass outlet ravine and foothill fan; regression tests verify the lower corridor through both the authored detail sampler and authoritative live terrain sampler.
 - The live Ancient Forest heightfield now widens the main river's valley into a broad floodplain with a gentle inner terrace; tests compare the channel and bank through both the authored detail and authoritative live samplers.
+- The live Forgotten Kingdom heightfield now has a shallow western gate cut connecting the escarpment foot to the village approach; regression coverage checks that the live approach floor remains below its adjacent shoulder.
 - Initial tests cover drainage routing, deterministic output, input immutability, finite results and sediment accounting. CI #555 passed before the final routing refinements; those refinements still need a fresh run. Actual 3D comparison is outstanding.
