@@ -42,6 +42,11 @@ function interpolate(a, b, amount) {
   return a + (b - a) * amount;
 }
 
+function gaussian(distance, radius) {
+  const scaled = distance / radius;
+  return Math.exp(-0.5 * scaled * scaled);
+}
+
 /**
  * Samples a deterministic, authored transition valley from longitudinal
  * stations and matching lateral cross-sections. No edge extrapolation,
@@ -96,6 +101,34 @@ export function sampleTransitionLandformAt(x, z, definition) {
     profileHeights[lateralIndex + 1],
     lateralAmount
   );
+
+  const bankRelief = definition.bankRelief;
+  if (bankRelief) {
+    const values = [
+      bankRelief.leftShoulderOffset,
+      bankRelief.rightShoulderOffset,
+      bankRelief.leftShoulderAmplitude,
+      bankRelief.rightShoulderAmplitude,
+      bankRelief.shoulderWidth,
+      bankRelief.channelDepth,
+      bankRelief.channelWidth
+    ];
+    if (!values.every(Number.isFinite) ||
+        bankRelief.shoulderWidth <= 0 || bankRelief.channelWidth <= 0 ||
+        bankRelief.channelDepth < 0) return null;
+
+    // Fade the secondary rock shoulders and channel cut to zero at both
+    // measured source cross-sections. This preserves exact endpoint matching.
+    const longitudinalEnvelope = Math.sin(Math.PI * corridor.progress) ** 2;
+    const leftShoulder = bankRelief.leftShoulderAmplitude *
+      gaussian(lateralOffset - bankRelief.leftShoulderOffset, bankRelief.shoulderWidth);
+    const rightShoulder = bankRelief.rightShoulderAmplitude *
+      gaussian(lateralOffset - bankRelief.rightShoulderOffset, bankRelief.shoulderWidth);
+    const channelIncision = bankRelief.channelDepth *
+      gaussian(lateralOffset, bankRelief.channelWidth);
+    terrainHeight += longitudinalEnvelope *
+      (leftShoulder + rightShoulder - channelIncision);
+  }
 
   if (!Number.isFinite(terrainHeight)) return null;
   return Object.freeze({
