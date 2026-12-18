@@ -277,11 +277,16 @@ export function evolveLandscape(input, options = {}) {
       if (sediment[index] > capacity) {
         const settled = sediment[index] - capacity;
         const before = height[index];
-        height[index] = before + settled;
-        const actualSettled = height[index] - before;
-        deposition[index] += actualSettled;
-        depositedVolume += actualSettled * cellArea;
-        sediment[index] = Math.max(0, sediment[index] - actualSettled);
+        const proposedHeight = before + settled;
+        const proposedDeposit = proposedHeight - before;
+        // Float32 rounding must never deposit more material than is carried.
+        const actualSettled = proposedDeposit <= settled ? proposedDeposit : 0;
+        if (actualSettled > 0) {
+          height[index] = proposedHeight;
+          deposition[index] += actualSettled;
+          depositedVolume += actualSettled * cellArea;
+          sediment[index] = Math.max(0, sediment[index] - actualSettled);
+        }
       }
 
       const load = sediment[index];
