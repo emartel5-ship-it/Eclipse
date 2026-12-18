@@ -24,8 +24,8 @@ export const FOREST_SANCTUARY_TRANSITION = Object.freeze({
  * opposite bank mirrors that measured relief to complete a coherent valley
  * profile without inventing an unrelated elevation scale.
  *
- * The 117 m downstream fall is intentionally a steep mountain-river gorge;
- * later water geometry should express it as cascades rather than a flat river.
+ * The approximately 166 m descent over 1.29 km is intentionally a steep
+ * mountain-river gorge; later water geometry should express it as cascades.
  */
 export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
   fromRegionId: "highlands",
