@@ -117,14 +117,14 @@ const HIGHLANDS_BROKEN_PASS_OUTLET = Object.freeze([
   [520, -780], [460, -700], [370, -630], [260, -560]
 ]);
 const HIGHLANDS_WESTERN_CIRQUE_RIM = Object.freeze([
-  [280, -1330], [360, -1190], [500, -1120], [640, -1160],
-  [720, -1290]
+  [280, -1330], [360, -1400], [500, -1440], [640, -1400],
+  [720, -1330]
 ]);
 const HIGHLANDS_WESTERN_CIRQUE_OUTLET = Object.freeze([
-  [500, -1250], [420, -1130], [330, -1020], [220, -920]
+  [500, -1190], [420, -1110], [330, -1030], [220, -960]
 ]);
 const HIGHLANDS_EASTERN_FOOTHILL_OUTLET = Object.freeze([
-  [1660, -470], [1530, -360], [1370, -285], [1190, -245]
+  [1660, -470], [1570, -520], [1450, -600], [1320, -650]
 ]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
@@ -275,8 +275,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_WESTERN_CIRQUE_RIM
       );
       const westernCirqueRim = 8.2 * gaussian(westernCirqueRimDistance, 78);
-      const westernCirqueBowl = radial(worldX, worldZ, 500, -1250, 145, -13);
-      const westernCirqueShoulder = radial(worldX, worldZ, 515, -1360, 205, 5.5);
+      const westernCirqueBowl = radial(worldX, worldZ, 500, -1250, 145, -28);
+      const westernCirqueShoulder = radial(worldX, worldZ, 515, -1510, 205, 5.5);
       const westernCirqueOutletDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_WESTERN_CIRQUE_OUTLET
       );
@@ -287,8 +287,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFoothillOutletDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_EASTERN_FOOTHILL_OUTLET
       );
-      const easternFoothillOutlet = -4.6 * gaussian(easternFoothillOutletDistance, 64);
-      const easternFoothillIncision = -1.15 * gaussian(easternFoothillOutletDistance, 19);
+      const easternFoothillOutlet = -10.5 * gaussian(easternFoothillOutletDistance, 58);
+      const easternFoothillIncision = -2.5 * gaussian(easternFoothillOutletDistance, 18);
       const easternFoothillFan = radial(worldX, worldZ, 1190, -245, 145, -1.8);
       // Erosion carries the cirque hollow down through the eastern foothills.
       // The broad trough and narrow channel remain terrain forms only; they
