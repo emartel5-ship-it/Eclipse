@@ -10,6 +10,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Add one-click camera focus presets for all four surface regions so the preview can inspect each major landmass without manual panning.
 - [ ] Open and visually inspect the rendered preview on a real browser; implementation and CI success do not count as visual inspection.
 - [ ] Inspect the rendered terrain visually; numerical tests alone do not establish visual quality.
+- [x] Establish a repeatable in-game visual QA checklist covering all four biomes, region connections, chunk boundaries, materials, water and realism criteria. Actual screenshot-based sign-off remains outstanding.
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
 - [x] Add a second western cirque above the main glacial trough, with a raised broken rim and a connected outlet.
 - [x] Widen the western cirque outlet into a shallow confluence hollow where it joins the main glacial trough; guard the live relief with a regression test.
@@ -41,6 +42,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Continue the Sunken Courtyard outlet as a broader, graded foothill swale; live-sampler tests protect its upper fan and downstream corridor.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
 - [ ] Check that region boundaries do not create cliffs, shelves, holes or abrupt material/height changes.
+- [x] Generalize transition-corridor geometry into a reusable deterministic helper and register the Highlands–Forest river route as design-only. The descriptor does not supply elevations or claim surface ownership; live activation remains blocked on authored source heights, cross-sections and region polygon integration.
 - [ ] Compare any procedural-geology replacement against the authored map before considering integration.
 - [x] Add an isolated multi-flow, priority-flood and stream-power terrain experiment; compare its output against the droplet baseline before any live integration.
 - [ ] Preserve the existing live terrain until a replacement has passed visual and technical review.
@@ -53,7 +55,8 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Coverage audit finding: the authored main-river centerline crosses unowned surface gaps around the central Highlands-to-Forest connector, especially between (610, -420) and (-40, 180), with a smaller gap near the Forest approach/outlet. The former test anchor (-640, 970) was removed after the authoritative sampler confirmed it is valid Ancient Forest terrain, not an unowned gap. Fixed-sampler regression anchors now ensure these holes remain explicit rather than being hidden by fallback heights. The actual connector remains unresolved pending a coherent four-biome landform/ownership and source-height design.
 - [x] Keep preview sampling deterministic and reduce temporary memory overhead for Chromebook-class hardware.
 - [x] Share a bounded LRU terrain-sample cache across live chunk builds so adjacent chunks reuse common edge and derivative samples; cache capacity is configurable and clears on runtime disposal.
-- [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware.
+- [x] Add a repeatable four-biome terrain mesh benchmark command (`npm run benchmark:terrain`) with representative landmark-adjacent chunks, geometry counters, cache statistics and cold/steady timing samples. Timings are diagnostic, not CI pass/fail thresholds.
+- [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware; run the benchmark on the target Chromebook and retain a baseline report.
 - [x] Expose per-chunk build duration (last, average and maximum) in live runtime diagnostics; retain the one-chunk-per-update cap so terrain generation cannot burst-build the entire desired window in one frame. Use these timings for device-specific profiling before changing chunk density or concurrency.
 - [ ] Verify river and waterfall geometry sits on the terrain surface and does not float or cut through banks.
 - [ ] Check landmark anchor heights and route grades against the actual terrain.
@@ -144,3 +147,10 @@ The midnight coverage investigation confirms this is not merely a polygon-edge s
 - A new fifth surface biome is not justified by the current world design. Extending either existing biome would require authored terrain elevations and a deliberate boundary/transition shape, not extrapolated edge values or a flat bridge patch.
 
 Regression anchors in `src/world/terrain/fixed-terrain-sampler.test.js` now lock representative null samples in the known gaps while confirming nearby authored river approaches remain finite. This is an intentional guardrail, not a claim that the river has been connected. Next design work must author a broad lowland/valley landform that belongs to the existing Highlands/Forest transition, supply valid elevation data across its full footprint, and only then update ownership, chunk clipping and river geometry together.
+
+
+## Production workflow improvements
+
+- A four-biome terrain benchmark is available through `npm run benchmark:terrain`. It builds one representative live terrain chunk near a landmark in each surface biome and reports cold/steady generation times, vertex/triangle counts, covered/rejected area and sample-cache statistics. Run it on the same device/browser for meaningful comparisons; CI timing is not a Chromebook performance guarantee.
+- `docs/TRANSITION-LANDFORM-SYSTEM.md` defines the source-height, cross-section, ownership and drainage requirements for reusable valley/lowland connections. `region-transitions.js` now exposes a generic corridor-progress helper and registers the Highlands–Forest river corridor as design-only. It is not yet used by the fixed sampler or live chunk mesh because source heights and surface ownership remain incomplete.
+- `docs/VISUAL-QA-CHECKLIST.md` defines repeatable in-game capture locations and realism checks. The current GitHub automation can run tests/builds but cannot itself inspect the rendered game; visual sign-off needs an actual browser session and screenshots.
