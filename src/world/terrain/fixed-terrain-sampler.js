@@ -68,7 +68,9 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
     HIGHLANDS_FOREST_TRANSITION_DESIGN
   );
   if (riverTransition) {
-    const regionId = riverTransition.progress < 0.5
+    const ownershipSwitch = HIGHLANDS_FOREST_TRANSITION_DESIGN
+      .ownershipSwitchProgress ?? 0.5;
+    const regionId = riverTransition.progress < ownershipSwitch
       ? riverTransition.fromRegionId
       : riverTransition.toRegionId;
     return Object.freeze({
