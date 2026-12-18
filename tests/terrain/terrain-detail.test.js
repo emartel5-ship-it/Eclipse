@@ -188,3 +188,18 @@ test("Highlands north-east shoulder ridge forms a second connected outer spine",
   assert.ok(crest > flank + 2,
     "the outer shoulder ridge should rise above its adjacent mountain flank");
 });
+
+ 
+test("Mossfall lower drainage connects into the Whispering Marsh basin", () => {
+  const feeder = sampleAuthoredTerrainDetail("ancient-forest", -370, 500);
+  const shoulder = sampleAuthoredTerrainDetail("ancient-forest", -440, 500);
+  const liveFeeder = sampleFixedTerrainAt(-370, 500);
+  const liveShoulder = sampleFixedTerrainAt(-440, 500);
+
+  assert.ok(feeder < shoulder,
+    "the marsh feeder should sit below its adjacent forest shoulder");
+  assert.ok(liveFeeder && liveShoulder,
+    "the feeder and shoulder should both belong to the live Forest surface");
+  assert.ok(liveFeeder.terrainHeight < liveShoulder.terrainHeight,
+    "the live terrain should preserve the lower Mossfall-to-marsh corridor");
+});
