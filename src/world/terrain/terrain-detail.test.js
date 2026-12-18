@@ -283,6 +283,20 @@ test("Highlands eastern outlet broadens into a shallow lower-foothill confluence
 });
 
 
+test("Sanctuary southern gate runoff opens into a broad inner-basin apron", () => {
+  const apron = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1130, -1330);
+  const outerFloor = sampleAuthoredTerrainDetail("eclipse-sanctuary", -930, -1330);
+  const liveApron = sampleFixedTerrainAt(-1130, -1330);
+  const liveOuterFloor = sampleFixedTerrainAt(-930, -1330);
+
+  assert.ok(apron < outerFloor - 1,
+    "the gate runoff apron should sit below the outer basin floor");
+  assert.ok(liveApron && liveOuterFloor,
+    "the apron and outer floor should belong to the authoritative Sanctuary surface");
+  assert.ok(liveApron.terrainDetailHeight < liveOuterFloor.terrainDetailHeight - 1,
+    "the live Sanctuary surface should retain the broad low apron");
+});
+
 test("Ancient Forest eastern ridge broadens into a rounded shoulder on the live surface", () => {
   const crest = sampleAuthoredTerrainDetail("ancient-forest", -200, 760);
   const westernShoulder = sampleAuthoredTerrainDetail("ancient-forest", -420, 760);
