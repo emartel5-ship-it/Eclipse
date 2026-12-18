@@ -149,6 +149,10 @@ The midnight coverage investigation confirms this is not merely a polygon-edge s
 Regression anchors in `src/world/terrain/fixed-terrain-sampler.test.js` now lock representative null samples in the known gaps while confirming nearby authored river approaches remain finite. This is an intentional guardrail, not a claim that the river has been connected. Next design work must author a broad lowland/valley landform that belongs to the existing Highlands/Forest transition, supply valid elevation data across its full footprint, and only then update ownership, chunk clipping and river geometry together.
 
 
+## Main-river coverage audit
+
+- `npm run audit:main-river` samples the complete authored river centreline against the authoritative fixed terrain sampler and reports per-segment coverage, first/last missing positions and biome ownership counts. It deliberately preserves null gaps instead of interpolating or hiding them. Set `ECLIPSE_RIVER_AUDIT_SPACING` to change sampling density and `ECLIPSE_RIVER_AUDIT_OUTPUT` to write a JSON report. This is a diagnostic for the central Highlands–Forest design gate; it does not connect the river or alter terrain.
+
 ## Production workflow improvements
 
 - A four-biome terrain benchmark is available through `npm run benchmark:terrain`. Version 2 builds three distinct landmark-adjacent chunks per surface biome through one shared per-biome cache, reporting per-chunk timing, aggregate median/mean/max, vertex/triangle counts, covered/rejected area and cache reuse. GitHub Actions runs it after tests and uploads a 14-day JSON artifact for cross-commit trend checks. Run it on the same device/browser for meaningful comparisons; CI timing is not a Chromebook performance guarantee. The previous repeated-same-chunk benchmark overstated warm-cache benefit and has been replaced.
