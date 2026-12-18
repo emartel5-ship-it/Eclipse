@@ -33,6 +33,9 @@ test("priority-flood drainage routes every cell and conserves accumulated runoff
   assert.ok(boundaryFlow.some(value => value > 1));
   assert.equal(Math.max(...result.flowAccumulation), 1);
   assert.ok(Array.from(result.filledHeight).every(Number.isFinite));
+  const center = Math.floor(rows / 2) * columns + Math.floor(columns / 2);
+  assert.ok(result.filledHeight[center] > heights[center],
+    "routing-only depression filling should not require changing the source terrain");
 });
 
 test("landscape evolution is deterministic and leaves its input untouched", () => {
