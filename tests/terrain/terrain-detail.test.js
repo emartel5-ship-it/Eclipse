@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sampleAuthoredTerrainDetail } from "../../src/world/terrain/terrain-detail.js";
+import { sampleFixedTerrainAt } from "../../src/world/terrain/fixed-terrain-sampler.js";
 
 test("Highlands hanging valley is a connected low corridor", () => {
   // Test near the valley's lower confluence, where the authored trough is
@@ -42,4 +43,14 @@ test("Broken Pass drains through a connected western outlet ravine", () => {
     "the outlet floor should sit below its adjacent foothill shoulder");
   assert.ok(Number.isFinite(lowerFan),
     "the outlet fan should produce a finite terrain contribution");
+});
+
+test("Broken Pass outlet relief is present in the authoritative live terrain sampler", () => {
+  const outlet = sampleFixedTerrainAt(370, -630);
+  const shoulder = sampleFixedTerrainAt(370, -550);
+
+  assert.ok(outlet, "the outlet corridor should belong to the Highlands surface");
+  assert.ok(shoulder, "the adjacent shoulder should belong to the Highlands surface");
+  assert.ok(outlet.terrainHeight < shoulder.terrainHeight,
+    "the live terrain should preserve a lower outlet corridor");
 });
