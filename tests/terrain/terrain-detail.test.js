@@ -82,3 +82,12 @@ test("Forgotten Kingdom western gate cut forms a lower approach into the village
   assert.ok(liveCut.terrainHeight < liveShoulder.terrainHeight,
     "the live terrain should preserve the lower western gate approach");
 });
+
+test("Crownkeep's eastern shoulder connects into the southern ridge", () => {
+  const spur = sampleAuthoredTerrainDetail("forgotten-kingdom", 1530, 1390);
+  const flank = sampleAuthoredTerrainDetail("forgotten-kingdom", 1600, 1330);
+
+  assert.ok(Number.isFinite(spur));
+  assert.ok(spur > flank,
+    "the rounded Crownkeep spur should rise above its adjacent flank");
+});
