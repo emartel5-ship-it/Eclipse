@@ -84,7 +84,7 @@ test("river transition preserves measured endpoint banks and complete authored c
     assert.equal(station.crossSection.length, 7);
     assert.ok(station.crossSection.every(point => Number.isFinite(point.height)));
   }
-  const bank = sampleFixedTerrainAt(529.279, -508.793);
+  const bank = sampleFixedTerrainAt(569.64, -464.396);
   assert.ok(bank);
   assert.equal(bank.transition?.corridorId, "highlands-forest-river");
 });
