@@ -158,6 +158,21 @@ test("Forgotten Kingdom western gate rises gradually toward the village terrace"
   assert.ok(approach > gate && approach < terrace + 2);
 });
 
+test("Forgotten Kingdom western escarpment broadens into a natural foothill shoulder", () => {
+  const crest = sampleAuthoredTerrainDetail("forgotten-kingdom", 470, 900);
+  const outerShoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 680, 900);
+  const liveCrest = sampleFixedTerrainAt(470, 900);
+  const liveShoulder = sampleFixedTerrainAt(680, 900);
+
+  assert.ok(crest > outerShoulder + 1.5,
+    "the escarpment shoulder should taper outward from its crest");
+  assert.ok(liveCrest && liveShoulder,
+    "the escarpment and foothill should belong to the live Kingdom surface");
+  assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 1.5,
+    "the authoritative surface should retain the broad escarpment shoulder");
+});
+
+
 test("real Kingdom and Sanctuary add secondary terrain structure beyond landmark bumps", () => {
   const escarpment = sampleAuthoredTerrainDetail("forgotten-kingdom", 420, 1160);
   const escarpmentFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 650, 1160);
