@@ -159,10 +159,10 @@ test("Forgotten Kingdom western gate rises gradually toward the village terrace"
 });
 
 test("Forgotten Kingdom western escarpment broadens into a natural foothill shoulder", () => {
-  const crest = sampleAuthoredTerrainDetail("forgotten-kingdom", 470, 900);
-  const outerShoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 680, 900);
-  const liveCrest = sampleFixedTerrainAt(470, 900);
-  const liveShoulder = sampleFixedTerrainAt(680, 900);
+  const crest = sampleAuthoredTerrainDetail("forgotten-kingdom", 420, 1160);
+  const outerShoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 650, 1160);
+  const liveCrest = sampleFixedTerrainAt(420, 1160);
+  const liveShoulder = sampleFixedTerrainAt(650, 1160);
 
   assert.ok(crest > outerShoulder + 1.5,
     "the escarpment shoulder should taper outward from its crest");
