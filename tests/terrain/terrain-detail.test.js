@@ -68,3 +68,17 @@ test("Ancient Forest river has a broad floodplain and lower inner channel", () =
   assert.ok(liveChannel.terrainHeight < liveBank.terrainHeight,
     "the live forest terrain should retain the lower river channel");
 });
+
+test("Forgotten Kingdom western gate cut forms a lower approach into the village terrace", () => {
+  const cut = sampleAuthoredTerrainDetail("forgotten-kingdom", 410, 600);
+  const shoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 410, 680);
+  const liveCut = sampleFixedTerrainAt(410, 600);
+  const liveShoulder = sampleFixedTerrainAt(410, 680);
+
+  assert.ok(cut < shoulder,
+    "the gate approach floor should sit below its adjacent shoulder");
+  assert.ok(liveCut && liveShoulder,
+    "the approach and shoulder should both belong to the live Kingdom terrain");
+  assert.ok(liveCut.terrainHeight < liveShoulder.terrainHeight,
+    "the live terrain should preserve the lower western gate approach");
+});
