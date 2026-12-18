@@ -24,6 +24,17 @@ jobs:
         run: npm install --no-package-lock
       - name: Run automated tests
         run: npm test
+      - name: Audit main-river terrain coverage
+        run: npm run audit:main-river
+        env:
+          ECLIPSE_RIVER_AUDIT_OUTPUT: artifacts/main-river-coverage.json
+      - name: Upload main-river coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-river-coverage-${{ github.sha }}
+          path: artifacts/main-river-coverage.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Run four-biome terrain benchmark
         run: npm run benchmark:terrain
         env:
