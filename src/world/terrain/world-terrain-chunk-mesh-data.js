@@ -163,7 +163,10 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           const centroidX = (triangle[0][0] + triangle[1][0] + triangle[2][0]) / 3;
           const centroidZ = (triangle[0][1] + triangle[1][1] + triangle[2][1]) / 3;
           const centerSample = sampleAt(centroidX, centroidZ);
-          if (!centerSample || centerSample.regionId !== chunk.regionId) {
+          const isTransitionSample = centerSample?.transition?.corridorId ===
+            chunk.transitionCorridorId;
+          if (!centerSample || centerSample.regionId !== chunk.regionId ||
+              Boolean(chunk.transitionOnly) !== isTransitionSample) {
             rejectedOwnershipArea += areaOf(triangle);
             continue;
           }
