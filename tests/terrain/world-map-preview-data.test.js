@@ -23,6 +23,14 @@ test("builds a complete bounded overview of the authored 4 km surface", () => {
   assert.ok(data.maxRegionBoundaryHeightDelta >= 0);
   assert.ok(data.maxRegionBoundaryHeightDelta <= data.maxAdjacentHeightDelta);
   assert.ok(data.minElevation <= data.maxElevation);
+  assert.ok(data.riverProfile.sampleCount > 2);
+  assert.ok(data.riverProfile.length > 0);
+  assert.ok(Number.isFinite(data.riverProfile.sourceElevation));
+  assert.ok(Number.isFinite(data.riverProfile.outletElevation));
+  assert.ok(Number.isFinite(data.riverProfile.netDrop));
+  assert.ok(data.riverProfile.cumulativeUphill >= 0);
+  assert.ok(data.riverProfile.maximumUphillStep >= 0);
+  assert.ok(data.riverProfile.maximumGrade >= 0);
   assert.equal(data.positions.length, data.vertexCount * 3);
   assert.equal(data.colors.length, data.vertexCount * 3);
   assert.equal(data.indices.length, data.triangleCount * 3);
