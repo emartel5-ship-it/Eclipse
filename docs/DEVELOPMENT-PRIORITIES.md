@@ -1,0 +1,52 @@
+# ECLIPSE development priorities
+
+This file is the durable work queue for the project. Keep it updated as work is completed so map-quality improvements and smaller technical fixes are not lost between sessions.
+
+## Primary milestone: a complete, inspectable world map
+
+The map is the immediate priority. The game does not need to be content-complete before the player can explore a substantial world.
+
+- [ ] Produce a reliable full-world 3D view of the 4 km × 4 km surface.
+- [ ] Inspect the rendered terrain visually; numerical tests alone do not establish visual quality.
+- [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
+- [ ] Refine broad valleys, basins, drainage corridors and transitions between the four surface regions.
+- [ ] Ensure the river profile follows believable downhill terrain and connects to its tributaries and outlet.
+- [ ] Check that region boundaries do not create cliffs, shelves, holes or abrupt material/height changes.
+- [ ] Compare any procedural-geology replacement against the authored map before considering integration.
+- [ ] Preserve the existing live terrain until a replacement has passed visual and technical review.
+
+## Small terrain and engineering improvements to keep progressing alongside the map
+
+- [ ] Keep chunk-edge heights and normals continuous across neighboring chunks.
+- [ ] Test region ownership and triangle coverage at polygon boundaries.
+- [ ] Measure full-world preview coverage and identify gaps rather than silently filling them.
+- [ ] Keep terrain sampling deterministic and cache repeated sample requests where useful.
+- [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware.
+- [ ] Verify river and waterfall geometry sits on the terrain surface and does not float or cut through banks.
+- [ ] Check landmark anchor heights and route grades against the actual terrain.
+- [ ] Maintain regression tests for Highlands ridge, cirque and pass continuity.
+- [ ] Keep preview-only tooling isolated from the live game scene.
+
+## Later environmental detail pass
+
+Do these after the broad map forms and region layout are stable:
+
+- [ ] Natural road shoulders, uneven trail edges and terrain blending.
+- [ ] Small rock formations, scree, boulders and cliff breakup.
+- [ ] Vegetation distribution by elevation, slope, moisture and region.
+- [ ] Forest floor variation, clearings, marsh edges and stream banks.
+- [ ] Local landmark dressing and environmental storytelling.
+- [ ] Material and lighting polish. Shader work remains postponed until the map is ready.
+
+## Later game-content work
+
+- [ ] Expand traversal, abilities, enemies, encounters, story, audio and progression after a substantial playable map exists.
+
+## Working rules
+
+1. Map progress is the main milestone; do not wait for the entire game to be finished before exposing a playable map.
+2. Small improvements remain tracked and may be completed alongside map work.
+3. Do not call a terrain change visually successful without inspecting an actual render.
+4. Keep experimental terrain separate from the live map until comparison and regression checks pass.
+5. Avoid adding decorative props before the large-scale landforms and region layout are stable.
+6. Do not start shader work ahead of the map milestone.
