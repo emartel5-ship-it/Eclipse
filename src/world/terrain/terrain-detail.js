@@ -126,7 +126,7 @@ const KINGDOM_CROWNKEEP_SPUR = Object.freeze([
   [1370, 1160], [1450, 1280], [1530, 1390], [1620, 1480], [1710, 1470]
 ]);
 const KINGDOM_WESTERN_GATE_CUT = Object.freeze([
-  [220, 390], [300, 500], [410, 600], [540, 690], [680, 770]
+  [220, 390], [300, 500], [410, 600], [500, 650], [590, 690]
 ]);
 const SANCTUARY_OUTER_RIM = Object.freeze([
   [-1530, -1160], [-1320, -850], [-1010, -730], [-700, -770],
@@ -314,8 +314,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernGateBasin = radial(worldX, worldZ, 300, 500, 520, -5.5);
       const westernGateDepression = radial(worldX, worldZ, 400, 500, 250, -26);
       // A shallow cut carries the western approach through the escarpment
-      // foot and into the Old Village terrace. The broad trough and narrow
-      // inner groove add a connected landform without imposing a hard trench.
+      // foot to the outskirts of the Old Village terrace. It stops short of
+      // the settlement rise so the approach does not erase its raised ground.
       const gateCutDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_WESTERN_GATE_CUT
       );
