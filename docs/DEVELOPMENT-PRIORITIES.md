@@ -20,7 +20,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Keep chunk-edge heights and normals continuous across neighboring chunks.
 - [ ] Test region ownership and triangle coverage at polygon boundaries.
 - [ ] Measure full-world preview coverage and identify gaps rather than silently filling them.
-- [ ] Keep terrain sampling deterministic and cache repeated sample requests where useful.
+- [x] Keep preview sampling deterministic and reduce temporary memory overhead for Chromebook-class hardware.\n- [ ] Keep live terrain sampling deterministic and cache repeated sample requests where useful.
 - [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware.
 - [ ] Verify river and waterfall geometry sits on the terrain surface and does not float or cut through banks.
 - [ ] Check landmark anchor heights and route grades against the actual terrain.
@@ -42,7 +42,7 @@ Do these after the broad map forms and region layout are stable:
 
 - [ ] Expand traversal, abilities, enemies, encounters, story, audio and progression after a substantial playable map exists.
 
-## Current progress\n\n- Full-world preview page and mesh-data builder are implemented in `world-map-preview.html` and `src/world/terrain/world-map-preview.js`.\n- Preview samples the authored surface at 16 m spacing, shows region labels, landmark anchors and the main river, and reports terrain coverage/elevation diagnostics.\n- Preview is a separate Vite build entry and does not modify the live streamed terrain.\n- Preview region sample counting was changed to linear-time accumulation to avoid repeated scans over the full sample array.\n- Automated tests cover preview grid dimensions, valid mesh data, region membership totals, landmarks and spacing validation.\n- The latest complete CI run covering the preview tests and Vite build passed; the later region-count optimization and this extra assertion are small follow-up commits and should be rechecked in the next CI run.\n\n## Working rules
+## Current progress\n\n- Full-world preview page and mesh-data builder are implemented in `world-map-preview.html` and `src/world/terrain/world-map-preview.js`.\n- Preview samples the authored surface at 16 m spacing, shows region labels, landmark anchors and the main river, and reports terrain coverage/elevation diagnostics.\n- Preview is a separate Vite build entry and does not modify the live streamed terrain.\n- Preview region sample counting uses linear-time accumulation. The preview also stores compact region IDs instead of retaining every full sample object, reducing Chromebook-side memory overhead.\n- Automated tests cover preview grid dimensions, valid mesh data, region membership totals, landmarks and spacing validation.\n- The latest complete CI run covering the preview tests and Vite build passed; the later region-count optimization and this extra assertion are small follow-up commits and should be rechecked in the next CI run.\n\n## Working rules
 
 1. Map progress is the main milestone; do not wait for the entire game to be finished before exposing a playable map.
 2. Small improvements remain tracked and may be completed alongside map work.
