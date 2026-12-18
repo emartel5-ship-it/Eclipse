@@ -95,23 +95,33 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
       const index = grid[row * columns + column];
       if (index < 0) continue;
       const height = positions[index * 3 + 1];
-      for (const [nextRow, nextColumn] of [
-        [row, column + 1],
-        [row + 1, column]
-      ]) {
-        if (nextRow >= rows || nextColumn >= columns) continue;
-        const nextIndex = grid[nextRow * columns + nextColumn];
-        if (nextIndex < 0) continue;
-        const nextHeight = positions[nextIndex * 3 + 1];
-        const delta = Math.abs(nextHeight - height);
-        maxAdjacentHeightDelta = Math.max(maxAdjacentHeightDelta, delta);
-        maxAdjacentGrade = Math.max(maxAdjacentGrade, delta / spacing);
-        if (sampleRegionIds[index] !== sampleRegionIds[nextIndex]) {
-          regionBoundaryEdgeCount++;
-          maxRegionBoundaryHeightDelta = Math.max(
-            maxRegionBoundaryHeightDelta,
-            delta
-          );
+      // Check right and down only, so each undirected edge is measured once.
+      if (column + 1 < columns) {
+        const nextIndex = grid[row * columns + column + 1];
+        if (nextIndex >= 0) {
+          const delta = Math.abs(positions[nextIndex * 3 + 1] - height);
+          maxAdjacentHeightDelta = Math.max(maxAdjacentHeightDelta, delta);
+          maxAdjacentGrade = Math.max(maxAdjacentGrade, delta / spacing);
+          if (sampleRegionIds[index] !== sampleRegionIds[nextIndex]) {
+            regionBoundaryEdgeCount++;
+            maxRegionBoundaryHeightDelta = Math.max(
+              maxRegionBoundaryHeightDelta, delta
+            );
+          }
+        }
+      }
+      if (row + 1 < rows) {
+        const nextIndex = grid[(row + 1) * columns + column];
+        if (nextIndex >= 0) {
+          const delta = Math.abs(positions[nextIndex * 3 + 1] - height);
+          maxAdjacentHeightDelta = Math.max(maxAdjacentHeightDelta, delta);
+          maxAdjacentGrade = Math.max(maxAdjacentGrade, delta / spacing);
+          if (sampleRegionIds[index] !== sampleRegionIds[nextIndex]) {
+            regionBoundaryEdgeCount++;
+            maxRegionBoundaryHeightDelta = Math.max(
+              maxRegionBoundaryHeightDelta, delta
+            );
+          }
         }
       }
     }
