@@ -69,6 +69,20 @@ test("Ancient Forest river has a broad floodplain and lower inner channel", () =
     "the live forest terrain should retain the lower river channel");
 });
 
+test("Ancient Forest southern river outlet opens into a lower alluvial apron", () => {
+  const outlet = sampleAuthoredTerrainDetail("ancient-forest", -1120, 1420);
+  const bank = sampleAuthoredTerrainDetail("ancient-forest", -1120, 1260);
+  const liveOutlet = sampleFixedTerrainAt(-1120, 1420);
+  const liveBank = sampleFixedTerrainAt(-1120, 1260);
+
+  assert.ok(outlet < bank,
+    "the river outlet apron should remain lower than its northern bank");
+  assert.ok(liveOutlet && liveBank,
+    "the outlet and bank should both belong to the live Forest surface");
+  assert.ok(liveOutlet.terrainHeight < liveBank.terrainHeight,
+    "the live terrain should preserve the lower southern river outlet");
+});
+
 test("Forgotten Kingdom western gate cut forms a lower approach into the village terrace", () => {
   const cut = sampleAuthoredTerrainDetail("forgotten-kingdom", 410, 600);
   const shoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 410, 680);
