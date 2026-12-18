@@ -137,3 +137,45 @@ test("Sanctuary eastern basin bench adds a raised inner-wall shelf", () => {
   assert.ok(bench > flank,
     "the eastern basin bench should rise above its adjacent inner-wall flank");
 });
+
+test("Highlands western cirque is a raised-rim basin above the glacial trough", () => {
+  const basin = sampleAuthoredTerrainDetail("highlands", 500, -1250);
+  const rim = sampleAuthoredTerrainDetail("highlands", 500, -1120);
+  const liveBasin = sampleFixedTerrainAt(500, -1250);
+  const liveRim = sampleFixedTerrainAt(500, -1120);
+
+  assert.ok(rim > basin + 5,
+    "the western cirque rim should stand above its sheltered hollow");
+  assert.ok(liveBasin && liveRim,
+    "the western cirque must be inside the authoritative Highlands surface");
+  assert.ok(liveRim.terrainHeight > liveBasin.terrainHeight,
+    "the live heightfield should retain the western cirque relief");
+});
+
+test("Highlands western cirque outlet joins the main glacial trough", () => {
+  const outlet = sampleAuthoredTerrainDetail("highlands", 330, -1020);
+  const shoulder = sampleAuthoredTerrainDetail("highlands", 400, -1020);
+  const liveOutlet = sampleFixedTerrainAt(330, -1020);
+  const liveShoulder = sampleFixedTerrainAt(400, -1020);
+
+  assert.ok(outlet < shoulder,
+    "the western cirque outlet should sit below its adjacent shoulder");
+  assert.ok(liveOutlet && liveShoulder,
+    "the outlet and shoulder should both belong to the live Highlands surface");
+  assert.ok(liveOutlet.terrainHeight < liveShoulder.terrainHeight,
+    "the live terrain should preserve the lower cirque outlet");
+});
+
+test("Eastern cirque drainage continues through the lower southern foothills", () => {
+  const outlet = sampleAuthoredTerrainDetail("highlands", 1370, -285);
+  const shoulder = sampleAuthoredTerrainDetail("highlands", 1370, -205);
+  const liveOutlet = sampleFixedTerrainAt(1370, -285);
+  const liveShoulder = sampleFixedTerrainAt(1370, -205);
+
+  assert.ok(outlet < shoulder,
+    "the eastern foothill outlet should sit below its southern shoulder");
+  assert.ok(liveOutlet && liveShoulder,
+    "the extended eastern drainage must remain inside the Highlands surface");
+  assert.ok(liveOutlet.terrainHeight < liveShoulder.terrainHeight,
+    "the live terrain should preserve the eastern foothill drainage");
+});
