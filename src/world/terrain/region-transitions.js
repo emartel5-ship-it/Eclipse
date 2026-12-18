@@ -83,9 +83,9 @@ function closestPointOnSegment(x, z, a, b) {
   const dx = b[0] - a[0];
   const dz = b[1] - a[1];
   const lengthSquared = dx * dx + dz * dz;
-  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
-    ((x - a[0]) * dx + (z - a[1]) * dz) / lengthSquared
-  ));
+  const rawT = lengthSquared === 0 ? 0 :
+    ((x - a[0]) * dx + (z - a[1]) * dz) / lengthSquared;
+  const t = Math.max(0, Math.min(1, rawT));
   const px = a[0] + dx * t;
   const pz = a[1] + dz * t;
   const length = Math.sqrt(lengthSquared);
@@ -94,6 +94,7 @@ function closestPointOnSegment(x, z, a, b) {
     : 0;
   return {
     t,
+    rawT,
     px,
     pz,
     signedOffset,
@@ -139,15 +140,33 @@ export function getTransitionCorridorAt(x, z, transition) {
         distance: projected.distance,
         signedOffset: projected.signedOffset,
         segmentIndex: i,
+        rawT: projected.rawT,
         along: distanceBefore + projected.t * segmentLengths[i]
       };
     }
     distanceBefore += segmentLengths[i];
   }
 
-  if (best.distance > transition.halfWidth) return null;
+  const lastSegmentIndex = segmentLengths.length - 1;
+  // A corridor ends at its authored cross-section planes; it must not create
+  // rounded caps that overwrite valid upstream/downstream biome terrain.
+  if ((best.segmentIndex === 0 && best.rawT < 0) ||
+      (best.segmentIndex === lastSegmentIndex && best.rawT > 1)) return null;
 
   const progress = Math.max(0, Math.min(1, best.along / totalLength));
+  const taperStart = Number.isFinite(transition.endTaperStartProgress)
+    ? Math.max(0, Math.min(1, transition.endTaperStartProgress))
+    : 1;
+  const endHalfWidth = Number.isFinite(transition.endHalfWidth)
+    ? Math.max(0, transition.endHalfWidth)
+    : transition.halfWidth;
+  const taperAmount = taperStart >= 1 ? 0 : Math.max(0, Math.min(1,
+    (progress - taperStart) / (1 - taperStart)
+  ));
+  const corridorHalfWidth = transition.halfWidth +
+    (endHalfWidth - transition.halfWidth) * taperAmount;
+  if (best.distance > corridorHalfWidth + 1e-6) return null;
+
   const toWeight = progress * progress * (3 - 2 * progress);
   return Object.freeze({
     fromRegionId: transition.fromRegionId,
@@ -159,7 +178,7 @@ export function getTransitionCorridorAt(x, z, transition) {
     fromWeight: 1 - toWeight,
     toWeight,
     distanceToCenterline: best.distance,
-    corridorHalfWidth: transition.halfWidth,
+    corridorHalfWidth,
     status: transition.status ?? "design-only"
   });
 }
