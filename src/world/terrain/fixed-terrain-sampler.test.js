@@ -55,7 +55,9 @@ test("Highlands–Forest river gorge supplies continuous authored terrain throug
     [445, -270],
     [280, -120],
     [120, 30],
-    [-40, 180]
+    [-40, 180],
+    [-100, 280],
+    [-260, 520]
   ].map(([x, z]) => sampleFixedTerrainAt(x, z));
 
   for (const sample of samples) {
@@ -65,6 +67,7 @@ test("Highlands–Forest river gorge supplies continuous authored terrain throug
     assert.equal(sample.heightSource, "authored-transition-cross-sections");
   }
   assert.equal(samples[0].regionId, "highlands");
+  assert.equal(samples[4].regionId, "highlands");
   assert.equal(samples.at(-1).regionId, "ancient-forest");
   for (let i = 1; i < samples.length; i++) {
     assert.ok(samples[i].terrainHeight < samples[i - 1].terrainHeight,
@@ -74,8 +77,11 @@ test("Highlands–Forest river gorge supplies continuous authored terrain throug
     samples[0].terrainHeight - 169.741
   ) < 0.01, "upstream anchor must match measured Highlands source elevation");
   assert.ok(Math.abs(
-    samples.at(-1).terrainHeight - 19.325
-  ) < 0.01, "downstream anchor must match measured Forest source elevation");
+    samples[4].terrainHeight - 19.325
+  ) < 0.01, "intermediate anchor must match measured Forest approach elevation");
+  assert.ok(Math.abs(
+    samples.at(-1).terrainHeight - 3.374
+  ) < 0.01, "downstream anchor must match measured Forest outlet elevation");
 });
 
 test("river transition preserves measured endpoint banks and complete authored cross-sections", () => {
@@ -87,6 +93,20 @@ test("river transition preserves measured endpoint banks and complete authored c
   const bank = sampleFixedTerrainAt(569.64, -464.396);
   assert.ok(bank);
   assert.equal(bank.transition?.corridorId, "highlands-forest-river");
+
+  const end = [-260, 520];
+  const direction = [-220, 340];
+  const length = Math.hypot(...direction);
+  const normal = [-direction[1] / length, direction[0] / length];
+  for (const offset of [-120, -60, 0, 60, 120]) {
+    const x = end[0] + normal[0] * offset;
+    const z = end[1] + normal[1] * offset;
+    const source = sampleAuthoredRegionTerrainAt("ancient-forest", x, z);
+    const transition = sampleFixedTerrainAt(x, z);
+    assert.ok(source && transition, "Forest outlet bank must have both source and transition heights");
+    assert.ok(Math.abs(transition.terrainHeight - source.terrainHeight) < 0.001,
+      "the transition must meet the measured Forest heightfield at its outlet");
+  }
 });
 
 test("regional source heights remain inspectable beneath the active transition", () => {
