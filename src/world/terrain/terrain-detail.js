@@ -100,6 +100,19 @@ const HIGHLANDS_SOUTHERN_SPUR = Object.freeze([
 const HIGHLANDS_CIRQUE_OUTLET = Object.freeze([
   [1620, -930], [1700, -820], [1760, -680], [1740, -550], [1660, -470]
 ]);
+// A tributary glacial valley descends from the north-east shoulder and joins
+// the main trough. The paired shoulders keep it legible as an incised valley,
+// rather than a painted line or an isolated depression.
+const HIGHLANDS_NORTHEAST_HANGING_VALLEY = Object.freeze([
+  [1830, -1510], [1730, -1370], [1600, -1240], [1450, -1150],
+  [1300, -1090]
+]);
+const HIGHLANDS_NORTHEAST_VALLEY_WALL = Object.freeze([
+  [1900, -1450], [1800, -1300], [1660, -1160], [1510, -1050]
+]);
+const HIGHLANDS_CENTRAL_BENCH = Object.freeze([
+  [680, -1020], [900, -980], [1120, -990], [1320, -1030]
+]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
 ]);
@@ -228,6 +241,24 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const glacialValley = -34 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 105
       );
+      // A broad, stepped shoulder above the trough breaks up the long valley
+      // walls and creates natural benches for traversable routes.
+      const centralValleyBench = 5.5 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_CENTRAL_BENCH), 78
+      );
+      const hangingValleyDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_NORTHEAST_HANGING_VALLEY
+      );
+      const hangingValley = -10.5 * gaussian(hangingValleyDistance, 66);
+      const hangingValleyCut = -2.4 * gaussian(hangingValleyDistance, 21);
+      const hangingValleyWall = 6.2 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHEAST_VALLEY_WALL), 86
+      );
+      // The confluence is a widened low saddle where the side valley meets
+      // the main glacial trough, avoiding a sharp artificial T-junction.
+      const valleyConfluence = -3.2 * gaussian(
+        Math.hypot(worldX - 1300, worldZ + 1090), 92
+      );
       // A broad southern spur descends from the central massif toward the
       // lower eastern foothills. Its rounded shoulders keep the range
       // connected instead of ending as a single high ridge line.
@@ -243,7 +274,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtress + northernSpur + easternButtress + easternSpur +
         easternCirqueRim + easternCirqueBowl + cirqueOutletTrough +
-        cirqueOutletCut + glacialValley + southernSpur +
+        cirqueOutletCut + glacialValley + centralValleyBench +
+        hangingValley + hangingValleyCut + hangingValleyWall +
+        valleyConfluence + southernSpur +
         southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
     }
 
