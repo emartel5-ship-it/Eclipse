@@ -235,6 +235,20 @@ test("Ancient Forest gains a connected western tributary valley and eastern ridg
   assert.ok(ridge > ridgeFlank + 2.5);
 });
 
+test("Forgotten Kingdom southern ridge tapers through a broad foothill shoulder", () => {
+  const crest = sampleAuthoredTerrainDetail("forgotten-kingdom", 1050, 1660);
+  const outerShoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 1050, 1420);
+  const liveCrest = sampleFixedTerrainAt(1050, 1660);
+  const liveShoulder = sampleFixedTerrainAt(1050, 1420);
+
+  assert.ok(crest > outerShoulder + 0.5,
+    "the southern ridge should taper into its outer foothill shoulder");
+  assert.ok(liveCrest && liveShoulder,
+    "the ridge and shoulder should belong to the authoritative Kingdom surface");
+  assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 0.5,
+    "the live Kingdom surface should preserve the southern ridge shoulder");
+});
+
 test("Forgotten Kingdom southern ridge forms a broad connected landform", () => {
   const crest = sampleAuthoredTerrainDetail("forgotten-kingdom", 1050, 1660);
   const flank = sampleAuthoredTerrainDetail("forgotten-kingdom", 1050, 1400);
