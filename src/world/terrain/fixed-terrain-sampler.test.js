@@ -499,5 +499,6 @@ test("live Highlands–Forest gorge has rounded rock shoulders around its river 
   }
   assert.ok(samples[0].terrainHeight > baseline[0].terrainHeight + 2.9);
   assert.ok(samples[2].terrainHeight > baseline[2].terrainHeight + 2.4);
-  assert.ok(samples[1].terrainHeight < baseline[1].terrainHeight);
+  assert.ok(Math.abs(samples[1].terrainHeight - baseline[1].terrainHeight) < 1e-9,
+    "the measured river centreline elevation must remain unchanged");
 });
