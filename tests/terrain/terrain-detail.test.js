@@ -251,6 +251,18 @@ test("Eastern cirque drainage continues through the lower southern foothills", (
 });
 
 
+test("Highlands southern spur has a broad connected shoulder", () => {
+  const crest = sampleAuthoredTerrainDetail("highlands", 1135, -780);
+  const outerFlank = sampleAuthoredTerrainDetail("highlands", 1135, -980);
+  const liveCrest = sampleFixedTerrainAt(1135, -780);
+  const liveFlank = sampleFixedTerrainAt(1135, -980);
+
+  assert.ok(crest > outerFlank,
+    "the southern spur shoulder should rise above its outer flank");
+  assert.ok(liveCrest && liveFlank,
+    "both southern spur samples should belong to the live Highlands surface");
+});
+
 test("Highlands north-east shoulder ridge forms a second connected outer spine", () => {
   const crest = sampleAuthoredTerrainDetail("highlands", 1740, -1370);
   const flank = sampleAuthoredTerrainDetail("highlands", 1850, -1370);
