@@ -50,9 +50,9 @@ The map is the immediate priority. The game does not need to be content-complete
 - [ ] Keep chunk-edge heights and normals continuous across neighboring chunks.
 - [x] Test region ownership and triangle coverage at polygon boundaries; the preview now reports adjacent terrain grades and region-seam height deltas.
 - [ ] Measure full-world preview coverage and identify gaps rather than silently filling them.
-- [x] Coverage audit finding: the authored main-river centerline crosses unowned surface gaps around the central Highlands-to-Forest connector, especially between (610, -420) and (-40, 180), with a smaller gap around the Forest marsh approach. Fixed-sampler regression anchors now ensure these holes remain explicit rather than being hidden by fallback heights. The actual connector remains unresolved pending a coherent four-biome landform/ownership and source-height design.
+- [x] Coverage audit finding: the authored main-river centerline crosses unowned surface gaps around the central Highlands-to-Forest connector, especially between (610, -420) and (-40, 180), with a smaller gap near the Forest approach/outlet. The former test anchor (-640, 970) was removed after the authoritative sampler confirmed it is valid Ancient Forest terrain, not an unowned gap. Fixed-sampler regression anchors now ensure these holes remain explicit rather than being hidden by fallback heights. The actual connector remains unresolved pending a coherent four-biome landform/ownership and source-height design.
 - [x] Keep preview sampling deterministic and reduce temporary memory overhead for Chromebook-class hardware.
-- [ ] Keep live terrain sampling deterministic and cache repeated sample requests where useful.
+- [x] Share a bounded LRU terrain-sample cache across live chunk builds so adjacent chunks reuse common edge and derivative samples; cache capacity is configurable and clears on runtime disposal.
 - [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware.
 - [ ] Verify river and waterfall geometry sits on the terrain surface and does not float or cut through banks.
 - [ ] Check landmark anchor heights and route grades against the actual terrain.
@@ -103,6 +103,7 @@ Do these after the broad map forms and region layout are stable:
 - Normal Height source inspection and the ECLIPSE comparison are documented in `docs/TERRAIN-GENERATION-BENCHMARK.md`.
 - ECLIPSE now has an optional independent priority-flood/MFD/stream-power solver in `src/world/terrain/landscape-evolution.js`; it remains isolated and is not connected to live terrain.
 - The existing droplet solver remains the default so both methods can be compared on identical seeds and dimensions.
+- The live chunk runtime now shares a bounded 16,384-entry terrain sample cache across chunk builds by default; adjacent chunk builds reuse common world-space samples while Chromebook memory remains capped. Cache capacity is configurable, cache statistics are exposed in runtime diagnostics, and disposal clears retained samples.
 - The live Highlands heightfield now includes a shallow Broken Pass outlet ravine and foothill fan; regression tests verify the lower corridor through both the authored detail sampler and authoritative live terrain sampler.
 - The live Ancient Forest heightfield now widens the main river's valley into a broad floodplain with a gentle inner terrace; tests compare the channel and bank through both the authored detail and authoritative live samplers.
 - The live Forgotten Kingdom heightfield now has a shallow western gate cut connecting the escarpment foot to the outskirts of the village approach while preserving the settlement rise; regression coverage checks that the live approach floor remains below its adjacent shoulder.
