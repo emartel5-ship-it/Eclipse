@@ -90,9 +90,13 @@ function validateChunk(chunk, sampleSpacing) {
  * create Three.js objects, or replace the live prototype world.
  */
 export function buildWorldTerrainChunkMeshData(chunk, {
-  sampleSpacing = DEFAULT_SAMPLE_SPACING
+  sampleSpacing = DEFAULT_SAMPLE_SPACING,
+  sampleTerrainAt = sampleFixedTerrainAt
 } = {}) {
   validateChunk(chunk, sampleSpacing);
+  if (typeof sampleTerrainAt !== "function") {
+    throw new Error("Terrain mesh generation requires a terrain sampler.");
+  }
 
   const { minX, maxX, minZ, maxZ } = chunk.bounds;
   const firstColumn = Math.floor(minX / sampleSpacing);
@@ -107,7 +111,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
     terrainSampleRequests++;
     const key = worldX + "|" + worldZ;
     if (terrainSampleCache.has(key)) return terrainSampleCache.get(key);
-    const sample = sampleFixedTerrainAt(worldX, worldZ);
+    const sample = sampleTerrainAt(worldX, worldZ);
     terrainSampleCache.set(key, sample);
     return sample;
   };
