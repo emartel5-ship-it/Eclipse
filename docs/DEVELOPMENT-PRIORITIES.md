@@ -54,6 +54,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Keep preview sampling deterministic and reduce temporary memory overhead for Chromebook-class hardware.
 - [x] Share a bounded LRU terrain-sample cache across live chunk builds so adjacent chunks reuse common edge and derivative samples; cache capacity is configurable and clears on runtime disposal.
 - [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware.
+- [x] Expose per-chunk build duration (last, average and maximum) in live runtime diagnostics; retain the one-chunk-per-update cap so terrain generation cannot burst-build the entire desired window in one frame. Use these timings for device-specific profiling before changing chunk density or concurrency.
 - [ ] Verify river and waterfall geometry sits on the terrain surface and does not float or cut through banks.
 - [ ] Check landmark anchor heights and route grades against the actual terrain.
 - [x] Maintain regression tests for the Highlands hanging valley, bench, wall and Broken Pass outlet corridor.
@@ -104,6 +105,7 @@ Do these after the broad map forms and region layout are stable:
 - ECLIPSE now has an optional independent priority-flood/MFD/stream-power solver in `src/world/terrain/landscape-evolution.js`; it remains isolated and is not connected to live terrain.
 - The existing droplet solver remains the default so both methods can be compared on identical seeds and dimensions.
 - The live chunk runtime now shares a bounded 16,384-entry terrain sample cache across chunk builds by default; adjacent chunk builds reuse common world-space samples while Chromebook memory remains capped. Cache capacity is configurable, cache statistics are exposed in runtime diagnostics, and disposal clears retained samples.
+- Live chunk generation now reports last, average and peak build duration plus the number of chunks built. The runtime intentionally builds at most one chunk per update (called from the animation loop), spreading the initial terrain queue across frames; deterministic tests verify this cap and timing diagnostics. Real Chromebook timing, GPU memory and draw-call profiling remain outstanding.
 - The live Highlands heightfield now includes a shallow Broken Pass outlet ravine and foothill fan; regression tests verify the lower corridor through both the authored detail sampler and authoritative live terrain sampler.
 - The live Ancient Forest heightfield now widens the main river's valley into a broad floodplain with a gentle inner terrace; tests compare the channel and bank through both the authored detail and authoritative live samplers.
 - The live Forgotten Kingdom heightfield now has a shallow western gate cut connecting the escarpment foot to the outskirts of the village approach while preserving the settlement rise; regression coverage checks that the live approach floor remains below its adjacent shoulder.
