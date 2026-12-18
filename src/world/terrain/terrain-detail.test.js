@@ -225,3 +225,18 @@ test("Eclipse Sanctuary southern rim closes the broad caldera landform", () => {
   assert.ok(rim > innerSlope + 3);
   assert.ok(Math.abs(nearby - rim) < 2);
 });
+
+
+test("Sanctuary southwest gully descends toward the southern gate", () => {
+  const gully = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1220, -1240);
+  const bank = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1220, -1170);
+  const liveGully = sampleFixedTerrainAt(-1220, -1240);
+  const liveBank = sampleFixedTerrainAt(-1220, -1170);
+
+  assert.ok(gully < bank,
+    "the inner gully should sit below its adjacent basin bank");
+  assert.ok(liveGully && liveBank,
+    "the gully and bank should belong to the authoritative Sanctuary surface");
+  assert.ok(liveGully.terrainHeight < liveBank.terrainHeight,
+    "the live terrain should preserve the lower gully toward the southern gate");
+});
