@@ -203,3 +203,20 @@ test("Mossfall lower drainage connects into the Whispering Marsh basin", () => {
   assert.ok(liveFeeder.terrainHeight < liveShoulder.terrainHeight,
     "the live terrain should preserve the lower Mossfall-to-marsh corridor");
 });
+
+test("Mossfall's marsh feeder blends into the main river at a broad confluence", () => {
+  const confluence = sampleAuthoredTerrainDetail("ancient-forest", -360, 690);
+  const feederBank = sampleAuthoredTerrainDetail("ancient-forest", -430, 690);
+  const riverBank = sampleAuthoredTerrainDetail("ancient-forest", -300, 750);
+  const liveConfluence = sampleFixedTerrainAt(-360, 690);
+  const liveFeederBank = sampleFixedTerrainAt(-430, 690);
+  const liveRiverBank = sampleFixedTerrainAt(-300, 750);
+
+  assert.ok(confluence < feederBank && confluence < riverBank,
+    "the confluence hollow should sit below both adjacent banks");
+  assert.ok(liveConfluence && liveFeederBank && liveRiverBank,
+    "the confluence and both banks should belong to the live Forest surface");
+  assert.ok(liveConfluence.terrainHeight < liveFeederBank.terrainHeight &&
+    liveConfluence.terrainHeight < liveRiverBank.terrainHeight,
+    "the live terrain should preserve the joined, lower confluence");
+});
