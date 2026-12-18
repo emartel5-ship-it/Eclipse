@@ -381,3 +381,33 @@ test("eastern cirque outlet is a smooth eroded landform connected to the foothil
   assert.ok(Math.abs(channel.terrainHeight - nearChannel.terrainHeight) < 1.5,
     "the outlet should not create a sharp height step");
 });
+
+
+test("main river exposes the documented unowned connector gaps instead of masking them", () => {
+  // The source river remains continuous design data, but the surface polygons
+  // and regional heightmaps do not yet provide a complete terrain corridor.
+  // These anchors deliberately guard the known holes until a coherent
+  // four-biome landform and source-height design is authored.
+  const unownedRiverSamples = [
+    [445, -270],
+    [280, -120],
+    [120, 30],
+    [-40, 180],
+    [-640, 970]
+  ];
+
+  for (const [x, z] of unownedRiverSamples) {
+    assert.equal(sampleFixedTerrainAt(x, z), null,
+      "unowned river corridor must remain explicit at (" + x + ", " + z + ")");
+  }
+
+  for (const [x, z] of [
+    [850, -820],
+    [-260, 520],
+    [-760, 1120]
+  ]) {
+    const sample = sampleFixedTerrainAt(x, z);
+    assert.ok(sample, "authored river approach should have terrain at (" + x + ", " + z + ")");
+    assert.ok(Number.isFinite(sample.terrainHeight));
+  }
+});
