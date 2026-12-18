@@ -38,7 +38,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Broaden the Ancient Forest western spine into a low connected upland shoulder; a live-sampler regression protects the ridge-to-outer-slope transition.
 - [x] Broaden the northern Rootwood ridge into a connected upland shoulder, checked against the authoritative live terrain sampler.
 - [x] Broaden the Ancient Forest southern ridge into a low foothill shoulder, with a live-sampler crest-to-flank regression.
-- [x] Connect the main river's Highlands–Forest gorge profile to a live, terrain-sampled animated water ribbon; it joins the existing Forest river at the transition outlet. Visual water/bank fit and rapids/cascade treatment still need screenshot-based inspection.
+- [x] Connect the main river's Highlands–Forest gorge profile to a live, terrain-sampled animated water ribbon; it joins the existing Forest river at the transition outlet. A measured-grade pass identifies the steep middle reach as rapids and adds separated, terrain-following foam streaks there. No waterfall is fabricated because the authored profile has no verified vertical break. Visual water/bank fit still needs screenshot-based inspection.
 - [x] Continue the Sunken Courtyard outlet as a broader, graded foothill swale; live-sampler tests protect its upper fan and downstream corridor.
 - [x] Add full-length river elevation sampling and uphill/downhill diagnostics to the map preview.
 - [ ] Check that region boundaries do not create cliffs, shelves, holes or abrupt material/height changes.
