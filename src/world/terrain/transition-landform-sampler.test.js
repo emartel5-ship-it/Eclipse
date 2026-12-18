@@ -190,9 +190,9 @@ test("mutable transition definitions are not served from the immutable-profile c
       crossSection: station.crossSection.map(point => ({ ...point }))
     }))
   };
-  const before = sampleTransitionLandformAt(50, 0, mutable).terrainHeight;
+  const before = sampleTransitionLandformAt(100, 0, mutable).terrainHeight;
   mutable.stations[1].crossSection[1].height = 60;
-  const after = sampleTransitionLandformAt(50, 0, mutable).terrainHeight;
+  const after = sampleTransitionLandformAt(100, 0, mutable).terrainHeight;
   assert.notEqual(after, before);
   assert.equal(after, 60);
 });
