@@ -25,6 +25,7 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Carry runoff from the Sanctuary southern gate and caldera rim down into the lower inner basin; protect its live-surface incision with a regression test.
 - [x] Carve a shallow, connected western gate approach through the Forgotten Kingdom escarpment foot to the outskirts of the Old Village terrace while preserving the settlement rise.
 - [x] Connect Crownkeep's rounded eastern shoulder into the southern ridge with a broad spur.
+- [x] Broaden the Forgotten Kingdom southern ridge into a low outer shoulder; test the crest-to-foothill taper on the live surface.
 - [x] Shape the Sunken Courtyard as an asymmetric basin with a broken rim, a southern outlet notch and a shallow approach from the Old Village.
 - [x] Broaden the Ancient Forest river into a low floodplain with a softer inner terrace around the channel.
 - [x] Broaden the Ancient Forest eastern ridge with a rounded low-amplitude shoulder; the live sampler regression protects the crest-to-flank relief.
