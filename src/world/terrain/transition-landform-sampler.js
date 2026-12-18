@@ -48,57 +48,50 @@ function interpolateMonotone(points, values, target) {
   if (count !== values.length || count < 2 ||
       !Number.isFinite(target)) return null;
 
-  const intervals = [];
-  const secants = [];
-  for (let i = 0; i < count - 1; i++) {
-    const width = points[i + 1] - points[i];
-    if (!(width > 0)) return null;
-    intervals.push(width);
-    secants.push((values[i + 1] - values[i]) / width);
-  }
-
-  const slopes = new Array(count);
-  if (count === 2) {
-    slopes[0] = secants[0];
-    slopes[1] = secants[0];
-  } else {
-    const endpointSlope = (h0, h1, d0, d1) => {
-      let slope = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
-      if (Math.sign(slope) !== Math.sign(d0)) slope = 0;
-      else if (Math.sign(d0) !== Math.sign(d1) &&
-          Math.abs(slope) > Math.abs(3 * d0)) slope = 3 * d0;
-      return slope;
-    };
-    slopes[0] = endpointSlope(
-      intervals[0], intervals[1], secants[0], secants[1]
-    );
-    slopes[count - 1] = endpointSlope(
-      intervals[count - 2], intervals[count - 3],
-      secants[count - 2], secants[count - 3]
-    );
-    for (let i = 1; i < count - 1; i++) {
-      const before = secants[i - 1];
-      const after = secants[i];
-      if (before === 0 || after === 0 ||
-          Math.sign(before) !== Math.sign(after)) {
-        slopes[i] = 0;
-      } else {
-        const leftWeight = 2 * intervals[i] + intervals[i - 1];
-        const rightWeight = intervals[i] + 2 * intervals[i - 1];
-        slopes[i] = (leftWeight + rightWeight) /
-          (leftWeight / before + rightWeight / after);
-      }
+  const secantAt = index => {
+    const width = points[index + 1] - points[index];
+    return width > 0 ? (values[index + 1] - values[index]) / width : NaN;
+  };
+  const widthAt = index => points[index + 1] - points[index];
+  const endpointSlope = (h0, h1, d0, d1) => {
+    let slope = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+    if (Math.sign(slope) !== Math.sign(d0)) return 0;
+    if (Math.sign(d0) !== Math.sign(d1) &&
+        Math.abs(slope) > Math.abs(3 * d0)) return 3 * d0;
+    return slope;
+  };
+  const slopeAt = index => {
+    if (index === 0) {
+      return endpointSlope(
+        widthAt(0), widthAt(1), secantAt(0), secantAt(1)
+      );
     }
-  }
+    if (index === count - 1) {
+      return endpointSlope(
+        widthAt(count - 2), widthAt(count - 3),
+        secantAt(count - 2), secantAt(count - 3)
+      );
+    }
+    const before = secantAt(index - 1);
+    const after = secantAt(index);
+    if (before === 0 || after === 0 ||
+        Math.sign(before) !== Math.sign(after)) return 0;
+    const leftWeight = 2 * widthAt(index) + widthAt(index - 1);
+    const rightWeight = widthAt(index) + 2 * widthAt(index - 1);
+    return (leftWeight + rightWeight) /
+      (leftWeight / before + rightWeight / after);
+  };
 
   let index = count - 2;
   for (let i = 0; i < count - 1; i++) {
+    if (!(widthAt(i) > 0)) return null;
     if (target >= points[i] && target <= points[i + 1]) {
       index = i;
       break;
     }
   }
-  const width = intervals[index];
+  const width = widthAt(index);
+  if (!(width > 0)) return null;
   const amount = Math.max(0, Math.min(1,
     (target - points[index]) / width
   ));
@@ -109,9 +102,9 @@ function interpolateMonotone(points, values, target) {
   const h01 = -2 * amount3 + 3 * amount2;
   const h11 = amount3 - amount2;
   return h00 * values[index] +
-    h10 * width * slopes[index] +
+    h10 * width * slopeAt(index) +
     h01 * values[index + 1] +
-    h11 * width * slopes[index + 1];
+    h11 * width * slopeAt(index + 1);
 }
 
 function gaussian(distance, radius) {
