@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { WORLD_REGIONS, WORLD_SIZE } from "./world-layout.js";
+import { HIGHLANDS_FOREST_TRANSITION_DESIGN } from "./region-transitions.js";
 import {
   buildWorldTerrainChunkPlan,
   WORLD_TERRAIN_CHUNK_SIZE
@@ -11,6 +12,8 @@ test("complete world terrain plan covers every surface region with bounded chunk
   const surfaceRegions = WORLD_REGIONS.filter(region => !region.underground);
 
   assert.equal(plan.regionCount, 4);
+  assert.ok(plan.chunks.some(chunk => chunk.transitionOnly &&
+    chunk.transitionCorridorId === "highlands-forest-river"));
   assert.equal(plan.chunkSize, WORLD_TERRAIN_CHUNK_SIZE);
   assert.ok(plan.chunkCount > 0);
   assert.deepEqual(Object.keys(plan.countsByRegion).sort(),
@@ -83,8 +86,20 @@ test("chunk plan excludes bounding-box-only false positives and remains determin
 
 test("terrain chunk plan has no duplicate region-cell assignments", () => {
   const plan = buildWorldTerrainChunkPlan();
-  const keys = plan.chunks.map(chunk =>
+  const keys = plan.chunks.filter(chunk => !chunk.transitionOnly).map(chunk =>
     chunk.regionId + ":" + chunk.column + ":" + chunk.row
   );
   assert.equal(new Set(keys).size, keys.length);
+});
+
+test("live river transition is included in the terrain chunk plan for both biome halves", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const transitionChunks = plan.chunks.filter(chunk => chunk.transitionOnly);
+  assert.ok(transitionChunks.some(chunk => chunk.regionId === "highlands"));
+  assert.ok(transitionChunks.some(chunk => chunk.regionId === "ancient-forest"));
+  assert.ok(transitionChunks.every(chunk =>
+    chunk.transitionCorridorId === "highlands-forest-river" &&
+    chunk.clipPolygon.length === 4
+  ));
+  assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
 });
