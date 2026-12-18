@@ -28,8 +28,9 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
   grid.fill(-1);
   const positions = [];
   const colors = [];
-  const samples = [];
+  const sampleRegionIds = [];
   const regionRanges = new Map();
+  const regionCounts = new Map();
   let minElevation = Infinity;
   let maxElevation = -Infinity;
 
@@ -42,7 +43,8 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
       const index = positions.length / 3;
       grid[row * columns + column] = index;
       positions.push(worldX, sample.terrainHeight, worldZ);
-      samples.push(sample);
+      sampleRegionIds.push(sample.regionId);
+      regionCounts.set(sample.regionId, (regionCounts.get(sample.regionId) ?? 0) + 1);
       minElevation = Math.min(minElevation, sample.terrainHeight);
       maxElevation = Math.max(maxElevation, sample.terrainHeight);
       const range = regionRanges.get(sample.regionId) ?? {
@@ -54,12 +56,13 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
     }
   }
 
-  for (let index = 0; index < samples.length; index++) {
-    const sample = samples[index];
-    const base = REGION_COLORS[sample.regionId] ?? [0.42, 0.42, 0.42];
-    const range = regionRanges.get(sample.regionId);
+  for (let index = 0; index < sampleRegionIds.length; index++) {
+    const regionId = sampleRegionIds[index];
+    const height = positions[index * 3 + 1];
+    const base = REGION_COLORS[regionId] ?? [0.42, 0.42, 0.42];
+    const range = regionRanges.get(regionId);
     const elevation = range.max > range.min
-      ? (sample.terrainHeight - range.min) / (range.max - range.min)
+      ? (height - range.min) / (range.max - range.min)
       : 0.5;
     const shade = 0.82 + elevation * 0.24;
     colors.push(
@@ -81,12 +84,9 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
     }
   }
 
-  const regionCounts = Object.fromEntries(
-    [...regionRanges.keys()].sort().map(regionId => [regionId, 0])
+  const sortedRegionCounts = Object.fromEntries(
+    [...regionCounts.entries()].sort(([a], [b]) => a.localeCompare(b))
   );
-  for (const sample of samples) {
-    regionCounts[sample.regionId]++;
-  }
   const landmarks = WORLD_LANDMARKS.map(landmark => {
     const sample = sampleFixedTerrainAt(landmark.x, landmark.z);
     return sample ? Object.freeze({
@@ -112,7 +112,7 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
     coverageRatio: indices.length / 6 / ((columns - 1) * (rows - 1)),
     minElevation,
     maxElevation,
-    regionCounts: Object.freeze(regionCounts),
+    regionCounts: Object.freeze(sortedRegionCounts),
     regionOutlines: Object.freeze(WORLD_REGIONS
       .filter(region => !region.underground)
       .map(region => Object.freeze({
