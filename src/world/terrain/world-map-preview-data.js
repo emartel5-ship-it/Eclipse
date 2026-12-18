@@ -1,4 +1,6 @@
-import { WORLD_LANDMARKS, WORLD_REGIONS, WORLD_SIZE } from "./world-layout.js";
+import {
+  WORLD_LANDMARKS, WORLD_REGIONS, WORLD_RIVER_POINTS, WORLD_SIZE
+} from "./world-layout.js";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 const REGION_COLORS = Object.freeze({
@@ -7,6 +9,56 @@ const REGION_COLORS = Object.freeze({
   "forgotten-kingdom": [0.48, 0.43, 0.30],
   "eclipse-sanctuary": [0.35, 0.39, 0.43]
 });
+
+function buildRiverProfile() {
+  const samples = [];
+  let distance = 0;
+  for (let segment = 0; segment < WORLD_RIVER_POINTS.length - 1; segment++) {
+    const [ax, az] = WORLD_RIVER_POINTS[segment];
+    const [bx, bz] = WORLD_RIVER_POINTS[segment + 1];
+    const segmentLength = Math.hypot(bx - ax, bz - az);
+    const steps = Math.max(1, Math.ceil(segmentLength / 32));
+    for (let step = segment === 0 ? 0 : 1; step <= steps; step++) {
+      const t = step / steps;
+      const x = ax + (bx - ax) * t;
+      const z = az + (bz - az) * t;
+      const sample = sampleFixedTerrainAt(x, z);
+      if (!sample || !Number.isFinite(sample.terrainHeight)) continue;
+      if (samples.length > 0) {
+        const previous = samples[samples.length - 1];
+        const run = Math.hypot(x - previous.x, z - previous.z);
+        distance += run;
+      }
+      samples.push({ x, z, height: sample.terrainHeight, distance });
+    }
+  }
+
+  let cumulativeUphill = 0;
+  let maximumUphillStep = 0;
+  let maximumGrade = 0;
+  for (let i = 1; i < samples.length; i++) {
+    const rise = samples[i].height - samples[i - 1].height;
+    const run = samples[i].distance - samples[i - 1].distance;
+    if (rise > 0) {
+      cumulativeUphill += rise;
+      maximumUphillStep = Math.max(maximumUphillStep, rise);
+    }
+    if (run > 0) maximumGrade = Math.max(maximumGrade, Math.abs(rise / run));
+  }
+
+  const sourceElevation = samples[0]?.height ?? 0;
+  const outletElevation = samples[samples.length - 1]?.height ?? 0;
+  return Object.freeze({
+    sampleCount: samples.length,
+    length: distance,
+    sourceElevation,
+    outletElevation,
+    netDrop: sourceElevation - outletElevation,
+    cumulativeUphill,
+    maximumUphillStep,
+    maximumGrade
+  });
+}
 
 function validateSpacing(spacing) {
   if (!Number.isFinite(spacing) || spacing < 4 || spacing > 64 ||
@@ -130,6 +182,7 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
   const sortedRegionCounts = Object.fromEntries(
     [...regionCounts.entries()].sort(([a], [b]) => a.localeCompare(b))
   );
+  const riverProfile = buildRiverProfile();
   const landmarks = WORLD_LANDMARKS.map(landmark => {
     const sample = sampleFixedTerrainAt(landmark.x, landmark.z);
     return sample ? Object.freeze({
@@ -168,6 +221,7 @@ export function buildWorldMapPreviewData({ spacing = 16 } = {}) {
         name: region.name,
         points: region.outline
       }))),
-    landmarks: Object.freeze(landmarks)
+    landmarks: Object.freeze(landmarks),
+    riverProfile
   });
 }
