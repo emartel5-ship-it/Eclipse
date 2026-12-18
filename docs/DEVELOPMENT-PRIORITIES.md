@@ -152,6 +152,7 @@ Regression anchors in `src/world/terrain/fixed-terrain-sampler.test.js` now lock
 ## Main-river coverage audit
 
 - `npm run audit:main-river` samples the complete authored river centreline against the authoritative fixed terrain sampler and reports per-segment coverage, first/last missing positions and biome ownership counts. It deliberately preserves null gaps instead of interpolating or hiding them. Set `ECLIPSE_RIVER_AUDIT_SPACING` to change sampling density and `ECLIPSE_RIVER_AUDIT_OUTPUT` to write a JSON report. This is a diagnostic for the central Highlands–Forest design gate; it does not connect the river or alter terrain.
+- Baseline at 16 m spacing: 202/261 samples covered (77.4%). The Highlands-to-Forest route has its largest gaps on the segment (280, -120) to (-40, 180), where all 29 samples are unowned; the preceding segment from (610, -420) to (280, -120) covers only 8/29 samples, and the next Forest approach covers 21/27. Two additional uncovered samples sit at the far southern river outlet near (-1120, 1420). These are separate design tasks; do not let the central connector work silently erase the outlet issue.
 
 ## Production workflow improvements
 
