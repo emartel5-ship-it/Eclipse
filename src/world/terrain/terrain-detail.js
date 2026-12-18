@@ -524,6 +524,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const outerRimDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_OUTER_RIM
       );
+      const outerRimShoulder = 2.3 * gaussian(outerRimDistance, 215);
       const outerRimRidge = 7.5 * gaussian(outerRimDistance, 92);
       const southernRimDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_SOUTHERN_RIM
@@ -565,7 +566,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southwestGateApron = ellipticalRadial(
         worldX, worldZ, -1130, -1330, 175, 130, -2.4
       );
-      return outerRimRidge + southernRimShoulder + southernRimRidge + innerCalderaBasin +
+      return outerRimShoulder + outerRimRidge + southernRimShoulder + southernRimRidge + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
         southernGateSaddle + southernGateCut + easternBasinBench +
         southwestGullyValley + southwestGullyCut + southwestGateApron;
