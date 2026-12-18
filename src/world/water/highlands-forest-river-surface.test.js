@@ -25,3 +25,28 @@ test("Highlands–Forest river rejects invalid geometry settings", () => {
   assert.throws(() => buildHighlandsForestRiverSurfaceData({ width: 30 }));
   assert.throws(() => buildHighlandsForestRiverSurfaceData({ waterOffset: 0 }));
 });
+
+test("gorge rapids are identified only where the sampled downhill grade supports them", () => {
+  const data = buildHighlandsForestRiverSurfaceData();
+  assert.equal(data.rapidsSections.length, 1);
+  const [rapids] = data.rapidsSections;
+  assert.equal(rapids.type, "rapids");
+  assert.ok(rapids.averageGrade > 0.2 && rapids.averageGrade < 0.35);
+  assert.ok(rapids.maxGrade >= rapids.averageGrade);
+  assert.ok(rapids.length > 300 && rapids.length < 550);
+  assert.ok(rapids.totalDrop > 90 && rapids.totalDrop < 130);
+  assert.ok(data.foamPositions.length > 0);
+  assert.equal(data.foamPositions.length % 12, 0);
+  assert.equal(data.foamUvs.length, data.foamPositions.length / 3 * 2);
+  assert.equal(data.foamIndices.length, data.foamPositions.length / 3 / 4 * 6);
+  assert.ok(data.foamPositions.every(Number.isFinite));
+  assert.ok(data.foamIndices.every(index =>
+    Number.isInteger(index) && index >= 0 && index < data.foamPositions.length / 3
+  ));
+});
+
+test("gorge profile does not fabricate a waterfall where no vertical break is authored", () => {
+  const data = buildHighlandsForestRiverSurfaceData();
+  assert.equal(data.rapidsSections.some(section => section.type === "waterfall"), false);
+  assert.ok(data.rapidsSections.every(section => section.averageGrade < 0.4));
+});
