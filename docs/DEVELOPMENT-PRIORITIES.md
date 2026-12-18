@@ -7,6 +7,7 @@ This file is the durable work queue for the project. Keep it updated as work is 
 The map is the immediate priority. The game does not need to be content-complete before the player can explore a substantial world.
 
 - [x] Implement an isolated full-world 3D view of the 4 km × 4 km authored surface, with orbit and overhead inspection cameras.
+- [x] Add one-click camera focus presets for all four surface regions so the preview can inspect each major landmass without manual panning.
 - [ ] Open and visually inspect the rendered preview on a real browser; implementation and CI success do not count as visual inspection.
 - [ ] Inspect the rendered terrain visually; numerical tests alone do not establish visual quality.
 - [ ] Refine large-scale mountain systems into connected, naturally rounded ranges, massifs, foothills, passes and cirques.
@@ -48,7 +49,7 @@ Do these after the broad map forms and region layout are stable:
 
 ## Current progress
 
-- Full-world preview page and mesh-data builder are implemented in `world-map-preview.html` and `src/world/terrain/world-map-preview.js`. The preview now has both 3D orbit and overhead map inspection views.
+- Full-world preview page and mesh-data builder are implemented in `world-map-preview.html` and `src/world/terrain/world-map-preview.js`. The preview now has 3D orbit, overhead map inspection, and one-click focus controls for the Forest, Highlands, Kingdom and Sanctuary.
 - Preview samples the authored surface at 16 m spacing, shows region labels, landmark anchors and the main river, and reports terrain coverage/elevation diagnostics.
 - Preview is a separate Vite build entry and does not modify the live streamed terrain.
 - Preview region sample counting uses linear-time accumulation. The preview also stores compact region IDs instead of retaining every full sample object, reducing Chromebook-side memory overhead.
