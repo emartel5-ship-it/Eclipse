@@ -18,9 +18,14 @@ export const FOREST_SANCTUARY_TRANSITION = Object.freeze({
 });
 
 /**
- * Design-only Highlands–Forest corridor following the central river route.
- * It is deliberately not consumed by the fixed terrain sampler: neither
- * regional source heightfield currently covers the full corridor.
+ * Authored live Highlands–Forest river gorge. Endpoint cross-sections are
+ * anchored to measured regional source heights. At the middle and Forest
+ * endpoint, the source heightmap covers only the south-west bank; the
+ * opposite bank mirrors that measured relief to complete a coherent valley
+ * profile without inventing an unrelated elevation scale.
+ *
+ * The 117 m downstream fall is intentionally a steep mountain-river gorge;
+ * later water geometry should express it as cascades rather than a flat river.
  */
 export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
   fromRegionId: "highlands",
@@ -31,7 +36,45 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
     Object.freeze([-40, 180])
   ]),
   halfWidth: 180,
-  status: "design-only"
+  status: "active",
+  stations: Object.freeze([
+    Object.freeze({
+      progress: 0,
+      crossSection: Object.freeze([
+        Object.freeze({ offset: -180, height: 153.125 }),
+        Object.freeze({ offset: -120, height: 158.224 }),
+        Object.freeze({ offset: -60, height: 163.877 }),
+        Object.freeze({ offset: 0, height: 169.741 }),
+        Object.freeze({ offset: 60, height: 176.214 }),
+        Object.freeze({ offset: 120, height: 180.261 }),
+        Object.freeze({ offset: 180, height: 182.878 })
+      ])
+    }),
+    Object.freeze({
+      progress: 0.5,
+      crossSection: Object.freeze([
+        Object.freeze({ offset: -180, height: 155.813 }),
+        Object.freeze({ offset: -120, height: 149.976 }),
+        Object.freeze({ offset: -60, height: 142.969 }),
+        Object.freeze({ offset: 0, height: 136.424 }),
+        Object.freeze({ offset: 60, height: 142.969 }),
+        Object.freeze({ offset: 120, height: 149.976 }),
+        Object.freeze({ offset: 180, height: 155.813 })
+      ])
+    }),
+    Object.freeze({
+      progress: 1,
+      crossSection: Object.freeze([
+        Object.freeze({ offset: -180, height: 41.982 }),
+        Object.freeze({ offset: -120, height: 35.145 }),
+        Object.freeze({ offset: -60, height: 27.210 }),
+        Object.freeze({ offset: 0, height: 19.325 }),
+        Object.freeze({ offset: 60, height: 27.210 }),
+        Object.freeze({ offset: 120, height: 35.145 }),
+        Object.freeze({ offset: 180, height: 41.982 })
+      ])
+    })
+  ])
 });
 
 function closestPointOnSegment(x, z, a, b) {
