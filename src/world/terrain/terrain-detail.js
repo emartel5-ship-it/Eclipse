@@ -66,6 +66,9 @@ const FOREST_NORTH_ROOTWOOD_RIDGE = Object.freeze([
 const FOREST_MOSSFALL_TRIBUTARY = Object.freeze([
   [-940, 40], [-790, 0], [-650, 20], [-520, 80], [-410, 180]
 ]);
+const FOREST_MOSSFALL_MARSH_FEEDER = Object.freeze([
+  [-410, 180], [-385, 330], [-370, 500], [-360, 690]
+]);
 const FOREST_WESTERN_TRIBUTARY = Object.freeze([
   [-1540, 620], [-1320, 700], [-1110, 820], [-930, 960], [-760, 1120]
 ]);
@@ -211,6 +214,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const tributaryValley = -3.2 * gaussian(tributaryDistance, 48);
       const tributaryBed = -1.35 * gaussian(tributaryDistance, 8);
+      // Carry Mossfall's lower drainage into the Whispering Marsh basin.
+      // This makes the marsh an outlet of the stream valley, not a detached
+      // depression beside it.
+      const marshFeederDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_MOSSFALL_MARSH_FEEDER
+      );
+      const marshFeederValley = -3.8 * gaussian(marshFeederDistance, 55);
+      const marshFeederCut = -1.2 * gaussian(marshFeederDistance, 13);
       const westernTributaryDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_TRIBUTARY
       );
@@ -225,8 +236,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       return rolling + westernUplandMass + northernLowBasin +
         southernWoodlandShelf + westernSpine + southernRidge +
         northRootwoodRidge + riverValley + riverFloodplain +
-        riverTerrace + riverbed + tributaryValley +
-        tributaryBed + westernTributaryValley + westernTributaryBed +
+        riverTerrace + riverbed + tributaryValley + tributaryBed +
+        marshFeederValley + marshFeederCut + westernTributaryValley + westernTributaryBed +
         easternRidge + elderHummock + mossfallCut + marshBasin;
     }
 
