@@ -260,6 +260,25 @@ test("Highlands north-east shoulder ridge forms a second connected outer spine",
 });
 
  
+test("Whispering Marsh spreads into a broad east-west wetland lowland", () => {
+  const center = sampleAuthoredTerrainDetail("ancient-forest", -360, 760);
+  const westBank = sampleAuthoredTerrainDetail("ancient-forest", -620, 760);
+  const northBank = sampleAuthoredTerrainDetail("ancient-forest", -360, 930);
+  const liveCenter = sampleFixedTerrainAt(-360, 760);
+  const liveWestBank = sampleFixedTerrainAt(-620, 760);
+  const liveNorthBank = sampleFixedTerrainAt(-360, 930);
+
+  assert.ok(center < westBank,
+    "the wetland lowland should extend east-west beyond its western bank");
+  assert.ok(center < northBank,
+    "the wetland lowland should sit below its northern edge");
+  assert.ok(liveCenter && liveWestBank && liveNorthBank,
+    "the marsh and its banks should belong to the authoritative Forest surface");
+  assert.ok(liveCenter.terrainDetailHeight < liveWestBank.terrainDetailHeight);
+  assert.ok(liveCenter.terrainDetailHeight < liveNorthBank.terrainDetailHeight);
+});
+
+
 test("Mossfall lower drainage connects into the Whispering Marsh basin", () => {
   const feeder = sampleAuthoredTerrainDetail("ancient-forest", -370, 500);
   const shoulder = sampleAuthoredTerrainDetail("ancient-forest", -440, 500);
