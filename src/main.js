@@ -1764,6 +1764,25 @@ const rangerClearingWorldBounds = {
   minZ: PROTOTYPE_WORLD_ORIGIN.worldZ - 256,
   maxZ: PROTOTYPE_WORLD_ORIGIN.worldZ + 256
 };
+const forestVegetationState = {
+  state: "loading",
+  plannedInstanceCount: 0,
+  renderedInstanceCount: 0,
+  meshCount: 0,
+  loadedAssetIds: [],
+  excludedAssetIds: [],
+  missingAssetIds: [],
+  failedAssets: [],
+  error: null
+};
+// Read-only diagnostics let browser QA wait for real GLTF vegetation, not just terrain.
+globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__ = () => Object.freeze({
+  ...forestVegetationState,
+  loadedAssetIds: [...forestVegetationState.loadedAssetIds],
+  excludedAssetIds: [...forestVegetationState.excludedAssetIds],
+  missingAssetIds: [...forestVegetationState.missingAssetIds],
+  failedAssets: [...forestVegetationState.failedAssets]
+});
 void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
   maxInstances: 64,
   maxUniqueAssets: 8,
@@ -1771,13 +1790,27 @@ void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
   castShadow: false,
   receiveShadow: false
 }).then(result => {
-  if (result.renderedInstanceCount > 0) {
-    status.textContent = `Ancient Forest vegetation loaded · ${result.renderedInstanceCount} instances`;
-  }
-  if (result.missingAssetIds.length > 0) {
-    console.info("ECLIPSE forest models still pending:", result.missingAssetIds);
+  Object.assign(forestVegetationState, {
+    state: "ready",
+    plannedInstanceCount: result.plannedInstanceCount,
+    renderedInstanceCount: result.renderedInstanceCount,
+    meshCount: result.meshCount,
+    loadedAssetIds: [...result.loadedAssetIds],
+    excludedAssetIds: [...result.excludedAssetIds],
+    missingAssetIds: [...result.missingAssetIds],
+    failedAssets: [...result.failedAssets]
+  });
+  if (result.missingAssetIds.length > 0 || result.failedAssets.length > 0) {
+    console.info("ECLIPSE forest asset issues:", {
+      missing: result.missingAssetIds,
+      failed: result.failedAssets
+    });
   }
 }).catch(error => {
+  Object.assign(forestVegetationState, {
+    state: "failed",
+    error: error instanceof Error ? error.message : String(error)
+  });
   console.error("ECLIPSE forest vegetation could not be loaded:", error);
 });
 
