@@ -50,6 +50,29 @@ test("all terrain palettes expose immutable linear RGB and valid roughness value
   }
 });
 
+test("Forest–Kingdom connector blends live ground materials across the authored seam", () => {
+  const west = style("ancient-forest", 20, 0.1, 0, 600);
+  const middle = style("ancient-forest", 20, 0.1, 66.6666667, 600);
+  const east = style("ancient-forest", 20, 0.1, 133.3333333, 600);
+
+  assert.equal(west.materialId, "forest-floor");
+  assert.equal(west.blendMaterialId, null);
+  assert.equal(middle.materialId, "forest-floor");
+  assert.equal(middle.blendMaterialId, "kingdom-grass");
+  assert.ok(Math.abs(middle.blendWeight - 0.5) < 1e-5);
+  assert.equal(east.materialId, "forest-floor");
+  assert.equal(east.blendMaterialId, "kingdom-grass");
+  assert.ok(east.blendWeight > 0.999);
+});
+
+test("Forest–Kingdom material blend respects the connector's narrowing southern tip", () => {
+  const outside = style("ancient-forest", 20, 0.1, 50, 1000);
+  const inside = style("ancient-forest", 20, 0.1, 50, 1020);
+  assert.equal(outside.blendMaterialId, null);
+  assert.ok(inside.blendMaterialId === "kingdom-grass" ||
+    inside.blendMaterialId === null);
+});
+
 test("invalid terrain style inputs and unknown regions return null", () => {
   assert.equal(style("unknown", 10, 0.1, 0, 0), null);
   assert.equal(style("ancient-forest", NaN, 0.1, 0, 0), null);
