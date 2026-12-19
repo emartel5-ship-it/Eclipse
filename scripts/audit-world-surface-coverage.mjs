@@ -10,6 +10,9 @@ const summary = {
   grid: report.columns + " × " + report.rows,
   covered: report.coveredSamples + "/" + report.sampleCount,
   missing: report.missingSamples,
+  unownedMissing: report.unownedMissingSamples,
+  missingInsideOwnedRegions: Object.values(report.missingByOwner)
+    .reduce((sum, count) => sum + count, 0),
   nearRiverMissing: report.nearRiverMissingSamples,
   components: report.componentCount,
   nearRiverComponents: report.nearRiverMissingComponents
@@ -17,6 +20,9 @@ const summary = {
 console.log("ECLIPSE full-world surface coverage:", JSON.stringify(summary, null, 2));
 console.log("River-adjacent missing components:", JSON.stringify(
   report.largestNearRiverMissingComponents, null, 2
+));
+console.log("Missing samples inside authored biome polygons:", JSON.stringify(
+  report.missingByOwner, null, 2
 ));
 console.log("River-adjacent gaps by route segment:", JSON.stringify(
   report.nearRiverMissingBySegment, null, 2
