@@ -62,17 +62,28 @@ export function sampleAuthoredRegionTerrainAt(regionId, worldX, worldZ) {
 export function sampleFixedTerrainAt(worldX, worldZ) {
   if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return null;
 
+  const authoredRegion = findSurfaceRegionAt(worldX, worldZ);
   const riverTransition = sampleTransitionLandformAt(
     worldX,
     worldZ,
     HIGHLANDS_FOREST_TRANSITION_DESIGN
   );
-  if (riverTransition) {
+  const transitionRegions = [
+    HIGHLANDS_FOREST_TRANSITION_DESIGN.fromRegionId,
+    HIGHLANDS_FOREST_TRANSITION_DESIGN.toRegionId
+  ];
+  // Existing polygon ownership always wins where one of the two authored
+  // regions already covers the point. Progress-based ownership is reserved
+  // for the genuinely unowned connector; this prevents a wider measured
+  // shoulder from stealing Forest road/bridge controls.
+  if (riverTransition &&
+      (!authoredRegion || transitionRegions.includes(authoredRegion.id))) {
     const ownershipSwitch = HIGHLANDS_FOREST_TRANSITION_DESIGN
       .ownershipSwitchProgress ?? 0.5;
-    const regionId = riverTransition.progress < ownershipSwitch
-      ? riverTransition.fromRegionId
-      : riverTransition.toRegionId;
+    const regionId = authoredRegion?.id ??
+      (riverTransition.progress < ownershipSwitch
+        ? riverTransition.fromRegionId
+        : riverTransition.toRegionId);
 
     // The measured gorge cross-sections extend beyond the active ownership
     // corridor. Fade the outer 24 m of the live profile back to its owning
@@ -115,7 +126,7 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
     });
   }
 
-  const region = findSurfaceRegionAt(worldX, worldZ);
+  const region = authoredRegion;
   if (!region) return null;
 
   // The Forest and Kingdom heightmaps meet at X=0 but their authored
