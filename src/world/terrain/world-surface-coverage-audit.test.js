@@ -8,6 +8,7 @@ test("world surface audit counts valid samples and groups missing components", (
     spacing: 100,
     riverProximity: 0,
     riverPoints: [[-2000, -2000], [2000, 2000]],
+    findOwnerAt: (x) => x <= 0 ? { id: "ancient-forest" } : null,
     sampleTerrainAt(x, z) {
       const firstPatch = x >= -100 && x <= 0 && z >= -100 && z <= 0;
       const secondPatch = x === 500 && z === 500;
@@ -24,8 +25,8 @@ test("world surface audit counts valid samples and groups missing components", (
   assert.equal(result.largestMissingComponents[0].sampleCount, 4);
   assert.equal(result.largestMissingComponents[1].sampleCount, 1);
   assert.equal(result.regionCounts["ancient-forest"], result.coveredSamples);
-  assert.equal(result.missingByOwner["ancient-forest"], 3);
-  assert.equal(result.unownedMissingSamples, 2);
+  assert.equal(result.missingByOwner["ancient-forest"], 4);
+  assert.equal(result.unownedMissingSamples, 1);
 });
 
 test("world surface audit reports river-adjacent missing samples", () => {
@@ -33,6 +34,7 @@ test("world surface audit reports river-adjacent missing samples", () => {
     spacing: 100,
     riverProximity: 1,
     riverPoints: [[-2000, -2000], [2000, 2000]],
+    findOwnerAt: () => ({ id: "highlands" }),
     sampleTerrainAt(x, z) {
       if (x === 0 && z === 0) return null;
       return { regionId: "highlands", terrainHeight: 0 };
