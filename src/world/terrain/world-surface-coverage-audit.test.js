@@ -24,6 +24,8 @@ test("world surface audit counts valid samples and groups missing components", (
   assert.equal(result.largestMissingComponents[0].sampleCount, 4);
   assert.equal(result.largestMissingComponents[1].sampleCount, 1);
   assert.equal(result.regionCounts["ancient-forest"], result.coveredSamples);
+  assert.equal(result.missingByOwner["ancient-forest"], 3);
+  assert.equal(result.unownedMissingSamples, 2);
 });
 
 test("world surface audit reports river-adjacent missing samples", () => {
@@ -43,6 +45,9 @@ test("world surface audit reports river-adjacent missing samples", () => {
   assert.equal(result.nearRiverMissingBySegment.length, 1);
   assert.equal(result.nearRiverMissingBySegment[0].segmentIndex, 0);
   assert.equal(result.nearRiverMissingBySegment[0].sampleCount, 1);
+  assert.deepEqual(result.nearRiverMissingBySegment[0].ownedMissingCounts,
+    { highlands: 1 });
+  assert.equal(result.nearRiverMissingBySegment[0].unownedMissingSamples, 0);
 });
 
 test("world surface audit rejects invalid spacing and survey inputs", () => {
