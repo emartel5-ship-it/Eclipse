@@ -480,6 +480,9 @@ const highlandsApproachRoute = buildHighlandsApproachSceneObject({
 scene.add(highlandsApproachRoute);
 const sampleHighlandsApproachSurface = createHighlandsApproachSurfaceSampler(highlandsApproachRoute);
 
+const traversalTestEnvironmentEnabled =
+  isTraversalTestEnvironmentEnabled(window.location.search);
+
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
 const environmentColliders = createPrototypeEnvironment(scene, {
   includeTraversalTestProps: traversalTestEnvironmentEnabled
@@ -488,8 +491,6 @@ const playerCollisionRadius = 0.42;
 
 // Temporary movement-test geometry is opt-in so it does not dominate the
 // authored Ranger's Clearing view during normal play.
-const traversalTestEnvironmentEnabled =
-  isTraversalTestEnvironmentEnabled(window.location.search);
 const staircases = [];
 function addStaircase(x, startZ, stepCount = 32, stepDepth = 0.58, stepRise = 0.22) {
   const width = 3.6;
