@@ -15,7 +15,7 @@ import {
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
 import { buildHighlandsForestRiverSurfaceData } from "./world/water/highlands-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
-import { buildHighlandsBridgeSceneObject } from "./world/terrain/highlands-bridge-scene.js";
+import { buildHighlandsBridgeSceneObject, createHighlandsBridgeSurfaceSampler } from "./world/terrain/highlands-bridge-scene.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 import { attachWorldProgressPreview } from "./world/terrain/world-progress-preview.js";
 
@@ -299,6 +299,7 @@ if (!mossfallWaterfallData.empty) {
 // same Ranger's Clearing origin used by streamed terrain and the player.
 const highlandsBridge = buildHighlandsBridgeSceneObject();
 scene.add(highlandsBridge);
+const sampleHighlandsBridgeSurface = createHighlandsBridgeSurfaceSampler(highlandsBridge);
 
 // Render the full Ranger's Clearing → Old Village route as a terrain-conforming
 // road ribbon. Poly Haven's CC0 mossy-soil maps provide the first real surface.
@@ -1213,7 +1214,10 @@ renderer.domElement.addEventListener("wheel", e => {
 
 function canOccupyPosition(x, z, feetY = player.position.y) {
   const worldPosition = sceneToWorldCoordinates(x, z);
-  if (!worldPosition || !sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)) return false;
+  const authoredSurface = worldPosition
+    ? sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)
+    : null;
+  if (!authoredSurface && sampleHighlandsBridgeSurface(x, z) === null) return false;
 
   for (const obstacle of environmentColliders) {
     if (obstacle.type === "climbable") {
@@ -1299,6 +1303,8 @@ function surfaceAt(x, z) {
   let surface = authoredSurface && Number.isFinite(authoredSurface.surfaceHeight)
     ? worldHeightToSceneHeight(authoredSurface.surfaceHeight)
     : 0;
+  const bridgeDeckHeight = sampleHighlandsBridgeSurface(x, z);
+  if (bridgeDeckHeight !== null) surface = Math.max(surface, bridgeDeckHeight);
   for (const obstacle of environmentColliders) {
     if (obstacle.type !== "rock") continue;
     const rockTopHere = rockSurfaceAt(obstacle, x, z);
