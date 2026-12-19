@@ -53,7 +53,7 @@ The map is the immediate priority. The game does not need to be content-complete
 
 - [ ] Keep chunk-edge heights and normals continuous across neighboring chunks.
 - [x] Test region ownership and triangle coverage at polygon boundaries; the preview now reports adjacent terrain grades and region-seam height deltas.
-- [x] Add a live fixed-sampler regression that samples both sides of the Forest–Kingdom shared boundary every 5 m and checks for a cross-seam height discontinuity; The denser 121-station audit is awaiting CI verification.
+- [x] Add a live fixed-sampler regression that samples both sides of the Forest–Kingdom shared boundary every 5 m and checks for a cross-seam height discontinuity; The denser 150-station audit is awaiting CI verification.
 - [ ] Measure full-world preview coverage and identify gaps rather than silently filling them.
 - [x] Coverage audit finding: the authored main-river centerline crosses unowned surface gaps around the central Highlands-to-Forest connector, especially between (610, -420) and (-40, 180), with a smaller gap near the Forest approach/outlet. The former test anchor (-640, 970) was removed after the authoritative sampler confirmed it is valid Ancient Forest terrain, not an unowned gap. Fixed-sampler regression anchors now ensure these holes remain explicit rather than being hidden by fallback heights. The actual connector remains unresolved pending a coherent four-biome landform/ownership and source-height design.
 - [x] Keep preview sampling deterministic and reduce temporary memory overhead for Chromebook-class hardware.
