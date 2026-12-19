@@ -66,11 +66,11 @@ test("Forest–Kingdom connector blends live ground materials across the authore
 });
 
 test("Forest–Kingdom material blend respects the connector's narrowing southern tip", () => {
-  const outside = style("ancient-forest", 20, 0.1, 50, 1000);
+  const outside = style("ancient-forest", 20, 0.1, -10, 1000);
   const inside = style("ancient-forest", 20, 0.1, 50, 1020);
   assert.equal(outside.blendMaterialId, null);
-  assert.ok(inside.blendMaterialId === "kingdom-grass" ||
-    inside.blendMaterialId === null);
+  assert.equal(inside.blendMaterialId, "kingdom-grass");
+  assert.ok(inside.blendWeight > 0 && inside.blendWeight < 1);
 });
 
 test("invalid terrain style inputs and unknown regions return null", () => {
