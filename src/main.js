@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { rockFootprintDistance } from "./world/collisions/rock-footprint.js";
 import { createPrototypeEnvironment } from "./world/environment/prototype-environment.js";
 import { createGatheringNode } from "./systems/interactions/gathering-node.js";
+import { isTraversalTestEnvironmentEnabled } from "./systems/traversal-test-environment.js";
 import { createAnimationLookup } from "./player/animations/action-lookup.js";
 import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-sampler.js";
 import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
@@ -483,7 +484,10 @@ const sampleHighlandsApproachSurface = createHighlandsApproachSurfaceSampler(hig
 const environmentColliders = createPrototypeEnvironment(scene);
 const playerCollisionRadius = 0.42;
 
-// A long prototype stone staircase for testing walking, climbing, and falling.
+// Temporary movement-test geometry is opt-in so it does not dominate the
+// authored Ranger's Clearing view during normal play.
+const traversalTestEnvironmentEnabled =
+  isTraversalTestEnvironmentEnabled(window.location.search);
 const staircases = [];
 function addStaircase(x, startZ, stepCount = 32, stepDepth = 0.58, stepRise = 0.22) {
   const width = 3.6;
@@ -513,7 +517,6 @@ function addStaircase(x, startZ, stepCount = 32, stepDepth = 0.58, stepRise = 0.
   landing.castShadow = true;
   landing.receiveShadow = true;
   scene.add(landing);
-  // Dark side blocks make the staircase easier to read from a distance.
   for (const side of [-1, 1]) {
     const sideWall = new THREE.Mesh(
       new THREE.BoxGeometry(0.22, totalHeight, stepCount * stepDepth + 0.2),
@@ -525,30 +528,28 @@ function addStaircase(x, startZ, stepCount = 32, stepDepth = 0.58, stepRise = 0.
   }
   staircases.push({ x, startZ, endZ, stepCount, stepDepth, stepRise, width, totalHeight });
 }
-// Starts close to the clearing and climbs roughly seven metres.
-addStaircase(-8, -7.5);
-
-// A clearly marked climbable test wall. Ordinary rocks and trees are NOT climbable.
-const climbableSurfaces = [{
+const climbableSurfaces = traversalTestEnvironmentEnabled ? [{
   x: 0, width: 4.4, frontZ: -5.35, depth: 0.35, bottomY: 0, topY: 3.8
-}];
-const climbingWall = new THREE.Mesh(
-  new THREE.BoxGeometry(4.4, 3.8, 0.35),
-  new THREE.MeshStandardMaterial({ color: 0x596d70, roughness: 0.9 })
-);
-climbingWall.position.set(0, 1.9, -5.35);
-climbingWall.castShadow = true;
-climbingWall.receiveShadow = true;
-scene.add(climbingWall);
-const climbLedge = new THREE.Mesh(
-  new THREE.BoxGeometry(4.6, 0.3, 1.35),
-  new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.95 })
-);
-// Put the landing platform on the far side of the wall, not above the approach side.
-climbLedge.position.set(0, 3.65, -6.25);
-climbLedge.castShadow = true;
-climbLedge.receiveShadow = true;
-scene.add(climbLedge);
+}] : [];
+if (traversalTestEnvironmentEnabled) {
+  addStaircase(-8, -7.5);
+  const climbingWall = new THREE.Mesh(
+    new THREE.BoxGeometry(4.4, 3.8, 0.35),
+    new THREE.MeshStandardMaterial({ color: 0x596d70, roughness: 0.9 })
+  );
+  climbingWall.position.set(0, 1.9, -5.35);
+  climbingWall.castShadow = true;
+  climbingWall.receiveShadow = true;
+  scene.add(climbingWall);
+  const climbLedge = new THREE.Mesh(
+    new THREE.BoxGeometry(4.6, 0.3, 1.35),
+    new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.95 })
+  );
+  climbLedge.position.set(0, 3.65, -6.25);
+  climbLedge.castShadow = true;
+  climbLedge.receiveShadow = true;
+  scene.add(climbLedge);
+}
 
 // A clearly visible test resource placed near the starting clearing.
 let gatheringNode = createGatheringNode(scene);
@@ -1384,7 +1385,7 @@ function surfaceAt(x, z) {
   // Treat each stair tread and the top landing as walkable surfaces.
   // The ledge above the marked climbing wall is a walkable landing.
   // The climb landing is now behind the wall on its far (negative-Z) side.
-  if (Math.abs(x) <= 2.0 && z >= -7.0 && z <= -5.55) {
+  if (traversalTestEnvironmentEnabled && Math.abs(x) <= 2.0 && z >= -7.0 && z <= -5.55) {
     surface = Math.max(surface, 3.8);
   }
   for (const stairs of staircases) {
