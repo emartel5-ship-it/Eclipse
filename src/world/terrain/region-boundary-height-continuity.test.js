@@ -9,6 +9,19 @@ import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 test("Forest–Kingdom shared boundary has continuous live terrain heights", () => {
   let maximumDifference = 0;
   let worstSample = null;
+  let maximumGradientDifference = 0;
+  let worstGradientSample = null;
+
+  const heightAt = (x, z) => sampleFixedTerrainAt(x, z)?.terrainHeight ?? null;
+  const gradientAt = (x, z) => {
+    const west = heightAt(x - 1, z);
+    const east = heightAt(x + 1, z);
+    const north = heightAt(x, z - 1);
+    const south = heightAt(x, z + 1);
+    assert.ok([west, east, north, south].every(Number.isFinite),
+      `gradient stencil must remain on valid terrain at (${x}, ${z})`);
+    return { x: (east - west) / 2, z: (south - north) / 2 };
+  };
 
   for (let z = 350; z <= 1095; z += 5) {
     const boundaryX = 150 - (z - 350) / 15;
@@ -28,9 +41,28 @@ test("Forest–Kingdom shared boundary has continuous live terrain heights", () 
       worstSample = { z, boundaryX, forestHeight: forest.terrainHeight,
         kingdomHeight: kingdom.terrainHeight };
     }
+
+    // Matching heights alone can hide a sharp change in surface direction.
+    // Compare finite-difference gradients immediately inside both regions.
+    const forestGradient = gradientAt(forestX, z);
+    const kingdomGradient = gradientAt(kingdomX, z);
+    const gradientDifference = Math.hypot(
+      forestGradient.x - kingdomGradient.x,
+      forestGradient.z - kingdomGradient.z
+    );
+    if (gradientDifference > maximumGradientDifference) {
+      maximumGradientDifference = gradientDifference;
+      worstGradientSample = {
+        z, boundaryX, forestGradient, kingdomGradient
+      };
+    }
   }
 
   assert.ok(maximumDifference < 5,
     "the shared biome seam must not form a cliff or trench; maximum two-metre cross-seam difference=" +
     maximumDifference.toFixed(3) + " at " + JSON.stringify(worstSample));
+
+  assert.ok(maximumGradientDifference < 0.5,
+    "the shared biome seam must not create an abrupt surface-normal change; maximum gradient delta=" +
+    maximumGradientDifference.toFixed(3) + " at " + JSON.stringify(worstGradientSample));
 });
