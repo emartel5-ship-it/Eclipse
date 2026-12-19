@@ -39,7 +39,8 @@ try {
   await page.waitForTimeout(1500);
 
   const sceneState = await page.evaluate(() => ({
-    terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,\n    render: globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__?.() ?? null,
+    terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
+    render: globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__?.() ?? null,
     canvasCount: document.querySelectorAll("#game canvas").length,
     canvasWidth: document.querySelector("#game canvas")?.width ?? 0,
     canvasHeight: document.querySelector("#game canvas")?.height ?? 0,
