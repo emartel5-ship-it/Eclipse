@@ -156,8 +156,8 @@ test("upstream river valley uses measured 180 m shoulders and tapers before biom
     upstream.z + upstream.normal[1] * 150
   );
   const taperedShoulder = sampleFixedTerrainAt(
-    middle.x + middle.normal[0] * 150,
-    middle.z + middle.normal[1] * 150
+    middle.x + middle.normal[0] * 130,
+    middle.z + middle.normal[1] * 130
   );
   const downstreamOutside = sampleFixedTerrainAt(
     downstream.x + downstream.normal[0] * 150,
@@ -168,9 +168,10 @@ test("upstream river valley uses measured 180 m shoulders and tapers before biom
   assert.equal(wideShoulder.transition?.corridorId, "highlands-forest-river");
   assert.equal(wideShoulder.transition.edgeBlend, 0);
   assert.ok(taperedShoulder);
-  assert.ok(taperedShoulder.transition?.corridorId === "highlands-forest-river" ||
-    taperedShoulder.regionId === "ancient-forest" ||
-    taperedShoulder.regionId === "highlands");
+  assert.equal(taperedShoulder.transition?.corridorId, "highlands-forest-river");
+  assert.ok(taperedShoulder.transition.edgeBlend > 0 &&
+    taperedShoulder.transition.edgeBlend < 1,
+    "the tapered shoulder should begin blending only near its actual outer edge");
   assert.equal(downstreamOutside?.transition?.corridorId, undefined,
     "the valley must return to its 120 m footprint by the ownership switch");
 });
