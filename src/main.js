@@ -1772,6 +1772,9 @@ attachWorldProgressPreview();
 animate();
 worldTerrainRuntimePromise.then(runtime => {
   worldTerrainRuntime = runtime;
+  // Expose read-only runtime diagnostics for the browser smoke test. This
+  // verifies real terrain chunks exist before a screenshot is accepted.
+  globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__ = () => runtime.getStats();
 }).catch(error => {
   console.error("ECLIPSE terrain runtime could not initialize:", error);
 });
