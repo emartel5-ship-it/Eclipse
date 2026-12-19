@@ -55,11 +55,12 @@ The map is the immediate priority. The game does not need to be content-complete
 - [x] Test region ownership and triangle coverage at polygon boundaries; the preview now reports adjacent terrain grades and region-seam height deltas.
 - [x] Add a live fixed-sampler regression that samples both sides of the Forest–Kingdom shared boundary every 5 m and checks for a cross-seam height discontinuity; The denser 150-station audit is awaiting CI verification.
 - [ ] Measure full-world preview coverage and identify gaps rather than silently filling them.
-- [x] Coverage audit finding: the authored main-river centerline crosses unowned surface gaps around the central Highlands-to-Forest connector, especially between (610, -420) and (-40, 180), with a smaller gap near the Forest approach/outlet. The former test anchor (-640, 970) was removed after the authoritative sampler confirmed it is valid Ancient Forest terrain, not an unowned gap. Fixed-sampler regression anchors now ensure these holes remain explicit rather than being hidden by fallback heights. The actual connector remains unresolved pending a coherent four-biome landform/ownership and source-height design.
+- [x] Historical coverage investigation identified missing main-river samples around the central Highlands-to-Forest connector. The active authored gorge transition and Forest outlet apron now resolve the river route: the latest 16 m audit reports 261/261 centreline samples covered, and the 42-station ×7-offset gorge survey reports 294/294 cross-section samples covered. This does **not** mean the surrounding 4 km surface is fully covered; broad unowned areas still need a world-wide coverage map and deliberate four-biome landform/ownership design.
 - [x] Keep preview sampling deterministic and reduce temporary memory overhead for Chromebook-class hardware.
 - [x] Share a bounded LRU terrain-sample cache across live chunk builds so adjacent chunks reuse common edge and derivative samples; cache capacity is configurable and clears on runtime disposal.
 - [x] Add a repeatable four-biome terrain mesh benchmark command (`npm run benchmark:terrain`) with multiple distinct landmark-adjacent chunks per biome, a shared per-biome cache, per-chunk timings, geometry counters and cache-reuse statistics. This avoids the misleading same-chunk warm-loop measurement; timings remain diagnostic, not CI pass/fail thresholds.
 - [ ] Profile chunk generation, memory use and draw cost on Chromebook-class hardware; run the benchmark on the target Chromebook and retain a baseline report.
+- [ ] Add browser-based visual smoke captures of the actual streamed game scene to CI, so terrain/river/road screenshots can be reviewed alongside numeric reports. Keep this separate from the isolated map preview and treat screenshots as evidence for human/model inspection, not automatic realism sign-off.
 - [x] Expose per-chunk build duration (last, average and maximum) in live runtime diagnostics; retain the one-chunk-per-update cap so terrain generation cannot burst-build the entire desired window in one frame. Use these timings for device-specific profiling before changing chunk density or concurrency.
 - [ ] Verify river and waterfall geometry sits on the terrain surface and does not float or cut through banks; the gorge now has authored rounded bank shoulders while preserving the measured river bed, but visual bank clearance is not yet inspected.
 - [ ] Check landmark anchor heights and route grades against the actual terrain.
@@ -163,6 +164,12 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 - The expanded Highlands–Forest cross-section survey samples seven lateral offsets at 42 longitudinal stations: **294/294 samples covered (100%)**. The outlet cross-section at (-260, 520) matches the measured Ancient Forest heightfield at all tested bank offsets.
 - Keep the audit in CI. Any future change to river geometry, region ownership or heightmaps must preserve full centreline coverage and cross-section coverage; do not restore the old behavior of treating unowned points as valid.
 
+## Full-world surface coverage audit
+
+- Added `npm run audit:surface-coverage` and `src/world/terrain/world-surface-coverage-audit.js`. It samples the complete 4 km × 4 km world grid without fallback heights, groups missing samples into four-connected components, reports their bounds/centroids, and flags missing samples within 240 m of the main river.
+- The default 32 m grid contains 126 × 126 sample positions. The audit is diagnostic: unowned areas may be intentional outside the four authored surface biomes, so river proximity and component geometry guide review rather than treating every missing sample as a defect.
+- GitHub Actions now uploads the full-world report as a 14-day artifact alongside the river and transition surveys. The first report is pending CI verification; do not use its component counts as a final landform design without checking the map context.
+
 ## Production workflow improvements
 
 - A four-biome terrain benchmark is available through `npm run benchmark:terrain`. Version 2 builds three distinct landmark-adjacent chunks per surface biome through one shared per-biome cache, reporting per-chunk timing, aggregate median/mean/max, vertex/triangle counts, covered/rejected area and cache reuse. GitHub Actions runs it after tests and uploads a 14-day JSON artifact for cross-commit trend checks. Run it on the same device/browser for meaningful comparisons; CI timing is not a Chromebook performance guarantee. The previous repeated-same-chunk benchmark overstated warm-cache benefit and has been replaced.
@@ -206,3 +213,12 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 - Corrected `docs/TRANSITION-LANDFORM-SYSTEM.md`: it previously described the Highlands–Forest corridor as design-only even though it is active in the fixed sampler and streamed chunk mesh.
 - No browser render, actual in-game screenshot, or Chromebook visual QA was available. The edge blend is numerically verified, not visually signed off.
 - Resume point: capture and inspect the actual gorge/road/river in-game; check chunk seams, normals, water alignment and the regional edge fade. Then choose the next source-validated macro-landform connection from the live map, rather than adding preview UI or broadening this corridor.
+
+
+## Development checkpoint — 2026-12-19 (daytime continuation)
+
+- CI run #865 passed: **436 tests passed, 0 failed**; main-river coverage, Highlands–Forest source survey, four-biome terrain benchmark and production build all completed successfully.
+- The Forest–Kingdom shared-boundary audit now checks both height continuity at 150 stations (5 m spacing) and finite-difference gradient continuity through the safe interior span. The first gradient attempt exposed invalid stencils at polygon junctions; the corrected test keeps endpoint height checks and limits gradient stencils to z=370..1080.
+- Added a full-world surface coverage diagnostic and CI artifact. It reports missing-sample components and river-adjacent gaps without filling them. The first CI result is pending.
+- No terrain elevations, biome ownership, water geometry or visual assets were changed in this batch. The next map-design step should use the coverage artifact to choose a broad, source-supported four-biome connector rather than widening the existing 120 m gorge or inventing a flat bridge patch.
+- No browser visual QA or Chromebook performance claim is made. Nightly development sessions were not changed.
