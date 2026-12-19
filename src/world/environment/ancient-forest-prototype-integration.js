@@ -102,6 +102,8 @@ export async function addAncientForestPrototypeVegetation(
     renderedInstanceCount: rendered.renderedInstanceCount,
     meshCount: rendered.meshCount,
     loadedAssetIds: Object.freeze([...(assetResult.loadedAssetIds ?? [])]),
+    excludedAssetIds: Object.freeze([...(assetResult.excludedAssetIds ?? [])]),
+    failedAssets: Object.freeze([...(assetResult.failedAssets ?? [])]),
     missingAssetIds: Object.freeze(missingAssetIds),
     localInstancePlan: localPlan,
     dispose,
