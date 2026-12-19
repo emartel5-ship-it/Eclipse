@@ -82,9 +82,9 @@ function createFlowingWaterMaterial({
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bb8b0);
-scene.fog = new THREE.Fog(0x9bb8b0, 95, 320);
+scene.fog = new THREE.Fog(0x9bb8b0, 240, 780);
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 420);
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 900);
 camera.position.set(0, 4.5, 8);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -107,6 +107,13 @@ sun.shadow.camera.right = 35;
 sun.shadow.camera.top = 35;
 sun.shadow.camera.bottom = -35;
 scene.add(sun);
+
+// Read-only render diagnostics let CI verify the actual game view's depth range.
+globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__ = () => Object.freeze({
+  cameraFar: camera.far,
+  fogNear: scene.fog.near,
+  fogFar: scene.fog.far
+});
 
 // The live world now uses streamed chunks from the complete authored terrain plan.
 let worldTerrainRuntime = null;
