@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditWorldSurfaceCoverage } from "./world-surface-coverage-audit.js";
+import { WORLD_SIZE } from "./world-layout.js";
+
+test("world surface audit counts valid samples and groups missing components", () => {
+  const result = auditWorldSurfaceCoverage({
+    spacing: 100,
+    riverProximity: 0,
+    riverPoints: [[-2000, -2000], [2000, 2000]],
+    sampleTerrainAt(x, z) {
+      const firstPatch = x >= -100 && x <= 0 && z >= -100 && z <= 0;
+      const secondPatch = x === 500 && z === 500;
+      if (firstPatch || secondPatch) return null;
+      return { regionId: "ancient-forest", terrainHeight: 12 };
+    }
+  });
+
+  assert.equal(result.columns, WORLD_SIZE.width / 100 + 1);
+  assert.equal(result.rows, WORLD_SIZE.depth / 100 + 1);
+  assert.equal(result.sampleCount, result.columns * result.rows);
+  assert.equal(result.missingSamples, 5);
+  assert.equal(result.componentCount, 2);
+  assert.equal(result.largestMissingComponents[0].sampleCount, 4);
+  assert.equal(result.largestMissingComponents[1].sampleCount, 1);
+  assert.equal(result.regionCounts["ancient-forest"], result.coveredSamples);
+});
+
+test("world surface audit reports river-adjacent missing samples", () => {
+  const result = auditWorldSurfaceCoverage({
+    spacing: 100,
+    riverProximity: 1,
+    riverPoints: [[-2000, -2000], [2000, 2000]],
+    sampleTerrainAt(x, z) {
+      if (x === 0 && z === 0) return null;
+      return { regionId: "highlands", terrainHeight: 0 };
+    }
+  });
+
+  assert.equal(result.missingSamples, 1);
+  assert.equal(result.nearRiverMissingSamples, 1);
+  assert.equal(result.nearRiverMissingComponents, 1);
+});
+
+test("world surface audit rejects invalid spacing and survey inputs", () => {
+  assert.throws(() => auditWorldSurfaceCoverage({ spacing: 15 }),
+    /valid spacing/);
+  assert.throws(() => auditWorldSurfaceCoverage({ riverProximity: -1 }),
+    /valid spacing/);
+});
