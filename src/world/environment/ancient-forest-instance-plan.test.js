@@ -228,3 +228,24 @@ test("role-specific scale variation keeps canopy stable and forest-floor plants 
       "groundcover instances should not all share one scale");
   }
 });
+
+
+test("Ranger's Clearing reserves a substantial authored ground-layer population", () => {
+  const clearing = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "ranger-clearing");
+  const bounds = {
+    minX: clearing.center[0] - clearing.radius,
+    maxX: clearing.center[0] + clearing.radius,
+    minZ: clearing.center[1] - clearing.radius,
+    maxZ: clearing.center[1] + clearing.radius
+  };
+  const plan = getAncientForestInstancePlan(bounds, {
+    maxInstances: 64,
+    maxUniqueAssets: 8,
+    maxSpeciesPerZone: 8
+  });
+  assert.ok(plan.instanceCount >= 30,
+    "the clearing should not pass as a nearly empty patch of ground");
+  assert.ok(plan.instances.every(instance =>
+    instance.role === "understory" || instance.role === "groundcover" || instance.role === "deadwood"
+  ));
+});
