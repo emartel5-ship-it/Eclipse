@@ -4,14 +4,14 @@ import { buildRockFootprint } from "../collisions/rock-footprint.js";
 // Builds the temporary trees and rocks used by the prototype map.
 // Collision records are returned to main.js so the existing player collision
 // and surface logic continues to use the same shared data.
-export function createPrototypeEnvironment(scene) {
+export function createPrototypeEnvironment(scene, { includeTraversalTestProps = false } = {}) {
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x574333, roughness: 1 });
   const leafMats = [0x385b43, 0x46694b, 0x55754e].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
   const rockMat = new THREE.MeshStandardMaterial({ color: 0x777b70, roughness: 1 });
   // Lightweight temporary circular colliders for the prototype trees and rocks.
-  const environmentColliders = [{
+  const environmentColliders = includeTraversalTestProps ? [{
     type: "climbable", x: 0, z: -5.35, width: 4.4, depth: 0.35
-  }];
+  }] : [];
   
   function addTree(x, z, scale = 1) {
     const tree = new THREE.Group();
@@ -51,15 +51,17 @@ export function createPrototypeEnvironment(scene) {
       footprint: buildRockFootprint(rock)
     });
   }
-  for (let i = 0; i < 34; i++) {
-    const a = i * 2.399;
-    const r = 13 + (i % 5) * 3.2;
-    addTree(Math.cos(a) * r, Math.sin(a) * r, .75 + (i % 4) * .13);
-  }
-  for (let i = 0; i < 20; i++) {
-    const a = i * 2.1;
-    const r = 5 + (i % 4) * 2.2;
-    addRock(Math.cos(a) * r, Math.sin(a) * r, .5 + (i % 3) * .25);
+  if (includeTraversalTestProps) {
+    for (let i = 0; i < 34; i++) {
+      const a = i * 2.399;
+      const r = 13 + (i % 5) * 3.2;
+      addTree(Math.cos(a) * r, Math.sin(a) * r, .75 + (i % 4) * .13);
+    }
+    for (let i = 0; i < 20; i++) {
+      const a = i * 2.1;
+      const r = 5 + (i % 4) * 2.2;
+      addRock(Math.cos(a) * r, Math.sin(a) * r, .5 + (i % 3) * .25);
+    }
   }
   return environmentColliders;
 }
