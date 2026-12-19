@@ -80,6 +80,18 @@ jobs:
           path: artifacts/terrain-benchmark.json
           if-no-files-found: error
           retention-days: 14
+      - name: Benchmark live 12 m terrain sampling
+        run: npm run benchmark:terrain
+        env:
+          ECLIPSE_BENCHMARK_SPACING: 12
+          ECLIPSE_BENCHMARK_OUTPUT: artifacts/terrain-benchmark-12m.json
+      - name: Upload live 12 m terrain benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: terrain-benchmark-12m-${{ github.sha }}
+          path: artifacts/terrain-benchmark-12m.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Build the game
         run: npm run build
 
