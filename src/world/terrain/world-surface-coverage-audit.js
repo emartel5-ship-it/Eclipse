@@ -3,6 +3,7 @@ import {
   WORLD_SIZE
 } from "./world-layout.js";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+import { findSurfaceRegionAt } from "./region-boundaries.js";
 
 function nearestRiverSegment(x, z, points) {
   let best = { distance: Infinity, segmentIndex: -1 };
@@ -103,6 +104,7 @@ export function auditWorldSurfaceCoverage({
   spacing = 32,
   riverProximity = 240,
   sampleTerrainAt = sampleFixedTerrainAt,
+  findOwnerAt = findSurfaceRegionAt,
   riverPoints = WORLD_RIVER_POINTS
 } = {}) {
   if (!Number.isFinite(spacing) || spacing < 4 || spacing > 128 ||
@@ -110,6 +112,7 @@ export function auditWorldSurfaceCoverage({
       WORLD_SIZE.depth % spacing !== 0 ||
       !Number.isFinite(riverProximity) || riverProximity < 0 ||
       typeof sampleTerrainAt !== "function" ||
+      typeof findOwnerAt !== "function" ||
       !Array.isArray(riverPoints) || riverPoints.length < 2 ||
       !riverPoints.every(point => Array.isArray(point) &&
         Number.isFinite(point[0]) && Number.isFinite(point[1]))) {
@@ -122,6 +125,8 @@ export function auditWorldSurfaceCoverage({
   const valid = new Uint8Array(sampleCount);
   const nearRiverMissing = new Uint8Array(sampleCount);
   const regionCounts = {};
+  const missingByOwner = {};
+  let unownedMissingSamples = 0;
   const segmentSummaries = riverPoints.slice(0, -1).map((from, segmentIndex) => ({
     segmentIndex,
     from: [...from],
@@ -133,7 +138,8 @@ export function auditWorldSurfaceCoverage({
     maxX: -Infinity,
     maxZ: -Infinity,
     sumX: 0,
-    sumZ: 0
+    sumZ: 0,
+    ownedMissingCounts: {}
   }));
   let coveredSamples = 0;
   let missingSamples = 0;
@@ -154,12 +160,18 @@ export function auditWorldSurfaceCoverage({
       }
 
       missingSamples++;
+      const owner = findOwnerAt(x, z);
+      const ownerId = owner?.id ?? null;
+      if (ownerId) missingByOwner[ownerId] = (missingByOwner[ownerId] ?? 0) + 1;
+      else unownedMissingSamples++;
       const nearest = nearestRiverSegment(x, z, riverPoints);
       if (nearest.distance > riverProximity) continue;
       nearRiverMissing[index] = 1;
       nearRiverMissingSamples++;
       const summary = segmentSummaries[nearest.segmentIndex];
       summary.sampleCount++;
+      if (ownerId) summary.ownedMissingCounts[ownerId] =
+        (summary.ownedMissingCounts[ownerId] ?? 0) + 1;
       summary.minDistance = Math.min(summary.minDistance, nearest.distance);
       summary.minX = Math.min(summary.minX, x);
       summary.minZ = Math.min(summary.minZ, z);
@@ -187,6 +199,11 @@ export function auditWorldSurfaceCoverage({
       from: Object.freeze(segment.from),
       to: Object.freeze(segment.to),
       sampleCount: segment.sampleCount,
+      ownedMissingCounts: Object.freeze(Object.fromEntries(
+        Object.entries(segment.ownedMissingCounts).sort(([a], [b]) => a.localeCompare(b))
+      )),
+      unownedMissingSamples: segment.sampleCount -
+        Object.values(segment.ownedMissingCounts).reduce((sum, count) => sum + count, 0),
       minimumDistance: Number(segment.minDistance.toFixed(1)),
       bounds: Object.freeze({
         minX: segment.minX,
@@ -207,6 +224,10 @@ export function auditWorldSurfaceCoverage({
     sampleCount,
     coveredSamples,
     missingSamples,
+    unownedMissingSamples,
+    missingByOwner: Object.freeze(Object.fromEntries(
+      Object.entries(missingByOwner).sort(([a], [b]) => a.localeCompare(b))
+    )),
     coverageRatio: Number((coveredSamples / sampleCount).toFixed(6)),
     nearRiverProximity: riverProximity,
     nearRiverMissingSamples,
