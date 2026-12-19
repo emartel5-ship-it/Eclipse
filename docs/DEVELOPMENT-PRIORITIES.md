@@ -183,3 +183,13 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 - Open issue: the Forest–Kingdom road/bridge continuity regression originally motivated the width experiment. The next pass must inspect its exact maximum-step diagnostic and resolve the road/gorge interaction locally (route alignment, road grade, or a tightly bounded local transition), without expanding the whole gorge corridor or weakening test thresholds.
 - Verification status: the reversion commit has been created, but its CI has not yet completed. Do not treat the road continuity issue as fixed. No rendered browser visual QA was available in this run.
 - Resume point: inspect the new CI result, then investigate the route sample that produces the maximum height step in `src/world/terrain/region-route-cross-section.test.js`; preserve all four biome ownership tests and the measured river profile.
+
+
+## Scheduled development checkpoint — 2026-12-19 (2 AM)
+
+- Rechecked current `main`, recent commits and Actions. The 120 m active gorge width was restored after the 180 m experiment caused six Forest–Kingdom ownership regressions.
+- The remaining road continuity failure is localized to route segment 3 near `(-263.69, 318.325)`, where the road crosses the outer edge of the Highlands–Forest gorge corridor. The measured maximum adjacent route step was 8.310 m; the failing point is before the bridge deck, so widening the entire corridor is not a valid fix.
+- Added a 24 m smooth regional-source blend over the outermost 96–120 m of the active gorge shoulders. This preserves the surveyed river centreline and inner bank profile while removing the hard lateral cutoff at the ownership boundary. The owning region is selected using the existing progress switch; if its source sample is unavailable, the original transition height is retained.
+- Added a fixed-sampler regression that checks the edge blend reaches the regional source and limits the one-metre transect step across the corridor boundary.
+- Verification is pending for this change. The latest preceding Actions run had 433/434 tests pass, with only the road continuity regression failing; build and downstream audits were skipped. No browser render or Chromebook visual inspection was available.
+- Resume point: inspect CI for the edge-blend change. If the road step still fails, use its updated exact coordinate and inspect source-vs-transition height deltas before adjusting the local route or fade. Do not widen the whole gorge or relax the 5 m route threshold.
