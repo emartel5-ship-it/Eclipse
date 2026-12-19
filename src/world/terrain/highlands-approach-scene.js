@@ -86,6 +86,7 @@ export function buildHighlandsApproachSceneObject({
     mesh.castShadow = castShadow;
     mesh.receiveShadow = receiveShadow;
     mesh.userData.surface = strip.surface;
+    mesh.userData.kind = "trail";
     mesh.userData.startPointId = strip.startPointId;
     mesh.userData.endPointId = strip.endPointId;
     group.add(mesh);
@@ -100,6 +101,7 @@ export function buildHighlandsApproachSceneObject({
     mesh.castShadow = false;
     mesh.receiveShadow = receiveShadow;
     mesh.userData.surface = strip.surface;
+    mesh.userData.kind = "verge";
     mesh.userData.side = strip.side;
     mesh.userData.startPointId = strip.startPointId;
     mesh.userData.endPointId = strip.endPointId;
@@ -118,4 +120,45 @@ export function buildHighlandsApproachSceneObject({
   group.userData.vergeMeshCount = data.shoulderStrips.length;
   group.userData.sceneIntegrated = true;
   return group;
+}
+
+
+/**
+ * Returns the rendered trail's scene-space height for player ground contact.
+ * Only the narrow walkable trail ribbons participate; natural verges remain
+ * visual terrain transitions rather than extra walkable platforms.
+ */
+export function createHighlandsApproachSurfaceSampler(route) {
+  if (!route?.isGroup) {
+    throw new Error("Approach surface sampler requires the live route group.");
+  }
+  route.updateMatrixWorld(true);
+  const trailMeshes = [];
+  route.traverse(object => {
+    if (object.isMesh && object.userData.kind === "trail") {
+      object.geometry.computeBoundingBox();
+      trailMeshes.push(object);
+    }
+  });
+  if (trailMeshes.length === 0) {
+    throw new Error("Approach surface sampler requires rendered trail meshes.");
+  }
+  const bounds = new THREE.Box3();
+  for (const mesh of trailMeshes) bounds.union(new THREE.Box3().setFromObject(mesh));
+  const raycaster = new THREE.Raycaster();
+  const origin = new THREE.Vector3();
+  const down = new THREE.Vector3(0, -1, 0);
+  const hits = [];
+  return (x, z) => {
+    if (!Number.isFinite(x) || !Number.isFinite(z) ||
+        x < bounds.min.x || x > bounds.max.x ||
+        z < bounds.min.z || z > bounds.max.z) return null;
+    origin.set(x, bounds.max.y + 0.5, z);
+    raycaster.set(origin, down);
+    raycaster.far = Math.max(0.5, bounds.max.y - bounds.min.y + 1);
+    hits.length = 0;
+    raycaster.intersectObjects(trailMeshes, false, hits);
+    const hit = hits[0];
+    return hit && Number.isFinite(hit.point.y) ? hit.point.y : null;
+  };
 }
