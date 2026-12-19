@@ -36,10 +36,18 @@ try {
     return stats && (stats.loadedChunks > 0 || stats.failedChunks > 0);
   }, { timeout: 90000 });
   // Let the remaining nearest chunks build one per frame, then inspect stats.
-  await page.waitForTimeout(1500);
+  // Wait for the real GLTF vegetation request to settle as well; otherwise
+  // a screenshot can pass with an empty clearing while models are still loading.
+  console.log("Waiting for authored Ancient Forest vegetation...");
+  await page.waitForFunction(() => {
+    const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
+    return forest && forest.state !== "loading";
+  }, { timeout: 90000 });
+  await page.waitForTimeout(500);
 
   const sceneState = await page.evaluate(() => ({
     terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
+    forest: globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null,
     render: globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__?.() ?? null,
     canvasCount: document.querySelectorAll("#game canvas").length,
     canvasWidth: document.querySelector("#game canvas")?.width ?? 0,
@@ -53,6 +61,9 @@ try {
   if (sceneState.canvasCount < 1 || !sceneState.hudVisible ||
       sceneState.loadingVisible || sceneState.errorVisible ||
       !sceneState.terrain || sceneState.terrain.loadedChunks < 1 ||
+      !sceneState.forest || sceneState.forest.state !== "ready" ||
+      sceneState.forest.plannedInstanceCount < 1 ||
+      sceneState.forest.renderedInstanceCount < 1 ||
       !sceneState.render || sceneState.render.cameraFar < 850 ||
       sceneState.render.fogFar < 700) {
     throw new Error("Live game did not reach a renderable world state: " +
