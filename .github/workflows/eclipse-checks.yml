@@ -46,6 +46,18 @@ jobs:
           path: artifacts/world-surface-coverage.json
           if-no-files-found: error
           retention-days: 14
+      - name: Survey full-world surface coverage at 16 m
+        run: npm run audit:surface-coverage
+        env:
+          ECLIPSE_SURFACE_AUDIT_SPACING: 16
+          ECLIPSE_SURFACE_AUDIT_OUTPUT: artifacts/world-surface-coverage-16m.json
+      - name: Upload 16 m surface coverage survey
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-surface-coverage-16m-${{ github.sha }}
+          path: artifacts/world-surface-coverage-16m.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Survey Highlands–Forest transition source heights
         run: npm run survey:highlands-forest
         env:
