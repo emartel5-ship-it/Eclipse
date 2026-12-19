@@ -40,6 +40,9 @@ test("world surface audit reports river-adjacent missing samples", () => {
   assert.equal(result.missingSamples, 1);
   assert.equal(result.nearRiverMissingSamples, 1);
   assert.equal(result.nearRiverMissingComponents, 1);
+  assert.equal(result.nearRiverMissingBySegment.length, 1);
+  assert.equal(result.nearRiverMissingBySegment[0].segmentIndex, 0);
+  assert.equal(result.nearRiverMissingBySegment[0].sampleCount, 1);
 });
 
 test("world surface audit rejects invalid spacing and survey inputs", () => {
