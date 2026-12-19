@@ -36,3 +36,22 @@ test("bridge scene transform maps authored world vertices into player scene coor
   assert.ok(Math.abs(transformed.y - (local.y - PROTOTYPE_WORLD_ORIGIN.worldY)) < 1e-6);
   assert.ok(Math.abs(transformed.z - (local.z - PROTOTYPE_WORLD_ORIGIN.worldZ)) < 1e-6);
 });
+
+
+test("bridge surface sampler returns deck height only within actual deck geometry", async () => {
+  const { createHighlandsBridgeSurfaceSampler } = await import("./highlands-bridge-scene.js");
+  const bridge = buildHighlandsBridgeSceneObject();
+  const deck = bridge.getObjectByName("HighlandsBridgeTimberDeck");
+  const positions = deck.geometry.getAttribute("position");
+  const indices = deck.geometry.index;
+  const a = indices.getX(0), b = indices.getX(1), c = indices.getX(2);
+  const x = (positions.getX(a) + positions.getX(b) + positions.getX(c)) / 3;
+  const z = (positions.getZ(a) + positions.getZ(b) + positions.getZ(c)) / 3;
+  const expectedY = (positions.getY(a) + positions.getY(b) + positions.getY(c)) / 3 -
+    PROTOTYPE_WORLD_ORIGIN.worldY;
+  const sample = createHighlandsBridgeSurfaceSampler(bridge);
+  const height = sample(x - PROTOTYPE_WORLD_ORIGIN.worldX, z - PROTOTYPE_WORLD_ORIGIN.worldZ);
+  assert.ok(Number.isFinite(height));
+  assert.ok(Math.abs(height - expectedY) < 0.1);
+  assert.equal(sample(10000, 10000), null);
+});
