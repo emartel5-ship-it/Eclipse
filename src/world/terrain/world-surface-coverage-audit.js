@@ -4,83 +4,38 @@ import {
 } from "./world-layout.js";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
-function distanceToSegment(x, z, a, b) {
-  const dx = b[0] - a[0];
-  const dz = b[1] - a[1];
-  const lengthSquared = dx * dx + dz * dz;
-  const amount = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
-    ((x - a[0]) * dx + (z - a[1]) * dz) / lengthSquared
-  ));
-  return Math.hypot(x - (a[0] + dx * amount), z - (a[1] + dz * amount));
-}
-
-function distanceToPolyline(x, z, points) {
-  let minimum = Infinity;
+function nearestRiverSegment(x, z, points) {
+  let best = { distance: Infinity, segmentIndex: -1 };
   for (let index = 0; index < points.length - 1; index++) {
-    minimum = Math.min(minimum,
-      distanceToSegment(x, z, points[index], points[index + 1]));
+    const a = points[index];
+    const b = points[index + 1];
+    const dx = b[0] - a[0];
+    const dz = b[1] - a[1];
+    const lengthSquared = dx * dx + dz * dz;
+    const amount = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
+      ((x - a[0]) * dx + (z - a[1]) * dz) / lengthSquared
+    ));
+    const distance = Math.hypot(
+      x - (a[0] + dx * amount),
+      z - (a[1] + dz * amount)
+    );
+    if (distance < best.distance) best = { distance, segmentIndex: index };
   }
-  return minimum;
+  return best;
 }
 
-/**
- * Audits the complete authored 4 km surface grid without inventing fallback
- * elevations. Missing samples are grouped into four-connected components;
- * proximity to the main river helps distinguish connector gaps from remote
- * unowned areas that may intentionally remain outside the surface biomes.
- */
-export function auditWorldSurfaceCoverage({
-  spacing = 32,
-  riverProximity = 240,
-  sampleTerrainAt = sampleFixedTerrainAt,
-  riverPoints = WORLD_RIVER_POINTS
-} = {}) {
-  if (!Number.isFinite(spacing) || spacing < 4 || spacing > 128 ||
-      WORLD_SIZE.width % spacing !== 0 ||
-      WORLD_SIZE.depth % spacing !== 0 ||
-      !Number.isFinite(riverProximity) || riverProximity < 0 ||
-      typeof sampleTerrainAt !== "function" ||
-      !Array.isArray(riverPoints) || riverPoints.length < 2 ||
-      !riverPoints.every(point => Array.isArray(point) &&
-        Number.isFinite(point[0]) && Number.isFinite(point[1]))) {
-    throw new Error("World surface coverage audit requires valid spacing, river geometry and terrain sampler.");
-  }
-
-  const columns = WORLD_SIZE.width / spacing + 1;
-  const rows = WORLD_SIZE.depth / spacing + 1;
-  const sampleCount = columns * rows;
-  const valid = new Uint8Array(sampleCount);
-  const regionCounts = {};
-  let coveredSamples = 0;
-
-  for (let row = 0; row < rows; row++) {
-    const z = WORLD_SIZE.minZ + row * spacing;
-    for (let column = 0; column < columns; column++) {
-      const x = WORLD_SIZE.minX + column * spacing;
-      const sample = sampleTerrainAt(x, z);
-      if (!sample || !Number.isFinite(sample.terrainHeight) ||
-          typeof sample.regionId !== "string") continue;
-      valid[row * columns + column] = 1;
-      coveredSamples++;
-      regionCounts[sample.regionId] = (regionCounts[sample.regionId] ?? 0) + 1;
-    }
-  }
-
-  const visited = new Uint8Array(sampleCount);
-  const queue = new Int32Array(sampleCount);
+function summarizeComponents(mask, columns, rows, spacing) {
+  const visited = new Uint8Array(mask.length);
+  const queue = new Int32Array(mask.length);
   const components = [];
-  let missingSamples = 0;
-  let nearRiverMissingSamples = 0;
 
-  for (let start = 0; start < sampleCount; start++) {
-    if (valid[start] || visited[start]) continue;
-    missingSamples++;
+  for (let start = 0; start < mask.length; start++) {
+    if (!mask[start] || visited[start]) continue;
     visited[start] = 1;
     let head = 0;
     let tail = 0;
     queue[tail++] = start;
     let count = 0;
-    let nearRiverCount = 0;
     let minX = Infinity;
     let minZ = Infinity;
     let maxX = -Infinity;
@@ -106,9 +61,6 @@ export function auditWorldSurfaceCoverage({
           row === rows - 1 || column === columns - 1) {
         touchesWorldEdge = true;
       }
-      if (distanceToPolyline(x, z, riverPoints) <= riverProximity) {
-        nearRiverCount++;
-      }
 
       const neighbors = [
         column > 0 ? index - 1 : -1,
@@ -117,17 +69,14 @@ export function auditWorldSurfaceCoverage({
         row + 1 < rows ? index + columns : -1
       ];
       for (const neighbor of neighbors) {
-        if (neighbor < 0 || valid[neighbor] || visited[neighbor]) continue;
+        if (neighbor < 0 || !mask[neighbor] || visited[neighbor]) continue;
         visited[neighbor] = 1;
         queue[tail++] = neighbor;
-        missingSamples++;
       }
     }
 
-    nearRiverMissingSamples += nearRiverCount;
     components.push(Object.freeze({
       sampleCount: count,
-      nearRiverSampleCount: nearRiverCount,
       bounds: Object.freeze({ minX, minZ, maxX, maxZ }),
       centroid: Object.freeze({
         x: Number((sumX / count).toFixed(1)),
@@ -138,8 +87,118 @@ export function auditWorldSurfaceCoverage({
   }
 
   components.sort((a, b) => b.sampleCount - a.sampleCount);
-  const nearRiverMissingComponents = components.filter(component =>
-    component.nearRiverSampleCount > 0).length;
+  return Object.freeze({
+    count: components.length,
+    largest: Object.freeze(components.slice(0, 25))
+  });
+}
+
+/**
+ * Audits the complete authored 4 km surface grid without inventing fallback
+ * elevations. Missing samples are grouped into four-connected components.
+ * A separate river-proximity mask isolates connector gaps from remote areas
+ * that may intentionally remain outside the four surface biomes.
+ */
+export function auditWorldSurfaceCoverage({
+  spacing = 32,
+  riverProximity = 240,
+  sampleTerrainAt = sampleFixedTerrainAt,
+  riverPoints = WORLD_RIVER_POINTS
+} = {}) {
+  if (!Number.isFinite(spacing) || spacing < 4 || spacing > 128 ||
+      WORLD_SIZE.width % spacing !== 0 ||
+      WORLD_SIZE.depth % spacing !== 0 ||
+      !Number.isFinite(riverProximity) || riverProximity < 0 ||
+      typeof sampleTerrainAt !== "function" ||
+      !Array.isArray(riverPoints) || riverPoints.length < 2 ||
+      !riverPoints.every(point => Array.isArray(point) &&
+        Number.isFinite(point[0]) && Number.isFinite(point[1]))) {
+    throw new Error("World surface coverage audit requires valid spacing, river geometry and terrain sampler.");
+  }
+
+  const columns = WORLD_SIZE.width / spacing + 1;
+  const rows = WORLD_SIZE.depth / spacing + 1;
+  const sampleCount = columns * rows;
+  const valid = new Uint8Array(sampleCount);
+  const nearRiverMissing = new Uint8Array(sampleCount);
+  const regionCounts = {};
+  const segmentSummaries = riverPoints.slice(0, -1).map((from, segmentIndex) => ({
+    segmentIndex,
+    from: [...from],
+    to: [...riverPoints[segmentIndex + 1]],
+    sampleCount: 0,
+    minDistance: Infinity,
+    minX: Infinity,
+    minZ: Infinity,
+    maxX: -Infinity,
+    maxZ: -Infinity,
+    sumX: 0,
+    sumZ: 0
+  }));
+  let coveredSamples = 0;
+  let missingSamples = 0;
+  let nearRiverMissingSamples = 0;
+
+  for (let row = 0; row < rows; row++) {
+    const z = WORLD_SIZE.minZ + row * spacing;
+    for (let column = 0; column < columns; column++) {
+      const x = WORLD_SIZE.minX + column * spacing;
+      const index = row * columns + column;
+      const sample = sampleTerrainAt(x, z);
+      if (sample && Number.isFinite(sample.terrainHeight) &&
+          typeof sample.regionId === "string") {
+        valid[index] = 1;
+        coveredSamples++;
+        regionCounts[sample.regionId] = (regionCounts[sample.regionId] ?? 0) + 1;
+        continue;
+      }
+
+      missingSamples++;
+      const nearest = nearestRiverSegment(x, z, riverPoints);
+      if (nearest.distance > riverProximity) continue;
+      nearRiverMissing[index] = 1;
+      nearRiverMissingSamples++;
+      const summary = segmentSummaries[nearest.segmentIndex];
+      summary.sampleCount++;
+      summary.minDistance = Math.min(summary.minDistance, nearest.distance);
+      summary.minX = Math.min(summary.minX, x);
+      summary.minZ = Math.min(summary.minZ, z);
+      summary.maxX = Math.max(summary.maxX, x);
+      summary.maxZ = Math.max(summary.maxZ, z);
+      summary.sumX += x;
+      summary.sumZ += z;
+    }
+  }
+
+  const allMissing = new Uint8Array(sampleCount);
+  for (let index = 0; index < sampleCount; index++) {
+    allMissing[index] = valid[index] ? 0 : 1;
+  }
+  const allMissingComponents = summarizeComponents(
+    allMissing, columns, rows, spacing
+  );
+  const nearRiverComponents = summarizeComponents(
+    nearRiverMissing, columns, rows, spacing
+  );
+  const nearRiverMissingBySegment = segmentSummaries
+    .filter(segment => segment.sampleCount > 0)
+    .map(segment => Object.freeze({
+      segmentIndex: segment.segmentIndex,
+      from: Object.freeze(segment.from),
+      to: Object.freeze(segment.to),
+      sampleCount: segment.sampleCount,
+      minimumDistance: Number(segment.minDistance.toFixed(1)),
+      bounds: Object.freeze({
+        minX: segment.minX,
+        minZ: segment.minZ,
+        maxX: segment.maxX,
+        maxZ: segment.maxZ
+      }),
+      centroid: Object.freeze({
+        x: Number((segment.sumX / segment.sampleCount).toFixed(1)),
+        z: Number((segment.sumZ / segment.sampleCount).toFixed(1))
+      })
+    }));
 
   return Object.freeze({
     spacing,
@@ -151,9 +210,11 @@ export function auditWorldSurfaceCoverage({
     coverageRatio: Number((coveredSamples / sampleCount).toFixed(6)),
     nearRiverProximity: riverProximity,
     nearRiverMissingSamples,
-    nearRiverMissingComponents,
-    componentCount: components.length,
-    largestMissingComponents: Object.freeze(components.slice(0, 25)),
+    nearRiverMissingComponents: nearRiverComponents.count,
+    componentCount: allMissingComponents.count,
+    largestMissingComponents: allMissingComponents.largest,
+    largestNearRiverMissingComponents: nearRiverComponents.largest,
+    nearRiverMissingBySegment: Object.freeze(nearRiverMissingBySegment),
     regionCounts: Object.freeze(Object.fromEntries(
       Object.entries(regionCounts).sort(([a], [b]) => a.localeCompare(b))
     ))
