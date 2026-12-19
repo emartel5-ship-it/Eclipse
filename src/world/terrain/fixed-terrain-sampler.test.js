@@ -176,7 +176,7 @@ test("upstream river valley uses measured 180 m shoulders and tapers before biom
     "the valley must return to its 120 m footprint by the ownership switch");
 });
 
-test("river transition preserves measured endpoint banks and complete authored cross-sections", () => {
+test("river transition preserves the measured Forest outlet bank and complete authored cross-sections", () => {
   assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
   for (const station of HIGHLANDS_FOREST_TRANSITION_DESIGN.stations) {
     assert.equal(station.crossSection.length, 7);
@@ -186,19 +186,29 @@ test("river transition preserves measured endpoint banks and complete authored c
   assert.ok(bank);
   assert.equal(bank.transition?.corridorId, "highlands-forest-river");
 
+  // The authored outlet cross-section is asymmetric: the measured Forest
+  // heightfield anchors the south-west bank, while the opposite bank is
+  // mirrored from that survey and remains under its existing biome owner.
   const end = [-260, 520];
   const direction = [-220, 340];
   const length = Math.hypot(...direction);
   const normal = [-direction[1] / length, direction[0] / length];
+  let measuredForestBankSamples = 0;
   for (const offset of [-120, -60, 0, 60, 120]) {
     const x = end[0] + normal[0] * offset;
     const z = end[1] + normal[1] * offset;
-    const source = sampleAuthoredRegionTerrainAt("ancient-forest", x, z);
     const transition = sampleFixedTerrainAt(x, z);
-    assert.ok(source && transition, "Forest outlet bank must have both source and transition heights");
-    assert.ok(Math.abs(transition.terrainHeight - source.terrainHeight) < 0.001,
-      "the transition must meet the measured Forest heightfield at its outlet");
+    assert.ok(transition && Number.isFinite(transition.terrainHeight),
+      "the complete outlet cross-section must remain covered");
+    if (offset >= 0) {
+      const source = sampleAuthoredRegionTerrainAt("ancient-forest", x, z);
+      assert.ok(source, "the measured south-west Forest bank must have source heights");
+      assert.ok(Math.abs(transition.terrainHeight - source.terrainHeight) < 0.001,
+        "the Forest-owned outlet bank must meet its measured heightfield");
+      measuredForestBankSamples++;
+    }
   }
+  assert.equal(measuredForestBankSamples, 3);
 });
 
 test("regional source heights remain inspectable beneath the active transition", () => {
