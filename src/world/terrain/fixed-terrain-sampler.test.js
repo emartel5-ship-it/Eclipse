@@ -186,9 +186,9 @@ test("river transition preserves the measured Forest outlet bank and complete au
   assert.ok(bank);
   assert.equal(bank.transition?.corridorId, "highlands-forest-river");
 
-  // The authored outlet cross-section is asymmetric: the measured Forest
-  // heightfield anchors the south-west bank, while the opposite bank is
-  // mirrored from that survey and remains under its existing biome owner.
+  // The authored outlet cross-section is asymmetric: the Forest source
+  // anchors its south-west shoulder. The central profile remains the
+  // measured gorge cross-section; only the outer 24 m fades to the owner.
   const end = [-260, 520];
   const direction = [-220, 340];
   const length = Math.hypot(...direction);
@@ -200,11 +200,13 @@ test("river transition preserves the measured Forest outlet bank and complete au
     const transition = sampleFixedTerrainAt(x, z);
     assert.ok(transition && Number.isFinite(transition.terrainHeight),
       "the complete outlet cross-section must remain covered");
-    if (offset >= 0) {
+    if (offset === 120) {
+      // At the outer +120 m shoulder the 24 m edge fade is complete,
+      // so the live surface must exactly meet its authored Forest source.
       const source = sampleAuthoredRegionTerrainAt("ancient-forest", x, z);
-      assert.ok(source, "the measured south-west Forest bank must have source heights");
+      assert.ok(source, "the measured south-west Forest shoulder must have source heights");
       assert.ok(Math.abs(transition.terrainHeight - source.terrainHeight) < 0.001,
-        "the Forest-owned outlet bank must meet its measured heightfield");
+        "the fully faded Forest outlet shoulder must meet its measured heightfield");
       measuredForestBankSamples++;
     }
   }
