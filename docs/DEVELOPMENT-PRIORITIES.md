@@ -251,3 +251,6 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 
 
 - Mossfall–Broken Pass route geometry audit (2026-12-19): automated coverage now checks grades between every adjacent terrain-conforming mesh section, not only the eight authored route control points. This catches local steep spots introduced by the detailed heightfield between controls. The audit enforces the existing 65% maximum grade target and verifies the actual rendered trail width stays within the route's authored width and capped miter expansion. No heightmap or biome ownership is changed by this audit.
+
+
+- Actual-browser visual verification pipeline (2026-12-19): CI now installs headless Chromium, serves the real Vite game, waits for the GLB character and visible HUD, allows the player-centred terrain streamer to populate, and captures the actual Three.js game canvas at a Chromebook-like 1366×768 viewport. The screenshot is uploaded as a 14-day workflow artifact. The smoke test fails on browser runtime exceptions or if the real game never reaches its rendered state. This is a real application render, not a generated map preview; the first CI run must pass and its screenshot still needs visual inspection before any claim about visual quality or route traversal.
