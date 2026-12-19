@@ -17,10 +17,12 @@ try {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
+  console.log("Opening the actual ECLIPSE game...");
   await page.goto("http://127.0.0.1:5173/", {
     waitUntil: "domcontentloaded",
     timeout: 30000
   });
+  console.log("Waiting for the real game HUD...");
   await page.waitForSelector("#hud:not(.hidden)", { timeout: 90000 });
   await page.waitForFunction(() => {
     const canvas = document.querySelector("#game canvas");
@@ -28,6 +30,7 @@ try {
   }, { timeout: 15000 });
   // Allow the asynchronous PBR terrain runtime and player-centred chunk
   // streamer to populate the actual Three.js scene before capturing it.
+  console.log("Waiting for streamed terrain and player scene...");
   await page.waitForTimeout(7000);
 
   const sceneState = await page.evaluate(() => ({
