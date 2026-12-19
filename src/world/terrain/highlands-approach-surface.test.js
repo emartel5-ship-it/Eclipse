@@ -447,3 +447,43 @@ test("ravine bridge includes paired guardrails with regularly spaced supports", 
     }
   }
 });
+
+
+test("the full terrain-conforming Mossfall-to-Broken-Pass mesh stays within the route grade limit", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  let maximumGrade = 0;
+  let maximumSegment = null;
+  for (let i = 1; i < data.sections.length; i++) {
+    const before = data.sections[i - 1];
+    const after = data.sections[i];
+    const horizontalDistance = Math.hypot(
+      after.center.x - before.center.x,
+      after.center.z - before.center.z
+    );
+    assert.ok(horizontalDistance > 0, "adjacent route sections must advance");
+    const grade = Math.abs(after.center.y - before.center.y) / horizontalDistance;
+    if (grade > maximumGrade) {
+      maximumGrade = grade;
+      maximumSegment = [before.id, after.id];
+    }
+  }
+  assert.ok(Number.isFinite(maximumGrade));
+  assert.ok(maximumGrade < 0.65,
+    `terrain-conforming route grade reached ${(maximumGrade * 100).toFixed(1)}% between ${maximumSegment?.join(" → ")}`);
+});
+
+test("trail cross-sections remain finite and preserve the intended five-metre tread", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  for (const section of data.sections.filter(section => section.surface !== "bridge")) {
+    const width = Math.hypot(
+      section.left.x - section.right.x,
+      section.left.z - section.right.z
+    );
+    assert.ok(Number.isFinite(section.left.y) && Number.isFinite(section.right.y));
+    assert.ok(width >= HIGHLANDS_APPROACH_ROUTE.trailWidth - 1e-6);
+    assert.ok(width <= HIGHLANDS_APPROACH_ROUTE.trailWidth *
+      HIGHLANDS_APPROACH_SURFACE.maximumMiterScale + 1e-6);
+  }
+});
