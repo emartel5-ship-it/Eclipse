@@ -243,6 +243,23 @@ test("default dense trail sections conform to the authoritative terrain sampler"
   }
 });
 
+test("trail edge meshes sit above their own sampled terrain instead of being buried", () => {
+  const data = buildHighlandsApproachSurfaceData();
+  assert.ok(data);
+  const trailSections = data.sections.filter(section => section.surface !== "bridge");
+  assert.ok(trailSections.length > 20);
+  for (const section of trailSections) {
+    const route = HIGHLANDS_APPROACH_ROUTE;
+    const terrainLeft = sampleFixedTerrainAt(section.left.x, section.left.z);
+    const terrainRight = sampleFixedTerrainAt(section.right.x, section.right.z);
+    assert.ok(terrainLeft && terrainRight);
+    assert.ok(Math.abs(section.left.y -
+      (terrainLeft.terrainHeight + HIGHLANDS_APPROACH_SURFACE.trailSurfaceLift)) < 1e-8);
+    assert.ok(Math.abs(section.right.y -
+      (terrainRight.terrainHeight + HIGHLANDS_APPROACH_SURFACE.trailSurfaceLift)) < 1e-8);
+  }
+});
+
 
 test("adjacent trail and bridge material strips share exact landing vertices", () => {
   const data = buildHighlandsApproachSurfaceData();
