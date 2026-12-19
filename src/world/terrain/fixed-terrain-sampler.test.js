@@ -122,6 +122,59 @@ test("Highlands–Forest gorge fades its outer shoulder into regional terrain wi
     "the gorge shoulder should ease into regional terrain without a lip");
 });
 
+test("upstream river valley uses measured 180 m shoulders and tapers before biome ownership changes", () => {
+  const transition = HIGHLANDS_FOREST_TRANSITION_DESIGN;
+  const pointAt = progress => {
+    const points = transition.centerline;
+    const lengths = points.slice(1).map((point, index) =>
+      Math.hypot(point[0] - points[index][0], point[1] - points[index][1])
+    );
+    const total = lengths.reduce((sum, length) => sum + length, 0);
+    let remaining = progress * total;
+    for (let index = 0; index < lengths.length; index++) {
+      if (remaining <= lengths[index] || index === lengths.length - 1) {
+        const a = points[index];
+        const b = points[index + 1];
+        const amount = Math.min(1, remaining / (lengths[index] || 1));
+        const dx = b[0] - a[0];
+        const dz = b[1] - a[1];
+        const length = lengths[index] || 1;
+        return {
+          x: a[0] + dx * amount,
+          z: a[1] + dz * amount,
+          normal: [-dz / length, dx / length]
+        };
+      }
+      remaining -= lengths[index];
+    }
+  };
+  const upstream = pointAt(0.35);
+  const middle = pointAt(0.68);
+  const downstream = pointAt(0.755);
+  const wideShoulder = sampleFixedTerrainAt(
+    upstream.x + upstream.normal[0] * 150,
+    upstream.z + upstream.normal[1] * 150
+  );
+  const taperedShoulder = sampleFixedTerrainAt(
+    middle.x + middle.normal[0] * 150,
+    middle.z + middle.normal[1] * 150
+  );
+  const downstreamOutside = sampleFixedTerrainAt(
+    downstream.x + downstream.normal[0] * 150,
+    downstream.z + downstream.normal[1] * 150
+  );
+
+  assert.ok(wideShoulder);
+  assert.equal(wideShoulder.transition?.corridorId, "highlands-forest-river");
+  assert.equal(wideShoulder.transition.edgeBlend, 0);
+  assert.ok(taperedShoulder);
+  assert.ok(taperedShoulder.transition?.corridorId === "highlands-forest-river" ||
+    taperedShoulder.regionId === "ancient-forest" ||
+    taperedShoulder.regionId === "highlands");
+  assert.equal(downstreamOutside?.transition?.corridorId, undefined,
+    "the valley must return to its 120 m footprint by the ownership switch");
+});
+
 test("river transition preserves measured endpoint banks and complete authored cross-sections", () => {
   assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
   for (const station of HIGHLANDS_FOREST_TRANSITION_DESIGN.stations) {
