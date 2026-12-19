@@ -227,6 +227,36 @@ export function sampleTerrainSurfaceStyle({
     }
   }
 
+  // The Forest owns the narrow diagonal connector into the Kingdom, and
+  // fixed-terrain-sampler blends the two authored heightfields across this
+  // same footprint. Carry that geography into the live material layer too:
+  // fade Forest ground into Kingdom grass/stone instead of ending at a hard
+  // biome-colour boundary. Keep the existing Forest material as the primary
+  // layer so local moss, riverbank and rock identity remains intact.
+  if (regionId === "ancient-forest" && worldZ > 290 && worldZ <= 1100) {
+    const kingdomBoundaryX = worldZ < 350
+      ? 2.5 * worldZ - 725
+      : 150 - (worldZ - 350) / 15;
+    const forestBlendStartX = Math.max(0, worldZ > 950
+      ? -350 + 3 * (worldZ - 950)
+      : 0);
+    const forestBlendWidth = kingdomBoundaryX - forestBlendStartX;
+    if (forestBlendWidth > 1e-6 &&
+        worldX >= forestBlendStartX && worldX <= kingdomBoundaryX) {
+      const kingdomMaterialId = slope >= 0.78
+        ? "kingdom-weathered-rock"
+        : distanceToPoint(worldX, worldZ, 1510, 1320) <= 205
+          ? "kingdom-ruin-stone"
+          : distanceToPoint(worldX, worldZ, 280, 1280) <= 150
+            ? "kingdom-damp-earth"
+            : "kingdom-grass";
+      blendMaterialId = kingdomMaterialId;
+      blendWeight = smoothstep(
+        0, 1, (worldX - forestBlendStartX) / forestBlendWidth
+      );
+    }
+  }
+
   if (blendWeight <= 1e-5 || blendMaterialId === materialId) {
     blendMaterialId = null;
     blendWeight = 0;
