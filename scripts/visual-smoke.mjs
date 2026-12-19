@@ -40,7 +40,7 @@ try {
     status: document.querySelector("#status")?.textContent ?? ""
   }));
 
-  if (sceneState.canvasCount !== 1 || !sceneState.hudVisible ||
+  if (sceneState.canvasCount < 1 || !sceneState.hudVisible ||
       sceneState.loadingVisible || sceneState.errorVisible) {
     throw new Error("Live game did not reach a renderable world state: " +
       JSON.stringify(sceneState));
@@ -49,7 +49,7 @@ try {
     throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
   }
 
-  await page.screenshot({ path: output, fullPage: true });
+  // The app also has a separate terrain-progress preview canvas. Capture only\n  // the first canvas, which main.js prepends as the actual Three.js renderer.\n  await page.locator("#game canvas").first().screenshot({ path: output });
   process.stdout.write(JSON.stringify({
     result: "passed",
     output,
