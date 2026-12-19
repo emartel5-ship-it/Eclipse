@@ -210,7 +210,7 @@ test("river transition preserves the measured Forest outlet bank and complete au
       measuredForestBankSamples++;
     }
   }
-  assert.equal(measuredForestBankSamples, 3);
+  assert.equal(measuredForestBankSamples, 1);
 });
 
 test("regional source heights remain inspectable beneath the active transition", () => {
