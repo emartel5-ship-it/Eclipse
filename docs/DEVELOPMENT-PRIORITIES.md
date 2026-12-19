@@ -271,3 +271,6 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 
 
 - Higher-resolution terrain verification (2026-12-19): CI now runs a second full-world surface coverage survey at 16 m in addition to the existing 32 m diagnostic grid, preserving the same no-fallback/no-invented-ground policy while locating narrow connector gaps more precisely. CI also runs a dedicated 12 m four-biome terrain benchmark matching the live renderer's sample lattice, alongside the existing 24 m reference benchmark. Compare both benchmark artifacts before increasing active chunk counts or adding more per-vertex detail; the 16-chunk stream cap and four surface biomes remain unchanged.
+
+
+- Ranger's Clearing landform pass (2026-12-19): the starting area now has a shallow, open forest hollow with a broken, gently raised wooded rim to give the clearing a stronger natural setting without closing its southern sightline or changing biome ownership, river routing, or the four-biome layout. The authored height-detail source and live fixed-terrain sampler are both covered by regression tests. The next actual-browser capture should inspect the starting area from ground level; this is a landform-source change, not yet a visual-quality sign-off.
