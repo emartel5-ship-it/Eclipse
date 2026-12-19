@@ -245,3 +245,6 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 
 
 - Highlands trail visibility and terrain conformity (2026-12-19): trail edge elevations now sample the actual heightfield at both sides of the route and apply a 0.09 m surface lift, matching the established Forest–Kingdom road convention. Previously both trail edges were derived from the centre elevation and lowered by crossfall/edge-drop, which risked burying the rendered route under the terrain. The bridge deck keeps its separate shallow crossfall. A regression test checks both trail edges against their own terrain samples; biome ownership and source elevations are unchanged.
+
+
+- Highlands approach player ground contact (2026-12-19): the live approach-route builder now exposes a bounded raycast sampler over its actual trail meshes (excluding natural verges). Player occupancy accepts these rendered trail surfaces when the underlying terrain sampler has no authored surface, and player ground height follows the raised route mesh where present. This keeps movement aligned with the visible Mossfall–Broken Pass path and its separate bridge deck. Regression coverage checks a real trail triangle hit and an out-of-bounds miss. Browser traversal is still required to verify the complete crossing in motion.
