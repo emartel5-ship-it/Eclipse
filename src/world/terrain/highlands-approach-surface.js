@@ -12,6 +12,7 @@ import {
  */
 export const HIGHLANDS_APPROACH_SURFACE = Object.freeze({
   trailCrossfall: 0.012,
+  trailSurfaceLift: 0.09,
   bridgeCrossfall: 0.008,
   trailEdgeDrop: 0.03,
   bridgeEdgeDrop: 0.015,
@@ -218,15 +219,32 @@ export function buildHighlandsApproachCrossSections(
       ? HIGHLANDS_APPROACH_SURFACE.bridgeEdgeDrop
       : HIGHLANDS_APPROACH_SURFACE.trailEdgeDrop;
 
-    const leftHeight = elevation.height - halfWidth * crossfall - edgeDrop;
-    const rightHeight = elevation.height - halfWidth * crossfall - edgeDrop;
     const leftShoulderX = point.x + leftX * (halfWidth + HIGHLANDS_APPROACH_SURFACE.shoulderWidth);
     const leftShoulderZ = point.z + leftZ * (halfWidth + HIGHLANDS_APPROACH_SURFACE.shoulderWidth);
     const rightShoulderX = point.x - leftX * (halfWidth + HIGHLANDS_APPROACH_SURFACE.shoulderWidth);
     const rightShoulderZ = point.z - leftZ * (halfWidth + HIGHLANDS_APPROACH_SURFACE.shoulderWidth);
     const isBridge = point.surface === "bridge";
+    const leftTrailGround = isBridge
+      ? null
+      : sampleFixedTerrainAt(point.x + leftX * halfWidth, point.z + leftZ * halfWidth);
+    const rightTrailGround = isBridge
+      ? null
+      : sampleFixedTerrainAt(point.x - leftX * halfWidth, point.z - leftZ * halfWidth);
     const leftGround = isBridge ? null : sampleFixedTerrainAt(leftShoulderX, leftShoulderZ);
     const rightGround = isBridge ? null : sampleFixedTerrainAt(rightShoulderX, rightShoulderZ);
+    // Trail edges follow their own sampled heightfield positions and sit just
+    // above the terrain, matching the raised Forest–Kingdom road convention.
+    // Bridge edges retain the deck's deliberately shallow crossfall.
+    const leftHeight = isBridge
+      ? elevation.height - halfWidth * crossfall - edgeDrop
+      : (Number.isFinite(leftTrailGround?.terrainHeight)
+          ? leftTrailGround.terrainHeight
+          : elevation.height) + HIGHLANDS_APPROACH_SURFACE.trailSurfaceLift;
+    const rightHeight = isBridge
+      ? elevation.height - halfWidth * crossfall - edgeDrop
+      : (Number.isFinite(rightTrailGround?.terrainHeight)
+          ? rightTrailGround.terrainHeight
+          : elevation.height) + HIGHLANDS_APPROACH_SURFACE.trailSurfaceLift;
     const isLanding = !isBridge && (
       route.points[i - 1]?.surface === "bridge" ||
       route.points[i + 1]?.surface === "bridge"
