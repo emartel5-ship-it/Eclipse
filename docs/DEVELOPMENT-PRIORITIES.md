@@ -193,3 +193,15 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 - Added a fixed-sampler regression that checks the edge blend reaches the regional source and limits the one-metre transect step across the corridor boundary.
 - Verification is pending for this change. The latest preceding Actions run had 433/434 tests pass, with only the road continuity regression failing; build and downstream audits were skipped. No browser render or Chromebook visual inspection was available.
 - Resume point: inspect CI for the edge-blend change. If the road step still fails, use its updated exact coordinate and inspect source-vs-transition height deltas before adjusting the local route or fade. Do not widen the whole gorge or relax the 5 m route threshold.
+
+
+## Scheduled development checkpoint — 2026-12-19 (4 AM)
+
+- Re-read the latest `main` state and recent commits before making changes. The active branch was `2eac4132b3761ed2ed6a5aefc13d81ce218342fc`; no later user changes were present during this review.
+- Verified the Highlands–Forest outer-shoulder edge blend added in the preceding session. The active gorge remains 120 m half-width; the last 24 m (offset 96–120 m) smoothly ties the outer shoulder back to the owning regional source where that source exists.
+- The Forest–Kingdom road continuity regression now passes without widening the gorge or relaxing its 5 m threshold.
+- Latest Actions run [#50461193515](https://github.com/emartel5-ship-it/Eclipse/actions/runs/50461193515) completed successfully: **435 tests passed, 0 failed**; main-river audit, Highlands–Forest source survey, four-biome terrain benchmark and Vite production build all completed. CI build still emits a chunk-size advisory; it is not a failed build and should be addressed only with a quality-preserving, measured plan.
+- The CI terrain benchmark is a Node/CI measurement, not a Chromebook performance guarantee. Its per-biome median chunk-build timings were approximately 65.1 ms (Ancient Forest), 93.9 ms (Highlands), 56.0 ms (Forgotten Kingdom) and 43.7 ms (Eclipse Sanctuary); compare only under matching benchmark conditions.
+- Corrected `docs/TRANSITION-LANDFORM-SYSTEM.md`: it previously described the Highlands–Forest corridor as design-only even though it is active in the fixed sampler and streamed chunk mesh.
+- No browser render, actual in-game screenshot, or Chromebook visual QA was available. The edge blend is numerically verified, not visually signed off.
+- Resume point: capture and inspect the actual gorge/road/river in-game; check chunk seams, normals, water alignment and the regional edge fade. Then choose the next source-validated macro-landform connection from the live map, rather than adding preview UI or broadening this corridor.
