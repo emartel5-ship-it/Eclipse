@@ -481,7 +481,9 @@ scene.add(highlandsApproachRoute);
 const sampleHighlandsApproachSurface = createHighlandsApproachSurfaceSampler(highlandsApproachRoute);
 
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
-const environmentColliders = createPrototypeEnvironment(scene);
+const environmentColliders = createPrototypeEnvironment(scene, {
+  includeTraversalTestProps: traversalTestEnvironmentEnabled
+});
 const playerCollisionRadius = 0.42;
 
 // Temporary movement-test geometry is opt-in so it does not dominate the
