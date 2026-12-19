@@ -70,3 +70,26 @@ jobs:
           retention-days: 14
       - name: Build the game
         run: npm run build
+
+      - name: Install Chromium for live-world visual smoke test
+        run: npx playwright install --with-deps chromium
+      - name: Start the actual game server
+        run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/eclipse-vite.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:5173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/eclipse-vite.log
+          exit 1
+      - name: Render and capture the live game world
+        run: npm run visual:smoke
+      - name: Upload actual browser world screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: eclipse-live-world-screenshot-${{ github.sha }}
+          path: artifacts/eclipse-live-world-rangers-clearing.png
+          if-no-files-found: error
+          retention-days: 14
