@@ -30,10 +30,16 @@ try {
   }, { timeout: 15000 });
   // Allow the asynchronous PBR terrain runtime and player-centred chunk
   // streamer to populate the actual Three.js scene before capturing it.
-  console.log("Waiting for streamed terrain and player scene...");
-  await page.waitForTimeout(7000);
+  console.log("Waiting for actual streamed terrain chunks...");
+  await page.waitForFunction(() => {
+    const stats = globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.();
+    return stats && (stats.loadedChunks > 0 || stats.failedChunks > 0);
+  }, { timeout: 90000 });
+  // Let the remaining nearest chunks build one per frame, then inspect stats.
+  await page.waitForTimeout(1500);
 
   const sceneState = await page.evaluate(() => ({
+    terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
     canvasCount: document.querySelectorAll("#game canvas").length,
     canvasWidth: document.querySelector("#game canvas")?.width ?? 0,
     canvasHeight: document.querySelector("#game canvas")?.height ?? 0,
@@ -44,7 +50,8 @@ try {
   }));
 
   if (sceneState.canvasCount < 1 || !sceneState.hudVisible ||
-      sceneState.loadingVisible || sceneState.errorVisible) {
+      sceneState.loadingVisible || sceneState.errorVisible ||
+      !sceneState.terrain || sceneState.terrain.loadedChunks < 1) {
     throw new Error("Live game did not reach a renderable world state: " +
       JSON.stringify(sceneState));
   }
