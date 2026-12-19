@@ -52,6 +52,52 @@ test("world chunk mesh data contains finite sampled geometry and world-space UVs
   assert.ok(mesh.triangleMaterialIds.every(id => typeof id === "string"));
 });
 
+test("terrain triangle winding faces upward and agrees with sampled normals in all four biomes", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const representatives = [
+    findChunk(plan, "ancient-forest", 3, 8),
+    plan.chunks.find(chunk => chunk.regionId === "highlands" && !chunk.transitionOnly),
+    plan.chunks.find(chunk => chunk.regionId === "forgotten-kingdom" && !chunk.transitionOnly),
+    plan.chunks.find(chunk => chunk.regionId === "eclipse-sanctuary" && !chunk.transitionOnly)
+  ];
+  assert.ok(representatives.every(Boolean), "each surface biome needs a representative chunk");
+
+  for (const chunk of representatives) {
+    const mesh = buildWorldTerrainChunkMeshData(chunk, { sampleSpacing: 24 });
+    assert.ok(mesh.triangleCount > 0, chunk.regionId + " should contain terrain triangles");
+    for (let offset = 0; offset < Math.min(mesh.indices.length, 300); offset += 3) {
+      const a = mesh.indices[offset] * 3;
+      const b = mesh.indices[offset + 1] * 3;
+      const c = mesh.indices[offset + 2] * 3;
+      const ab = [
+        mesh.positions[b] - mesh.positions[a],
+        mesh.positions[b + 1] - mesh.positions[a + 1],
+        mesh.positions[b + 2] - mesh.positions[a + 2]
+      ];
+      const ac = [
+        mesh.positions[c] - mesh.positions[a],
+        mesh.positions[c + 1] - mesh.positions[a + 1],
+        mesh.positions[c + 2] - mesh.positions[a + 2]
+      ];
+      const face = [
+        ab[1] * ac[2] - ab[2] * ac[1],
+        ab[2] * ac[0] - ab[0] * ac[2],
+        ab[0] * ac[1] - ab[1] * ac[0]
+      ];
+      const normalOffset = mesh.indices[offset] * 3;
+      const normal = [
+        mesh.normals[normalOffset],
+        mesh.normals[normalOffset + 1],
+        mesh.normals[normalOffset + 2]
+      ];
+      assert.ok(face[1] > 0,
+        chunk.regionId + " terrain face must point upward");
+      assert.ok(face[0] * normal[0] + face[1] * normal[1] + face[2] * normal[2] > 0,
+        chunk.regionId + " face winding must agree with its sampled vertex normal");
+    }
+  }
+});
+
 test("generated chunk triangles remain inside chunk bounds", () => {
   const plan = buildWorldTerrainChunkPlan();
   const chunk = findChunk(plan, "forgotten-kingdom", 9, 10);
