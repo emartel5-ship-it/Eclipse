@@ -113,7 +113,9 @@ let worldTerrainRuntime = null;
 const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   textureLoader: new THREE.TextureLoader(),
   chunkSize: 256,
-  sampleSpacing: 24,
+  // A 12 m live lattice preserves the authored valley/ridge detail across all
+  // four surface biomes while the two-ring, 16-chunk window bounds GPU memory.
+  sampleSpacing: 12,
   radius: 2,
   maxActiveChunks: 16
 });
