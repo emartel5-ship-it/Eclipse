@@ -458,3 +458,17 @@ test("Ancient Forest eastern ridge broadens into a rounded shoulder on the live 
   assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 3,
     "the live Forest surface should preserve the rounded ridge shoulder");
 });
+
+test("Ranger's Clearing sits in a shallow hollow beneath a broken wooded rim", () => {
+  const rim = sampleAuthoredTerrainDetail("ancient-forest", -1120, 740);
+  const clearing = sampleAuthoredTerrainDetail("ancient-forest", -1120, 520);
+  const liveRim = sampleFixedTerrainAt(-1120, 740);
+  const liveClearing = sampleFixedTerrainAt(-1120, 520);
+
+  assert.ok(rim > clearing + 3,
+    "the broken wooded rim should rise above the open starting hollow");
+  assert.ok(liveRim && liveClearing,
+    "both landforms should remain on the authoritative Forest surface");
+  assert.ok(liveRim.terrainDetailHeight > liveClearing.terrainDetailHeight + 3,
+    "the live Forest terrain should preserve the clearing's natural enclosure");
+});
