@@ -1,0 +1,61 @@
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const output = "artifacts/eclipse-live-world-rangers-clearing.png";
+await mkdir("artifacts", { recursive: true });
+
+const browser = await chromium.launch({
+  headless: true,
+  args: ["--no-sandbox", "--disable-dev-shm-usage"]
+});
+
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1366, height: 768 },
+    deviceScaleFactor: 1
+  });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  await page.goto("http://127.0.0.1:5173/", {
+    waitUntil: "domcontentloaded",
+    timeout: 30000
+  });
+  await page.waitForSelector("#hud:not(.hidden)", { timeout: 90000 });
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#game canvas");
+    return canvas && canvas.width >= 640 && canvas.height >= 360;
+  }, { timeout: 15000 });
+  // Allow the asynchronous PBR terrain runtime and player-centred chunk
+  // streamer to populate the actual Three.js scene before capturing it.
+  await page.waitForTimeout(7000);
+
+  const sceneState = await page.evaluate(() => ({
+    canvasCount: document.querySelectorAll("#game canvas").length,
+    canvasWidth: document.querySelector("#game canvas")?.width ?? 0,
+    canvasHeight: document.querySelector("#game canvas")?.height ?? 0,
+    hudVisible: !document.querySelector("#hud")?.classList.contains("hidden"),
+    loadingVisible: !document.querySelector("#loading")?.classList.contains("hidden"),
+    errorVisible: !document.querySelector("#error")?.classList.contains("hidden"),
+    status: document.querySelector("#status")?.textContent ?? ""
+  }));
+
+  if (sceneState.canvasCount !== 1 || !sceneState.hudVisible ||
+      sceneState.loadingVisible || sceneState.errorVisible) {
+    throw new Error("Live game did not reach a renderable world state: " +
+      JSON.stringify(sceneState));
+  }
+  if (pageErrors.length) {
+    throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
+  }
+
+  await page.screenshot({ path: output, fullPage: true });
+  process.stdout.write(JSON.stringify({
+    result: "passed",
+    output,
+    sceneState,
+    pageErrors
+  }, null, 2) + "\n");
+} finally {
+  await browser.close();
+}
