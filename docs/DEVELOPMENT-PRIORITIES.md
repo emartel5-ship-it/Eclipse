@@ -248,3 +248,6 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 
 
 - Highlands approach player ground contact (2026-12-19): the live approach-route builder now exposes a bounded raycast sampler over its actual trail meshes (excluding natural verges). Player occupancy accepts these rendered trail surfaces when the underlying terrain sampler has no authored surface, and player ground height follows the raised route mesh where present. This keeps movement aligned with the visible Mossfall–Broken Pass path and its separate bridge deck. Regression coverage checks a real trail triangle hit and an out-of-bounds miss. Browser traversal is still required to verify the complete crossing in motion.
+
+
+- Mossfall–Broken Pass route geometry audit (2026-12-19): automated coverage now checks grades between every adjacent terrain-conforming mesh section, not only the eight authored route control points. This catches local steep spots introduced by the detailed heightfield between controls. The audit enforces the existing 65% maximum grade target and verifies the actual rendered trail width stays within the route's authored width and capped miter expansion. No heightmap or biome ownership is changed by this audit.
