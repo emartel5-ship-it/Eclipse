@@ -21,6 +21,13 @@ test("ravine bridge deck has evenly spaced individual timber plank meshes",()=>{
     assert.ok(Object.isFrozen(plank.uvs));
     assert.ok(plank.vertices.every(Number.isFinite));
     assert.ok(plank.normals.every(Number.isFinite));
+    const topA = plank.vertices.slice(0, 3);
+    const topB = plank.vertices.slice(6, 9);
+    const topC = plank.vertices.slice(3, 6);
+    const ab = topB.map((value, axis) => value - topA[axis]);
+    const ac = topC.map((value, axis) => value - topA[axis]);
+    assert.ok(ab[2] * ac[0] - ab[0] * ac[2] > 0,
+      "timber top triangles must face upward");
     assert.ok(plank.indices.every(index=>index>=0&&index<plank.vertexCount));
     assert.ok(plank.width>3.5);
     assert.ok(Object.isFrozen(plank.vertices));
