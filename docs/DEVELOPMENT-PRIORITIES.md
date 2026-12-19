@@ -173,3 +173,13 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 
 - `npm run survey:highlands-forest` samples seven lateral offsets across the full design corridor at regular along-route intervals using only the authoritative fixed terrain sampler. It records region ownership and source heights where they genuinely exist; uncovered samples remain `null`.
 - GitHub Actions uploads the full cross-section report for review. The survey does not generate terrain, extend region ownership or connect the river. Its purpose is to establish measured endpoint profiles and identify exactly where authored transition elevations are still required before live integration.
+
+
+## Latest scheduled-run checkpoint — 2026-12-19
+
+- Inspected `main` at `7ff70d5049d7ec29ed411dde2ba5630e76c17f73` and the latest Actions run (#50367660208).
+- The attempted global gorge-width expansion from 120 m to 180 m is **not accepted**: it caused six existing Forest–Kingdom connector regressions by allowing the Highlands–Forest corridor to take ownership of points that belong to the Forest–Kingdom transition. The run ended with 428 passing and 6 failing tests; build and terrain audits were skipped.
+- Reverted the global active half-width to 120 m while retaining the full ±180 m surveyed cross-section data. This protects the established ownership boundary instead of broadening the active corridor indiscriminately.
+- Open issue: the Forest–Kingdom road/bridge continuity regression originally motivated the width experiment. The next pass must inspect its exact maximum-step diagnostic and resolve the road/gorge interaction locally (route alignment, road grade, or a tightly bounded local transition), without expanding the whole gorge corridor or weakening test thresholds.
+- Verification status: the reversion commit has been created, but its CI has not yet completed. Do not treat the road continuity issue as fixed. No rendered browser visual QA was available in this run.
+- Resume point: inspect the new CI result, then investigate the route sample that produces the maximum height step in `src/world/terrain/region-route-cross-section.test.js`; preserve all four biome ownership tests and the measured river profile.
