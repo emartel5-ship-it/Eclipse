@@ -15,6 +15,7 @@ import {
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
 import { buildHighlandsForestRiverSurfaceData } from "./world/water/highlands-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
+import { buildHighlandsBridgeSceneObject } from "./world/terrain/highlands-bridge-scene.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 import { attachWorldProgressPreview } from "./world/terrain/world-progress-preview.js";
 
@@ -292,6 +293,12 @@ if (!mossfallWaterfallData.empty) {
   waterfallMesh.receiveShadow = false;
   scene.add(waterfallMesh);
 }
+
+// Place the complete Mossfall ravine bridge in the live world. Its authored
+// geometry is in world coordinates; this group offset aligns it with the
+// same Ranger's Clearing origin used by streamed terrain and the player.
+const highlandsBridge = buildHighlandsBridgeSceneObject();
+scene.add(highlandsBridge);
 
 // Render the full Ranger's Clearing → Old Village route as a terrain-conforming
 // road ribbon. Poly Haven's CC0 mossy-soil maps provide the first real surface.
