@@ -90,7 +90,19 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
     // regional source so crossing the ±120 m corridor edge cannot create a
     // vertical terrain lip. The river bed and central bank survey remain
     // untouched; only the outermost shoulders are blended.
-    const source = sampleRegionHeight(regionId, worldX, worldZ);
+    const preferredSource = sampleRegionHeight(regionId, worldX, worldZ);
+    // In the formerly unowned diagonal connector, the progress-selected
+    // region can reach beyond its heightmap edge before the ownership switch.
+    // Use the opposite transition source only when the preferred authored
+    // source has no sample at all; never extrapolate either heightfield.
+    const source = preferredSource ??
+      sampleRegionHeight(
+        regionId === riverTransition.fromRegionId
+          ? riverTransition.toRegionId
+          : riverTransition.fromRegionId,
+        worldX,
+        worldZ
+      );
     const edgeFadeWidth = 24;
     const edgeFadeStart = Math.max(0,
       riverTransition.corridorHalfWidth - edgeFadeWidth
