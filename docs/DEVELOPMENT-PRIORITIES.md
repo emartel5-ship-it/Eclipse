@@ -268,3 +268,6 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 
 
 - Gameplay horizon visibility pass (2026-12-19): the live Three.js camera far plane now reaches 900 m and distance fog transitions from 240 m to 780 m. The streamed window remains bounded to a two-ring chunk neighbourhood (16 active chunks maximum), so this reveals more of the authored local landscape without loading the entire 4 km world at once. The browser smoke test now records and asserts the actual camera/fog ranges, preventing a later configuration change from silently returning to the short 320 m horizon. Visual review is still required to judge whether the extended view looks natural, and target-Chromebook performance remains to be measured.
+
+
+- Higher-resolution terrain verification (2026-12-19): CI now runs a second full-world surface coverage survey at 16 m in addition to the existing 32 m diagnostic grid, preserving the same no-fallback/no-invented-ground policy while locating narrow connector gaps more precisely. CI also runs a dedicated 12 m four-biome terrain benchmark matching the live renderer's sample lattice, alongside the existing 24 m reference benchmark. Compare both benchmark artifacts before increasing active chunk counts or adding more per-vertex detail; the 16-chunk stream cap and four surface biomes remain unchanged.
