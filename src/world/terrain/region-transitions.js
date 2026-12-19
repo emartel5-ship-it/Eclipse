@@ -38,10 +38,13 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
     Object.freeze([-40, 180]),
     Object.freeze([-260, 520])
   ]),
-  // The surveyed profile extends to ±180 m, but the active corridor remains
-  // 120 m wide so it does not override adjacent Forest/Kingdom transition
-  // ownership. The outer survey samples remain available for diagnostics.
-  halfWidth: 120,
+  // The measured cross-sections support a broad 180 m upstream valley.
+  // Taper to 120 m by the existing ownership switch so the widened shoulders
+  // never intrude into the Forest/Kingdom connector downstream.
+  halfWidth: 180,
+  endTaperStartProgress: 0.58,
+  endTaperEndProgress: 0.755,
+  endHalfWidth: 120,
   ownershipSwitchProgress: 0.755,
   finiteEnds: true,
   bankRelief: Object.freeze({
@@ -183,12 +186,16 @@ export function getTransitionCorridorAt(x, z, transition) {
   const taperStart = Number.isFinite(transition.endTaperStartProgress)
     ? Math.max(0, Math.min(1, transition.endTaperStartProgress))
     : 1;
+  const taperEnd = Number.isFinite(transition.endTaperEndProgress)
+    ? Math.max(taperStart, Math.min(1, transition.endTaperEndProgress))
+    : 1;
   const endHalfWidth = Number.isFinite(transition.endHalfWidth)
     ? Math.max(0, transition.endHalfWidth)
     : transition.halfWidth;
-  const taperAmount = taperStart >= 1 ? 0 : Math.max(0, Math.min(1,
-    (progress - taperStart) / (1 - taperStart)
-  ));
+  const taperAmount = taperStart >= 1 || progress <= taperStart ? 0 :
+    taperEnd <= taperStart ? 1 : Math.max(0, Math.min(1,
+      (progress - taperStart) / (taperEnd - taperStart)
+    ));
   const corridorHalfWidth = transition.halfWidth +
     (endHalfWidth - transition.halfWidth) * taperAmount;
   if (best.distance > corridorHalfWidth + 1e-6) return null;
