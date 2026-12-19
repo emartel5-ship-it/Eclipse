@@ -44,17 +44,22 @@ test("Forest–Kingdom shared boundary has continuous live terrain heights", () 
 
     // Matching heights alone can hide a sharp change in surface direction.
     // Compare finite-difference gradients immediately inside both regions.
-    const forestGradient = gradientAt(forestX, z);
-    const kingdomGradient = gradientAt(kingdomX, z);
-    const gradientDifference = Math.hypot(
-      forestGradient.x - kingdomGradient.x,
-      forestGradient.z - kingdomGradient.z
-    );
-    if (gradientDifference > maximumGradientDifference) {
-      maximumGradientDifference = gradientDifference;
-      worstGradientSample = {
-        z, boundaryX, forestGradient, kingdomGradient
-      };
+    // At the two polygon vertices, the shared edge meets other region
+    // boundaries. Keep the height audit there, but measure slope only where
+    // the finite-difference stencil can stay safely inside both regions.
+    if (z >= 370 && z <= 1080) {
+      const forestGradient = gradientAt(forestX, z);
+      const kingdomGradient = gradientAt(kingdomX, z);
+      const gradientDifference = Math.hypot(
+        forestGradient.x - kingdomGradient.x,
+        forestGradient.z - kingdomGradient.z
+      );
+      if (gradientDifference > maximumGradientDifference) {
+        maximumGradientDifference = gradientDifference;
+        worstGradientSample = {
+          z, boundaryX, forestGradient, kingdomGradient
+        };
+      }
     }
   }
 
