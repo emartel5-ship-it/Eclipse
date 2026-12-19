@@ -85,6 +85,43 @@ test("Highlands–Forest river gorge supplies continuous authored terrain throug
   ) < 0.01, "downstream anchor must match measured Forest outlet elevation");
 });
 
+test("Highlands–Forest gorge fades its outer shoulder into regional terrain without an edge lip", () => {
+  const a = [-40, 180];
+  const b = [-260, 520];
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const length = Math.hypot(dx, dz);
+  const normal = [-dz / length, dx / length];
+  const progress = 0.78;
+  const center = [a[0] + dx * progress, a[1] + dz * progress];
+  let previous = null;
+  let maximumStep = 0;
+  for (let offset = 90; offset <= 130; offset += 1) {
+    const sample = sampleFixedTerrainAt(
+      center[0] + normal[0] * offset,
+      center[1] + normal[1] * offset
+    );
+    assert.ok(sample, "edge fade sample at offset " + offset);
+    if (previous !== null) {
+      maximumStep = Math.max(maximumStep,
+        Math.abs(sample.terrainHeight - previous));
+    }
+    previous = sample.terrainHeight;
+  }
+  const inner = sampleFixedTerrainAt(
+    center[0] + normal[0] * 96,
+    center[1] + normal[1] * 96
+  );
+  const edge = sampleFixedTerrainAt(
+    center[0] + normal[0] * 120,
+    center[1] + normal[1] * 120
+  );
+  assert.equal(inner.transition?.edgeBlend, 0);
+  assert.ok(edge.transition?.edgeBlend > 0.999);
+  assert.ok(maximumStep < 2,
+    "the gorge shoulder should ease into regional terrain without a lip");
+});
+
 test("river transition preserves measured endpoint banks and complete authored cross-sections", () => {
   assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
   for (const station of HIGHLANDS_FOREST_TRANSITION_DESIGN.stations) {
