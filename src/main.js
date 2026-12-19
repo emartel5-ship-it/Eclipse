@@ -16,7 +16,7 @@ import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest
 import { buildHighlandsForestRiverSurfaceData } from "./world/water/highlands-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
 import { buildHighlandsBridgeSceneObject, createHighlandsBridgeSurfaceSampler } from "./world/terrain/highlands-bridge-scene.js";
-import { buildHighlandsApproachSceneObject } from "./world/terrain/highlands-approach-scene.js";
+import { buildHighlandsApproachSceneObject, createHighlandsApproachSurfaceSampler } from "./world/terrain/highlands-approach-scene.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 import { attachWorldProgressPreview } from "./world/terrain/world-progress-preview.js";
 
@@ -468,6 +468,7 @@ const highlandsApproachRoute = buildHighlandsApproachSceneObject({
   highlandShoulderMaterial: highlandsMountainVergeMaterial
 });
 scene.add(highlandsApproachRoute);
+const sampleHighlandsApproachSurface = createHighlandsApproachSurfaceSampler(highlandsApproachRoute);
 
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
 const environmentColliders = createPrototypeEnvironment(scene);
@@ -1273,7 +1274,9 @@ function canOccupyPosition(x, z, feetY = player.position.y) {
   const authoredSurface = worldPosition
     ? sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)
     : null;
-  if (!authoredSurface && sampleHighlandsBridgeSurface(x, z) === null) return false;
+  if (!authoredSurface &&
+      sampleHighlandsBridgeSurface(x, z) === null &&
+      sampleHighlandsApproachSurface(x, z) === null) return false;
 
   for (const obstacle of environmentColliders) {
     if (obstacle.type === "climbable") {
@@ -1361,6 +1364,8 @@ function surfaceAt(x, z) {
     : 0;
   const bridgeDeckHeight = sampleHighlandsBridgeSurface(x, z);
   if (bridgeDeckHeight !== null) surface = Math.max(surface, bridgeDeckHeight);
+  const approachTrailHeight = sampleHighlandsApproachSurface(x, z);
+  if (approachTrailHeight !== null) surface = Math.max(surface, approachTrailHeight);
   for (const obstacle of environmentColliders) {
     if (obstacle.type !== "rock") continue;
     const rockTopHere = rockSurfaceAt(obstacle, x, z);
