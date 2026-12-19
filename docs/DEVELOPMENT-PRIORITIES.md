@@ -254,3 +254,6 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 
 
 - Actual-browser visual verification pipeline (2026-12-19): CI now installs headless Chromium, serves the real Vite game, waits for the GLB character and visible HUD, allows the player-centred terrain streamer to populate, and captures the actual Three.js game canvas at a Chromebook-like 1366×768 viewport. The screenshot is uploaded as a 14-day workflow artifact. The smoke test fails on browser runtime exceptions or if the real game never reaches its rendered state. This is a real application render, not a generated map preview; the first CI run must pass and its screenshot still needs visual inspection before any claim about visual quality or route traversal.
+
+
+- Live-browser smoke test result (2026-12-19): the actual ECLIPSE app reached Ready state in headless Chromium at 1366×768, with a 1366×768 WebGL canvas, visible HUD, hidden loading/error overlays, 16 active animations, and zero uncaught page errors. The first screenshot attempt completed but the artifact-upload step could not find the file; the capture script now explicitly writes the returned PNG bytes to disk and verifies the file size before upload. Browser rendering is now demonstrated, but the screenshot still needs to be retrieved and visually inspected, and route traversal remains unverified.
