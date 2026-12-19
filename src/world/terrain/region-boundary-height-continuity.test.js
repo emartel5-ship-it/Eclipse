@@ -10,7 +10,7 @@ test("Forest–Kingdom shared boundary has continuous live terrain heights", () 
   let maximumDifference = 0;
   let worstSample = null;
 
-  for (let z = 400; z <= 1000; z += 25) {
+  for (let z = 400; z <= 1000; z += 5) {
     const boundaryX = 150 - (z - 350) / 15;
     const forestX = boundaryX - 1;
     const kingdomX = boundaryX + 1;
