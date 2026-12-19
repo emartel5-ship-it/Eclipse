@@ -138,11 +138,28 @@ function appendTransitionChunks(chunks, transition, chunkSize) {
 
   for (let partIndex = 0; partIndex < parts.length; partIndex++) {
     const part = parts[partIndex];
+    const taperStart = Number.isFinite(transition.endTaperStartProgress)
+      ? Math.max(0, Math.min(1, transition.endTaperStartProgress))
+      : 1;
+    const taperEnd = Number.isFinite(transition.endTaperEndProgress)
+      ? Math.max(taperStart, Math.min(1, transition.endTaperEndProgress))
+      : 1;
+    const endHalfWidth = Number.isFinite(transition.endHalfWidth)
+      ? Math.max(0, transition.endHalfWidth)
+      : transition.halfWidth;
+    const widthAt = progress => {
+      const amount = taperStart >= 1 || progress <= taperStart ? 0 :
+        taperEnd <= taperStart ? 1 : Math.max(0, Math.min(1,
+          (progress - taperStart) / (taperEnd - taperStart)
+        ));
+      return transition.halfWidth +
+        (endHalfWidth - transition.halfWidth) * amount;
+    };
     const polygon = makeTransitionPolygon(
       pointAtTransitionProgress(transition, part.startProgress),
       pointAtTransitionProgress(transition, part.endProgress),
-      transition.halfWidth,
-      transition.halfWidth
+      widthAt(part.startProgress),
+      widthAt(part.endProgress)
     );
     const bounds = getPolygonBounds(polygon);
     const minColumn = Math.max(0,
