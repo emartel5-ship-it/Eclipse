@@ -52,7 +52,8 @@ try {
     throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
   }
 
-  // The app also has a separate terrain-progress preview canvas. Capture only\n  // the first canvas, which main.js prepends as the actual Three.js renderer.\n  await writeFile(output, await page.locator("#game canvas").first().screenshot({ timeout: 30000 }));
+  // The app also has a separate terrain-progress preview canvas. Capture only\n  // the first canvas, which main.js prepends as the actual Three.js renderer.
+  await writeFile(output, await page.locator("#game canvas").first().screenshot({ timeout: 30000 }));
   const saved = await stat(output);
   if (saved.size < 10000) throw new Error(`Screenshot file is unexpectedly small: ${saved.size} bytes`);
   console.log(`Saved actual game canvas: ${saved.size} bytes`);
