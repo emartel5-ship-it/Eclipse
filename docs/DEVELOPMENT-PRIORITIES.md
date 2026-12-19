@@ -166,8 +166,8 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 
 ## Full-world surface coverage audit
 
-- Added `npm run audit:surface-coverage` and `src/world/terrain/world-surface-coverage-audit.js`. It samples the complete 4 km × 4 km world grid without fallback heights, groups missing samples into four-connected components, reports their bounds/centroids, and flags missing samples within 240 m of the main river.
-- The default 32 m grid contains 126 × 126 sample positions. The audit is diagnostic: unowned areas may be intentional outside the four authored surface biomes, so river proximity and component geometry guide review rather than treating every missing sample as a defect.
+- Added `npm run audit:surface-coverage` and `src/world/terrain/world-surface-coverage-audit.js`. It samples the complete 4 km × 4 km world grid without fallback heights, groups missing samples into four-connected components, reports their bounds/centroids, and flags missing samples within 240 m of the main river. River-adjacent gaps are separately grouped and attributed to the nearest authored route segment so the large connected unowned exterior does not obscure the connector's actual weak points.
+- The default 32 m grid contains 126 × 126 sample positions. The first report found 10,203/15,876 valid samples (64.3%) and 325 missing samples within 240 m of the river. All missing world samples belong to one large component that reaches the world edges, so the global component is not a useful defect classification. The refined report now isolates near-river components and reports bounds/centroids by nearest river segment. The audit is diagnostic: unowned areas may be intentional outside the four authored surface biomes, so proximity and local component geometry guide review rather than treating every missing sample as a defect.
 - GitHub Actions now uploads the full-world report as a 14-day artifact alongside the river and transition surveys. The first report is pending CI verification; do not use its component counts as a final landform design without checking the map context.
 
 ## Production workflow improvements
