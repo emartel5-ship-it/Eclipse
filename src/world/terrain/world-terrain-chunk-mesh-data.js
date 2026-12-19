@@ -213,7 +213,11 @@ export function buildWorldTerrainChunkMeshData(chunk, {
             // UVs remain in world metres; the material contract controls tiling.
             uvs.push(worldX, worldZ);
           }
-          indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
+          // X/Z polygons are triangulated counter-clockwise in map space.
+          // With Three.js Y-up coordinates that winding points downward, so
+          // reverse the final two vertices to make FrontSide terrain visible
+          // from above and keep geometric faces aligned with sampled normals.
+          indices.push(baseIndex, baseIndex + 2, baseIndex + 1);
           triangleMaterialIds.push(style.materialId);
           triangleBlendMaterialIds.push(style.blendMaterialId ?? null);
           triangleBlendWeights.push(style.blendMaterialId ? style.blendWeight : 0);
