@@ -47,3 +47,23 @@ test("the bridge span remains reserved for the modeled timber deck", () => {
   assert.ok(route.children.some(mesh => mesh.userData.surface === "forest-trail"));
   assert.ok(route.children.some(mesh => mesh.userData.surface === "highland-trail"));
 });
+
+
+test("approach surface sampler follows rendered trail ribbons but excludes verges", async () => {
+  const { createHighlandsApproachSurfaceSampler } = await import("./highlands-approach-scene.js");
+  const route = buildHighlandsApproachSceneObject();
+  const trail = route.children.find(mesh => mesh.userData.kind === "trail");
+  const positions = trail.geometry.getAttribute("position");
+  const indices = trail.geometry.index;
+  const a = indices.getX(0), b = indices.getX(1), c = indices.getX(2);
+  const x = (positions.getX(a) + positions.getX(b) + positions.getX(c)) / 3;
+  const z = (positions.getZ(a) + positions.getZ(b) + positions.getZ(c)) / 3;
+  const expectedY = (positions.getY(a) + positions.getY(b) + positions.getY(c)) / 3 -
+    PROTOTYPE_WORLD_ORIGIN.worldY;
+  const sample = createHighlandsApproachSurfaceSampler(route);
+  const height = sample(x - PROTOTYPE_WORLD_ORIGIN.worldX, z - PROTOTYPE_WORLD_ORIGIN.worldZ);
+  assert.ok(Number.isFinite(height));
+  assert.ok(Math.abs(height - expectedY) < 0.1);
+  assert.equal(sample(10000, 10000), null);
+  assert.ok(route.children.some(mesh => mesh.userData.kind === "verge"));
+});
