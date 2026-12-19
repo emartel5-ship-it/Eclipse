@@ -274,3 +274,5 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 
 
 - Ranger's Clearing landform pass (2026-12-19): the starting area now has a shallow, open forest hollow with a broken, gently raised wooded rim to give the clearing a stronger natural setting without closing its southern sightline or changing biome ownership, river routing, or the four-biome layout. The authored height-detail source and live fixed-terrain sampler are both covered by regression tests. The next actual-browser capture should inspect the starting area from ground level; this is a landform-source change, not yet a visual-quality sign-off.
+
+- River outlet regression-test correction (2026-12-19): the Forest heightmap anchors the surveyed south-west bank at the Highlands–Forest gorge outlet; the opposite bank is an intentionally mirrored cross-section that remains under its existing biome owner. The previous test incorrectly required both banks to equal the Forest source. The test now checks complete cross-section coverage and exact Forest-source continuity only on the measured bank, without changing terrain ownership or elevations. CI must confirm this correction.
