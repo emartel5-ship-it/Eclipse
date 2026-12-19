@@ -249,7 +249,6 @@ test("trail edge meshes sit above their own sampled terrain instead of being bur
   const trailSections = data.sections.filter(section => section.surface !== "bridge");
   assert.ok(trailSections.length > 20);
   for (const section of trailSections) {
-    const route = HIGHLANDS_APPROACH_ROUTE;
     const terrainLeft = sampleFixedTerrainAt(section.left.x, section.left.z);
     const terrainRight = sampleFixedTerrainAt(section.right.x, section.right.z);
     assert.ok(terrainLeft && terrainRight);
