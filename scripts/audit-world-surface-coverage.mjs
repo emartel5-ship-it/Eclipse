@@ -15,8 +15,11 @@ const summary = {
   nearRiverComponents: report.nearRiverMissingComponents
 };
 console.log("ECLIPSE full-world surface coverage:", JSON.stringify(summary, null, 2));
-console.log("Largest missing components:", JSON.stringify(
-  report.largestMissingComponents.slice(0, 10), null, 2
+console.log("River-adjacent missing components:", JSON.stringify(
+  report.largestNearRiverMissingComponents, null, 2
+));
+console.log("River-adjacent gaps by route segment:", JSON.stringify(
+  report.nearRiverMissingBySegment, null, 2
 ));
 
 const output = process.env.ECLIPSE_SURFACE_AUDIT_OUTPUT;
