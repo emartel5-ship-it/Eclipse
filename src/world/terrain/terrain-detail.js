@@ -83,6 +83,9 @@ const FOREST_WESTERN_TRIBUTARY = Object.freeze([
 const FOREST_EASTERN_RIDGE = Object.freeze([
   [-80, 430], [-130, 600], [-200, 760], [-260, 900], [-170, 1030]
 ]);
+const FOREST_RANGERS_CLEARING_RIM = Object.freeze([
+  [-1490, 400], [-1330, 650], [-1120, 740], [-930, 660], [-800, 480]
+]);
 const HIGHLANDS_NORTHERN_SPUR = Object.freeze([
   [700, -1900], [900, -1770], [1150, -1650], [1400, -1500],
   [1660, -1300]
@@ -265,6 +268,16 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const easternRidgeShoulder = 2.2 * gaussian(easternRidgeDistance, 190);
       const easternRidge = 6.2 * gaussian(easternRidgeDistance, 108);
+      // A low, broken wooded rim gives Ranger's Clearing a natural sense
+      // of enclosure without turning the starting area into a flat bowl.
+      // The southern opening remains broad so the player can see out toward
+      // the river corridor and the route east.
+      const clearingRimDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_RANGERS_CLEARING_RIM
+      );
+      const clearingRimShoulder = 2.4 * gaussian(clearingRimDistance, 178);
+      const clearingRimCrest = 8.2 * gaussian(clearingRimDistance, 82);
+      const clearingFloor = radial(worldX, worldZ, -1120, 520, 180, -2.4);
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
@@ -280,7 +293,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         tributaryValley + tributaryBed + marshFeederValley +
         marshFeederCut + marshRiverConfluence +
         westernTributaryValley + westernTributaryBed +
-        westernRiverConfluence + easternRidgeShoulder + easternRidge + elderHummock +
+        westernRiverConfluence + easternRidgeShoulder + easternRidge +
+        clearingRimShoulder + clearingRimCrest + clearingFloor + elderHummock +
         mossfallCut + marshBasin + marshWetlandLowland;
     }
 
