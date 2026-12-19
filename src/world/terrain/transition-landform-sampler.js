@@ -205,6 +205,7 @@ export function sampleTransitionLandformAt(x, z, definition) {
     toRegionId: definition.toRegionId,
     progress: corridor.progress,
     lateralOffset,
+    corridorHalfWidth: corridor.corridorHalfWidth,
     heightSource: "authored-transition-cross-sections"
   });
 }
