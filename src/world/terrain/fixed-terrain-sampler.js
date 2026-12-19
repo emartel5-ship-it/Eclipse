@@ -80,8 +80,13 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
     // vertical terrain lip. The river bed and central bank survey remain
     // untouched; only the outermost shoulders are blended.
     const source = sampleRegionHeight(regionId, worldX, worldZ);
+    const edgeFadeWidth = 24;
+    const edgeFadeStart = Math.max(0,
+      riverTransition.corridorHalfWidth - edgeFadeWidth
+    );
     const edgeProgress = Math.max(0, Math.min(1,
-      (Math.abs(riverTransition.lateralOffset) - 96) / 24
+      (Math.abs(riverTransition.lateralOffset) - edgeFadeStart) /
+        edgeFadeWidth
     ));
     const edgeBlend = edgeProgress * edgeProgress * (3 - 2 * edgeProgress);
     const terrainHeight = source
