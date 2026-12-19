@@ -135,8 +135,10 @@ function makePlank(sectionA, sectionB, t, config, plankIndex) {
   const lower=[];
   for(let i=0;i<top.length;i+=3) lower.push(top[i],top[i+1]-bottom,top[i+2]);
   const all=[...top,...lower];
+  // Top faces must wind upward for normal lighting and downward raycasts;
+  // bottom faces wind the opposite way.
   const indices=[
-    0,1,2,0,2,3, 4,6,5,4,7,6,
+    0,2,1,0,3,2, 4,5,6,4,6,7,
     0,4,5,0,5,1, 1,5,6,1,6,2,
     2,6,7,2,7,3, 3,7,4,3,4,0
   ];
