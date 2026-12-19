@@ -73,21 +73,40 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
     const regionId = riverTransition.progress < ownershipSwitch
       ? riverTransition.fromRegionId
       : riverTransition.toRegionId;
+
+    // The measured gorge cross-sections extend beyond the active ownership
+    // corridor. Fade the outer 24 m of the live profile back to its owning
+    // regional source so crossing the ±120 m corridor edge cannot create a
+    // vertical terrain lip. The river bed and central bank survey remain
+    // untouched; only the outermost shoulders are blended.
+    const source = sampleRegionHeight(regionId, worldX, worldZ);
+    const edgeProgress = Math.max(0, Math.min(1,
+      (Math.abs(riverTransition.lateralOffset) - 96) / 24
+    ));
+    const edgeBlend = edgeProgress * edgeProgress * (3 - 2 * edgeProgress);
+    const terrainHeight = source
+      ? riverTransition.terrainHeight * (1 - edgeBlend) +
+        source.terrainHeight * edgeBlend
+      : riverTransition.terrainHeight;
+
     return Object.freeze({
       worldX,
       worldZ,
       regionId,
-      terrainHeight: riverTransition.terrainHeight,
-      baseHeightmapHeight: riverTransition.terrainHeight,
+      terrainHeight,
+      baseHeightmapHeight: terrainHeight,
       terrainDetailHeight: 0,
       transition: Object.freeze({
         corridorId: "highlands-forest-river",
         fromRegionId: riverTransition.fromRegionId,
         toRegionId: riverTransition.toRegionId,
         progress: riverTransition.progress,
-        lateralOffset: riverTransition.lateralOffset
+        lateralOffset: riverTransition.lateralOffset,
+        edgeBlend: source ? edgeBlend : 0
       }),
-      heightSource: riverTransition.heightSource
+      heightSource: source && edgeBlend > 0
+        ? "authored-transition-cross-sections+regional-edge-blend"
+        : riverTransition.heightSource
     });
   }
 
