@@ -16,6 +16,7 @@ import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest
 import { buildHighlandsForestRiverSurfaceData } from "./world/water/highlands-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
 import { buildHighlandsBridgeSceneObject, createHighlandsBridgeSurfaceSampler } from "./world/terrain/highlands-bridge-scene.js";
+import { buildHighlandsApproachSceneObject } from "./world/terrain/highlands-approach-scene.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 import { attachWorldProgressPreview } from "./world/terrain/world-progress-preview.js";
 
@@ -411,7 +412,62 @@ forestKingdomShoulderMesh.name = "ECLIPSE Forest–Kingdom natural road verges";
 forestKingdomShoulderMesh.receiveShadow = true;
 forestKingdomShoulderMesh.castShadow = false;
 forestKingdomShoulderMesh.frustumCulled = true;
+
 scene.add(forestKingdomShoulderMesh);
+
+// Render the authored Mossfall-to-Broken-Pass trail and its sampled natural
+// verges. The bridge span remains the separate modeled timber assembly.
+const highlandsTrailTexture = loadRoadTexture(
+  "/assets/textures/terrain/forest/mossy-soil/albedo.jpg",
+  THREE.SRGBColorSpace
+);
+const highlandsTrailNormal = loadRoadTexture("/assets/textures/terrain/forest/mossy-soil/normal.jpg");
+const highlandsTrailRoughness = loadRoadTexture("/assets/textures/terrain/forest/mossy-soil/roughness.jpg");
+const highlandsRockTexture = loadRoadTexture(
+  "/assets/textures/terrain/forest/forest-rock/albedo.jpg",
+  THREE.SRGBColorSpace
+);
+const highlandsRockNormal = loadRoadTexture("/assets/textures/terrain/forest/forest-rock/normal.jpg");
+const highlandsRockRoughness = loadRoadTexture("/assets/textures/terrain/forest/forest-rock/roughness.jpg");
+const highlandsForestTrailMaterial = new THREE.MeshStandardMaterial({
+  map: highlandsTrailTexture,
+  normalMap: highlandsTrailNormal,
+  roughnessMap: highlandsTrailRoughness,
+  roughness: 0.97,
+  metalness: 0
+});
+highlandsForestTrailMaterial.normalScale.set(0.62, 0.62);
+const highlandsMountainTrailMaterial = new THREE.MeshStandardMaterial({
+  map: highlandsRockTexture,
+  normalMap: highlandsRockNormal,
+  roughnessMap: highlandsRockRoughness,
+  roughness: 0.99,
+  metalness: 0
+});
+highlandsMountainTrailMaterial.normalScale.set(0.78, 0.78);
+const highlandsForestVergeMaterial = new THREE.MeshStandardMaterial({
+  map: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/albedo.jpg", THREE.SRGBColorSpace),
+  normalMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/normal.jpg"),
+  roughnessMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/roughness.jpg"),
+  roughness: 1,
+  side: THREE.DoubleSide
+});
+highlandsForestVergeMaterial.normalScale.set(0.72, 0.72);
+const highlandsMountainVergeMaterial = new THREE.MeshStandardMaterial({
+  map: highlandsRockTexture,
+  normalMap: highlandsRockNormal,
+  roughnessMap: highlandsRockRoughness,
+  roughness: 1,
+  side: THREE.DoubleSide
+});
+highlandsMountainVergeMaterial.normalScale.set(0.85, 0.85);
+const highlandsApproachRoute = buildHighlandsApproachSceneObject({
+  forestTrailMaterial: highlandsForestTrailMaterial,
+  highlandTrailMaterial: highlandsMountainTrailMaterial,
+  forestShoulderMaterial: highlandsForestVergeMaterial,
+  highlandShoulderMaterial: highlandsMountainVergeMaterial
+});
+scene.add(highlandsApproachRoute);
 
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
 const environmentColliders = createPrototypeEnvironment(scene);
