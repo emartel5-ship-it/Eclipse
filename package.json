@@ -12,6 +12,7 @@
     "audit:broadleaf-kit": "node scripts/audit-freegameui-broadleaf-kit.mjs",
     "benchmark:terrain": "node scripts/benchmark-world-terrain.mjs",
     "audit:main-river": "node scripts/audit-main-river-coverage.mjs",
+    "audit:surface-coverage": "node scripts/audit-world-surface-coverage.mjs",
     "survey:highlands-forest": "node scripts/survey-highlands-forest-transition.mjs"
   },
   "dependencies": {
