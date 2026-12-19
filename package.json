@@ -13,12 +13,14 @@
     "benchmark:terrain": "node scripts/benchmark-world-terrain.mjs",
     "audit:main-river": "node scripts/audit-main-river-coverage.mjs",
     "audit:surface-coverage": "node scripts/audit-world-surface-coverage.mjs",
-    "survey:highlands-forest": "node scripts/survey-highlands-forest-transition.mjs"
+    "survey:highlands-forest": "node scripts/survey-highlands-forest-transition.mjs",
+    "visual:smoke": "node scripts/visual-smoke.mjs"
   },
   "dependencies": {
     "three": "^0.170.0"
   },
   "devDependencies": {
-    "vite": "^6.0.0"
+    "vite": "^6.0.0",
+    "playwright": "^1.56.1"
   }
 }
