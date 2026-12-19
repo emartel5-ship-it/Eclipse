@@ -52,7 +52,9 @@ try {
 
   if (sceneState.canvasCount < 1 || !sceneState.hudVisible ||
       sceneState.loadingVisible || sceneState.errorVisible ||
-      !sceneState.terrain || sceneState.terrain.loadedChunks < 1 ||\n      !sceneState.render || sceneState.render.cameraFar < 850 ||\n      sceneState.render.fogFar < 700) {
+      !sceneState.terrain || sceneState.terrain.loadedChunks < 1 ||
+      !sceneState.render || sceneState.render.cameraFar < 850 ||
+      sceneState.render.fogFar < 700) {
     throw new Error("Live game did not reach a renderable world state: " +
       JSON.stringify(sceneState));
   }
