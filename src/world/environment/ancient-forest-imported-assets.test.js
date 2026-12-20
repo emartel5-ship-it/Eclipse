@@ -14,7 +14,17 @@ test("every imported Ancient Forest model has a valid scene and all local depend
     .filter(([, definition]) => definition.status === "imported");
   assert.ok(imported.length >= 7, "the first verified forest batch should remain present");
 
-  const uniquePaths = new Set(imported.map(([, definition]) => definition.path));
+  const sourceModelEntries = imported.filter(([, definition]) => !definition.sourceAssetId);
+  const uniquePaths = new Set(sourceModelEntries.map(([, definition]) => definition.path));
+  assert.equal(uniquePaths.size, sourceModelEntries.length,
+    "each source model file should have one canonical manifest slot");
+  for (const [assetId, definition] of imported) {
+    if (!definition.sourceAssetId) continue;
+    const source = ANCIENT_FOREST_ASSET_MANIFEST[definition.sourceAssetId];
+    assert.equal(source?.path, definition.path, assetId + " must reference its source scene");
+    assert.ok(typeof definition.nodeName === "string" && definition.nodeName.length > 0,
+      assetId + " must identify one independently selectable mesh node");
+  }
   const candidateTreeKitIds = [
     "freegameui_broadleaf_kit",
     "freegameui_conifer_kit",
@@ -28,7 +38,7 @@ test("every imported Ancient Forest model has a valid scene and all local depend
       `${assetId} must remain excluded from approved art until visual review`);
     assert.equal(definition?.artDirectionTier, "candidate");
   }
-  assert.equal(uniquePaths.size, imported.length, "each imported slot must point to its own source model");
+  assert.equal(sourceModelEntries.length, 172, "variant slots must not be counted as extra source files");
 
   for (const [assetId, definition] of imported) {
     const modelPath = path.resolve(publicRoot, definition.path.replace(/^\//, ""));
