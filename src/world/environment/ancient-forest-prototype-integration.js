@@ -67,6 +67,11 @@ export async function addAncientForestPrototypeVegetation(
     instances: Object.freeze(localInstances)
   });
 
+  const roleCounts = {};
+  for (const instance of worldPlan.instances) {
+    roleCounts[instance.role] = (roleCounts[instance.role] ?? 0) + 1;
+  }
+
   const requestedAssetIds = [...new Set(localInstances.map(instance => instance.assetId))];
   const assetResult = await loadCatalog(requestedAssetIds);
   // A chunk may leave the active area while its GLTF files are still loading.
@@ -101,6 +106,7 @@ export async function addAncientForestPrototypeVegetation(
     plannedInstanceCount: worldPlan.instanceCount,
     renderedInstanceCount: rendered.renderedInstanceCount,
     meshCount: rendered.meshCount,
+    roleCounts: Object.freeze({ ...roleCounts }),
     loadedAssetIds: Object.freeze([...(assetResult.loadedAssetIds ?? [])]),
     excludedAssetIds: Object.freeze([...(assetResult.excludedAssetIds ?? [])]),
     failedAssets: Object.freeze([...(assetResult.failedAssets ?? [])]),
