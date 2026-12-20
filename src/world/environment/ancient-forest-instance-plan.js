@@ -66,7 +66,7 @@ export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
     habitat: 0.36
   };
   const minimums = {
-    canopy: 14,
+    canopy: 12,
     understory: 4.5,
     wetland: 3.5,
     groundcover: 1.6,
