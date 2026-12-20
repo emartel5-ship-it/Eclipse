@@ -86,12 +86,12 @@ test("live terrain runtime loads imported PBR maps and disposes its owned textur
   });
 
   assert.equal(runtime.getStats().materialMode, "mixed");
-  assert.equal(runtime.getStats().pbrMaterialCount, 4);
-  assert.equal(runtime.getStats().fallbackMaterialCount, 13);
-  assert.equal(runtime.getStats().fallbackMaterialIds.length, 13);
-  assert.ok(runtime.getStats().fallbackMaterialIds.includes("highland-grass"));
+  assert.equal(runtime.getStats().pbrMaterialCount, 7);
+  assert.equal(runtime.getStats().fallbackMaterialCount, 10);
+  assert.equal(runtime.getStats().fallbackMaterialIds.length, 10);
+  assert.ok(!runtime.getStats().fallbackMaterialIds.includes("highland-grass"));
   assert.ok(!runtime.getStats().fallbackMaterialIds.includes("forest-floor"));
-  assert.equal(textures.length, 16);
+  assert.equal(textures.length, 28);
   assert.ok(textures.every(texture => texture.wrapS !== null && texture.wrapT !== null));
   runtime.dispose();
   assert.ok(textures.every(texture => texture.disposed));
@@ -120,12 +120,12 @@ test("terrain runtime preserves available PBR surfaces when one imported set fai
   });
   const stats = runtime.getStats();
   assert.equal(stats.materialMode, "mixed");
-  assert.equal(stats.pbrMaterialCount, 3);
-  assert.equal(stats.fallbackMaterialCount, 14);
+  assert.equal(stats.pbrMaterialCount, 6);
+  assert.equal(stats.fallbackMaterialCount, 11);
   assert.equal(stats.failedTextureSets.length, 1);
   assert.equal(stats.failedTextureSets[0].id, "forest-moss");
   assert.ok(stats.fallbackMaterialIds.includes("forest-moss"));
-  assert.ok(stats.fallbackMaterialIds.includes("highland-grass"));
+  assert.ok(!stats.fallbackMaterialIds.includes("highland-grass"));
   runtime.dispose();
 });
 
