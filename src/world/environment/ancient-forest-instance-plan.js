@@ -175,10 +175,13 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     roleAssets.push(assetId);
     speciesBySelectedRole.set(role, roleAssets);
   }
+  const authoredRoleWeights = zone.roleWeights ?? {};
   const weightedRoles = [...speciesBySelectedRole.entries()].map(([role, assets]) => ({
     role,
     assets,
-    weight: roleWeights[role] ?? 1
+    weight: Number.isFinite(authoredRoleWeights[role])
+      ? Math.max(0.01, authoredRoleWeights[role])
+      : (roleWeights[role] ?? 1)
   }));
   const totalRoleWeight = weightedRoles.reduce((sum, entry) => sum + entry.weight, 0);
   const chooseAsset = () => {
@@ -224,7 +227,11 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
 
   for (let attempt = 0; attempt < maxAttempts && instances.length < targetInstances; attempt++) {
     // sqrt(random) keeps samples uniform over the zone's circular area.
-    const radius = zone.radius * Math.sqrt(random());
+    const innerRadius = Number.isFinite(zone.innerRadius)
+      ? Math.min(zone.radius, Math.max(0, zone.innerRadius))
+      : 0;
+    const radius = Math.sqrt(innerRadius * innerRadius + random() *
+      (zone.radius * zone.radius - innerRadius * innerRadius));
     const angle = random() * Math.PI * 2;
     const x = zone.center[0] + Math.cos(angle) * radius;
     const z = zone.center[1] + Math.sin(angle) * radius;
