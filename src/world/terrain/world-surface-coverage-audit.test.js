@@ -33,6 +33,12 @@ test("world surface audit counts valid samples and groups missing components", (
   assert.equal(result.outsideAuthoredDomainSamples, 1);
   assert.equal(result.authoredDomainCoverageRatio,
     Number((result.coveredSamples / (result.sampleCount - 1)).toFixed(6)));
+  assert.ok(result.activeRiverCorridorSamples > 0);
+  assert.equal(result.coveredActiveRiverCorridorSamples +
+    result.missingActiveRiverCorridorSamples, result.activeRiverCorridorSamples);
+  assert.equal(result.activeRiverCorridorCoverageRatio,
+    Number((result.coveredActiveRiverCorridorSamples /
+      result.activeRiverCorridorSamples).toFixed(6)));
 });
 
 test("world surface audit reports river-adjacent missing samples", () => {
@@ -53,6 +59,8 @@ test("world surface audit reports river-adjacent missing samples", () => {
   assert.equal(result.outsideAuthoredDomainSamples, 0);
   assert.equal(result.authoredDomainCoverageRatio,
     Number(((result.coveredSamples) / result.sampleCount).toFixed(6)));
+  assert.equal(result.coveredActiveRiverCorridorSamples +
+    result.missingActiveRiverCorridorSamples, result.activeRiverCorridorSamples);
   assert.equal(result.nearRiverMissingSamples, 1);
   assert.equal(result.nearRiverMissingComponents, 1);
   assert.equal(result.nearRiverMissingBySegment.length, 1);
