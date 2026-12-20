@@ -61,6 +61,6 @@ test("reviewed Tevy canopy sources are CC0, mature-scale and browser-loadable", 
     assert.equal(asset.license, "CC0-1.0");
     assert.equal(asset.artDirectionReview, "approved");
     assert.ok(asset.nominalHeightMeters >= 14);
-    assert.match(asset.path, /^https:\\/\\/tevy\\.dev\\/models\\/.+\\.glb$/);
+    assert.ok(asset.path.startsWith("https://tevy.dev/models/") && asset.path.endsWith(".glb"));
   }
 });
