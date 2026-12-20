@@ -1786,9 +1786,12 @@ globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__ = () => Object.freeze({
   failedAssets: [...forestVegetationState.failedAssets]
 });
 void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
-  maxInstances: 180,
-  maxUniqueAssets: 12,
-  maxSpeciesPerZone: 12,
+  // The authored clearing ring holds up to 220 instances on its own. Keep a
+  // little headroom for nearby understory and woodland-edge species instead
+  // of truncating the ring at the old 180-instance global cap.
+  maxInstances: 320,
+  maxUniqueAssets: 18,
+  maxSpeciesPerZone: 16,
   castShadow: false,
   receiveShadow: false,
   renderer
