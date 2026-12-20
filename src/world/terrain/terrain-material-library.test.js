@@ -49,14 +49,13 @@ test("four verified forest texture sets are connected to their materials", () =>
   }
 });
 
-test("verified highland texture sets cover all four alpine surface roles", () => {
-  const expected = {
+test("three verified highland texture sets support alpine surfaces while cliff texture stays reserved", () => {
+  const imported = {
     "highland-grass": "highlands/alpine-grass",
     "mountain-meadow": "highlands/mountain-meadow",
-    "high-alpine-stone": "highlands/alpine-stone",
-    "highland-cliff": "highlands/weathered-cliff"
+    "high-alpine-stone": "highlands/alpine-stone"
   };
-  for (const [materialId, textureSetId] of Object.entries(expected)) {
+  for (const [materialId, textureSetId] of Object.entries(imported)) {
     const material = getTerrainMaterialDefinition(materialId);
     assert.equal(material.textureSetId, textureSetId);
     assert.equal(material.textureStatus, "imported");
@@ -66,6 +65,11 @@ test("verified highland texture sets cover all four alpine surface roles", () =>
       assert.match(material.maps[mapName], /\.jpg$/);
     }
   }
+
+  const reservedCliff = getTerrainMaterialDefinition("highland-cliff");
+  assert.equal(reservedCliff.textureSetId, "highlands/weathered-cliff");
+  assert.equal(reservedCliff.textureStatus, "not-imported");
+  assert.equal(reservedCliff.source, null);
 });
 
 test("terrain texture contracts use correct color spaces and immutable data", () => {
