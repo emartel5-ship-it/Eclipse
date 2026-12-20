@@ -42,3 +42,8 @@ For every issue, record location, reproduction steps, severity, screenshot filen
 ## Current limitation
 
 The connected GitHub workflow can run source tests and production builds, but it does not currently provide an interactive browser session for inspecting the live game. A user-provided in-game screenshot or a future browser-based QA runner is required for genuine visual sign-off.
+
+
+## Terrain material coverage gate
+
+Record `pbrMaterialCount`, `fallbackMaterialIds`, and `failedTextureSets` from the live terrain diagnostics. A palette-only material is an intentionally unimported surface contract; a failed texture set is a broken import and must be fixed. Current baseline at commit `647dba1`: 4 PBR material sets, 13 palette-only sets, and no failed texture sets. The next texture pass should target Highlands first and compare the actual game render at matched camera/lighting before accepting the new maps. Do not infer visual quality from the counts alone.
