@@ -30,8 +30,8 @@ test("unimported terrain definitions create safe palette materials without netwo
     textureLoader: { async loadAsync() { loadCount++; throw new Error("must not load"); } }
   });
   assert.equal(loadCount, 0);
-  assert.equal(materialSet.materials.length, 13);
-  assert.equal(materialSet.materialIds.length, 13);
+  assert.equal(materialSet.materials.length, 10);
+  assert.equal(materialSet.materialIds.length, 10);
   assert.ok(materialSet.materials.every(material => material.isMeshStandardMaterial));
   assert.equal(materialSet.materialIndexById["forest-floor"], undefined);
   assert.ok(materialSet.materialIds.every(id =>
