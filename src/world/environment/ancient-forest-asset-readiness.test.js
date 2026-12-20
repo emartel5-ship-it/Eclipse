@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { getAncientForestAssetReadiness } from "./ancient-forest-asset-readiness.js";
 import { getAncientForestAssetPath } from "./ancient-forest-asset-manifest.js";
 import { TEMPERATE_FOREST_MODEL_CATALOG } from "./temperate-forest-model-catalog.js";
+import { ANCIENT_FOREST_ASSET_MANIFEST } from "./ancient-forest-asset-manifest.js";
 
 test("asset readiness separates temperate candidates from rejected stylized assets", () => {
   const readiness = getAncientForestAssetReadiness();
   assert.equal(readiness.main.byRole.canopy.reviewRequired > 0, true);
-  assert.equal(readiness.main.explicitlyApproved, 0);
+  assert.equal(readiness.main.explicitlyApproved, 3);
   assert.ok(readiness.main.reviewRequired >= 108);
   assert.equal(readiness.stylized.imported, 48);
   assert.equal(readiness.stylized.explicitlyApproved, 0);
@@ -49,4 +50,17 @@ test("bundled plant source scenes are counted separately from selectable vegetat
   assert.equal(readiness.main.sourceOnly, 3);
   assert.equal(readiness.main.byRole.understory.sourceOnly, 3);
   assert.ok(readiness.main.imported > 0);
+});
+
+
+test("reviewed Tevy canopy sources are CC0, mature-scale and browser-loadable", () => {
+  for (const id of ["tevy_plane_tree", "tevy_sugar_maple", "tevy_aspen"]) {
+    const asset = ANCIENT_FOREST_ASSET_MANIFEST[id];
+    assert.equal(asset.status, "imported");
+    assert.equal(asset.role, "canopy");
+    assert.equal(asset.license, "CC0-1.0");
+    assert.equal(asset.artDirectionReview, "approved");
+    assert.ok(asset.nominalHeightMeters >= 14);
+    assert.match(asset.path, /^https:\\/\\/tevy\\.dev\\/models\\/.+\\.glb$/);
+  }
 });
