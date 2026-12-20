@@ -41,6 +41,11 @@ test("every imported Ancient Forest model has a valid scene and all local depend
   assert.equal(sourceModelEntries.length, 175, "variant slots must not be counted as extra source files");
 
   for (const [assetId, definition] of imported) {
+    if (definition.path.startsWith("https://")) {
+      assert.equal(definition.license, "CC0-1.0", assetId + " external source must remain CC0");
+      assert.ok(definition.sourceUrl?.startsWith("https://tevy.dev/models/"), assetId + " must use a pinned Tevy source page");
+      continue;
+    }
     const modelPath = path.resolve(publicRoot, definition.path.replace(/^\//, ""));
     const bytes = await readFile(modelPath);
     assert.ok(bytes.length > 0, `${assetId} model file must not be empty`);
