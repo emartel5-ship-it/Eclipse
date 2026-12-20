@@ -8,7 +8,7 @@ import { ANCIENT_FOREST_ASSET_MANIFEST } from "./ancient-forest-asset-manifest.j
 test("asset readiness separates temperate candidates from rejected stylized assets", () => {
   const readiness = getAncientForestAssetReadiness();
   assert.equal(readiness.main.byRole.canopy.reviewRequired > 0, true);
-  assert.equal(readiness.main.explicitlyApproved, 3);
+  assert.equal(readiness.main.explicitlyApproved, 6);
   assert.ok(readiness.main.reviewRequired >= 108);
   assert.equal(readiness.stylized.imported, 48);
   assert.equal(readiness.stylized.explicitlyApproved, 0);
@@ -54,7 +54,7 @@ test("bundled plant source scenes are counted separately from selectable vegetat
 
 
 test("reviewed Tevy canopy sources are CC0, mature-scale and browser-loadable", () => {
-  for (const id of ["tevy_plane_tree", "tevy_sugar_maple", "tevy_aspen"]) {
+  for (const id of ["tevy_plane_tree", "tevy_sugar_maple", "tevy_aspen", "tevy_european_beech", "tevy_scots_pine", "tevy_norway_spruce"]) {
     const asset = ANCIENT_FOREST_ASSET_MANIFEST[id];
     assert.equal(asset.status, "imported");
     assert.equal(asset.role, "canopy");

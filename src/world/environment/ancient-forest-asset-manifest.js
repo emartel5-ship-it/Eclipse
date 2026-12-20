@@ -80,6 +80,44 @@ export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
     nominalHeightMeters: 15.61,
     artDirectionReview: "approved"
   }),
+  // Additional mature CC0 temperate canopy models. LOD1 keeps their
+  // detailed geometry practical for the browser while preserving full trees.
+  tevy_european_beech: Object.freeze({
+    path: "https://tevy.dev/models/european-beech/v1/lod1.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Mature European beech",
+    source: "Tevy",
+    sourceUrl: "https://tevy.dev/models/european-beech",
+    license: "CC0-1.0",
+    triangles: 17674,
+    nominalHeightMeters: 25.01,
+    artDirectionReview: "approved"
+  }),
+  tevy_scots_pine: Object.freeze({
+    path: "https://tevy.dev/models/scots-pine/v1/lod1.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Mature Scots pine",
+    source: "Tevy",
+    sourceUrl: "https://tevy.dev/models/scots-pine",
+    license: "CC0-1.0",
+    triangles: 11450,
+    nominalHeightMeters: 20.9,
+    artDirectionReview: "approved"
+  }),
+  tevy_norway_spruce: Object.freeze({
+    path: "https://tevy.dev/models/norway-spruce/v1/lod1.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Mature Norway spruce",
+    source: "Tevy",
+    sourceUrl: "https://tevy.dev/models/norway-spruce",
+    license: "CC0-1.0",
+    triangles: 14282,
+    nominalHeightMeters: 20.59,
+    artDirectionReview: "approved"
+  }),
   marsh_reed: Object.freeze({ path: "/assets/models/forest/marsh-reed.glb", role: "wetland", status: "pending" }),
   bog_shrub: Object.freeze({ path: "/assets/models/forest/bog-shrub.glb", role: "wetland", status: "pending" }),
   waterlogged_log: Object.freeze({ path: "/assets/models/forest/waterlogged-log.glb", role: "wetland", status: "pending" }),

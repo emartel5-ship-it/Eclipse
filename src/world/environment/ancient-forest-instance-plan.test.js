@@ -308,6 +308,6 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
   assert.ok(new Set(canopy.map(instance => instance.assetId)).size >= 2,
     "the canopy ring should mix more than one reviewed mature-tree model");
   assert.ok(canopy.every(instance =>
-    ["tevy_plane_tree", "tevy_sugar_maple", "tevy_aspen"].includes(instance.assetId)
+    ["tevy_plane_tree", "tevy_sugar_maple", "tevy_aspen", "tevy_european_beech", "tevy_scots_pine", "tevy_norway_spruce"].includes(instance.assetId)
   ));
 });
