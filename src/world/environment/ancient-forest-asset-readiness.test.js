@@ -42,3 +42,11 @@ test("temperate candidate geometry is reported honestly rather than labelled pho
   assert.ok(readiness.main.geometry.maxTriangles >= Math.max(...triangleCounts));
   assert.ok(Object.isFrozen(readiness.main.geometry));
 });
+
+
+test("bundled plant source scenes are counted separately from selectable vegetation", () => {
+  const readiness = getAncientForestAssetReadiness();
+  assert.equal(readiness.main.sourceOnly, 3);
+  assert.equal(readiness.main.byRole.understory.sourceOnly, 3);
+  assert.ok(readiness.main.imported > 0);
+});
