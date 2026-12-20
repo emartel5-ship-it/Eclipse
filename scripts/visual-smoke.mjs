@@ -58,7 +58,9 @@ try {
       !sceneState.terrain || sceneState.terrain.loadedChunks < 1 ||
       !sceneState.forest || sceneState.forest.state !== "ready" ||
       sceneState.forest.plannedInstanceCount < 30 ||
-      sceneState.forest.renderedInstanceCount < 30 ||
+      sceneState.forest.renderedInstanceCount < 100 ||
+      (sceneState.forest.roleCounts?.canopy ?? 0) < 30 ||
+      sceneState.forest.loadedAssetIds.filter(id => id.startsWith("tevy_")).length < 2 ||
       !sceneState.render || sceneState.render.cameraFar < 850 ||
       sceneState.render.fogFar < 700) {
     throw new Error("Live game did not reach a renderable world state: " +
