@@ -80,6 +80,11 @@ export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
 const zoneInstanceCache = new Map();
 const MAX_CACHED_ZONE_VARIANTS = 64;
 
+function getPlacementVariantIds(assetId) {
+  const definition = getAncientForestAssetDefinition(assetId);
+  return Array.isArray(definition?.variants) ? definition.variants : [assetId];
+}
+
 function isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates) {
   const definition = getAncientForestAssetDefinition(assetId);
   if (!definition || definition.status !== "imported" || definition.sourceOnly === true) return false;
@@ -108,7 +113,7 @@ function getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidat
 function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) {
   const random = makeRandom(hashString("eclipse:ancient-forest:" + zone.id));
   const instances = [];
-  const availableSpecies = [...new Set(zone.species)].filter(assetId => {
+  const availableSpecies = [...new Set(zone.species.flatMap(getPlacementVariantIds))].filter(assetId => {
     const definition = getAncientForestAssetDefinition(assetId);
     return isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates) &&
       Array.isArray(zone.roles) && zone.roles.includes(definition.role);
