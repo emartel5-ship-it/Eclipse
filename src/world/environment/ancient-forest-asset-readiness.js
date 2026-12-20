@@ -16,7 +16,10 @@ export function getAncientForestAssetReadiness() {
     const role = definition.role ?? "unclassified";
     const roleSummary = summary.byRole[role] ?? createRoleSummary();
 
-    if (definition.status === "imported") {
+    if (definition.sourceOnly === true) {
+      summary.sourceOnly++;
+      roleSummary.sourceOnly++;
+    } else if (definition.status === "imported") {
       summary.imported++;
       roleSummary.imported++;
       recordGeometry(summary.geometry, definition.triangles);
@@ -47,6 +50,7 @@ export function getAncientForestAssetReadiness() {
 function createSummary() {
   return {
     imported: 0,
+    sourceOnly: 0,
     explicitlyApproved: 0,
     reviewRequired: 0,
     reviewUnspecified: 0,
