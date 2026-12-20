@@ -74,7 +74,15 @@ try {
   // while waiting for element stability even after the scene is ready.
   // Capture the exact canvas rectangle with a page-level clipped screenshot;
   // this preserves the actual game pixels without the stability wait.
-  const canvasBox = await page.locator("#game canvas").first().boundingBox();
+  // Read the visible canvas rectangle inside the page. Playwright's
+  // locator.boundingBox() can wait on element stability for animated WebGL
+  // canvases and time out even when the canvas is already visible.
+  const canvasBox = await page.evaluate(() => {
+    const canvas = document.querySelector("#game canvas");
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  });
   if (!canvasBox || canvasBox.width < 640 || canvasBox.height < 360 ||
       canvasBox.x < 0 || canvasBox.y < 0 ||
       canvasBox.x + canvasBox.width > 1366 ||
