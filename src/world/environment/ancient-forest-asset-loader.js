@@ -54,7 +54,7 @@ function normalizeAssetIds(assetIds) {
  * Prefixes are neutral source identifiers, not asserted species names.
  */
 export function extractNamedModelGroup(scene, prefix) {
-  if (!scene?.isObject3D || typeof prefix !== "string" || !/^[A-Za-z0-9]+$/.test(prefix)) {
+  if (!scene?.isObject3D || typeof prefix !== "string" || !/^[A-Za-z0-9_]+$/.test(prefix)) {
     return null;
   }
   scene.updateMatrixWorld(true);
