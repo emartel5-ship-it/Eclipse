@@ -9,13 +9,17 @@ const USER_AGENT = "ECLIPSE-Terrain-Texture-Importer/1.0 (https://github.com/ema
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 24 * 1024 * 1024;
 
-// A deliberately small first batch: establish a coherent forest ground palette
-// before expanding into the other regions.
+// Focus imports on high-impact gameplay surfaces. This batch adds alpine
+// grass, mixed mountain meadow and exposed high-country stone. All sources are
+// CC0 and validated from Poly Haven metadata before download.
 const SETS = [
   { key: "forest/forest-floor", id: "forest_floor", name: "Forest Floor" },
   { key: "forest/mossy-soil", id: "forrest_ground_01", name: "Forest Ground 01" },
   { key: "forest/wet-riverbank", id: "brown_mud_leaves_01", name: "Brown Mud Leaves 01" },
-  { key: "forest/forest-rock", id: "forest_ground_04", name: "Forest Ground 04" }
+  { key: "forest/forest-rock", id: "forest_ground_04", name: "Forest Ground 04" },
+  { key: "highlands/alpine-grass", id: "sparse_grass", name: "Sparse Grass" },
+  { key: "highlands/mountain-meadow", id: "rocky_terrain_02", name: "Rocky Terrain 02" },
+  { key: "highlands/alpine-stone", id: "rock_ground", name: "Rock Ground" }
 ];
 
 async function fetchJson(url) {
