@@ -94,8 +94,8 @@ test("route corridor identifies its centerline as road", () => {
 
 test("road edge is included and the shoulder fades to its outer edge", () => {
   const roadEdge = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(6)));
-  const shoulderMiddle = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(8)));
-  const shoulderEdge = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(10)));
+  const shoulderMiddle = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(12)));
+  const shoulderEdge = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(18)));
 
   assert.equal(roadEdge.zone, "road");
   assert.equal(roadEdge.roadWeight, 1);
@@ -106,7 +106,7 @@ test("road edge is included and the shoulder fades to its outer edge", () => {
 });
 
 test("positions outside the grading corridor are not masked", () => {
-  const outside = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(11)));
+  const outside = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(19)));
   assert.equal(outside.zone, "outside");
   assert.equal(outside.roadWeight, 0);
   assert.equal(outside.shoulderWeight, 0);

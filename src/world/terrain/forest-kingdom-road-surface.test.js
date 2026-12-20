@@ -80,7 +80,7 @@ test("road shoulders form continuous finite ribbons on both sides", () => {
   assert.ok(data.indices.every(index =>
     Number.isInteger(index) && index >= 0 && index < data.vertexCount
   ));
-  assert.equal(data.outerRadius, 10);
+  assert.equal(data.outerRadius, 18);
 });
 
 test("road shoulders span six to eighteen metres from the centerline", () => {
@@ -92,7 +92,7 @@ test("road shoulders span six to eighteen metres from the centerline", () => {
     const inner = Math.hypot(side[0].x - center.x, side[0].z - center.z);
     const outer = Math.hypot(side[2].x - center.x, side[2].z - center.z);
     assert.ok(Math.abs(inner - 6) < 1e-6);
-    assert.ok(Math.abs(outer - 10) < 1e-6);
+    assert.ok(Math.abs(outer - 18) < 1e-6);
   }
 });
 
