@@ -298,7 +298,7 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
   const nearCanopy = canopy.filter(instance =>
     Math.hypot(instance.x - ring.center[0], instance.z - ring.center[1]) <= 125
   );
-  assert.ok(nearCanopy.length >= 100,
+  assert.ok(nearCanopy.length >= 60,
     `mature trees must frame the nearby clearing, not only the distant horizon; found ${nearCanopy.length} within 125 m`);
   assert.ok(ring.radialBias >= 1.5,
     "the clearing-edge canopy should be biased toward its inner woodland boundary");

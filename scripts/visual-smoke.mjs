@@ -96,7 +96,9 @@ try {
     width: Math.floor(canvasBox.width),
     height: Math.floor(canvasBox.height)
   };
-  await writeFile(output, await page.screenshot({ clip, timeout: 30000 }));
+  // Dense instanced canopy can make Chromium's page compositor slower than
+  // the default smoke-test budget even after the live scene is ready.
+  await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
   const saved = await stat(output);
   if (saved.size < 10000) throw new Error(`Screenshot file is unexpectedly small: ${saved.size} bytes`);
   console.log(`Saved actual game canvas: ${saved.size} bytes`);
