@@ -1790,7 +1790,8 @@ void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
   maxUniqueAssets: 12,
   maxSpeciesPerZone: 12,
   castShadow: false,
-  receiveShadow: false
+  receiveShadow: false,
+  renderer
 }).then(result => {
   Object.assign(forestVegetationState, {
     state: "ready",
