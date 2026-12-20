@@ -63,7 +63,7 @@ test("three verified highland texture sets cover all four alpine surface roles",
     assert.equal(material.source, "Poly Haven");
     assert.equal(material.license, "CC0-1.0");
     for (const mapName of ["albedo", "normal", "roughness", "ambientOcclusion"]) {
-      assert.match(material.maps[mapName], /\\.jpg$/);
+      assert.match(material.maps[mapName], /\.jpg$/);
     }
   }
 });
