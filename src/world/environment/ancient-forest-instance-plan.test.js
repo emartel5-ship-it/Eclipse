@@ -249,3 +249,19 @@ test("Ranger's Clearing reserves a substantial authored ground-layer population"
     instance.role === "understory" || instance.role === "groundcover" || instance.role === "deadwood"
   ));
 });
+
+
+test("bundled four-form source scenes are never placed as whole clusters", () => {
+  const plan = getAncientForestInstancePlan({
+    minX: -1950, maxX: -100, minZ: -720, maxZ: 1450
+  }, {
+    maxInstances: 1000,
+    maxUniqueAssets: 32,
+    maxSpeciesPerZone: 16
+  });
+  assert.ok(plan.instanceCount > 0);
+  assert.ok(plan.instances.every(item =>
+    !["fern_cluster", "shrub_02", "shrub_03"].includes(item.assetId)
+  ));
+  assert.ok(plan.instances.some(item => item.assetId.startsWith("fern_02_")));
+});
