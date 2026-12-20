@@ -93,7 +93,7 @@ test("chunk model diversity is capped for Chromebook-friendly loading", () => {
   assert.ok(plan.instanceCount > 0);
   assert.ok(uniqueIds.size <= 5);
   assert.ok(plan.instances.every(item => item.assetId.startsWith("ecology_") ||
-    item.assetId === "fern_cluster" || item.assetId.startsWith("shrub_") ||
+    item.assetId.startsWith("fern_02_") || item.assetId.startsWith("shrub_") ||
     item.assetId.startsWith("tree_stump_") || item.assetId === "single_root" ||
     item.assetId === "nettle_plant" || item.assetId === "periwinkle_plant"));
   assert.ok(getAncientForestInstancePlan(elderBounds, { maxUniqueAssets: 0 }).instanceCount === 0);
