@@ -284,17 +284,24 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
     maxZ: ring.center[1] + ring.radius
   };
   const plan = getAncientForestInstancePlan(bounds, {
-    maxInstances: 220,
-    maxUniqueAssets: 12,
-    maxSpeciesPerZone: 12
+    maxInstances: 420,
+    maxUniqueAssets: 16,
+    maxSpeciesPerZone: 16
   });
   const ringInstances = plan.instances.filter(instance =>
     instance.zoneId === "ranger-clearing-canopy-ring"
   );
   const canopy = ringInstances.filter(instance => instance.role === "canopy");
   assert.ok(ringInstances.length >= 80);
-  assert.ok(canopy.length >= 35,
-    `the clearing edge needs a visible population of mature trees; found ${canopy.length} canopy instances from ${ringInstances.length} ring instances`);
+  assert.ok(canopy.length >= 160,
+    `the clearing edge needs a dense mature-tree population; found ${canopy.length} canopy instances from ${ringInstances.length} ring instances`);
+  const nearCanopy = canopy.filter(instance =>
+    Math.hypot(instance.x - ring.center[0], instance.z - ring.center[1]) <= 125
+  );
+  assert.ok(nearCanopy.length >= 100,
+    `mature trees must frame the nearby clearing, not only the distant horizon; found ${nearCanopy.length} within 125 m`);
+  assert.ok(ring.radialBias >= 1.5,
+    "the clearing-edge canopy should be biased toward its inner woodland boundary");
   assert.ok(ringInstances.every(instance =>
     Math.hypot(instance.x - ring.center[0], instance.z - ring.center[1]) >= ring.innerRadius
   ), "the canopy ring must not plant inside the open clearing");

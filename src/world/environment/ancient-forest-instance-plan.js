@@ -66,7 +66,7 @@ export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
     habitat: 0.36
   };
   const minimums = {
-    canopy: 18,
+    canopy: 14,
     understory: 4.5,
     wetland: 3.5,
     groundcover: 1.6,
@@ -230,8 +230,13 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     const innerRadius = Number.isFinite(zone.innerRadius)
       ? Math.min(zone.radius, Math.max(0, zone.innerRadius))
       : 0;
-    const radius = Math.sqrt(innerRadius * innerRadius + random() *
-      (zone.radius * zone.radius - innerRadius * innerRadius));
+    // A zone may bias mature canopy toward its inner woodland edge so the
+    // clearing is framed by nearby trees instead of a thin distant horizon.
+    const radialBias = Number.isFinite(zone.radialBias)
+      ? Math.min(4, Math.max(0.25, zone.radialBias))
+      : 1;
+    const radius = innerRadius + Math.pow(random(), radialBias) *
+      (zone.radius - innerRadius);
     const angle = random() * Math.PI * 2;
     const x = zone.center[0] + Math.cos(angle) * radius;
     const z = zone.center[1] + Math.sin(angle) * radius;

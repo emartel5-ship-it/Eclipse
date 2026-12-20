@@ -1789,7 +1789,7 @@ void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
   // The authored clearing ring holds up to 220 instances on its own. Keep a
   // little headroom for nearby understory and woodland-edge species instead
   // of truncating the ring at the old 180-instance global cap.
-  maxInstances: 320,
+  maxInstances: 520,
   maxUniqueAssets: 18,
   maxSpeciesPerZone: 16,
   castShadow: false,
