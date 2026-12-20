@@ -1769,6 +1769,7 @@ const forestVegetationState = {
   plannedInstanceCount: 0,
   renderedInstanceCount: 0,
   meshCount: 0,
+  roleCounts: {},
   loadedAssetIds: [],
   excludedAssetIds: [],
   missingAssetIds: [],
@@ -1778,15 +1779,16 @@ const forestVegetationState = {
 // Read-only diagnostics let browser QA wait for real GLTF vegetation, not just terrain.
 globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__ = () => Object.freeze({
   ...forestVegetationState,
+  roleCounts: { ...forestVegetationState.roleCounts },
   loadedAssetIds: [...forestVegetationState.loadedAssetIds],
   excludedAssetIds: [...forestVegetationState.excludedAssetIds],
   missingAssetIds: [...forestVegetationState.missingAssetIds],
   failedAssets: [...forestVegetationState.failedAssets]
 });
 void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
-  maxInstances: 64,
-  maxUniqueAssets: 8,
-  maxSpeciesPerZone: 8,
+  maxInstances: 160,
+  maxUniqueAssets: 12,
+  maxSpeciesPerZone: 12,
   castShadow: false,
   receiveShadow: false
 }).then(result => {
@@ -1795,6 +1797,7 @@ void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
     plannedInstanceCount: result.plannedInstanceCount,
     renderedInstanceCount: result.renderedInstanceCount,
     meshCount: result.meshCount,
+    roleCounts: { ...result.roleCounts },
     loadedAssetIds: [...result.loadedAssetIds],
     excludedAssetIds: [...result.excludedAssetIds],
     missingAssetIds: [...result.missingAssetIds],
