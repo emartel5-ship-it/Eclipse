@@ -276,7 +276,7 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
     zone.id === "ranger-clearing-canopy-ring"
   );
   assert.ok(ring);
-  assert.ok(ring.innerRadius > 40, "the mature canopy should approach the clearing while preserving its open centre");
+  assert.ok(ring.innerRadius >= 24, "the mature canopy should preserve a walkable central meadow without leaving a huge empty halo");
   const bounds = {
     minX: ring.center[0] - ring.radius,
     maxX: ring.center[0] + ring.radius,
@@ -296,10 +296,10 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
   assert.ok(canopy.length >= 160,
     `the clearing edge needs a dense mature-tree population; found ${canopy.length} canopy instances from ${ringInstances.length} ring instances`);
   const nearCanopy = canopy.filter(instance =>
-    Math.hypot(instance.x - ring.center[0], instance.z - ring.center[1]) <= 125
+    Math.hypot(instance.x - ring.center[0], instance.z - ring.center[1]) <= 85
   );
-  assert.ok(nearCanopy.length >= 60,
-    `mature trees must frame the nearby clearing, not only the distant horizon; found ${nearCanopy.length} within 125 m`);
+  assert.ok(nearCanopy.length >= 80,
+    `mature trees must visibly frame the clearing at playable distance; found ${nearCanopy.length} within 85 m`);
   assert.ok(ring.radialBias >= 1.5,
     "the clearing-edge canopy should be biased toward its inner woodland boundary");
   assert.ok(ringInstances.every(instance =>
