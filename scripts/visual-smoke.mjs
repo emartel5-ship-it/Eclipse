@@ -28,16 +28,11 @@ try {
     const canvas = document.querySelector("#game canvas");
     return canvas && canvas.width >= 640 && canvas.height >= 360;
   }, { timeout: 15000 });
-  // Allow the asynchronous PBR terrain runtime and player-centred chunk
-  // streamer to populate the actual Three.js scene before capturing it.
   console.log("Waiting for actual streamed terrain chunks...");
   await page.waitForFunction(() => {
     const stats = globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.();
     return stats && (stats.loadedChunks > 0 || stats.failedChunks > 0);
   }, { timeout: 90000 });
-  // Let the remaining nearest chunks build one per frame, then inspect stats.
-  // Wait for the real GLTF vegetation request to settle as well; otherwise
-  // a screenshot can pass with an empty clearing while models are still loading.
   console.log("Waiting for authored Ancient Forest vegetation...");
   await page.waitForFunction(() => {
     const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
@@ -73,14 +68,32 @@ try {
     throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
   }
 
-  // The app also has a separate terrain-progress preview canvas. Capture only\n  // the first canvas, which main.js prepends as the actual Three.js renderer.
-  await writeFile(output, await page.locator("#game canvas").first().screenshot({ timeout: 30000 }));
+  // WebGL canvases change every frame, so locator.screenshot() can time out
+  // while waiting for element stability even after the scene is ready.
+  // Capture the exact canvas rectangle with a page-level clipped screenshot;
+  // this preserves the actual game pixels without the stability wait.
+  const canvasBox = await page.locator("#game canvas").first().boundingBox();
+  if (!canvasBox || canvasBox.width < 640 || canvasBox.height < 360 ||
+      canvasBox.x < 0 || canvasBox.y < 0 ||
+      canvasBox.x + canvasBox.width > 1366 ||
+      canvasBox.y + canvasBox.height > 768) {
+    throw new Error("Actual game canvas has no valid in-viewport capture bounds: " +
+      JSON.stringify(canvasBox));
+  }
+  const clip = {
+    x: Math.floor(canvasBox.x),
+    y: Math.floor(canvasBox.y),
+    width: Math.floor(canvasBox.width),
+    height: Math.floor(canvasBox.height)
+  };
+  await writeFile(output, await page.screenshot({ clip, timeout: 30000 }));
   const saved = await stat(output);
   if (saved.size < 10000) throw new Error(`Screenshot file is unexpectedly small: ${saved.size} bytes`);
   console.log(`Saved actual game canvas: ${saved.size} bytes`);
   process.stdout.write(JSON.stringify({
     result: "passed",
     output,
+    clip,
     sceneState,
     pageErrors
   }, null, 2) + "\n");
