@@ -63,6 +63,7 @@ function createSummary() {
 function createRoleSummary() {
   return {
     imported: 0,
+    sourceOnly: 0,
     explicitlyApproved: 0,
     reviewRequired: 0,
     reviewUnspecified: 0,
