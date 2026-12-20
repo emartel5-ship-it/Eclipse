@@ -1,3 +1,6 @@
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { REVISION } from "three";
 import { loadAncientForestAssetCatalog } from "./ancient-forest-asset-loader.js";
 import { getAncientForestInstancePlan } from "./ancient-forest-instance-plan.js";
 import { createAncientForestInstancedGroup } from "./ancient-forest-instanced-renderer.js";
@@ -21,6 +24,7 @@ export async function addAncientForestPrototypeVegetation(
     castShadow = false,
     receiveShadow = false,
     loadCatalog = loadAncientForestAssetCatalog,
+    renderer,
     signal
   } = {}
 ) {
@@ -73,7 +77,16 @@ export async function addAncientForestPrototypeVegetation(
   }
 
   const requestedAssetIds = [...new Set(localInstances.map(instance => instance.assetId))];
-  const assetResult = await loadCatalog(requestedAssetIds);
+  let assetLoader;
+  if (renderer) {
+    const ktx2Loader = new KTX2Loader();
+    ktx2Loader
+      .setTranscoderPath(`https://cdn.jsdelivr.net/npm/three@0.${REVISION}.0/examples/jsm/libs/basis/`)
+      .detectSupport(renderer);
+    assetLoader = new GLTFLoader();
+    assetLoader.setKTX2Loader(ktx2Loader);
+  }
+  const assetResult = await loadCatalog(requestedAssetIds, assetLoader ? { loader: assetLoader } : undefined);
   // A chunk may leave the active area while its GLTF files are still loading.
   // Never attach stale vegetation after the caller has cancelled that request.
   throwIfAborted();
