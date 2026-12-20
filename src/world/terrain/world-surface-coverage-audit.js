@@ -143,6 +143,9 @@ export function auditWorldSurfaceCoverage({
   }));
   let coveredSamples = 0;
   let missingSamples = 0;
+  let authoredDomainSamples = 0;
+  let coveredAuthoredDomainSamples = 0;
+  let missingInsideAuthoredDomainSamples = 0;
   let nearRiverMissingSamples = 0;
 
   for (let row = 0; row < rows; row++) {
@@ -151,19 +154,26 @@ export function auditWorldSurfaceCoverage({
       const x = WORLD_SIZE.minX + column * spacing;
       const index = row * columns + column;
       const sample = sampleTerrainAt(x, z);
-      if (sample && Number.isFinite(sample.terrainHeight) &&
-          typeof sample.regionId === "string") {
+      const sampleIsValid = sample && Number.isFinite(sample.terrainHeight) &&
+        typeof sample.regionId === "string";
+      const ownerId = sampleIsValid
+        ? sample.regionId
+        : (findOwnerAt(x, z)?.id ?? null);
+      if (ownerId) authoredDomainSamples++;
+
+      if (sampleIsValid) {
         valid[index] = 1;
         coveredSamples++;
+        if (ownerId) coveredAuthoredDomainSamples++;
         regionCounts[sample.regionId] = (regionCounts[sample.regionId] ?? 0) + 1;
         continue;
       }
 
       missingSamples++;
-      const owner = findOwnerAt(x, z);
-      const ownerId = owner?.id ?? null;
-      if (ownerId) missingByOwner[ownerId] = (missingByOwner[ownerId] ?? 0) + 1;
-      else unownedMissingSamples++;
+      if (ownerId) {
+        missingInsideAuthoredDomainSamples++;
+        missingByOwner[ownerId] = (missingByOwner[ownerId] ?? 0) + 1;
+      } else unownedMissingSamples++;
       const nearest = nearestRiverSegment(x, z, riverPoints);
       if (nearest.distance > riverProximity) continue;
       nearRiverMissing[index] = 1;
@@ -224,6 +234,13 @@ export function auditWorldSurfaceCoverage({
     sampleCount,
     coveredSamples,
     missingSamples,
+    authoredDomainSamples,
+    coveredAuthoredDomainSamples,
+    missingInsideAuthoredDomainSamples,
+    outsideAuthoredDomainSamples: sampleCount - authoredDomainSamples,
+    authoredDomainCoverageRatio: authoredDomainSamples > 0
+      ? Number((coveredAuthoredDomainSamples / authoredDomainSamples).toFixed(6))
+      : null,
     unownedMissingSamples,
     missingByOwner: Object.freeze(Object.fromEntries(
       Object.entries(missingByOwner).sort(([a], [b]) => a.localeCompare(b))
