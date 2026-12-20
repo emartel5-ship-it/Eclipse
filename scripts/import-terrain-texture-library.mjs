@@ -7,7 +7,7 @@ const OUTPUT_ROOT = path.join(ROOT, "public/assets/textures/terrain");
 const CATALOG_PATH = path.join(ROOT, "src/world/terrain/terrain-texture-catalog.js");
 const USER_AGENT = "ECLIPSE-Terrain-Texture-Importer/1.0 (https://github.com/emartel5-ship-it/Eclipse)";
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
-const MAX_TOTAL_BYTES = 24 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
 
 // Focus imports on high-impact gameplay surfaces. This batch adds alpine
 // grass, mixed mountain meadow and exposed high-country stone. All sources are
@@ -122,4 +122,4 @@ const lines = [
   ""
 ];
 await writeFile(CATALOG_PATH, lines.join("\n"));
-console.log("Imported " + Object.keys(catalog).length + " terrain PBR sets (" + totalBytes + " bytes).");
+console.log("Imported " + Object.keys(catalog).length + " terrain PBR sets (" + totalBytes + " bytes total).");
