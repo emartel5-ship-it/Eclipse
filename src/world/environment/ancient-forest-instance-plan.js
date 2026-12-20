@@ -82,7 +82,7 @@ const MAX_CACHED_ZONE_VARIANTS = 64;
 
 function isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates) {
   const definition = getAncientForestAssetDefinition(assetId);
-  if (!definition || definition.status !== "imported") return false;
+  if (!definition || definition.status !== "imported" || definition.sourceOnly === true) return false;
   return allowUnreviewedCandidates || definition.artDirectionReview !== "unreviewed";
 }
 
