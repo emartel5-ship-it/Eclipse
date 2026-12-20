@@ -1786,9 +1786,9 @@ globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__ = () => Object.freeze({
   failedAssets: [...forestVegetationState.failedAssets]
 });
 void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
-  maxInstances: 160,
-  maxUniqueAssets: 12,
-  maxSpeciesPerZone: 12,
+  maxInstances: 260,
+  maxUniqueAssets: 16,
+  maxSpeciesPerZone: 16,
   castShadow: false,
   receiveShadow: false,
   renderer
