@@ -291,7 +291,7 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
   const canopy = ringInstances.filter(instance => instance.role === "canopy");
   assert.ok(ringInstances.length >= 80);
   assert.ok(canopy.length >= 35,
-    "the clearing edge needs a visible population of mature trees");
+    `the clearing edge needs a visible population of mature trees; found ${canopy.length} canopy instances from ${ringInstances.length} ring instances`);
   assert.ok(ringInstances.every(instance =>
     Math.hypot(instance.x - ring.center[0], instance.z - ring.center[1]) >= ring.innerRadius
   ), "the canopy ring must not plant inside the open clearing");
