@@ -43,6 +43,43 @@ export const ANCIENT_FOREST_ASSET_MANIFEST = Object.freeze({
   shrub_sorrel_01: Object.freeze({ path: "/assets/models/forest/polyhaven/shrub_sorrel_01/scene.gltf", role: "understory", status: "imported" }),
   weed_plant_02: Object.freeze({ path: "/assets/models/forest/polyhaven/weed_plant_02/scene.gltf", role: "groundcover", status: "imported" }),
   dandelion_01: Object.freeze({ path: "/assets/models/forest/polyhaven/dandelion_01/scene.gltf", role: "groundcover", status: "imported" }),
+  // Tevy mature broadleaf models: pinned CC0 GLBs, using LOD1 for browser streaming.
+  tevy_plane_tree: Object.freeze({
+    path: "https://tevy.dev/models/plane-tree/v1/lod1.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Mature plane tree",
+    source: "Tevy",
+    sourceUrl: "https://tevy.dev/models/plane-tree",
+    license: "CC0-1.0",
+    triangles: 20272,
+    nominalHeightMeters: 22.46,
+    artDirectionReview: "approved"
+  }),
+  tevy_sugar_maple: Object.freeze({
+    path: "https://tevy.dev/models/sugar-maple/v1/lod1.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Mature sugar maple",
+    source: "Tevy",
+    sourceUrl: "https://tevy.dev/models/sugar-maple",
+    license: "CC0-1.0",
+    triangles: 18144,
+    nominalHeightMeters: 17.57,
+    artDirectionReview: "approved"
+  }),
+  tevy_aspen: Object.freeze({
+    path: "https://tevy.dev/models/aspen/v1/lod1.glb",
+    role: "canopy",
+    status: "imported",
+    title: "Mature aspen",
+    source: "Tevy",
+    sourceUrl: "https://tevy.dev/models/aspen",
+    license: "CC0-1.0",
+    triangles: 6126,
+    nominalHeightMeters: 15.61,
+    artDirectionReview: "approved"
+  }),
   marsh_reed: Object.freeze({ path: "/assets/models/forest/marsh-reed.glb", role: "wetland", status: "pending" }),
   bog_shrub: Object.freeze({ path: "/assets/models/forest/bog-shrub.glb", role: "wetland", status: "pending" }),
   waterlogged_log: Object.freeze({ path: "/assets/models/forest/waterlogged-log.glb", role: "wetland", status: "pending" }),
