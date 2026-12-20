@@ -276,7 +276,7 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
     zone.id === "ranger-clearing-canopy-ring"
   );
   assert.ok(ring);
-  assert.ok(ring.innerRadius > 115);
+  assert.ok(ring.innerRadius > 40, "the mature canopy should approach the clearing while preserving its open centre");
   const bounds = {
     minX: ring.center[0] - ring.radius,
     maxX: ring.center[0] + ring.radius,
