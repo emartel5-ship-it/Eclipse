@@ -1,5 +1,6 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { REVISION } from "three";
 import { loadAncientForestAssetCatalog } from "./ancient-forest-asset-loader.js";
 import { getAncientForestInstancePlan } from "./ancient-forest-instance-plan.js";
@@ -85,6 +86,7 @@ export async function addAncientForestPrototypeVegetation(
       .detectSupport(renderer);
     assetLoader = new GLTFLoader();
     assetLoader.setKTX2Loader(ktx2Loader);
+    assetLoader.setMeshoptDecoder(MeshoptDecoder);
   }
   const assetResult = await loadCatalog(requestedAssetIds, assetLoader ? { loader: assetLoader } : undefined);
   // A chunk may leave the active area while its GLTF files are still loading.
