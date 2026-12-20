@@ -28,7 +28,7 @@ async function loadCachedModel(assetId, cacheKey, path, loadModel, cache) {
     }
     return { assetId, status: "loaded", scene: gltf.scene };
   } catch (error) {
-    cache.delete(assetId);
+    cache.delete(cacheKey);
     return {
       assetId,
       status: "failed",
