@@ -4,6 +4,7 @@ import {
 } from "./world-layout.js";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 import { findSurfaceRegionAt } from "./region-boundaries.js";
+import { getHighlandsForestTransitionDesignAt } from "./region-transitions.js";
 
 function nearestRiverSegment(x, z, points) {
   let best = { distance: Infinity, segmentIndex: -1 };
@@ -146,6 +147,9 @@ export function auditWorldSurfaceCoverage({
   let authoredDomainSamples = 0;
   let coveredAuthoredDomainSamples = 0;
   let missingInsideAuthoredDomainSamples = 0;
+  let activeRiverCorridorSamples = 0;
+  let coveredActiveRiverCorridorSamples = 0;
+  let missingActiveRiverCorridorSamples = 0;
   let nearRiverMissingSamples = 0;
 
   for (let row = 0; row < rows; row++) {
@@ -154,6 +158,10 @@ export function auditWorldSurfaceCoverage({
       const x = WORLD_SIZE.minX + column * spacing;
       const index = row * columns + column;
       const sample = sampleTerrainAt(x, z);
+      const insideActiveRiverCorridor = Boolean(
+        getHighlandsForestTransitionDesignAt(x, z)
+      );
+      if (insideActiveRiverCorridor) activeRiverCorridorSamples++;
       const sampleIsValid = sample && Number.isFinite(sample.terrainHeight) &&
         typeof sample.regionId === "string";
       const ownerId = sampleIsValid
@@ -164,12 +172,14 @@ export function auditWorldSurfaceCoverage({
       if (sampleIsValid) {
         valid[index] = 1;
         coveredSamples++;
+        if (insideActiveRiverCorridor) coveredActiveRiverCorridorSamples++;
         if (ownerId) coveredAuthoredDomainSamples++;
         regionCounts[sample.regionId] = (regionCounts[sample.regionId] ?? 0) + 1;
         continue;
       }
 
       missingSamples++;
+      if (insideActiveRiverCorridor) missingActiveRiverCorridorSamples++;
       if (ownerId) {
         missingInsideAuthoredDomainSamples++;
         missingByOwner[ownerId] = (missingByOwner[ownerId] ?? 0) + 1;
@@ -237,6 +247,12 @@ export function auditWorldSurfaceCoverage({
     authoredDomainSamples,
     coveredAuthoredDomainSamples,
     missingInsideAuthoredDomainSamples,
+    activeRiverCorridorSamples,
+    coveredActiveRiverCorridorSamples,
+    missingActiveRiverCorridorSamples,
+    activeRiverCorridorCoverageRatio: activeRiverCorridorSamples > 0
+      ? Number((coveredActiveRiverCorridorSamples / activeRiverCorridorSamples).toFixed(6))
+      : null,
     outsideAuthoredDomainSamples: sampleCount - authoredDomainSamples,
     authoredDomainCoverageRatio: authoredDomainSamples > 0
       ? Number((coveredAuthoredDomainSamples / authoredDomainSamples).toFixed(6))
