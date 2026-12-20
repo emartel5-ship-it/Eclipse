@@ -38,7 +38,7 @@ test("every imported Ancient Forest model has a valid scene and all local depend
       `${assetId} must remain excluded from approved art until visual review`);
     assert.equal(definition?.artDirectionTier, "candidate");
   }
-  assert.equal(sourceModelEntries.length, 172, "variant slots must not be counted as extra source files");
+  assert.equal(sourceModelEntries.length, 175, "variant slots must not be counted as extra source files");
 
   for (const [assetId, definition] of imported) {
     const modelPath = path.resolve(publicRoot, definition.path.replace(/^\//, ""));
