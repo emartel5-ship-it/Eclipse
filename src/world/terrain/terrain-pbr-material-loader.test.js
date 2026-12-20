@@ -133,7 +133,7 @@ test("one failed Poly Haven set does not discard other successfully loaded PBR s
     materialDefinitions: definitions
   });
   const pbrCount = materialSet.materials.filter(material => material.map).length;
-  assert.equal(pbrCount, 3);
+  assert.equal(pbrCount, 6);
   assert.equal(materialSet.fallbackMaterialIds.length, 1);
   assert.equal(materialSet.failedTextureSets[0].id, "forest-moss");
   assert.ok(loadedUrls.length > 4);
