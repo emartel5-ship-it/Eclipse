@@ -14,16 +14,16 @@ function getLoadCache(owner) {
   return cache;
 }
 
-async function loadCachedModel(assetId, path, loadModel, cache) {
-  let pending = cache.get(assetId);
+async function loadCachedModel(assetId, cacheKey, path, loadModel, cache) {
+  let pending = cache.get(cacheKey);
   if (!pending) {
     pending = Promise.resolve().then(() => loadModel(path));
-    cache.set(assetId, pending);
+    cache.set(cacheKey, pending);
   }
   try {
     const gltf = await pending;
     if (!gltf?.scene?.isObject3D) {
-      cache.delete(assetId);
+      cache.delete(cacheKey);
       return { assetId, status: "failed", reason: "invalid-gltf-scene" };
     }
     return { assetId, status: "loaded", scene: gltf.scene };
@@ -54,7 +54,7 @@ function normalizeAssetIds(assetIds) {
  * Prefixes are neutral source identifiers, not asserted species names.
  */
 export function extractNamedModelGroup(scene, prefix) {
-  if (!scene?.isObject3D || typeof prefix !== "string" || !/^[A-Z0-9]+$/.test(prefix)) {
+  if (!scene?.isObject3D || typeof prefix !== "string" || !/^[A-Za-z0-9]+$/.test(prefix)) {
     return null;
   }
   scene.updateMatrixWorld(true);
@@ -62,7 +62,7 @@ export function extractNamedModelGroup(scene, prefix) {
   result.name = prefix;
   const worldMatrix = new Matrix4();
   scene.traverse(node => {
-    if (!node.isMesh || !node.name.startsWith(prefix + "_")) return;
+    if (!node.isMesh || !(node.name === prefix || node.name.startsWith(prefix + "_"))) return;
     const clone = node.clone(false);
     node.updateWorldMatrix(true, false);
     worldMatrix.copy(node.matrixWorld);
@@ -125,7 +125,18 @@ export async function loadAncientForestAssetCatalog(
       } else if (definition.artDirectionReview === "unreviewed" && !allowUnreviewedCandidates) {
         results[index] = { assetId, status: "excluded", reason: "art-direction-review-required" };
       } else {
-        results[index] = await loadCachedModel(assetId, definition.path, effectiveLoadModel, cache);
+        const sourceAssetId = definition.sourceAssetId ?? assetId;
+        const sourceDefinition = getAncientForestAssetDefinition(sourceAssetId);
+        const sourcePath = sourceDefinition?.path ?? definition.path;
+        const loaded = await loadCachedModel(assetId, sourceAssetId, sourcePath, effectiveLoadModel, cache);
+        if (loaded.status === "loaded" && definition.nodeName) {
+          const extracted = extractNamedModelGroup(loaded.scene, definition.nodeName);
+          results[index] = extracted
+            ? { ...loaded, scene: extracted }
+            : { assetId, status: "failed", reason: "model-variant-node-not-found:" + definition.nodeName };
+        } else {
+          results[index] = loaded;
+        }
       }
     }
   }));
