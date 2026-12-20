@@ -46,7 +46,7 @@ const zones = [
 ];
 
 export const ANCIENT_FOREST_PLACEMENT_ZONES = Object.freeze(zones.map(zone =>
-  Object.freeze({ ...zone, center: Object.freeze([...zone.center]), roles: Object.freeze([...zone.roles]), species: Object.freeze([...zone.species]) })
+  Object.freeze({ ...zone, center: Object.freeze([...zone.center]), roles: Object.freeze([...zone.roles]), species: Object.freeze([...zone.species]), ...(zone.roleWeights ? { roleWeights: Object.freeze({ ...zone.roleWeights }) } : {}) })
 ));
 
 export const ANCIENT_FOREST_HERO_SITES = Object.freeze([
