@@ -195,7 +195,8 @@ test("authored zones preserve available ecological role diversity", () => {
   const roles = new Set(plan.instances.map(instance => instance.role));
   assert.ok(roles.has("understory"));
   assert.ok(roles.has("groundcover"));
-  assert.ok(plan.instances.every(instance => clearing.roles.includes(instance.role)));
+  const clearingInstances = plan.instances.filter(instance => instance.zoneId === "ranger-clearing");
+  assert.ok(clearingInstances.every(instance => clearing.roles.includes(instance.role)));
 });
 
 
@@ -264,4 +265,39 @@ test("bundled four-form source scenes are never placed as whole clusters", () =>
     !["fern_cluster", "shrub_02", "shrub_03"].includes(item.assetId)
   ));
   assert.ok(plan.instances.some(item => item.assetId.startsWith("fern_02_")));
+});
+
+
+test("Ranger's Clearing has a mature canopy ring while its central meadow stays open", () => {
+  const ring = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone =>
+    zone.id === "ranger-clearing-canopy-ring"
+  );
+  assert.ok(ring);
+  assert.ok(ring.innerRadius > 115);
+  const bounds = {
+    minX: ring.center[0] - ring.radius,
+    maxX: ring.center[0] + ring.radius,
+    minZ: ring.center[1] - ring.radius,
+    maxZ: ring.center[1] + ring.radius
+  };
+  const plan = getAncientForestInstancePlan(bounds, {
+    maxInstances: 220,
+    maxUniqueAssets: 12,
+    maxSpeciesPerZone: 12
+  });
+  const ringInstances = plan.instances.filter(instance =>
+    instance.zoneId === "ranger-clearing-canopy-ring"
+  );
+  const canopy = ringInstances.filter(instance => instance.role === "canopy");
+  assert.ok(ringInstances.length >= 80);
+  assert.ok(canopy.length >= 35,
+    "the clearing edge needs a visible population of mature trees");
+  assert.ok(ringInstances.every(instance =>
+    Math.hypot(instance.x - ring.center[0], instance.z - ring.center[1]) >= ring.innerRadius
+  ), "the canopy ring must not plant inside the open clearing");
+  assert.ok(new Set(canopy.map(instance => instance.assetId)).size >= 2,
+    "the canopy ring should mix more than one reviewed mature-tree model");
+  assert.ok(canopy.every(instance =>
+    ["tevy_plane_tree", "tevy_sugar_maple", "tevy_aspen"].includes(instance.assetId)
+  ));
 });
