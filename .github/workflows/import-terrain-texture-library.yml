@@ -22,7 +22,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Download and verify four CC0 forest ground texture sets
+      - name: Download and verify seven CC0 forest and highland ground texture sets
         run: node scripts/import-terrain-texture-library.mjs
       - name: Commit verified texture maps and catalog
         run: |
@@ -33,5 +33,5 @@ jobs:
             echo "No terrain texture changes to commit."
             exit 0
           fi
-          git commit -m "Import first four CC0 forest terrain texture sets"
+          git commit -m "Import CC0 forest and highland terrain texture sets"
           git push origin HEAD:main
