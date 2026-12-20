@@ -246,7 +246,10 @@ test("Ranger's Clearing reserves a substantial authored ground-layer population"
   });
   assert.ok(plan.instanceCount >= 30,
     "the clearing should not pass as a nearly empty patch of ground");
-  assert.ok(plan.instances.every(instance =>
+  const clearingInstances = plan.instances.filter(instance => instance.zoneId === "ranger-clearing");
+  assert.ok(clearingInstances.length >= 30,
+    "the clearing should retain its own substantial authored ground-layer population");
+  assert.ok(clearingInstances.every(instance =>
     instance.role === "understory" || instance.role === "groundcover" || instance.role === "deadwood"
   ));
 });
