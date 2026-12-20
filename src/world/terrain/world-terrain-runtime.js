@@ -23,6 +23,7 @@ function makeMaterialSet() {
   return Object.freeze({
     materials: Object.freeze(materials),
     materialIds: Object.freeze(ids),
+    fallbackMaterialIds: Object.freeze(ids),
     materialIndexById: Object.freeze(Object.fromEntries(ids.map((id, index) => [id, index])))
   });
 }
@@ -207,6 +208,8 @@ export async function createWorldTerrainRuntime(scene, {
         : ownedMaterialSet.materials.some(material => material.map) ? "mixed" : "palette",
       pbrMaterialCount: ownedMaterialSet.materials.filter(material => material.map).length,
       fallbackMaterialCount: ownedMaterialSet.materials.filter(material => !material.map).length,
+      fallbackMaterialIds: Object.freeze([...(ownedMaterialSet.fallbackMaterialIds ??
+        ownedMaterialSet.materialIds.filter((id, index) => !ownedMaterialSet.materials[index]?.map))]),
       failedTextureSets: Object.freeze([...(ownedMaterialSet.failedTextureSets ?? [])]),
       disposed
     });
