@@ -62,7 +62,7 @@ export const FOREST_KINGDOM_ROUTE = Object.freeze({
   name: "Ranger's Clearing to the Old Village",
   style: "overgrown woodland road becoming an old stone approach",
   roadWidth: 12,
-  shoulderWidth: 24,
+  shoulderWidth: 8,
   points: Object.freeze(routePoints)
 });
 
