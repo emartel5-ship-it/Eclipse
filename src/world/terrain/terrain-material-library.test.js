@@ -49,6 +49,25 @@ test("four verified forest texture sets are connected to their materials", () =>
   }
 });
 
+test("three verified highland texture sets cover all four alpine surface roles", () => {
+  const expected = {
+    "highland-grass": "highlands/alpine-grass",
+    "mountain-meadow": "highlands/mountain-meadow",
+    "high-alpine-stone": "highlands/alpine-stone",
+    "highland-cliff": "highlands/alpine-stone"
+  };
+  for (const [materialId, textureSetId] of Object.entries(expected)) {
+    const material = getTerrainMaterialDefinition(materialId);
+    assert.equal(material.textureSetId, textureSetId);
+    assert.equal(material.textureStatus, "imported");
+    assert.equal(material.source, "Poly Haven");
+    assert.equal(material.license, "CC0-1.0");
+    for (const mapName of ["albedo", "normal", "roughness", "ambientOcclusion"]) {
+      assert.match(material.maps[mapName], /\\.jpg$/);
+    }
+  }
+});
+
 test("terrain texture contracts use correct color spaces and immutable data", () => {
   for (const material of getAllTerrainMaterialDefinitions()) {
     assert.deepEqual(material.colorSpace, {
