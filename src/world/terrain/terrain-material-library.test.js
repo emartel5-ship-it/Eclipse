@@ -49,12 +49,12 @@ test("four verified forest texture sets are connected to their materials", () =>
   }
 });
 
-test("three verified highland texture sets cover all four alpine surface roles", () => {
+test("verified highland texture sets cover all four alpine surface roles", () => {
   const expected = {
     "highland-grass": "highlands/alpine-grass",
     "mountain-meadow": "highlands/mountain-meadow",
     "high-alpine-stone": "highlands/alpine-stone",
-    "highland-cliff": "highlands/alpine-stone"
+    "highland-cliff": "highlands/weathered-cliff"
   };
   for (const [materialId, textureSetId] of Object.entries(expected)) {
     const material = getTerrainMaterialDefinition(materialId);
