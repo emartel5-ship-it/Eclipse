@@ -140,6 +140,18 @@ test("named tree-form extraction preserves world transforms and shares source ge
     extracted.children[0].getWorldPosition(new Vector3()).toArray(),
     [6, 3, 2]
   );
+  const lowerCaseScene = new Group();
+  const fernA = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+  fernA.name = "fern_02_a";
+  lowerCaseScene.add(fernA);
+  const fernB = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+  fernB.name = "fern_02_b";
+  lowerCaseScene.add(fernB);
+  const fernVariant = extractNamedModelGroup(lowerCaseScene, "fern_02_a");
+  assert.ok(fernVariant);
+  assert.equal(fernVariant.children.length, 1);
+  assert.equal(fernVariant.children[0].name, "fern_02_a");
+  assert.equal(fernVariant.children[0].geometry, fernA.geometry);
   assert.equal(extractNamedModelGroup(scene, "MISSING"), null);
   assert.equal(extractNamedModelGroup(scene, "bad-prefix"), null);
 });
@@ -186,4 +198,26 @@ test("GLTF loading accepts a single-worker mode and keeps request ordering stabl
       shrub_03: "shrub_03/scene.gltf"
     })[id]
   ));
+});
+
+
+test("four-plant source scenes expose separately selectable fern variants without reloading", async () => {
+  const sourceScene = new Group();
+  for (const suffix of ["a", "b", "c", "d"]) {
+    const mesh = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+    mesh.name = "fern_02_" + suffix;
+    sourceScene.add(mesh);
+  }
+  let loadCount = 0;
+  const result = await loadAncientForestAssetCatalog(
+    ["fern_02_a", "fern_02_b", "fern_02_c", "fern_02_d"],
+    { loadModel: async () => { loadCount++; return { scene: sourceScene }; } }
+  );
+  assert.equal(loadCount, 1);
+  assert.deepEqual(result.loadedAssetIds, ["fern_02_a", "fern_02_b", "fern_02_c", "fern_02_d"]);
+  for (const id of result.loadedAssetIds) {
+    const variant = result.catalog.get(id);
+    assert.equal(variant.children.length, 1);
+    assert.equal(variant.children[0].name, id);
+  }
 });
