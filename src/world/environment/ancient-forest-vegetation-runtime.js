@@ -146,9 +146,17 @@ export function createAncientForestVegetationRuntime(scene, {
     const roleCounts = {};
     let renderedInstanceCount = 0;
     let plannedInstanceCount = 0;
+    let meshCount = 0;
+    const loadedAssetIds = new Set();
+    const missingAssetIds = new Set();
+    const failedAssets = [];
     for (const result of loaded.values()) {
       renderedInstanceCount += result.renderedInstanceCount ?? 0;
       plannedInstanceCount += result.plannedInstanceCount ?? 0;
+      meshCount += result.meshCount ?? 0;
+      for (const assetId of result.loadedAssetIds ?? []) loadedAssetIds.add(assetId);
+      for (const assetId of result.missingAssetIds ?? []) missingAssetIds.add(assetId);
+      failedAssets.push(...(result.failedAssets ?? []));
       for (const [role, count] of Object.entries(result.roleCounts ?? {})) {
         roleCounts[role] = (roleCounts[role] ?? 0) + count;
       }
@@ -160,7 +168,11 @@ export function createAncientForestVegetationRuntime(scene, {
       pendingChunks: pending.size,
       renderedInstanceCount,
       plannedInstanceCount,
+      meshCount,
       roleCounts: Object.freeze(roleCounts),
+      loadedAssetIds: Object.freeze([...loadedAssetIds].sort()),
+      missingAssetIds: Object.freeze([...missingAssetIds].sort()),
+      failedAssets: Object.freeze(failedAssets),
       loadCount,
       unloadCount,
       failureCount,
