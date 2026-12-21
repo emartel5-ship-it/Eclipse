@@ -1784,24 +1784,24 @@ function animate() {
 // Stream real Ancient Forest ecology in terrain-sized chunks around the player.
 // Nearby woodland loads as the player explores; distant vegetation is released.
 let forestVegetationRuntime = null;
-const forestVegetationRuntimePromise = createAncientForestVegetationRuntime(scene, {
-  chunkSize: 256,
-  radius: 1,
-  maxActiveChunks: 9,
-  maxConcurrentLoads: 2,
-  maxInstancesPerChunk: 180,
-  maxUniqueAssets: 16,
-  maxSpeciesPerZone: 16,
-  renderer
-}).then(runtime => {
-  forestVegetationRuntime = runtime;
-  return runtime;
-}).catch(error => {
+try {
+  // The runtime factory is synchronous; it manages its own asynchronous chunk
+  // loads. Do not await it or chain Promise handlers during scene startup.
+  forestVegetationRuntime = createAncientForestVegetationRuntime(scene, {
+    chunkSize: 256,
+    radius: 1,
+    maxActiveChunks: 9,
+    maxConcurrentLoads: 2,
+    maxInstancesPerChunk: 180,
+    maxUniqueAssets: 16,
+    maxSpeciesPerZone: 16,
+    renderer
+  });
+} catch (error) {
   console.error("ECLIPSE forest vegetation runtime could not initialize:", error);
-  return null;
-});
+}
 globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__ = () =>
-  forestVegetationRuntime?.getStats() ?? Object.freeze({ state: "loading" });
+  forestVegetationRuntime?.getStats() ?? Object.freeze({ state: "unavailable" });
 
 attachWorldProgressPreview();
 animate();
