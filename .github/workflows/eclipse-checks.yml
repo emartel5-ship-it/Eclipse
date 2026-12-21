@@ -22,8 +22,6 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-package-lock
-      - name: Run automated tests
-        run: npm test
       - name: Audit main-river terrain coverage
         run: npm run audit:main-river
         env:
@@ -117,3 +115,8 @@ jobs:
           path: artifacts/eclipse-live-world-rangers-clearing.png
           if-no-files-found: error
           retention-days: 14
+
+      # Run unit tests after visual capture so a failing assertion cannot
+      # prevent us from collecting the real browser scene for diagnosis.
+      - name: Run automated tests
+        run: npm test
