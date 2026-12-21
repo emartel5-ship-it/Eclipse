@@ -7,7 +7,7 @@ import { isTraversalTestEnvironmentEnabled } from "./systems/traversal-test-envi
 import { createAnimationLookup } from "./player/animations/action-lookup.js";
 import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-sampler.js";
 import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
-import { addAncientForestPrototypeVegetation } from "./world/environment/ancient-forest-prototype-integration.js";
+import { createAncientForestVegetationRuntime } from "./world/environment/ancient-forest-vegetation-runtime.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
 import {
   buildForestKingdomRoadSurfaceData,
@@ -1754,72 +1754,30 @@ function animate() {
   }
   const worldPosition = sceneToWorldCoordinates(player.position.x, player.position.z);
   if (worldPosition && worldTerrainRuntime) worldTerrainRuntime.update(worldPosition.x, worldPosition.z);
+  if (worldPosition && forestVegetationRuntime) forestVegetationRuntime.update(worldPosition.x, worldPosition.z);
   renderer.render(scene, camera);
 }
-// Load the first real forest vegetation assets into the live Ranger's Clearing slice.
-// The model catalog is chunk-scoped; pending slots are reported, never replaced with fake meshes.
-const rangerClearingWorldBounds = {
-  minX: PROTOTYPE_WORLD_ORIGIN.worldX - 256,
-  maxX: PROTOTYPE_WORLD_ORIGIN.worldX + 256,
-  minZ: PROTOTYPE_WORLD_ORIGIN.worldZ - 256,
-  maxZ: PROTOTYPE_WORLD_ORIGIN.worldZ + 256
-};
-const forestVegetationState = {
-  state: "loading",
-  plannedInstanceCount: 0,
-  renderedInstanceCount: 0,
-  meshCount: 0,
-  roleCounts: {},
-  loadedAssetIds: [],
-  excludedAssetIds: [],
-  missingAssetIds: [],
-  failedAssets: [],
-  error: null
-};
-// Read-only diagnostics let browser QA wait for real GLTF vegetation, not just terrain.
-globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__ = () => Object.freeze({
-  ...forestVegetationState,
-  roleCounts: { ...forestVegetationState.roleCounts },
-  loadedAssetIds: [...forestVegetationState.loadedAssetIds],
-  excludedAssetIds: [...forestVegetationState.excludedAssetIds],
-  missingAssetIds: [...forestVegetationState.missingAssetIds],
-  failedAssets: [...forestVegetationState.failedAssets]
-});
-void addAncientForestPrototypeVegetation(scene, rangerClearingWorldBounds, {
-  // The authored clearing ring holds up to 220 instances on its own. Keep a
-  // little headroom for nearby understory and woodland-edge species instead
-  // of truncating the ring at the old 180-instance global cap.
-  maxInstances: 520,
-  maxUniqueAssets: 18,
+// Stream real Ancient Forest ecology in terrain-sized chunks around the player.
+// Nearby woodland loads as the player explores; distant vegetation is released.
+let forestVegetationRuntime = null;
+const forestVegetationRuntimePromise = createAncientForestVegetationRuntime(scene, {
+  chunkSize: 256,
+  radius: 1,
+  maxActiveChunks: 9,
+  maxConcurrentLoads: 2,
+  maxInstancesPerChunk: 180,
+  maxUniqueAssets: 16,
   maxSpeciesPerZone: 16,
-  castShadow: false,
-  receiveShadow: false,
   renderer
-}).then(result => {
-  Object.assign(forestVegetationState, {
-    state: "ready",
-    plannedInstanceCount: result.plannedInstanceCount,
-    renderedInstanceCount: result.renderedInstanceCount,
-    meshCount: result.meshCount,
-    roleCounts: { ...result.roleCounts },
-    loadedAssetIds: [...result.loadedAssetIds],
-    excludedAssetIds: [...result.excludedAssetIds],
-    missingAssetIds: [...result.missingAssetIds],
-    failedAssets: [...result.failedAssets]
-  });
-  if (result.missingAssetIds.length > 0 || result.failedAssets.length > 0) {
-    console.info("ECLIPSE forest asset issues:", {
-      missing: result.missingAssetIds,
-      failed: result.failedAssets
-    });
-  }
+}).then(runtime => {
+  forestVegetationRuntime = runtime;
+  return runtime;
 }).catch(error => {
-  Object.assign(forestVegetationState, {
-    state: "failed",
-    error: error instanceof Error ? error.message : String(error)
-  });
-  console.error("ECLIPSE forest vegetation could not be loaded:", error);
+  console.error("ECLIPSE forest vegetation runtime could not initialize:", error);
+  return null;
 });
+globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__ = () =>
+  forestVegetationRuntime?.getStats() ?? Object.freeze({ state: "loading" });
 
 attachWorldProgressPreview();
 animate();
