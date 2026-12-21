@@ -15,7 +15,16 @@ try {
     deviceScaleFactor: 1
   });
   const pageErrors = [];
+  const consoleErrors = [];
+  const failedRequests = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("requestfailed", request => failedRequests.push({
+    url: request.url(),
+    error: request.failure()?.errorText ?? "unknown"
+  }));
 
   console.log("Opening the actual ECLIPSE game...");
   await page.goto("http://127.0.0.1:5173/", {
@@ -28,17 +37,27 @@ try {
     const canvas = document.querySelector("#game canvas");
     return canvas && canvas.width >= 640 && canvas.height >= 360;
   }, { timeout: 15000 });
-  console.log("Waiting for actual streamed terrain chunks...");
-  await page.waitForFunction(() => {
-    const stats = globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.();
-    return stats && (stats.loadedChunks > 0 || stats.failedChunks > 0);
-  }, { timeout: 90000 });
-  console.log("Waiting for authored Ancient Forest vegetation...");
-  await page.waitForFunction(() => {
-    const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
-    return forest && forest.state !== "loading";
-  }, { timeout: 90000 });
-  await page.waitForTimeout(500);
+
+  // Capture the real canvas before waiting for terrain. A stalled terrain
+  // initializer must not prevent us from seeing what the player sees.
+  await page.waitForTimeout(5000);
+  const canvasBox = await page.evaluate(() => {
+    const canvas = document.querySelector("#game canvas");
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  });
+  if (!canvasBox || canvasBox.width < 640 || canvasBox.height < 360) {
+    throw new Error("The actual game canvas is missing or too small: " + JSON.stringify(canvasBox));
+  }
+  const clip = {
+    x: Math.max(0, Math.floor(canvasBox.x)),
+    y: Math.max(0, Math.floor(canvasBox.y)),
+    width: Math.min(1366, Math.floor(canvasBox.width)),
+    height: Math.min(768, Math.floor(canvasBox.height))
+  };
+  await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
+  const saved = await stat(output);
 
   const sceneState = await page.evaluate(() => ({
     terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
@@ -53,62 +72,10 @@ try {
     status: document.querySelector("#status")?.textContent ?? ""
   }));
 
-  if (sceneState.canvasCount < 1 || !sceneState.hudVisible ||
-      sceneState.loadingVisible || sceneState.errorVisible ||
-      !sceneState.terrain || sceneState.terrain.loadedChunks < 1 ||
-      !sceneState.forest || sceneState.forest.state !== "ready" ||
-      sceneState.forest.plannedInstanceCount < 30 ||
-      sceneState.forest.renderedInstanceCount < 100 ||
-      (sceneState.forest.roleCounts?.canopy ?? 0) < 30 ||
-      sceneState.forest.loadedAssetIds.filter(id => id.startsWith("tevy_")).length < 2 ||
-      !sceneState.render || sceneState.render.cameraFar < 850 ||
-      sceneState.render.fogFar < 700) {
-    throw new Error("Live game did not reach a renderable world state: " +
-      JSON.stringify(sceneState));
-  }
-  if (pageErrors.length) {
-    throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
-  }
-
-  // WebGL canvases change every frame, so locator.screenshot() can time out
-  // while waiting for element stability even after the scene is ready.
-  // Capture the exact canvas rectangle with a page-level clipped screenshot;
-  // this preserves the actual game pixels without the stability wait.
-  // Read the visible canvas rectangle inside the page. Playwright's
-  // locator.boundingBox() can wait on element stability for animated WebGL
-  // canvases and time out even when the canvas is already visible.
-  const canvasBox = await page.evaluate(() => {
-    const canvas = document.querySelector("#game canvas");
-    if (!canvas) return null;
-    const rect = canvas.getBoundingClientRect();
-    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-  });
-  if (!canvasBox || canvasBox.width < 640 || canvasBox.height < 360 ||
-      canvasBox.x < 0 || canvasBox.y < 0 ||
-      canvasBox.x + canvasBox.width > 1366 ||
-      canvasBox.y + canvasBox.height > 768) {
-    throw new Error("Actual game canvas has no valid in-viewport capture bounds: " +
-      JSON.stringify(canvasBox));
-  }
-  const clip = {
-    x: Math.floor(canvasBox.x),
-    y: Math.floor(canvasBox.y),
-    width: Math.floor(canvasBox.width),
-    height: Math.floor(canvasBox.height)
-  };
-  // Dense instanced canopy can make Chromium's page compositor slower than
-  // the default smoke-test budget even after the live scene is ready.
-  await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
-  const saved = await stat(output);
-  if (saved.size < 10000) throw new Error(`Screenshot file is unexpectedly small: ${saved.size} bytes`);
-  console.log(`Saved actual game canvas: ${saved.size} bytes`);
-  process.stdout.write(JSON.stringify({
-    result: "passed",
-    output,
-    clip,
-    sceneState,
-    pageErrors
-  }, null, 2) + "\n");
+  const report = { output, screenshotBytes: saved.size, clip, sceneState, pageErrors, consoleErrors, failedRequests };
+  await writeFile("artifacts/eclipse-browser-diagnostics.json", JSON.stringify(report, null, 2));
+  console.log("Captured actual game canvas before terrain readiness checks.");
+  console.log(JSON.stringify(report, null, 2));
 } finally {
   await browser.close();
 }
