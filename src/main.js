@@ -83,9 +83,9 @@ function createFlowingWaterMaterial({
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bb8b0);
-scene.fog = new THREE.Fog(0x9bb8b0, 240, 780);
+scene.fog = new THREE.Fog(0x9bb8b0, 520, 1500);
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 900);
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 1800);
 camera.position.set(0, 4.5, 8);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
