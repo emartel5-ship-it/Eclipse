@@ -115,6 +115,16 @@ jobs:
           path: artifacts/eclipse-live-world-rangers-clearing.png
           if-no-files-found: error
           retention-days: 14
+      - name: Upload WebGL canvas and browser diagnostics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eclipse-webgl-diagnostics-${{ github.sha }}
+          path: |
+            artifacts/eclipse-browser-diagnostics.json
+            artifacts/eclipse-webgl-canvas.png
+          if-no-files-found: warn
+          retention-days: 14
 
       # Run unit tests after visual capture so a failing assertion cannot
       # prevent us from collecting the real browser scene for diagnosis.
