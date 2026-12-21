@@ -63,6 +63,7 @@ try {
     terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
     forest: globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null,
     render: globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__?.() ?? null,
+    canvasDataUrl: document.querySelector("#game canvas")?.toDataURL("image/png") ?? null,
     canvasCount: document.querySelectorAll("#game canvas").length,
     canvasWidth: document.querySelector("#game canvas")?.width ?? 0,
     canvasHeight: document.querySelector("#game canvas")?.height ?? 0,
@@ -74,6 +75,10 @@ try {
 
   const report = { output, screenshotBytes: saved.size, clip, sceneState, pageErrors, consoleErrors, failedRequests };
   await writeFile("artifacts/eclipse-browser-diagnostics.json", JSON.stringify(report, null, 2));
+  if (sceneState.canvasDataUrl?.startsWith("data:image/png;base64,")) {
+    await writeFile("artifacts/eclipse-webgl-canvas.png",
+      Buffer.from(sceneState.canvasDataUrl.split(",")[1], "base64"));
+  }
   console.log("Captured actual game canvas before terrain readiness checks.");
   console.log(JSON.stringify(report, null, 2));
 } finally {
