@@ -110,11 +110,35 @@ sun.shadow.camera.bottom = -35;
 scene.add(sun);
 
 // Read-only render diagnostics let CI verify the actual game view's depth range.
-globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__ = () => Object.freeze({
-  cameraFar: camera.far,
-  fogNear: scene.fog.near,
-  fogFar: scene.fog.far
-});
+globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__ = () => {
+  const gl = renderer.getContext();
+  const pixel = new Uint8Array(4);
+  try {
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  } catch (error) {
+    pixel.fill(0);
+  }
+  const canvasStyle = getComputedStyle(renderer.domElement);
+  return Object.freeze({
+    cameraFar: camera.far,
+    fogNear: scene.fog.near,
+    fogFar: scene.fog.far,
+    cameraPosition: camera.position.toArray(),
+    cameraRotation: camera.rotation.toArray(),
+    sceneChildCount: scene.children.length,
+    sceneBackground: scene.background?.isColor ? "#" + scene.background.getHexString() : String(scene.background),
+    contextLost: gl.isContextLost(),
+    glError: gl.getError(),
+    pixelRGBA: Array.from(pixel),
+    renderCalls: renderer.info.render.calls,
+    renderTriangles: renderer.info.render.triangles,
+    canvasWidth: renderer.domElement.width,
+    canvasHeight: renderer.domElement.height,
+    canvasOpacity: canvasStyle.opacity,
+    canvasDisplay: canvasStyle.display,
+    canvasVisibility: canvasStyle.visibility
+  });
+};
 
 // The live world now uses streamed chunks from the complete authored terrain plan.
 let worldTerrainRuntime = null;
