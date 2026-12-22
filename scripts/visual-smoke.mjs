@@ -38,8 +38,9 @@ try {
     return canvas && canvas.width >= 640 && canvas.height >= 360;
   }, { timeout: 15000 });
 
-  // Capture the real canvas before waiting for terrain. A stalled terrain
-  // initializer must not prevent us from seeing what the player sees.
+  // Preserve an early diagnostic frame, but do not use it as the visual
+  // review artifact: the forest streamer can still be loading after the HUD
+  // appears. Save it separately so a timeout remains diagnosable.
   await page.waitForTimeout(5000);
   const canvasBox = await page.evaluate(() => {
     const canvas = document.querySelector("#game canvas");
@@ -56,6 +57,22 @@ try {
     width: Math.min(1366, Math.floor(canvasBox.width)),
     height: Math.min(768, Math.floor(canvasBox.height))
   };
+  await writeFile("artifacts/eclipse-live-world-initial.png",
+    await page.screenshot({ clip, timeout: 90000 }));
+
+  console.log("Waiting for the player-centred forest streamer to finish...");
+  await page.waitForFunction(() => {
+    const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
+    return forest &&
+      forest.state === "ready" &&
+      forest.activeChunks > 0 &&
+      forest.pendingChunks === 0 &&
+      forest.renderedInstanceCount >= forest.plannedInstanceCount;
+  }, { timeout: 90000, polling: 250 });
+
+  // This is the authoritative visual-review artifact: terrain and forest
+  // streaming must be settled, not merely the HUD and WebGL canvas.
+  await page.waitForTimeout(1000);
   await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
   const saved = await stat(output);
 
@@ -79,7 +96,7 @@ try {
     await writeFile("artifacts/eclipse-webgl-canvas.png",
       Buffer.from(sceneState.canvasDataUrl.split(",")[1], "base64"));
   }
-  console.log("Captured actual game canvas before terrain readiness checks.");
+  console.log("Captured the actual game canvas after terrain and forest readiness.");
   console.log(JSON.stringify(report, null, 2));
 } finally {
   await browser.close();
