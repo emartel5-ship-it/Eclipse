@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  sampleAuthoredRegionTerrainAt,
+  sampleFixedTerrainAt
+} from "./fixed-terrain-sampler.js";
+import {
+  HIGHLANDS_APPROACH_ROUTE,
+  getHighlandsApproachElevationProfile,
+  getHighlandsApproachLength,
+  getHighlandsApproachMaximumGrade
+} from "./highlands-approach-route.js";
+
+const finiteTerrain = (x, z, label) => {
+  const sample = sampleFixedTerrainAt(x, z);
+  assert.ok(sample, `${label} must belong to the authored surface`);
+  assert.ok(Number.isFinite(sample.terrainHeight),
+    `${label} must have a finite terrain elevation`);
+  return sample;
+};
+
+test("Highlands landmarks resolve against their authored regional terrain", () => {
+  const landmarks = [
+    { name: "Northwatch Peak", x: 1120, z: -1510 },
+    { name: "Broken Pass", x: 520, z: -780 }
+  ];
+
+  for (const landmark of landmarks) {
+    const sample = finiteTerrain(landmark.x, landmark.z, landmark.name);
+    assert.equal(sample.regionId, "highlands");
+  }
+
+  const peak = sampleAuthoredRegionTerrainAt("highlands", 1120, -1510);
+  const pass = sampleAuthoredRegionTerrainAt("highlands", 520, -780);
+  assert.ok(peak.terrainHeight > pass.terrainHeight + 100,
+    "Northwatch Peak must remain substantially higher than Broken Pass");
+});
+
+test("Mossfall-to-Broken-Pass route remains a continuous authored crossing", () => {
+  const profile = getHighlandsApproachElevationProfile(HIGHLANDS_APPROACH_ROUTE);
+  assert.ok(profile, "the complete route must resolve against authored terrain");
+  assert.equal(profile.length, HIGHLANDS_APPROACH_ROUTE.points.length);
+  assert.ok(getHighlandsApproachLength(HIGHLANDS_APPROACH_ROUTE) > 1000,
+    "the route should remain a substantial world-scale connection");
+
+  for (let index = 1; index < profile.length; index++) {
+    const previous = profile[index - 1];
+    const current = profile[index];
+    assert.ok(Number.isFinite(current.height));
+    assert.ok(Math.hypot(current.x - previous.x, current.z - previous.z) > 0);
+  }
+
+  const bridgeSamples = profile.filter(point => point.surface === "bridge");
+  assert.equal(bridgeSamples.length, 2);
+  assert.ok(bridgeSamples.every(point =>
+    point.source === "interpolated-bridge-deck"));
+  assert.ok(Number.isFinite(getHighlandsApproachMaximumGrade(profile)));
+});
+
+test("the bridge landings meet their owning forest and highland terrain", () => {
+  const western = HIGHLANDS_APPROACH_ROUTE.points.find(
+    point => point.id === "north-woodland-switchback"
+  );
+  const eastern = HIGHLANDS_APPROACH_ROUTE.points.find(
+    point => point.id === "eastern-bridge-landing"
+  );
+  const westSample = finiteTerrain(western.x, western.z, "western bridge approach");
+  const eastSample = finiteTerrain(eastern.x, eastern.z, "eastern bridge landing");
+  assert.equal(westSample.regionId, "ancient-forest");
+  assert.equal(eastSample.regionId, "highlands");
+});
+
+test("authored Highlands relief is continuous across a coarse regional survey", () => {
+  const minX = -150;
+  const maxX = 1900;
+  const minZ = -1900;
+  const maxZ = -350;
+  const spacing = 50;
+  let validSamples = 0;
+  let minimum = Infinity;
+  let maximum = -Infinity;
+
+  for (let z = minZ; z <= maxZ; z += spacing) {
+    for (let x = minX; x <= maxX; x += spacing) {
+      const sample = sampleFixedTerrainAt(x, z);
+      if (!sample || sample.regionId !== "highlands") continue;
+      validSamples++;
+      minimum = Math.min(minimum, sample.terrainHeight);
+      maximum = Math.max(maximum, sample.terrainHeight);
+    }
+  }
+
+  assert.ok(validSamples > 250,
+    "the Highlands survey should cover a broad connected landscape");
+  assert.ok(maximum - minimum > 250,
+    "the Highlands must retain mountain-scale vertical relief");
+});
