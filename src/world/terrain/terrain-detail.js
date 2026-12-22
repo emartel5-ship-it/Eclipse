@@ -134,6 +134,15 @@ const HIGHLANDS_CENTRAL_BENCH = Object.freeze([
 const HIGHLANDS_BROKEN_PASS_OUTLET = Object.freeze([
   [520, -780], [460, -700], [370, -630], [260, -560]
 ]);
+// Paired, hand-authored shoulders frame the Broken Pass corridor. Their
+// overlapping broad bases keep the gateway attached to the massif while the
+// central saddle remains the low crossing; no random ridge placement is used.
+const HIGHLANDS_BROKEN_PASS_NORTH_SHOULDER = Object.freeze([
+  [300, -1010], [410, -940], [540, -900], [680, -920], [790, -990]
+]);
+const HIGHLANDS_BROKEN_PASS_SOUTH_SHOULDER = Object.freeze([
+  [270, -570], [390, -625], [520, -665], [660, -710], [780, -770]
+]);
 const HIGHLANDS_WESTERN_CIRQUE_RIM = Object.freeze([
   [280, -1330], [360, -1400], [500, -1440], [640, -1400],
   [720, -1330]
@@ -450,6 +459,20 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const passOutletTrough = -5.8 * gaussian(passOutletDistance, 58);
       const passOutletIncision = -1.35 * gaussian(passOutletDistance, 17);
       const passOutletFan = radial(worldX, worldZ, 255, -555, 155, -2.1);
+      // The north and south flanks form a broad mountain gateway around the
+      // pass. Rounded shoulders and narrower crests give the saddle a clear
+      // silhouette without turning the crossing into a narrow artificial cut.
+      const passNorthDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_BROKEN_PASS_NORTH_SHOULDER
+      );
+      const passNorthShoulder = 4.6 * gaussian(passNorthDistance, 148);
+      const passNorthCrest = 8.2 * gaussian(passNorthDistance, 72);
+      const passSouthDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_BROKEN_PASS_SOUTH_SHOULDER
+      );
+      const passSouthShoulder = 4.2 * gaussian(passSouthDistance, 142);
+      const passSouthCrest = 7.4 * gaussian(passSouthDistance, 70);
+      const passGatewaySaddle = radial(worldX, worldZ, 520, -790, 118, -8.5);
       // A broad southern spur descends from the central massif toward the
       // lower eastern foothills. Its rounded shoulders keep the range
       // connected instead of ending as a single high ridge line.
@@ -475,7 +498,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
-        passOutletFan + southernSpurShoulderLine + southernSpur +
+        passOutletFan + passNorthShoulder + passNorthCrest +
+        passSouthShoulder + passSouthCrest + passGatewaySaddle +
+        southernSpurShoulderLine + southernSpur +
         southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
     }
 
