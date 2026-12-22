@@ -141,6 +141,12 @@ const HIGHLANDS_WESTERN_CIRQUE_RIM = Object.freeze([
 const HIGHLANDS_WESTERN_CIRQUE_OUTLET = Object.freeze([
   [500, -1190], [420, -1110], [330, -1030], [220, -960]
 ]);
+// A fixed headwater branch drains the Northwatch shoulder into the western
+// cirque outlet. Only the water-worn cross-section is smoothly generated.
+const HIGHLANDS_NORTHWATCH_RUNOFF = Object.freeze([
+  [1030, -1660], [980, -1570], [900, -1490], [820, -1400],
+  [730, -1320], [620, -1240], [500, -1190]
+]);
 const HIGHLANDS_EASTERN_FOOTHILL_OUTLET = Object.freeze([
   [1660, -470], [1570, -500], [1450, -560], [1320, -610]
 ]);
@@ -368,6 +374,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const westernCirqueOutlet = -5.2 * gaussian(westernCirqueOutletDistance, 52);
       const westernCirqueOutletCut = -1.35 * gaussian(westernCirqueOutletDistance, 17);
+      // A shallow, water-cut headwater channel links the Northwatch shoulder
+      // to the cirque outlet, with a broad weathered trough and inner incision.
+      const northwatchRunoffDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_NORTHWATCH_RUNOFF
+      );
+      const northwatchRunoffTrough = -4.4 * gaussian(northwatchRunoffDistance, 43);
+      const northwatchRunoffIncision = -1.25 * gaussian(northwatchRunoffDistance, 13);
+      const northwatchRunoffFan = radial(worldX, worldZ, 515, -1205, 82, -1.5);
       // Widen the western cirque outlet where it joins the main glacial
       // trough, forming a soft depositional hollow instead of a sharp junction.
       const westernCirqueConfluence = radial(worldX, worldZ, 220, -960, 92, -3.4);
@@ -443,7 +457,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernButtressShoulder + westernButtress + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
         westernCirqueBowl + westernCirqueShoulder + westernCirqueOutlet +
-        westernCirqueOutletCut + westernCirqueConfluence + easternFoothillOutlet +
+        westernCirqueOutletCut + northwatchRunoffTrough + northwatchRunoffIncision +
+        northwatchRunoffFan + westernCirqueConfluence + easternFoothillOutlet +
         easternFoothillIncision + easternFoothillConfluence + easternFoothillFan +
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
