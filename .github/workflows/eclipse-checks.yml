@@ -129,4 +129,5 @@ jobs:
       # Run unit tests after visual capture so a failing assertion cannot
       # prevent us from collecting the real browser scene for diagnosis.
       - name: Run automated tests
+        if: always()
         run: npm test
