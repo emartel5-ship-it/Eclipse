@@ -78,6 +78,17 @@ test("Northwatch runoff forms a water-cut channel into the western cirque", () =
     "the runoff channel must sit below its adjacent shoulder");
 });
 
+test("western cirque side ravine joins the Northwatch runoff", () => {
+  const channel = sampleAuthoredRegionTerrainAt("highlands", 635, -1365);
+  const shoulder = sampleAuthoredRegionTerrainAt("highlands", 635, -1425);
+  const confluence = sampleAuthoredRegionTerrainAt("highlands", 730, -1320);
+  assert.ok(channel && shoulder && confluence);
+  assert.ok(channel.terrainDetailHeight < shoulder.terrainDetailHeight - 1,
+    "the side ravine must be lower than its adjacent cirque shoulder");
+  assert.ok(confluence.terrainDetailHeight < shoulder.terrainDetailHeight,
+    "the ravine junction must remain a broad low confluence");
+});
+
 test("authored Highlands relief is continuous across a coarse regional survey", () => {
   const minX = -150;
   const maxX = 1900;
