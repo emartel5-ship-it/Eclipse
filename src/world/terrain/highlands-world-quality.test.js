@@ -114,3 +114,15 @@ test("authored Highlands relief is continuous across a coarse regional survey", 
   assert.ok(maximum - minimum > 250,
     "the Highlands must retain mountain-scale vertical relief");
 });
+
+
+test("Broken Pass is framed by two connected mountain shoulders", () => {
+  const northFlank = sampleAuthoredRegionTerrainAt("highlands", 540, -900);
+  const southFlank = sampleAuthoredRegionTerrainAt("highlands", 520, -665);
+  const saddle = sampleAuthoredRegionTerrainAt("highlands", 520, -790);
+  assert.ok(northFlank && southFlank && saddle);
+  assert.ok(northFlank.terrainDetailHeight > saddle.terrainDetailHeight + 4,
+    "the northern mountain shoulder must rise above the pass crossing");
+  assert.ok(southFlank.terrainDetailHeight > saddle.terrainDetailHeight + 4,
+    "the southern mountain shoulder must rise above the pass crossing");
+});
