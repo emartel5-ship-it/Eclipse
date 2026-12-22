@@ -70,6 +70,14 @@ test("the bridge landings meet their owning forest and highland terrain", () => 
   assert.equal(eastSample.regionId, "highlands");
 });
 
+test("Northwatch runoff forms a water-cut channel into the western cirque", () => {
+  const channel = sampleAuthoredRegionTerrainAt("highlands", 900, -1490);
+  const shoulder = sampleAuthoredRegionTerrainAt("highlands", 980, -1490);
+  assert.ok(channel && shoulder);
+  assert.ok(channel.terrainDetailHeight < shoulder.terrainDetailHeight - 2,
+    "the runoff channel must sit below its adjacent shoulder");
+});
+
 test("authored Highlands relief is continuous across a coarse regional survey", () => {
   const minX = -150;
   const maxX = 1900;
