@@ -147,6 +147,11 @@ const HIGHLANDS_NORTHWATCH_RUNOFF = Object.freeze([
   [1030, -1660], [980, -1570], [900, -1490], [820, -1400],
   [730, -1320], [620, -1240], [500, -1190]
 ]);
+// A shorter side ravine gathers meltwater from the western cirque rim and
+// joins the main runoff at a broad, softened confluence.
+const HIGHLANDS_CIRQUE_SIDE_RAVINE = Object.freeze([
+  [590, -1400], [635, -1365], [685, -1338], [730, -1320]
+]);
 const HIGHLANDS_EASTERN_FOOTHILL_OUTLET = Object.freeze([
   [1660, -470], [1570, -500], [1450, -560], [1320, -610]
 ]);
@@ -382,6 +387,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchRunoffTrough = -4.4 * gaussian(northwatchRunoffDistance, 43);
       const northwatchRunoffIncision = -1.25 * gaussian(northwatchRunoffDistance, 13);
       const northwatchRunoffFan = radial(worldX, worldZ, 515, -1205, 82, -1.5);
+      const cirqueSideRavineDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_CIRQUE_SIDE_RAVINE
+      );
+      const cirqueSideRavineTrough = -2.8 * gaussian(cirqueSideRavineDistance, 31);
+      const cirqueSideRavineIncision = -0.9 * gaussian(cirqueSideRavineDistance, 9);
+      const cirqueSideRavineConfluence = radial(worldX, worldZ, 730, -1320, 48, -1.4);
       // Widen the western cirque outlet where it joins the main glacial
       // trough, forming a soft depositional hollow instead of a sharp junction.
       const westernCirqueConfluence = radial(worldX, worldZ, 220, -960, 92, -3.4);
@@ -458,7 +469,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
         westernCirqueBowl + westernCirqueShoulder + westernCirqueOutlet +
         westernCirqueOutletCut + northwatchRunoffTrough + northwatchRunoffIncision +
-        northwatchRunoffFan + westernCirqueConfluence + easternFoothillOutlet +
+        northwatchRunoffFan + cirqueSideRavineTrough + cirqueSideRavineIncision +
+        cirqueSideRavineConfluence + westernCirqueConfluence + easternFoothillOutlet +
         easternFoothillIncision + easternFoothillConfluence + easternFoothillFan +
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
