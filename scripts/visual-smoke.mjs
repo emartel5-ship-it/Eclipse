@@ -36,7 +36,7 @@ try {
   await page.waitForFunction(() => {
     const canvas = document.querySelector("#game canvas");
     return canvas && canvas.width >= 640 && canvas.height >= 360;
-  }, { timeout: 15000 });
+  }, undefined, { timeout: 15000 });
 
   // Preserve an early diagnostic frame, but do not use it as the visual
   // review artifact: the forest streamer can still be loading after the HUD
@@ -61,14 +61,44 @@ try {
     await page.screenshot({ clip, timeout: 90000 }));
 
   console.log("Waiting for the player-centred forest streamer to finish...");
-  await page.waitForFunction(() => {
-    const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
-    return forest &&
-      forest.state === "ready" &&
-      forest.activeChunks > 0 &&
-      forest.pendingChunks === 0 &&
-      forest.renderedInstanceCount >= forest.plannedInstanceCount;
-  }, { timeout: 90000, polling: 250 });
+  const readSceneDiagnostics = () => page.evaluate(() => ({
+    terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
+    forest: globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null,
+    render: globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__?.() ?? null,
+    canvasCount: document.querySelectorAll("#game canvas").length,
+    canvasWidth: document.querySelector("#game canvas")?.width ?? 0,
+    canvasHeight: document.querySelector("#game canvas")?.height ?? 0,
+    hudVisible: !document.querySelector("#hud")?.classList.contains("hidden"),
+    loadingVisible: !document.querySelector("#loading")?.classList.contains("hidden"),
+    errorVisible: !document.querySelector("#error")?.classList.contains("hidden"),
+    status: document.querySelector("#status")?.textContent ?? ""
+  }));
+
+  try {
+    await page.waitForFunction(() => {
+      const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
+      return forest &&
+        forest.state === "ready" &&
+        forest.activeChunks > 0 &&
+        forest.pendingChunks === 0 &&
+        forest.renderedInstanceCount >= forest.plannedInstanceCount;
+    }, undefined, { timeout: 90000, polling: 250 });
+  } catch (error) {
+    const report = {
+      output,
+      clip,
+      readiness: "timed-out",
+      error: error.message,
+      sceneState: await readSceneDiagnostics(),
+      pageErrors,
+      consoleErrors,
+      failedRequests
+    };
+    await writeFile("artifacts/eclipse-browser-diagnostics.json", JSON.stringify(report, null, 2));
+    console.error("Forest readiness timed out; saved live diagnostics for investigation.");
+    console.error(JSON.stringify(report, null, 2));
+    throw error;
+  }
 
   // This is the authoritative visual-review artifact: terrain and forest
   // streaming must be settled, not merely the HUD and WebGL canvas.
