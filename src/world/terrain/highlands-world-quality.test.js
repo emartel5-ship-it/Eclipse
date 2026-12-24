@@ -173,3 +173,15 @@ test("the lower southeast foothills retain a raised southern spine above the out
   assert.ok(southernSpine.terrainDetailHeight > outlet.terrainDetailHeight + 3,
     "the southern foothill spine must rise above the open drainage outlet");
 });
+
+test("the eastern outlet continues as an authored channel into the lower foothill fan", () => {
+  const channel = sampleAuthoredRegionTerrainAt("highlands", 1250, -430);
+  const adjacentSlope = sampleAuthoredRegionTerrainAt("highlands", 1250, -365);
+  const fanOutlet = sampleAuthoredRegionTerrainAt("highlands", 1190, -245);
+  const fanShoulder = sampleAuthoredRegionTerrainAt("highlands", 1270, -245);
+  assert.ok(channel && adjacentSlope && fanOutlet && fanShoulder);
+  assert.ok(channel.terrainDetailHeight < adjacentSlope.terrainDetailHeight - 1,
+    "the lower foothill channel must remain below its adjacent slope");
+  assert.ok(fanOutlet.terrainDetailHeight < fanShoulder.terrainDetailHeight - 1,
+    "the outlet must open into a lower fan floor rather than end abruptly");
+});
