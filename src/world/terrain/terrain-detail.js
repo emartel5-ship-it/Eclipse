@@ -357,7 +357,16 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Their wide Gaussian shoulders overlap the main ridge instead of
       // producing isolated spikes or angular low-poly peaks.
       const westernSummitDome = radial(worldX, worldZ, 650, -1660, 245, 24);
-      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 260, 38);
+      // Northwatch's crown is narrower than the massif beneath it, with a
+      // slightly offset crest and a shallow lee-side notch. The overlapping
+      // fields break the broad mesa-like silhouette without introducing
+      // sharp ridges or disturbing the southern approach to the summit.
+      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 220, 43);
+      const northwatchCrownRidgeDistance = distanceToPolyline(
+        worldX, worldZ, [[1010, -1580], [1070, -1550], [1135, -1495], [1200, -1450]]
+      );
+      const northwatchCrownRidge = 5.2 * gaussian(northwatchCrownRidgeDistance, 58);
+      const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
       // Widen the main massif into a coherent mountain body beneath the ridge.
       const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 26);
@@ -578,7 +587,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
       return mainSpine + westernSummitDome + northwatchSummitDome +
-        easternSummitDome + massifShoulder + westernFoothillBench +
+        easternSummitDome + northwatchCrownRidge + northwatchLeeNotch + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtressShoulder + westernButtress + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
