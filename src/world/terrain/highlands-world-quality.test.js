@@ -165,3 +165,11 @@ test("the eastern drainage corridor has two authored valley flanks", () => {
   assert.ok(easternFlank.terrainDetailHeight > channel.terrainDetailHeight + 2,
     "the eastern valley flank must rise above the drainage floor");
 });
+
+test("the lower southeast foothills retain a raised southern spine above the outlet", () => {
+  const southernSpine = sampleAuthoredRegionTerrainAt("highlands", 1350, -455);
+  const outlet = sampleAuthoredRegionTerrainAt("highlands", 1320, -610);
+  assert.ok(southernSpine && outlet);
+  assert.ok(southernSpine.terrainDetailHeight > outlet.terrainDetailHeight + 3,
+    "the southern foothill spine must rise above the open drainage outlet");
+});
