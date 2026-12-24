@@ -126,3 +126,15 @@ test("Broken Pass is framed by two connected mountain shoulders", () => {
   assert.ok(southFlank.terrainDetailHeight > saddle.terrainDetailHeight + 4,
     "the southern mountain shoulder must rise above the pass crossing");
 });
+
+
+test("Broken Pass north tributary drains into the authored outlet", () => {
+  const channel = sampleAuthoredRegionTerrainAt("highlands", 660, -870);
+  const shoulder = sampleAuthoredRegionTerrainAt("highlands", 700, -820);
+  const confluence = sampleAuthoredRegionTerrainAt("highlands", 520, -780);
+  assert.ok(channel && shoulder && confluence);
+  assert.ok(channel.terrainDetailHeight < shoulder.terrainDetailHeight - 1,
+    "the tributary channel must sit below its adjacent shoulder");
+  assert.ok(confluence.terrainDetailHeight < shoulder.terrainDetailHeight,
+    "the tributary must join the lower Broken Pass outlet");
+});
