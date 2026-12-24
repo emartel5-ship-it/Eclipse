@@ -185,3 +185,20 @@ test("the eastern outlet continues as an authored channel into the lower foothil
   assert.ok(fanOutlet.terrainDetailHeight < fanShoulder.terrainDetailHeight - 1,
     "the outlet must open into a lower fan floor rather than end abruptly");
 });
+
+test("the lower foothill channel remains incised along its full authored course", () => {
+  const stations = [
+    { x: 1290, z: -525, bankX: 1330, bankZ: -510 },
+    { x: 1250, z: -430, bankX: 1290, bankZ: -415 },
+    { x: 1210, z: -335, bankX: 1250, bankZ: -320 }
+  ];
+  for (const station of stations) {
+    const channel = sampleAuthoredRegionTerrainAt("highlands", station.x, station.z);
+    const bank = sampleAuthoredRegionTerrainAt(
+      "highlands", station.bankX, station.bankZ
+    );
+    assert.ok(channel && bank, "each channel station and bank must be on authored terrain");
+    assert.ok(channel.terrainDetailHeight < bank.terrainDetailHeight - 0.5,
+      "the channel must remain below its neighboring bank throughout the fan");
+  }
+});
