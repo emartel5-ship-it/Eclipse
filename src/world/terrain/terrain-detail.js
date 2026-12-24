@@ -459,11 +459,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southeastEasternWallDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_SOUTHEAST_EASTERN_WALL
       );
-      const southeastEasternShoulder = 3.4 * gaussian(
-        southeastEasternWallDistance, 112
+      const southeastEasternShoulder = 5.6 * gaussian(
+        southeastEasternWallDistance, 126
       );
-      const southeastEasternCrest = 5.8 * gaussian(
-        southeastEasternWallDistance, 56
+      const southeastEasternCrest = 10.5 * gaussian(
+        southeastEasternWallDistance, 62
       );
       // Erosion carries the cirque hollow down through the eastern foothills.
       // The broad trough and narrow channel remain terrain forms only; they
