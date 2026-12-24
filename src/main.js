@@ -1409,6 +1409,55 @@ function surfaceAt(x, z) {
   return surface;
 }
 
+// A development-only landmark teleport lets browser QA inspect the actual
+// streamed world away from the deliberately flat starting meadow. It does
+// not change the player's normal spawn or add a user-facing map control.
+if (import.meta.env.DEV) {
+  globalThis.__ECLIPSE_QA_TELEPORT_TO_WORLD__ = ({
+    x,
+    z,
+    yaw = 0,
+    pitch = 0.12
+  } = {}) => {
+    if (!Number.isFinite(x) || !Number.isFinite(z)) {
+      throw new Error("ECLIPSE QA teleport requires finite world coordinates.");
+    }
+    const authoredSurface = sampleFixedWorldSurfaceAt(x, z);
+    if (!authoredSurface || !Number.isFinite(authoredSurface.surfaceHeight)) {
+      throw new Error("ECLIPSE QA teleport target is outside authored surface terrain.");
+    }
+    const scenePoint = worldToSceneCoordinates(x, z);
+    const sceneHeight = surfaceAt(scenePoint.x, scenePoint.z);
+    player.position.set(scenePoint.x, sceneHeight + 0.05, scenePoint.z);
+    player.rotation.y = 0;
+    horizontalVelocity.set(0, 0, 0);
+    verticalVelocity = 0;
+    fallStartY = player.position.y;
+    grounded = true;
+    landingStarted = false;
+    climbingActive = false;
+    swimmingActive = false;
+    deathActive = false;
+    keys.clear();
+    cameraYaw = Number.isFinite(yaw) ? yaw : 0;
+    cameraPitch = THREE.MathUtils.clamp(
+      Number.isFinite(pitch) ? pitch : 0.12,
+      -0.05,
+      0.8
+    );
+    cameraTargetInitialized = false;
+    worldTerrainRuntime?.update(x, z);
+    return Object.freeze({
+      worldX: x,
+      worldZ: z,
+      regionId: authoredSurface.regionId,
+      terrainHeight: authoredSurface.terrainHeight,
+      sceneX: scenePoint.x,
+      sceneZ: scenePoint.z
+    });
+  };
+}
+
 function movePlayerWithCollisions(dx, dz, dt) {
   // Resolve each axis separately so the player can slide along obstacles.
   // Keep the grounded height continuous instead of snapping at every stair riser.
