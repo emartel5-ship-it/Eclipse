@@ -1,7 +1,7 @@
 import { triangulateSimplePolygon } from "./polygon-triangulation.js";
 import { intersectConvexPolygons } from "./polygon-intersection.js";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
-import { sampleTerrainSurfaceStyle } from "./terrain-surface-style.js";
+import { sampleTerrainSurfaceStyle, TERRAIN_SURFACE_PALETTES } from "./terrain-surface-style.js";
 
 const EPSILON = 1e-7;
 const DEFAULT_SAMPLE_SPACING = 16;
@@ -60,6 +60,42 @@ function sampleTerrainNormal(worldX, worldZ, centerSample, sampleAt, step = 2) {
   // same normal at a shared coordinate and avoid lighting seams.
   const length = Math.hypot(dx, 1, dz);
   return [-dx / length, 1 / length, -dz / length];
+}
+
+function getStyleColor(style) {
+  const primary = TERRAIN_SURFACE_PALETTES[style?.materialId]?.color;
+  if (!primary) return null;
+  const secondary = style.blendMaterialId
+    ? TERRAIN_SURFACE_PALETTES[style.blendMaterialId]?.color
+    : null;
+  if (!secondary) return primary;
+  const weight = Math.max(0, Math.min(1, style.blendWeight ?? 0));
+  return primary.map((channel, index) =>
+    channel * (1 - weight) + secondary[index] * weight
+  );
+}
+
+function projectStyleOntoMaterialPair(style, primaryMaterialId, secondaryMaterialId) {
+  const color = getStyleColor(style);
+  const primary = TERRAIN_SURFACE_PALETTES[primaryMaterialId]?.color;
+  const secondary = TERRAIN_SURFACE_PALETTES[secondaryMaterialId]?.color;
+  if (!color || !primary || !secondary) return style?.blendWeight ?? 0;
+
+  // A triangle keeps one shader material pair, but a neighbouring vertex can
+  // legitimately classify into a different pair (for example alpine stone
+  // beside a cliff/meadow transition). Project that vertex's composed palette
+  // colour onto this triangle's pair instead of copying the centroid weight.
+  // This preserves a spatially varying transition and avoids triangular
+  // patches where the pair changes across the mountain surface.
+  let numerator = 0;
+  let denominator = 0;
+  for (let channel = 0; channel < 3; channel++) {
+    const direction = secondary[channel] - primary[channel];
+    numerator += (color[channel] - primary[channel]) * direction;
+    denominator += direction * direction;
+  }
+  if (denominator <= 1e-10) return 0;
+  return Math.max(0, Math.min(1, numerator / denominator));
 }
 
 function validateChunk(chunk, sampleSpacing) {
@@ -211,19 +247,11 @@ export function buildWorldTerrainChunkMeshData(chunk, {
               worldZ
             });
             if (!style.blendMaterialId) return 0;
-            if (vertexStyle?.materialId === style.materialId &&
-                vertexStyle?.blendMaterialId === style.blendMaterialId) {
-              return vertexStyle.blendWeight;
-            }
-            if (vertexStyle?.materialId === style.blendMaterialId &&
-                vertexStyle?.blendMaterialId === style.materialId) {
-              return 1 - vertexStyle.blendWeight;
-            }
-            if (vertexStyle?.materialId === style.materialId &&
-                !vertexStyle?.blendMaterialId) return 0;
-            if (vertexStyle?.materialId === style.blendMaterialId &&
-                !vertexStyle?.blendMaterialId) return 1;
-            return style.blendWeight ?? 0;
+            return projectStyleOntoMaterialPair(
+              vertexStyle,
+              style.materialId,
+              style.blendMaterialId
+            );
           });
           const verticesMatchOwnership = vertexSamples.every(sample =>
             sample &&
