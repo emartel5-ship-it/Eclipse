@@ -1,6 +1,6 @@
 # ECLIPSE Project Memory
 
-Last updated: 2026-12-15
+Last updated: 2026-12-24
 Repository: https://github.com/emartel5-ship-it/Eclipse
 Primary branch: `main`
 Primary runtime file: `src/main.js`
@@ -512,3 +512,37 @@ Build the new world around the working player and gameplay systems. Replace the 
 - GitHub Actions run `49825189180` passed all 90 Node tests and the Vite production build.
 - Commits: topology `8afc14510901d5c1e14ad5362fd2462d68245530`; tests `b3de13ed887f5922b5f62974688b2c774a6a3a1a`; world integration `a84c62942d7c047ed23af03afbfd4ac94a57979a`.
 - Still disconnected from `main.js` and the visible prototype map. Future mesh generation should compute smooth normals from this shared indexed topology and use the existing vertex colors.
+
+
+## Current handoff update (2026-12-24)
+
+### User's active map instructions
+- Continue the existing separate, handcrafted 4 km × 4 km world. Do not restart or rebuild terrain, routes, ravines, or bridge work that already exists.
+- Keep the temporary Ranger's Clearing prototype strictly for gameplay testing. Do not add unfinished main-world experiments to it or treat prototype-map changes as main-world progress.
+- The user prefers deliberate hand-authored landforms and route placement. Do not use procedural generation to decide the world layout or scatter its features. Smooth erosion/corrosion fields may be used only along fixed, hand-authored water paths.
+- Current milestone is a genuinely playable, visible world. Detailed vegetation and later visual polish come after the continuous terrain can be explored.
+- Preserve all approved player, animation, movement, camera, climbing, swimming, mining, gathering, and combat systems.
+
+### Prior conversation work that must be preserved
+- In the 2026-12-22 project conversations, the separate Highlands / Mossfall–Broken Pass map already had:
+  - the authored Mossfall-to-Broken-Pass route;
+  - a ravine bridge with terrain-aware approaches and shoulders;
+  - guardrails, supports, girders, cross-bracing, individual deck planks and fasteners;
+  - wood material variation and UV work.
+- Related commits were reported as `17653f9`, `08d2f1c`, `d35d089`, and `65af370`. Bridge scene construction and approach code are referenced from `src/main.js`, but the bridge is not yet fully polished or proof of a complete playable Highlands.
+- The Highlands 17 × 17 source heightmap remains a broad landform blockout. The existing authored terrain-detail fields add the Northwatch massif, shoulders, cirques, ravines, glacial valley, Broken Pass saddle, tributaries, and lower foothill drainage. Extend this work rather than replacing it.
+- The player's existing 4 km world transform keeps Ranger's Clearing at local scene origin. This is an integration anchor, not permission to turn the prototype clearing into the finished world.
+
+### Current live terrain integration
+- `src/main.js` creates `createWorldTerrainRuntime` and updates it around the player's world position in the animation loop.
+- Runtime settings currently use 256 m chunks, 12 m live sample spacing, radius 2, and a 16-chunk active limit.
+- `world-terrain-chunk-plan.js` creates deterministic polygon-clipped region chunks and the Highlands–Forest river transition chunks. `world-terrain-chunk-mesh-data.js` creates clipped mesh geometry from the same fixed terrain sampler used by gameplay ground queries.
+- The four region heightmaps, fixed sampler, terrain detail, surface-style/material pipeline, river surfaces, Forest–Highlands transition, and Mossfall bridge/approach code already exist. Do not recreate these foundations.
+- The 2026-12-24 CI coverage reports show 100% coverage of samples inside the authored region/transition domain. Whole-world 4 km grid coverage is about 64.8% because 5,581 sampled positions are outside the currently authored surface domain. These are unowned gaps, not failed samples inside the region polygons; inspect planned route/transition corridors before deciding which gaps need landform connection.
+
+### 2026-12-24 visual verification findings
+- CI run `51645550019` built the game and completed the browser visual smoke test. At Ranger's Clearing, diagnostics reported 16/16 terrain chunks loaded, zero queued/failed chunks, and no browser page errors or failed requests. The captured clearing is a deliberately broad, fairly flat meadow; it is not a representative Highlands view and must not be presented as the world reveal.
+- A development-only QA teleport was added to inspect the authored Highlands at world coordinate (1100, -1320) without changing the normal player spawn. The resulting screenshot showed the character against a blank beige view even though diagnostics reported 16 loaded chunks and zero failed chunks. This is an unresolved visual integration/camera/frustum issue; do not claim Highlands terrain is visibly playable until the mesh bounds and camera view are diagnosed and a real screenshot confirms ground and landforms.
+- QA helper commits: `02a268c1` (development-only landmark teleport), `479a6282` (terrain mesh-bound diagnostics), `f71889bf` (capture Northwatch approach), `2a23f5d1` (include mesh bounds in browser report), and `70ff3203` (upload both clearing and Highlands captures). These are diagnostics only, not new map content.
+- Latest automated test runs still fail on two known assertions: the older Ranger's Clearing canopy-ring count (31 within 85 m) and the optional Northwatch summit-trail grade (maximum 85.6%). Do not redirect current terrain work into vegetation or the optional summit trail. Keep these failures visible; do not weaken unrelated terrain tests to manufacture a green run.
+- Next work: inspect the new QA report's terrain mesh bounds, player/camera coordinates, and frustum relation; resolve why the actual Highlands view lacks visible ground; then verify the already-authored Mossfall–Broken Pass connection and continuous playable terrain. Continue with the existing handcrafted map and preserve the prototype gameplay systems.
