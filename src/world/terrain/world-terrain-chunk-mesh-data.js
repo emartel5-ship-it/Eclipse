@@ -120,6 +120,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
   const triangleMaterialIds = [];
   const triangleBlendMaterialIds = [];
   const triangleBlendWeights = [];
+  const vertexBlendWeights = [];
   const materialTriangleCounts = {};
   let coveredArea = 0;
   let rejectedOwnershipArea = 0;
@@ -191,6 +192,38 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           const vertexSamples = triangle.map(([worldX, worldZ]) =>
             sampleAt(worldX, worldZ)
           );
+          // Material transitions are evaluated at each vertex as well as at
+          // the triangle centre. Keeping the centre's material pair stable
+          // avoids per-vertex material changes, while interpolating its blend
+          // weight removes the visible constant-weight triangular patches.
+          const triangleVertexBlendWeights = triangle.map(([worldX, worldZ], vertex) => {
+            const vertexSample = vertexSamples[vertex];
+            const vertexSlope = sampleSlope(
+              worldX, worldZ, Math.min(2, sampleSpacing / 4), vertexSample, sampleAt
+            );
+            if (vertexSlope === null) return style.blendWeight ?? 0;
+            const vertexStyle = sampleTerrainSurfaceStyle({
+              regionId: vertexSample.regionId,
+              elevation: vertexSample.terrainHeight,
+              slope: vertexSlope,
+              worldX,
+              worldZ
+            });
+            if (!style.blendMaterialId) return 0;
+            if (vertexStyle?.materialId === style.materialId &&
+                vertexStyle?.blendMaterialId === style.blendMaterialId) {
+              return vertexStyle.blendWeight;
+            }
+            if (vertexStyle?.materialId === style.blendMaterialId &&
+                vertexStyle?.blendMaterialId === style.materialId) {
+              return 1 - vertexStyle.blendWeight;
+            }
+            if (vertexStyle?.materialId === style.materialId &&
+                !vertexStyle?.blendMaterialId) return 0;
+            if (vertexStyle?.materialId === style.blendMaterialId &&
+                !vertexStyle?.blendMaterialId) return 1;
+            return style.blendWeight ?? 0;
+          });
           const verticesMatchOwnership = vertexSamples.every(sample =>
             sample &&
             sample.regionId === chunk.regionId &&
@@ -221,6 +254,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           triangleMaterialIds.push(style.materialId);
           triangleBlendMaterialIds.push(style.blendMaterialId ?? null);
           triangleBlendWeights.push(style.blendMaterialId ? style.blendWeight : 0);
+          vertexBlendWeights.push(...vertexBlendWeights);
           materialTriangleCounts[style.materialId] =
             (materialTriangleCounts[style.materialId] || 0) + 1;
           coveredArea += areaOf(triangle);
@@ -245,6 +279,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
     triangleMaterialIds: Object.freeze(triangleMaterialIds),
     triangleBlendMaterialIds: Object.freeze(triangleBlendMaterialIds),
     triangleBlendWeights: Object.freeze(triangleBlendWeights),
+    vertexBlendWeights: Object.freeze(vertexBlendWeights),
     materialTriangleCounts: Object.freeze(materialTriangleCounts),
     coveredArea,
     rejectedOwnershipArea,
