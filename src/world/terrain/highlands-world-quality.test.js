@@ -153,3 +153,15 @@ test("the central glacial valley drains continuously into the eastern foothills"
   assert.ok(outlet.terrainDetailHeight < valleyShoulder.terrainDetailHeight,
     "the drainage corridor must resolve into the eastern foothill outlet");
 });
+
+
+test("the eastern drainage corridor has two authored valley flanks", () => {
+  const channel = sampleAuthoredRegionTerrainAt("highlands", 1435, -845);
+  const westernFlank = sampleAuthoredRegionTerrainAt("highlands", 1335, -835);
+  const easternFlank = sampleAuthoredRegionTerrainAt("highlands", 1570, -850);
+  assert.ok(channel && westernFlank && easternFlank);
+  assert.ok(westernFlank.terrainDetailHeight > channel.terrainDetailHeight + 2,
+    "the western valley flank must rise above the drainage floor");
+  assert.ok(easternFlank.terrainDetailHeight > channel.terrainDetailHeight + 2,
+    "the eastern valley flank must rise above the drainage floor");
+});
