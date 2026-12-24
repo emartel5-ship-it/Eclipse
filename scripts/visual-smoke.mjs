@@ -129,7 +129,6 @@ try {
       terrain.queuedChunks === 0 &&
       terrain.failedChunks === 0;
   }, undefined, { timeout: 90000, polling: 250 });
-  const setQaCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
   const northwatchCamera = await page.evaluate(() => {
     const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
     if (typeof setCamera !== "function") {
