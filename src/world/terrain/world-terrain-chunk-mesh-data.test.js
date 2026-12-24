@@ -314,3 +314,32 @@ test("adjacent chunk builds reuse a bounded shared world-sample cache", () => {
   cache.clear();
   assert.equal(cache.getStats().entries, 0);
 });
+
+
+test("Highlands material blend weights vary smoothly across triangle vertices", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const candidates = plan.chunks.filter(chunk =>
+    chunk.regionId === "highlands" && !chunk.transitionOnly
+  );
+  let varyingTriangle = null;
+
+  for (const chunk of candidates) {
+    const mesh = buildWorldTerrainChunkMeshData(chunk, { sampleSpacing: 16 });
+    for (let triangle = 0; triangle < mesh.triangleCount; triangle++) {
+      if (!mesh.triangleBlendMaterialIds[triangle]) continue;
+      const weights = mesh.vertexBlendWeights.slice(triangle * 3, triangle * 3 + 3);
+      const spread = Math.max(...weights) - Math.min(...weights);
+      if (spread > 0.02) {
+        varyingTriangle = { chunkId: chunk.id, weights };
+        break;
+      }
+    }
+    if (varyingTriangle) break;
+  }
+
+  assert.ok(varyingTriangle,
+    "at least one Highlands material transition should interpolate blend weights across its triangle vertices");
+  assert.ok(varyingTriangle.weights.every(weight =>
+    Number.isFinite(weight) && weight >= 0 && weight <= 1
+  ));
+});
