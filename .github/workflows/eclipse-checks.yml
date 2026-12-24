@@ -112,7 +112,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: eclipse-live-world-screenshot-${{ github.sha }}
-          path: artifacts/eclipse-live-world-rangers-clearing.png
+          path: artifacts/eclipse-live-world-*.png
           if-no-files-found: error
           retention-days: 14
       - name: Upload WebGL canvas and browser diagnostics
