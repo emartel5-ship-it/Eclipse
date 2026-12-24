@@ -4,6 +4,7 @@ import { buildWorldTerrainChunkPlan } from "./world-terrain-chunk-plan.js";
 import { createTerrainSampleCache } from "./terrain-sample-cache.js";
 import {
   buildWorldTerrainChunkMeshData,
+  projectTerrainStyleOntoMaterialPair,
   WORLD_TERRAIN_DEFAULT_SAMPLE_SPACING
 } from "./world-terrain-chunk-mesh-data.js";
 
@@ -15,6 +16,19 @@ function findChunk(plan, regionId, column, row) {
     chunk.row === row
   );
 }
+
+test("terrain blend projection preserves vertex variation when adjacent vertices classify into another material pair", () => {
+  const weight = projectTerrainStyleOntoMaterialPair({
+    materialId: "mountain-meadow",
+    blendMaterialId: "highland-grass",
+    blendWeight: 0.35
+  }, "high-alpine-stone", "highland-cliff");
+
+  assert.ok(weight > 0.7 && weight < 0.9,
+    "a meadow vertex should project to its nearest continuous blend position on an alpine/cliff triangle");
+  assert.notEqual(weight, 0.5,
+    "a mismatched vertex pair must not inherit the triangle-centre weight");
+});
 
 test("world chunk mesh data contains finite sampled geometry and world-space UVs", () => {
   const plan = buildWorldTerrainChunkPlan();
