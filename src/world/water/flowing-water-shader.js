@@ -25,25 +25,25 @@ export function patchFlowingWaterShader(shader, {
   shader.uniforms.uEclipseWaterTime = { value: 0 };
   shader.vertexShader = shader.vertexShader.replace(
     vertexCommon,
-    vertexCommon + "\\nuniform float uEclipseWaterTime;\\nvarying vec2 vEclipseWaterUv;"
+    vertexCommon + "\nuniform float uEclipseWaterTime;\nvarying vec2 vEclipseWaterUv;"
   );
   const displacement = verticalFlow
     ? "transformed.x += sin(uv.y * 38.0 + uEclipseWaterTime * " + flowSpeed.toFixed(3) + " + uv.x * 7.0) * " + rippleAmplitude.toFixed(4) + ";"
     : "transformed.y += sin(uv.x * 1.7 - uEclipseWaterTime * " + flowSpeed.toFixed(3) + " + uv.y * 5.0) * " + rippleAmplitude.toFixed(4) + ";";
   shader.vertexShader = shader.vertexShader.replace(
     beginVertex,
-    beginVertex + "\\n" + displacement + "\\nvEclipseWaterUv = uv;"
+    beginVertex + "\n" + displacement + "\nvEclipseWaterUv = uv;"
   );
   shader.fragmentShader = shader.fragmentShader.replace(
     fragmentCommon,
-    fragmentCommon + "\\nuniform float uEclipseWaterTime;\\nvarying vec2 vEclipseWaterUv;"
+    fragmentCommon + "\nuniform float uEclipseWaterTime;\nvarying vec2 vEclipseWaterUv;"
   );
   const flowPattern = verticalFlow
     ? "sin(vEclipseWaterUv.x * 72.0 + sin(vEclipseWaterUv.y * 13.0) * 3.0 - uEclipseWaterTime * " + flowSpeed.toFixed(3) + ")"
     : "sin(vEclipseWaterUv.x * 2.4 - uEclipseWaterTime * " + flowSpeed.toFixed(3) + " + sin(vEclipseWaterUv.y * 8.0) * 0.7)";
   shader.fragmentShader = shader.fragmentShader.replace(
     colorFragment,
-    colorFragment + "\\nfloat eclipseFlow = " + flowPattern + ";\\ndiffuseColor.rgb *= 0.94 + 0.06 * eclipseFlow;"
+    colorFragment + "\nfloat eclipseFlow = " + flowPattern + ";\ndiffuseColor.rgb *= 0.94 + 0.06 * eclipseFlow;"
   );
   return shader;
 }
