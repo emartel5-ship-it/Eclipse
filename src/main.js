@@ -16,6 +16,7 @@ import {
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
 import { buildHighlandsForestRiverSurfaceData } from "./world/water/highlands-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
+import { patchFlowingWaterShader } from "./world/water/flowing-water-shader.js";
 import { buildHighlandsBridgeSceneObject, createHighlandsBridgeSurfaceSampler } from "./world/terrain/highlands-bridge-scene.js";
 import { buildHighlandsApproachSceneObject, createHighlandsApproachSurfaceSampler } from "./world/terrain/highlands-approach-scene.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
@@ -48,29 +49,7 @@ function createFlowingWaterMaterial({
     side: THREE.DoubleSide
   });
   material.onBeforeCompile = shader => {
-    shader.uniforms.uEclipseWaterTime = { value: 0 };
-    shader.vertexShader = shader.vertexShader.replace(
-      "#include <common>",
-      "#include <common>\nuniform float uEclipseWaterTime;"
-    );
-    const displacement = verticalFlow
-      ? "transformed.x += sin(uv.y * 38.0 + uEclipseWaterTime * " + flowSpeed.toFixed(3) + " + uv.x * 7.0) * " + rippleAmplitude.toFixed(4) + ";"
-      : "transformed.y += sin(uv.x * 1.7 - uEclipseWaterTime * " + flowSpeed.toFixed(3) + " + uv.y * 5.0) * " + rippleAmplitude.toFixed(4) + ";";
-    shader.vertexShader = shader.vertexShader.replace(
-      "#include <begin_vertex>",
-      "#include <begin_vertex>\n" + displacement
-    );
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <common>",
-      "#include <common>\nuniform float uEclipseWaterTime;"
-    );
-    const flowPattern = verticalFlow
-      ? "sin(vUv.x * 72.0 + sin(vUv.y * 13.0) * 3.0 - uEclipseWaterTime * " + flowSpeed.toFixed(3) + ")"
-      : "sin(vUv.x * 2.4 - uEclipseWaterTime * " + flowSpeed.toFixed(3) + " + sin(vUv.y * 8.0) * 0.7)";
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <color_fragment>",
-      "#include <color_fragment>\nfloat eclipseFlow = " + flowPattern + ";\ndiffuseColor.rgb *= 0.94 + 0.06 * eclipseFlow;"
-    );
+    patchFlowingWaterShader(shader, { flowSpeed, rippleAmplitude, verticalFlow });
     material.userData.eclipseWaterShader = shader;
   };
   material.customProgramCacheKey = () =>
