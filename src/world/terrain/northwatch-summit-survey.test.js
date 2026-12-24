@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 const STEP = 20;
-const X_MIN = 600;
+const X_MIN = 400;
 const X_MAX = 1460;
 const Z_MIN = -1700;
-const Z_MAX = -1120;
+const Z_MAX = -700;
 const MAX_GRADE = 0.65;
 
 function key(ix, iz) {
@@ -46,9 +46,9 @@ function surveySummitCorridor() {
     return best;
   };
 
-  const start = nearestNode(960, -1210);
+  const start = nearestNode(520, -780);
   const goal = nearestNode(1120, -1510);
-  assert.notEqual(start, null, "upper western bench must be inside the surveyed Highlands");
+  assert.notEqual(start, null, "Broken Pass must be inside the surveyed Highlands");
   assert.notEqual(goal, null, "Northwatch Peak must be inside the surveyed Highlands");
 
   const costs = new Array(nodes.length).fill(Infinity);
@@ -122,7 +122,7 @@ test("Northwatch summit corridor survey reports contour-following candidates", (
       start: result.nodes[result.start],
       goal: result.nodes[result.goal]
     }));
-    assert.fail("No 20m sampled route under 65% grade connects the upper bench to Northwatch Peak.");
+    assert.fail("No 20m sampled route under 65% grade connects Broken Pass to Northwatch Peak.");
   }
   // Keep every sampled waypoint in the report. Skipping intermediate contour
   // points could make the displayed route steeper than the verified path.
