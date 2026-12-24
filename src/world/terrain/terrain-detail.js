@@ -190,6 +190,12 @@ const HIGHLANDS_SOUTHEAST_SOUTHERN_SPINE = Object.freeze([
   [1080, -390], [1210, -425], [1350, -455], [1490, -490],
   [1610, -535]
 ]);
+// The eastern outlet continues down into the lower foothill fan. This fixed
+// route is authored by hand; only its softened, water-worn cross-section is
+// evaluated smoothly, preserving a connected lowland beyond the upper valley.
+const HIGHLANDS_EASTERN_FOOTHILL_FAN_CHANNEL = Object.freeze([
+  [1320, -610], [1290, -525], [1250, -430], [1210, -335], [1190, -245]
+]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
 ]);
@@ -481,6 +487,21 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southeastSouthernCrest = 7.2 * gaussian(
         southeastSouthernSpineDistance, 64
       );
+      // Continue the outlet as a shallow, widening alluvial channel through
+      // the lower foothills. The fixed alignment avoids a detached basin or
+      // a procedural river route; only the erosion cross-section is smooth.
+      const easternFoothillFanChannelDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_EASTERN_FOOTHILL_FAN_CHANNEL
+      );
+      const easternFoothillFanChannel = -3.2 * gaussian(
+        easternFoothillFanChannelDistance, 46
+      );
+      const easternFoothillFanIncision = -0.8 * gaussian(
+        easternFoothillFanChannelDistance, 13
+      );
+      const easternFoothillFanApron = ellipticalRadial(
+        worldX, worldZ, 1205, -305, 205, 115, -1.6
+      );
       // Erosion carries the cirque hollow down through the eastern foothills.
       // The broad trough and narrow channel remain terrain forms only; they
       // do not imply water placement or a finished stream asset.
@@ -570,7 +591,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         southeastDrainageConfluence + southeastValleyShoulder + southeastValleyCrest +
         southeastEasternShoulder + southeastEasternCrest +
         southeastSouthernShoulder + southeastSouthernCrest +
-        cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
+        easternFoothillFanChannel + easternFoothillFanIncision +
+        easternFoothillFanApron + cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
         passOutletFan + passTributarySwale + passTributaryCut +
