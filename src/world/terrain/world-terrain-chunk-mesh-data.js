@@ -198,6 +198,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           // weight removes the visible constant-weight triangular patches.
           const triangleVertexBlendWeights = triangle.map(([worldX, worldZ], vertex) => {
             const vertexSample = vertexSamples[vertex];
+            if (!vertexSample) return style.blendWeight ?? 0;
             const vertexSlope = sampleSlope(
               worldX, worldZ, Math.min(2, sampleSpacing / 4), vertexSample, sampleAt
             );
