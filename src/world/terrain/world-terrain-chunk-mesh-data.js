@@ -75,7 +75,7 @@ function getStyleColor(style) {
   );
 }
 
-function projectStyleOntoMaterialPair(style, primaryMaterialId, secondaryMaterialId) {
+export function projectTerrainStyleOntoMaterialPair(style, primaryMaterialId, secondaryMaterialId) {
   const color = getStyleColor(style);
   const primary = TERRAIN_SURFACE_PALETTES[primaryMaterialId]?.color;
   const secondary = TERRAIN_SURFACE_PALETTES[secondaryMaterialId]?.color;
@@ -247,7 +247,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
               worldZ
             });
             if (!style.blendMaterialId) return 0;
-            return projectStyleOntoMaterialPair(
+            return projectTerrainStyleOntoMaterialPair(
               vertexStyle,
               style.materialId,
               style.blendMaterialId
