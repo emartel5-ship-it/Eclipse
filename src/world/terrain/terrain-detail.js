@@ -169,6 +169,16 @@ const HIGHLANDS_CIRQUE_SIDE_RAVINE = Object.freeze([
 const HIGHLANDS_EASTERN_FOOTHILL_OUTLET = Object.freeze([
   [1660, -470], [1570, -500], [1450, -560], [1320, -610]
 ]);
+// The central trough continues south-east into the foothill outlet. The
+// alignment is fixed design data; the smooth fields below only shape erosion.
+const HIGHLANDS_SOUTHEAST_DRAINAGE = Object.freeze([
+  [1300, -1090], [1370, -970], [1435, -845], [1480, -720],
+  [1450, -620], [1320, -610]
+]);
+const HIGHLANDS_SOUTHEAST_VALLEY_WALL = Object.freeze([
+  [1190, -1110], [1260, -970], [1335, -835], [1385, -700],
+  [1350, -545]
+]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
 ]);
@@ -424,6 +434,24 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 1320, -610, 128, -3.2
       );
       const easternFoothillFan = radial(worldX, worldZ, 1190, -245, 145, -1.8);
+      // A broad trough carries the central glacial valley into the eastern
+      // foothills. A narrower inner incision and softened outlet hollow give
+      // the route a continuous drainage profile across the lower slopes.
+      const southeastDrainageDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_SOUTHEAST_DRAINAGE
+      );
+      const southeastDrainageTrough = -8.5 * gaussian(southeastDrainageDistance, 62);
+      const southeastDrainageIncision = -1.9 * gaussian(southeastDrainageDistance, 19);
+      const southeastDrainageConfluence = radial(
+        worldX, worldZ, 1320, -610, 92, -2.8
+      );
+      // The eastern wall is a wide shoulder rather than a hard cliff edge.
+      // It keeps the new corridor legible while preserving a walkable valley.
+      const southeastWallDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_SOUTHEAST_VALLEY_WALL
+      );
+      const southeastValleyShoulder = 3.8 * gaussian(southeastWallDistance, 118);
+      const southeastValleyCrest = 6.4 * gaussian(southeastWallDistance, 58);
       // Erosion carries the cirque hollow down through the eastern foothills.
       // The broad trough and narrow channel remain terrain forms only; they
       // do not imply water placement or a finished stream asset.
@@ -509,6 +537,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchRunoffFan + cirqueSideRavineTrough + cirqueSideRavineIncision +
         cirqueSideRavineConfluence + westernCirqueConfluence + easternFoothillOutlet +
         easternFoothillIncision + easternFoothillConfluence + easternFoothillFan +
+        southeastDrainageTrough + southeastDrainageIncision +
+        southeastDrainageConfluence + southeastValleyShoulder + southeastValleyCrest +
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
