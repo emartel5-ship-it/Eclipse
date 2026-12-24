@@ -1453,7 +1453,37 @@ if (import.meta.env.DEV) {
       regionId: authoredSurface.regionId,
       terrainHeight: authoredSurface.terrainHeight,
       sceneX: scenePoint.x,
-      sceneZ: scenePoint.z
+      sceneY: sceneHeight,
+      sceneZ: scenePoint.z,
+      playerY: player.position.y
+    });
+  };
+
+  globalThis.__ECLIPSE_QA_SCENE_DIAGNOSTICS__ = () => {
+    const worldPosition = sceneToWorldCoordinates(
+      player.position.x,
+      player.position.z
+    );
+    const terrainMeshes = scene.children
+      .filter(object => object.isMesh && object.userData?.worldChunkId)
+      .map(mesh => ({
+        id: mesh.userData.worldChunkId,
+        regionId: mesh.userData.regionId,
+        visible: mesh.visible,
+        position: mesh.position.toArray(),
+        vertexCount: mesh.geometry.getAttribute("position")?.count ?? 0,
+        triangleCount: (mesh.geometry.index?.count ?? 0) / 3,
+        boundsMin: mesh.geometry.boundingBox?.min.toArray() ?? null,
+        boundsMax: mesh.geometry.boundingBox?.max.toArray() ?? null,
+        materialCount: Array.isArray(mesh.material) ? mesh.material.length : 1
+      }));
+    return Object.freeze({
+      playerPosition: player.position.toArray(),
+      worldPosition,
+      cameraPosition: camera.position.toArray(),
+      cameraFar: camera.far,
+      terrainMeshCount: terrainMeshes.length,
+      terrainMeshes: Object.freeze(terrainMeshes)
     });
   };
 }
