@@ -23,8 +23,13 @@ test("Northwatch switchbacks keep each authored climb segment within a traversab
   assert.ok(profile);
   const maximumGrade = getNorthwatchRouteMaximumGrade(profile);
   assert.ok(Number.isFinite(maximumGrade));
+  const segmentGrades = profile.slice(1).map((point, index) => {
+    const previous = profile[index];
+    const distance = Math.hypot(point.x - previous.x, point.z - previous.z);
+    return `${previous.id}->${point.id}: ${(Math.abs(point.height - previous.height) / distance * 100).toFixed(1)}%`;
+  });
   assert.ok(maximumGrade < 0.65,
-    `each summit-trail segment must stay below a 65% grade; measured ${(maximumGrade * 100).toFixed(1)}%`);
+    `each summit-trail segment must stay below a 65% grade; measured ${(maximumGrade * 100).toFixed(1)}%. Segments: ${segmentGrades.join(", ")}`);
 });
 
 test("Northwatch route rejects malformed route data", () => {
