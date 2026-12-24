@@ -60,7 +60,7 @@ try {
   await writeFile("artifacts/eclipse-live-world-initial.png",
     await page.screenshot({ clip, timeout: 90000 }));
 
-  console.log("Waiting for the player-centred forest streamer to finish...");
+  console.log("Waiting for the player-centred terrain streamer to finish...");
   const readSceneDiagnostics = () => page.evaluate(() => ({
     terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
     forest: globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null,
@@ -75,19 +75,21 @@ try {
   }));
 
   try {
+    // The current milestone is a playable terrain map. Forest asset loading
+    // is a later visual pass and must not block terrain capture or diagnosis.
     await page.waitForFunction(() => {
-      const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
-      return forest &&
-        forest.state === "ready" &&
-        forest.activeChunks > 0 &&
-        forest.pendingChunks === 0 &&
-        forest.renderedInstanceCount >= forest.plannedInstanceCount;
+      const terrain = globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.();
+      return terrain &&
+        terrain.desiredChunks > 0 &&
+        terrain.loadedChunks > 0 &&
+        terrain.queuedChunks === 0 &&
+        terrain.failedChunks === 0;
     }, undefined, { timeout: 90000, polling: 250 });
   } catch (error) {
     const report = {
       output,
       clip,
-      readiness: "timed-out",
+      readiness: "terrain-timed-out",
       error: error.message,
       sceneState: await readSceneDiagnostics(),
       pageErrors,
@@ -95,13 +97,13 @@ try {
       failedRequests
     };
     await writeFile("artifacts/eclipse-browser-diagnostics.json", JSON.stringify(report, null, 2));
-    console.error("Forest readiness timed out; saved live diagnostics for investigation.");
+    console.error("Terrain readiness timed out; saved live diagnostics for investigation.");
     console.error(JSON.stringify(report, null, 2));
     throw error;
   }
 
-  // This is the authoritative visual-review artifact: terrain and forest
-  // streaming must be settled, not merely the HUD and WebGL canvas.
+  // This is the authoritative visual-review artifact: terrain chunks around
+  // the player must be settled. Forest loading is reported but not a gate.
   await page.waitForTimeout(1000);
   await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
   const saved = await stat(output);
@@ -126,7 +128,7 @@ try {
     await writeFile("artifacts/eclipse-webgl-canvas.png",
       Buffer.from(sceneState.canvasDataUrl.split(",")[1], "base64"));
   }
-  console.log("Captured the actual game canvas after terrain and forest readiness.");
+  console.log("Captured the actual game canvas after terrain readiness.");
   console.log(JSON.stringify(report, null, 2));
 } finally {
   await browser.close();
