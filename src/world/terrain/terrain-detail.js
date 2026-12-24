@@ -179,6 +179,10 @@ const HIGHLANDS_SOUTHEAST_VALLEY_WALL = Object.freeze([
   [1190, -1110], [1260, -970], [1335, -835], [1385, -700],
   [1350, -545]
 ]);
+const HIGHLANDS_SOUTHEAST_EASTERN_WALL = Object.freeze([
+  [1450, -1120], [1510, -980], [1570, -850], [1615, -715],
+  [1580, -565]
+]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
 ]);
@@ -452,6 +456,15 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const southeastValleyShoulder = 3.8 * gaussian(southeastWallDistance, 118);
       const southeastValleyCrest = 6.4 * gaussian(southeastWallDistance, 58);
+      const southeastEasternWallDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_SOUTHEAST_EASTERN_WALL
+      );
+      const southeastEasternShoulder = 3.4 * gaussian(
+        southeastEasternWallDistance, 112
+      );
+      const southeastEasternCrest = 5.8 * gaussian(
+        southeastEasternWallDistance, 56
+      );
       // Erosion carries the cirque hollow down through the eastern foothills.
       // The broad trough and narrow channel remain terrain forms only; they
       // do not imply water placement or a finished stream asset.
@@ -539,6 +552,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         easternFoothillIncision + easternFoothillConfluence + easternFoothillFan +
         southeastDrainageTrough + southeastDrainageIncision +
         southeastDrainageConfluence + southeastValleyShoulder + southeastValleyCrest +
+        southeastEasternShoulder + southeastEasternCrest +
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
