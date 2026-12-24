@@ -90,12 +90,6 @@ const HIGHLANDS_NORTHERN_SPUR = Object.freeze([
   [700, -1900], [900, -1770], [1150, -1650], [1400, -1500],
   [1660, -1300]
 ]);
-const HIGHLANDS_NORTHWATCH_WESTERN_RIB = Object.freeze([
-  [730, -1740], [850, -1640], [980, -1550], [1080, -1470]
-]);
-const HIGHLANDS_NORTHWATCH_EASTERN_RIB = Object.freeze([
-  [1190, -1610], [1300, -1530], [1410, -1450], [1530, -1370]
-]);
 const HIGHLANDS_EASTERN_SPUR = Object.freeze([
   [930, -1770], [1190, -1580], [1450, -1370], [1710, -1120],
   [1880, -850]
@@ -582,31 +576,6 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernSpurShoulder = radial(worldX, worldZ, 1190, -690, 245, 5.5);
       const spurSaddle = radial(worldX, worldZ, 1010, -760, 115, -4.5);
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
-      // Two fixed, offset ribs break the broad summit dome into connected
-      // alpine shoulders. Their wide bases blend into the massif; the narrower
-      // crests add a readable mountain profile without random noise or spikes.
-      const northwatchWesternRibDistance = distanceToPolyline(
-        worldX, worldZ, HIGHLANDS_NORTHWATCH_WESTERN_RIB
-      );
-      const northwatchWesternRibShoulder = 3.2 *
-        gaussian(northwatchWesternRibDistance, 132);
-      const northwatchWesternRibCrest = 7.0 *
-        gaussian(northwatchWesternRibDistance, 58);
-      const northwatchEasternRibDistance = distanceToPolyline(
-        worldX, worldZ, HIGHLANDS_NORTHWATCH_EASTERN_RIB
-      );
-      const northwatchEasternRibShoulder = 2.8 *
-        gaussian(northwatchEasternRibDistance, 145);
-      const northwatchEasternRibCrest = 6.0 *
-        gaussian(northwatchEasternRibDistance, 62);
-      // Small saddles interrupt the parallel ribs so the summit reads as an
-      // eroded, branching massif rather than a single continuous wall.
-      const northwatchWesternSaddle = radial(
-        worldX, worldZ, 1090, -1450, 82, -4.5
-      );
-      const northwatchEasternSaddle = radial(
-        worldX, worldZ, 1300, -1510, 76, -3.2
-      );
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
       return mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + massifShoulder + westernFoothillBench +
@@ -630,10 +599,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         passTributaryConfluence + passNorthShoulder + passNorthCrest +
         passSouthShoulder + passSouthCrest + passGatewaySaddle +
         southernSpurShoulderLine + southernSpur +
-        southernSpurShoulder + spurSaddle + northwatchShoulder +
-        northwatchWesternRibShoulder + northwatchWesternRibCrest +
-        northwatchEasternRibShoulder + northwatchEasternRibCrest +
-        northwatchWesternSaddle + northwatchEasternSaddle + brokenPassSaddle;
+        southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
     }
 
     case "forgotten-kingdom": {
