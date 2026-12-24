@@ -111,11 +111,11 @@ export async function createWorldTerrainRuntime(scene, {
   let maxChunkBuildMs = 0;
 
   function buildChunk(chunk) {
-    // The mountain skyline benefits from a finer mesh lattice. Keep the
+    // The mountain skyline benefits from a tighter mesh lattice. Keep the
     // other broad regions at the configured spacing to limit Chromebook GPU
     // and geometry costs across the 4 km world.
     const chunkSampleSpacing = chunk.regionId === "highlands"
-      ? Math.min(sampleSpacing, 8)
+      ? Math.min(sampleSpacing, 16)
       : sampleSpacing;
     const data = buildWorldTerrainChunkMeshData(chunk, {
       sampleSpacing: chunkSampleSpacing,
