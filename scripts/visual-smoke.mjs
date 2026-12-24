@@ -108,6 +108,32 @@ try {
   await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
   const saved = await stat(output);
 
+  // Inspect a real authored mountain location in the same playable scene.
+  // The QA-only teleport preserves the normal Ranger's Clearing spawn.
+  const northwatchPosition = await page.evaluate(() => {
+    const teleport = globalThis.__ECLIPSE_QA_TELEPORT_TO_WORLD__;
+    if (typeof teleport !== "function") {
+      throw new Error("Development world-landmark QA hook is unavailable.");
+    }
+    return teleport({ x: 1100, z: -1320, yaw: -0.12, pitch: 0.08 });
+  });
+  if (northwatchPosition.regionId !== "highlands") {
+    throw new Error("Northwatch QA target did not resolve to Highlands terrain: " +
+      JSON.stringify(northwatchPosition));
+  }
+  await page.waitForFunction(() => {
+    const terrain = globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.();
+    return terrain &&
+      terrain.desiredChunks > 0 &&
+      terrain.loadedChunks > 0 &&
+      terrain.queuedChunks === 0 &&
+      terrain.failedChunks === 0;
+  }, undefined, { timeout: 90000, polling: 250 });
+  await page.waitForTimeout(1500);
+  const northwatchOutput = "artifacts/eclipse-live-world-northwatch-approach.png";
+  await writeFile(northwatchOutput, await page.screenshot({ clip, timeout: 90000 }));
+  const northwatchSaved = await stat(northwatchOutput);
+
   const sceneState = await page.evaluate(() => ({
     terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
     forest: globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null,
@@ -122,13 +148,24 @@ try {
     status: document.querySelector("#status")?.textContent ?? ""
   }));
 
-  const report = { output, screenshotBytes: saved.size, clip, sceneState, pageErrors, consoleErrors, failedRequests };
+  const report = {
+    output,
+    screenshotBytes: saved.size,
+    northwatchOutput,
+    northwatchScreenshotBytes: northwatchSaved.size,
+    northwatchPosition,
+    clip,
+    sceneState,
+    pageErrors,
+    consoleErrors,
+    failedRequests
+  };
   await writeFile("artifacts/eclipse-browser-diagnostics.json", JSON.stringify(report, null, 2));
   if (sceneState.canvasDataUrl?.startsWith("data:image/png;base64,")) {
     await writeFile("artifacts/eclipse-webgl-canvas.png",
       Buffer.from(sceneState.canvasDataUrl.split(",")[1], "base64"));
   }
-  console.log("Captured the actual game canvas after terrain readiness.");
+  console.log("Captured the actual game at Ranger's Clearing and the authored Northwatch approach.");
   console.log(JSON.stringify(report, null, 2));
 } finally {
   await browser.close();
