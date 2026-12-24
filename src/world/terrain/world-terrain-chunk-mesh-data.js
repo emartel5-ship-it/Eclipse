@@ -254,7 +254,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           triangleMaterialIds.push(style.materialId);
           triangleBlendMaterialIds.push(style.blendMaterialId ?? null);
           triangleBlendWeights.push(style.blendMaterialId ? style.blendWeight : 0);
-          vertexBlendWeights.push(...vertexBlendWeights);
+          vertexBlendWeights.push(...triangleVertexBlendWeights);
           materialTriangleCounts[style.materialId] =
             (materialTriangleCounts[style.materialId] || 0) + 1;
           coveredArea += areaOf(triangle);
