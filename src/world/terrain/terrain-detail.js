@@ -183,6 +183,13 @@ const HIGHLANDS_SOUTHEAST_EASTERN_WALL = Object.freeze([
   [1450, -1120], [1510, -980], [1570, -850], [1615, -715],
   [1580, -565]
 ]);
+// A low southern foothill spine closes the lower side of the southeast
+// drainage basin. Its fixed route follows the valley margin, leaving the
+// outlet open while adding a broad, walkable shoulder above the lowland.
+const HIGHLANDS_SOUTHEAST_SOUTHERN_SPINE = Object.freeze([
+  [1080, -390], [1210, -425], [1350, -455], [1490, -490],
+  [1610, -535]
+]);
 const KINGDOM_WESTERN_ESCARPMENT = Object.freeze([
   [260, 360], [410, 620], [470, 900], [420, 1160], [520, 1450]
 ]);
@@ -465,6 +472,15 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southeastEasternCrest = 10.5 * gaussian(
         southeastEasternWallDistance, 62
       );
+      const southeastSouthernSpineDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_SOUTHEAST_SOUTHERN_SPINE
+      );
+      const southeastSouthernShoulder = 4.2 * gaussian(
+        southeastSouthernSpineDistance, 132
+      );
+      const southeastSouthernCrest = 7.2 * gaussian(
+        southeastSouthernSpineDistance, 64
+      );
       // Erosion carries the cirque hollow down through the eastern foothills.
       // The broad trough and narrow channel remain terrain forms only; they
       // do not imply water placement or a finished stream asset.
@@ -553,6 +569,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         southeastDrainageTrough + southeastDrainageIncision +
         southeastDrainageConfluence + southeastValleyShoulder + southeastValleyCrest +
         southeastEasternShoulder + southeastEasternCrest +
+        southeastSouthernShoulder + southeastSouthernCrest +
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
