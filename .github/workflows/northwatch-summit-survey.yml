@@ -8,6 +8,8 @@ on:
       - "src/world/terrain/fixed-terrain-sampler.js"
       - "src/world/terrain/terrain-detail.js"
       - "src/world/terrain/highlands-heightmap.js"
+      - "src/world/terrain/highlands-northwatch-route.js"
+      - "src/world/terrain/highlands-northwatch-route.test.js"
       - ".github/workflows/northwatch-summit-survey.yml"
 
 permissions:
@@ -26,4 +28,4 @@ jobs:
       - name: Install project dependencies
         run: npm install --no-package-lock
       - name: Survey Northwatch contour route
-        run: node --test src/world/terrain/northwatch-summit-survey.test.js
+        run: node --test src/world/terrain/northwatch-summit-survey.test.js src/world/terrain/highlands-northwatch-route.test.js
