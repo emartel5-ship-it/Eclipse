@@ -148,12 +148,16 @@ try {
     status: document.querySelector("#status")?.textContent ?? ""
   }));
 
+  const worldQa = await page.evaluate(() =>
+    globalThis.__ECLIPSE_QA_SCENE_DIAGNOSTICS__?.() ?? null
+  );
   const report = {
     output,
     screenshotBytes: saved.size,
     northwatchOutput,
     northwatchScreenshotBytes: northwatchSaved.size,
     northwatchPosition,
+    worldQa,
     clip,
     sceneState,
     pageErrors,
