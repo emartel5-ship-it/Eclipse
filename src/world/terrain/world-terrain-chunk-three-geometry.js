@@ -124,7 +124,10 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
           meshData.triangleBlendMaterialIds.length !== meshData.indices.length / 3)) ||
       (meshData.triangleBlendWeights !== undefined &&
         (!Array.isArray(meshData.triangleBlendWeights) ||
-          meshData.triangleBlendWeights.length !== meshData.indices.length / 3))) {
+          meshData.triangleBlendWeights.length !== meshData.indices.length / 3)) ||
+      (meshData.vertexBlendWeights !== undefined &&
+        (!Array.isArray(meshData.vertexBlendWeights) ||
+          meshData.vertexBlendWeights.length !== meshData.positions.length / 3))) {
     throw new Error("Three.js terrain geometry requires valid chunk mesh data.");
   }
 
@@ -164,6 +167,12 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     id === null && triangleBlendWeights[index] !== 0)) {
     throw new Error("Terrain blend weights require a secondary material ID.");
   }
+  const vertexBlendWeights = meshData.vertexBlendWeights ?? null;
+  if (vertexBlendWeights && vertexBlendWeights.some(weight =>
+    !Number.isFinite(weight) || weight < 0 || weight > 1
+  )) {
+    throw new Error("Terrain vertex blend weights must be between zero and one.");
+  }
   const blendMaterialIds = [...new Set(triangleBlendMaterialIds.filter(Boolean))].sort();
   const blendMaterialIndexById = new Map(
     blendMaterialIds.map((materialId, index) => [materialId, index])
@@ -177,7 +186,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     const blendMaterialIndex = blendMaterialId === null
       ? -1
       : blendMaterialIndexById.get(blendMaterialId);
-    const blendWeight = triangleBlendWeights[triangleIndex];
+    const blendWeight = vertexBlendWeights?.[sourceIndex] ?? triangleBlendWeights[triangleIndex];
     const p = sourceIndex * 3;
     const t = sourceIndex * 2;
     const x = meshData.positions[p];
