@@ -493,11 +493,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFoothillFanChannelDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_EASTERN_FOOTHILL_FAN_CHANNEL
       );
-      const easternFoothillFanChannel = -3.2 * gaussian(
-        easternFoothillFanChannelDistance, 46
+      const easternFoothillFanChannel = -5.2 * gaussian(
+        easternFoothillFanChannelDistance, 52
       );
-      const easternFoothillFanIncision = -0.8 * gaussian(
-        easternFoothillFanChannelDistance, 13
+      const easternFoothillFanIncision = -1.4 * gaussian(
+        easternFoothillFanChannelDistance, 15
       );
       const easternFoothillFanApron = ellipticalRadial(
         worldX, worldZ, 1205, -305, 205, 115, -1.6
