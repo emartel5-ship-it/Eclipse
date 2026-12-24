@@ -129,6 +129,21 @@ try {
       terrain.queuedChunks === 0 &&
       terrain.failedChunks === 0;
   }, undefined, { timeout: 90000, polling: 250 });
+  const setQaCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
+  const northwatchCamera = await page.evaluate(() => {
+    const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
+    if (typeof setCamera !== "function") {
+      throw new Error("Development QA camera hook is unavailable.");
+    }
+    return setCamera({
+      cameraX: 1100,
+      cameraZ: -1000,
+      cameraHeightAboveGround: 700,
+      targetX: 1120,
+      targetZ: -1510,
+      targetHeightAboveGround: 20
+    });
+  });
   await page.waitForTimeout(1500);
   const northwatchOutput = "artifacts/eclipse-live-world-northwatch-approach.png";
   await writeFile(northwatchOutput, await page.screenshot({ clip, timeout: 90000 }));
@@ -157,6 +172,7 @@ try {
     northwatchOutput,
     northwatchScreenshotBytes: northwatchSaved.size,
     northwatchPosition,
+    northwatchCamera,
     worldQa,
     clip,
     sceneState,
