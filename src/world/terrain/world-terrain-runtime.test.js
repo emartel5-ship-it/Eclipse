@@ -183,7 +183,7 @@ test("terrain runtime rejects invalid player coordinates without clearing loaded
 });
 
 
-test("the live terrain uses a 12 m mesh lattice in the Highlands and Forest", async () => {
+test("the live terrain uses an 8 m lattice in the Highlands and the configured lattice in the Forest", async () => {
   const scene = new Group();
   const runtime = await createWorldTerrainRuntime(scene, {
     sampleSpacing: 12,
@@ -196,7 +196,7 @@ test("the live terrain uses a 12 m mesh lattice in the Highlands and Forest", as
     mesh.userData.regionId === "highlands"
   );
   assert.ok(highlandsMesh, "Highlands chunk should be generated");
-  assert.equal(highlandsMesh.userData.sampleSpacing, 12);
+  assert.equal(highlandsMesh.userData.sampleSpacing, 8);
 
   runtime.update(-1120, 520);
   const forestMesh = scene.children.find(mesh =>
