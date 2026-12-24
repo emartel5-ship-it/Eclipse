@@ -23,5 +23,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install project dependencies
+        run: npm install --no-package-lock
       - name: Survey Northwatch contour route
         run: node --test src/world/terrain/northwatch-summit-survey.test.js
