@@ -134,6 +134,11 @@ const HIGHLANDS_CENTRAL_BENCH = Object.freeze([
 const HIGHLANDS_BROKEN_PASS_OUTLET = Object.freeze([
   [520, -780], [460, -700], [370, -630], [260, -560]
 ]);
+// A fixed tributary drains the north shoulder into the Broken Pass outlet.
+// Its route is authored; only the smooth water-worn cross-section is sampled.
+const HIGHLANDS_PASS_NORTH_TRIBUTARY = Object.freeze([
+  [790, -990], [730, -930], [660, -870], [590, -825], [520, -780]
+]);
 // Paired, hand-authored shoulders frame the Broken Pass corridor. Their
 // overlapping broad bases keep the gateway attached to the massif while the
 // central saddle remains the low crossing; no random ridge placement is used.
@@ -459,6 +464,15 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const passOutletTrough = -5.8 * gaussian(passOutletDistance, 58);
       const passOutletIncision = -1.35 * gaussian(passOutletDistance, 17);
       const passOutletFan = radial(worldX, worldZ, 255, -555, 155, -2.1);
+      // The north-flank tributary joins the pass outlet through a broad swale
+      // and a restrained inner channel, making the saddle part of a connected
+      // drainage network rather than an isolated terrain depression.
+      const passTributaryDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_PASS_NORTH_TRIBUTARY
+      );
+      const passTributarySwale = -3.6 * gaussian(passTributaryDistance, 38);
+      const passTributaryCut = -1.05 * gaussian(passTributaryDistance, 12);
+      const passTributaryConfluence = radial(worldX, worldZ, 520, -780, 58, -1.8);
       // The north and south flanks form a broad mountain gateway around the
       // pass. Rounded shoulders and narrower crests give the saddle a clear
       // silhouette without turning the crossing into a narrow artificial cut.
@@ -498,7 +512,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
-        passOutletFan + passNorthShoulder + passNorthCrest +
+        passOutletFan + passTributarySwale + passTributaryCut +
+        passTributaryConfluence + passNorthShoulder + passNorthCrest +
         passSouthShoulder + passSouthCrest + passGatewaySaddle +
         southernSpurShoulderLine + southernSpur +
         southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
