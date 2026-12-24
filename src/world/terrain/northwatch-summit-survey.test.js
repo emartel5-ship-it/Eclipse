@@ -124,14 +124,14 @@ test("Northwatch summit corridor survey reports contour-following candidates", (
     }));
     assert.fail("No 20m sampled route under 65% grade connects the upper bench to Northwatch Peak.");
   }
-  const simplified = result.path.filter((point, index) =>
-    index === 0 || index === result.path.length - 1 || index % 4 === 0
-  );
+  // Keep every sampled waypoint in the report. Skipping intermediate contour
+  // points could make the displayed route steeper than the verified path.
+  const candidateWaypoints = result.path;
   console.log("NORTHWATCH_SURVEY", JSON.stringify({
     lengthMetres: Number(result.length.toFixed(1)),
     maximumGradePercent: Number((result.maximumGrade * 100).toFixed(1)),
     sampledSteps: result.path.length,
-    candidateWaypoints: simplified.map(point => ({
+    candidateWaypoints: candidateWaypoints.map(point => ({
       x: point.x, z: point.z, height: Number(point.height.toFixed(2))
     }))
   }));
