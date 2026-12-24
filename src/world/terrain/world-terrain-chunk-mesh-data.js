@@ -62,6 +62,19 @@ function sampleTerrainNormal(worldX, worldZ, centerSample, sampleAt, step = 2) {
   return [-dx / length, 1 / length, -dz / length];
 }
 
+export function canonicalizeTerrainStyleMaterialPair(style) {
+  if (!style?.blendMaterialId || style.blendMaterialId === style.materialId) {
+    return style;
+  }
+  if (style.materialId < style.blendMaterialId) return style;
+  return Object.freeze({
+    ...style,
+    materialId: style.blendMaterialId,
+    blendMaterialId: style.materialId,
+    blendWeight: 1 - (style.blendWeight ?? 0)
+  });
+}
+
 function getStyleColor(style) {
   const primary = TERRAIN_SURFACE_PALETTES[style?.materialId]?.color;
   if (!primary) return null;
@@ -213,13 +226,17 @@ export function buildWorldTerrainChunkMeshData(chunk, {
             rejectedOwnershipArea += areaOf(triangle);
             continue;
           }
-          const style = sampleTerrainSurfaceStyle({
+          const sampledStyle = sampleTerrainSurfaceStyle({
             regionId: centerSample.regionId,
             elevation: centerSample.terrainHeight,
             slope,
             worldX: centroidX,
             worldZ: centroidZ
           });
+          // Keep an unordered material transition in one stable orientation.
+          // Otherwise adjacent triangles can build separate shader groups for
+          // A→B and B→A, producing visible patch boundaries on the same blend.
+          const style = canonicalizeTerrainStyleMaterialPair(sampledStyle);
           if (!style) {
             rejectedOwnershipArea += areaOf(triangle);
             continue;
