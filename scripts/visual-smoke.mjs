@@ -115,7 +115,7 @@ try {
     if (typeof teleport !== "function") {
       throw new Error("Development world-landmark QA hook is unavailable.");
     }
-    return teleport({ x: 1100, z: -1320, yaw: -0.12, pitch: 0.08 });
+    return teleport({ x: 1100, z: -1320, yaw: -0.12, pitch: 0.22 });
   });
   if (northwatchPosition.regionId !== "highlands") {
     throw new Error("Northwatch QA target did not resolve to Highlands terrain: " +
