@@ -23,7 +23,8 @@ function makeMeshData() {
     indices: [0, 1, 2, 3, 4, 5, 6, 7, 8],
     triangleMaterialIds: ["forest-floor", "forest-floor", "rock"],
     triangleBlendMaterialIds: ["forest-moss", null, "forest-floor"],
-    triangleBlendWeights: [0.35, 0, 0.6]
+    triangleBlendWeights: [0.35, 0, 0.6],
+    vertexBlendWeights: [0.2, 0.35, 0.5, 0, 0, 0, 0.6, 0.6, 0.6]
   };
 }
 
@@ -39,9 +40,11 @@ test("Three.js adapter welds shared vertices for continuous terrain normals", ()
   assert.ok(Math.abs(geometry.getAttribute("normal").getY(0) - 0.8) < 1e-6);
   assert.deepEqual(result.blendMaterialIds, ["forest-floor", "forest-moss"]);
   assert.equal(geometry.getAttribute("blendWeight").count, 9);
-  assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(0) - 0.35) < 1e-6);
+  assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(0) - 0.2) < 1e-6);
+  assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(1) - 0.35) < 1e-6);
+  assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(2) - 0.5) < 1e-6);
   for (let vertex = 0; vertex < 3; vertex++) {
-    assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(vertex) - 0.35) < 1e-6);
+    assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(vertex) - [0.2, 0.35, 0.5][vertex]) < 1e-6);
   }
   for (let vertex = 3; vertex < 6; vertex++) {
     assert.equal(geometry.getAttribute("blendWeight").getX(vertex), 0);
@@ -74,6 +77,12 @@ test("Three.js adapter rejects malformed or non-finite terrain mesh data", () =>
   assert.throws(
     () => createWorldTerrainChunkBufferGeometry(invalidIndex),
     /indices must reference existing vertices/
+  );
+  const invalidBlend = makeMeshData();
+  invalidBlend.vertexBlendWeights[0] = 1.5;
+  assert.throws(
+    () => createWorldTerrainChunkBufferGeometry(invalidBlend),
+    /vertex blend weights/
   );
   const invalidNormal = makeMeshData();
   invalidNormal.normals[0] = Number.NaN;
