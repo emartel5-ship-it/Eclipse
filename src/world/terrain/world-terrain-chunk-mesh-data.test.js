@@ -4,6 +4,7 @@ import { buildWorldTerrainChunkPlan } from "./world-terrain-chunk-plan.js";
 import { createTerrainSampleCache } from "./terrain-sample-cache.js";
 import {
   buildWorldTerrainChunkMeshData,
+  canonicalizeTerrainStyleMaterialPair,
   projectTerrainStyleOntoMaterialPair,
   WORLD_TERRAIN_DEFAULT_SAMPLE_SPACING
 } from "./world-terrain-chunk-mesh-data.js";
@@ -16,6 +17,24 @@ function findChunk(plan, regionId, column, row) {
     chunk.row === row
   );
 }
+
+test("reversed terrain material pairs canonicalize to one stable shader orientation", () => {
+  const cliffToStone = canonicalizeTerrainStyleMaterialPair({
+    materialId: "highland-cliff",
+    blendMaterialId: "high-alpine-stone",
+    blendWeight: 0.2
+  });
+  const stoneToCliff = canonicalizeTerrainStyleMaterialPair({
+    materialId: "high-alpine-stone",
+    blendMaterialId: "highland-cliff",
+    blendWeight: 0.8
+  });
+
+  assert.equal(cliffToStone.materialId, "high-alpine-stone");
+  assert.equal(cliffToStone.blendMaterialId, "highland-cliff");
+  assert.equal(cliffToStone.blendWeight, 0.8);
+  assert.deepEqual(cliffToStone, stoneToCliff);
+});
 
 test("terrain blend projection preserves vertex variation when adjacent vertices classify into another material pair", () => {
   const weight = projectTerrainStyleOntoMaterialPair({
