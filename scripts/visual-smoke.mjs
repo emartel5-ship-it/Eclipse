@@ -135,9 +135,9 @@ try {
       throw new Error("Development QA camera hook is unavailable.");
     }
     return setCamera({
-      cameraX: 1100,
+      cameraX: 650,
       cameraZ: -1000,
-      cameraHeightAboveGround: 700,
+      cameraHeightAboveGround: 600,
       targetX: 1120,
       targetZ: -1510,
       targetHeightAboveGround: 20
