@@ -138,3 +138,18 @@ test("Broken Pass north tributary drains into the authored outlet", () => {
   assert.ok(confluence.terrainDetailHeight < shoulder.terrainDetailHeight,
     "the tributary must join the lower Broken Pass outlet");
 });
+
+
+test("the central glacial valley drains continuously into the eastern foothills", () => {
+  const upperChannel = sampleAuthoredRegionTerrainAt("highlands", 1370, -970);
+  const lowerChannel = sampleAuthoredRegionTerrainAt("highlands", 1450, -620);
+  const valleyShoulder = sampleAuthoredRegionTerrainAt("highlands", 1335, -835);
+  const outlet = sampleAuthoredRegionTerrainAt("highlands", 1320, -610);
+  assert.ok(upperChannel && lowerChannel && valleyShoulder && outlet);
+  assert.ok(upperChannel.terrainDetailHeight < valleyShoulder.terrainDetailHeight,
+    "the upper drainage channel must sit below its flanking valley shoulder");
+  assert.ok(lowerChannel.terrainDetailHeight < valleyShoulder.terrainDetailHeight,
+    "the lower drainage channel must remain below its valley shoulder");
+  assert.ok(outlet.terrainDetailHeight < valleyShoulder.terrainDetailHeight,
+    "the drainage corridor must resolve into the eastern foothill outlet");
+});
