@@ -173,9 +173,12 @@ export function sampleTerrainSurfaceStyle({
   if (regionId === "highlands") {
     const cliffWeight = smoothstep(0.68, 0.88, slope);
     if (cliffWeight > 0) {
-      const underlying = elevation >= 520
-        ? "high-alpine-stone"
-        : elevation >= 260 ? "mountain-meadow" : "highland-grass";
+      // Keep one stable cliff blend pair across altitude bands. Choosing
+      // grass/meadow/stone independently per triangle made the shader pair
+      // change abruptly along elevation contours, which appeared as jagged
+      // diagonal material seams on Northwatch. Alpine stone is the exposed
+      // rock substrate; the elevation bands still govern gentler slopes.
+      const underlying = "high-alpine-stone";
       blendMaterialId = materialId === "highland-cliff"
         ? underlying
         : "highland-cliff";
