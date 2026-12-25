@@ -74,7 +74,7 @@ test("four verified highland texture sets include a dedicated cliff-face surface
   assert.equal(cliff.source, "Poly Haven");
   assert.equal(cliff.license, "CC0-1.0");
   for (const mapName of ["albedo", "normal", "roughness", "ambientOcclusion"]) {
-    assert.match(cliff.maps[mapName], /\\.jpg$/);
+    assert.match(cliff.maps[mapName], /\.jpg$/);
   }
 });
 
