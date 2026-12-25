@@ -1,5 +1,40 @@
 import * as THREE from "three";
 
+// Main-world heightmaps are deeply frozen design data. Validate those grids
+// once, not once per vertex sample: chunk construction can request tens of
+// thousands of samples from the same 17 × 17 source. Mutable caller-supplied
+// grids deliberately bypass this cache so edits and newly-invalid values are
+// still detected immediately.
+const validatedHeightmaps = new WeakMap();
+
+function getHeightmapDimensions(heightmap) {
+  if (!Array.isArray(heightmap) || heightmap.length < 2) return null;
+
+  const immutable = Object.isFrozen(heightmap);
+  if (immutable) {
+    const cached = validatedHeightmaps.get(heightmap);
+    if (cached) return cached;
+  }
+
+  const rows = heightmap.length;
+  const columns = Array.isArray(heightmap[0]) ? heightmap[0].length : 0;
+  if (columns < 2) return null;
+
+  let deeplyImmutable = immutable;
+  for (let rowIndex = 0; rowIndex < rows; rowIndex++) {
+    const row = heightmap[rowIndex];
+    if (!Array.isArray(row) || row.length !== columns) return null;
+    if (!Object.isFrozen(row)) deeplyImmutable = false;
+    for (let column = 0; column < columns; column++) {
+      if (!Number.isFinite(row[column])) return null;
+    }
+  }
+
+  const dimensions = Object.freeze({ rows, columns });
+  if (deeplyImmutable) validatedHeightmaps.set(heightmap, dimensions);
+  return dimensions;
+}
+
 /**
  * Builds a fixed terrain mesh from hand-authored height samples.
  *
@@ -18,18 +53,11 @@ export function buildTerrainGrid(heightmap, {
     metalness: 0
   })
 } = {}) {
-  if (!Array.isArray(heightmap) || heightmap.length < 2) {
-    throw new Error("Terrain heightmap must contain at least two rows.");
+  const dimensions = getHeightmapDimensions(heightmap);
+  if (!dimensions) {
+    throw new Error("Terrain heightmap must be rectangular and contain at least two rows and columns of finite numbers.");
   }
-
-  const rows = heightmap.length;
-  const columns = heightmap[0]?.length ?? 0;
-  if (columns < 2 || heightmap.some(row =>
-    !Array.isArray(row) || row.length !== columns ||
-    row.some(height => !Number.isFinite(height))
-  )) {
-    throw new Error("Terrain heightmap must be rectangular and contain only finite numbers.");
-  }
+  const { rows, columns } = dimensions;
   if (!(Number.isFinite(width) && width > 0 &&
         Number.isFinite(depth) && depth > 0)) {
     throw new Error("Terrain width and depth must be positive numbers.");
@@ -136,12 +164,9 @@ export function sampleTerrainHeight(heightmap, x, z, {
     return null;
   }
 
-  const rows = heightmap.length;
-  const columns = heightmap[0]?.length ?? 0;
-  if (columns < 2 || heightmap.some(row =>
-    !Array.isArray(row) || row.length !== columns ||
-    row.some(height => !Number.isFinite(height))
-  )) return null;
+  const dimensions = getHeightmapDimensions(heightmap);
+  if (!dimensions) return null;
+  const { rows, columns } = dimensions;
 
   const u = x / width + 0.5;
   const v = z / depth + 0.5;
