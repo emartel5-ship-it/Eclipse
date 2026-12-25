@@ -118,3 +118,51 @@ test("active river corridor resolves terrain ownership without changing biome co
     "the mid-river corridor remains Highlands until the authored Forest boundary");
   assert.equal(sample.transition.corridorId, "highlands-forest-river");
 });
+
+test("Forest–Sanctuary live overlap stays continuous across its ownership switch", () => {
+  const [start, , end] = FOREST_SANCTUARY_TRANSITION.centerline;
+  const dx = end[0] - start[0];
+  const dz = end[1] - start[1];
+  const length = Math.hypot(dx, dz);
+  const normalX = -dz / length;
+  const normalZ = dx / length;
+  let maximumCrossSwitchDifference = 0;
+  let maximumGradientDifference = 0;
+
+  // Survey the active corridor at regular stations. The same blended
+  // surface must be returned on either side of the ownership threshold.
+  for (let step = 5; step <= 95; step += 5) {
+    const t = step / 100;
+    const x = start[0] + dx * t;
+    const z = start[1] + dz * t;
+    const before = sampleFixedTerrainAt(x - normalX, z - normalZ);
+    const after = sampleFixedTerrainAt(x + normalX, z + normalZ);
+    assert.ok(before && after,
+      `both sides of the live overlap must have terrain at t=${t}`);
+    maximumCrossSwitchDifference = Math.max(
+      maximumCrossSwitchDifference,
+      Math.abs(before.terrainHeight - after.terrainHeight)
+    );
+
+    const gradientAt = (sampleX, sampleZ) => {
+      const west = sampleFixedTerrainAt(sampleX - 1, sampleZ)?.terrainHeight;
+      const east = sampleFixedTerrainAt(sampleX + 1, sampleZ)?.terrainHeight;
+      const north = sampleFixedTerrainAt(sampleX, sampleZ - 1)?.terrainHeight;
+      const south = sampleFixedTerrainAt(sampleX, sampleZ + 1)?.terrainHeight;
+      assert.ok([west, east, north, south].every(Number.isFinite),
+        `gradient stencil must remain on valid terrain at t=${t}`);
+      return { x: (east - west) / 2, z: (south - north) / 2 };
+    };
+    const a = gradientAt(x - normalX, z - normalZ);
+    const b = gradientAt(x + normalX, z + normalZ);
+    maximumGradientDifference = Math.max(
+      maximumGradientDifference,
+      Math.hypot(a.x - b.x, a.z - b.z)
+    );
+  }
+
+  assert.ok(maximumCrossSwitchDifference < 1,
+    `ownership switch must not create a height step; max difference=${maximumCrossSwitchDifference.toFixed(3)} m`);
+  assert.ok(maximumGradientDifference < 0.35,
+    `ownership switch must not create a sharp normal change; max gradient delta=${maximumGradientDifference.toFixed(3)}`);
+});
