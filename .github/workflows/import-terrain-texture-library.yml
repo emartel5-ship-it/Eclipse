@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Download and verify seven CC0 forest and highland ground texture sets
+      - name: Download and verify eight CC0 forest and highland ground texture sets
         run: node scripts/import-terrain-texture-library.mjs
       - name: Commit verified texture maps and catalog
         run: |
