@@ -277,7 +277,7 @@ const KINGDOM_EASTERN_DRAINAGE = Object.freeze([
 const SANCTUARY_WESTERN_INNER_BENCH = Object.freeze([
   [-1450, -1050], [-1300, -1010], [-1140, -990], [-980, -1015], [-830, -1080]
 ]);
-const SANCTUARY_SOUTHEAST_SWale = Object.freeze([
+const SANCTUARY_SOUTHEAST_SWALE = Object.freeze([
   [-900, -900], [-790, -850], [-680, -820], [-570, -835], [-470, -900]
 ]);
 
@@ -856,7 +856,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A soft swale links the northern inner basin toward the eastern bench,
       // helping the enclosed basin read as one connected landform.
       const southeastSwaleDistance = distanceToPolyline(
-        worldX, worldZ, SANCTUARY_SOUTHEAST_SWale
+        worldX, worldZ, SANCTUARY_SOUTHEAST_SWALE
       );
       const southeastSwale = -1.8 * gaussian(southeastSwaleDistance, 46);
       const southeastSwaleCut = -0.5 * gaussian(southeastSwaleDistance, 14);
