@@ -11,7 +11,7 @@ const DEFINITIONS = {
   "highland-grass": ["highlands/alpine-grass", 5.0, 0.95, 0.0],
   "mountain-meadow": ["highlands/mountain-meadow", 4.5, 0.93, 0.0],
   "high-alpine-stone": ["highlands/alpine-stone", 2.8, 0.90, 0.0],
-  "highland-cliff": ["highlands/weathered-cliff", 3.5, 0.98, 0.0],
+  "highland-cliff": ["highlands/alpine-stone", 5.0, 0.98, 0.0],
   "kingdom-grass": ["kingdom/overgrown-grass", 4.5, 0.96, 0.0],
   "kingdom-damp-earth": ["kingdom/damp-earth", 3.8, 0.90, 0.0],
   "kingdom-ruin-stone": ["kingdom/ancient-paving", 2.4, 0.92, 0.0],

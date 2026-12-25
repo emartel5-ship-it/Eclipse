@@ -229,6 +229,10 @@ const SANCTUARY_SOUTHERN_RIM = Object.freeze([
   [-320, -1210], [-500, -1450], [-850, -1570], [-1200, -1480],
   [-1500, -1260]
 ]);
+const SANCTUARY_NORTHWESTERN_RIM = Object.freeze([
+  [-1450, -1580], [-1250, -1690], [-1050, -1740],
+  [-850, -1710], [-650, -1630]
+]);
 const SANCTUARY_SOUTHERN_GATE = Object.freeze([
   [-1260, -1570], [-1220, -1490], [-1170, -1410], [-1110, -1340],
   [-1050, -1270]
@@ -240,6 +244,50 @@ const SANCTUARY_SOUTHWEST_GULLY = Object.freeze([
   [-1370, -1110], [-1290, -1170], [-1220, -1240], [-1160, -1320],
   [-1110, -1380]
 ]);
+
+// A broken inner shoulder and its feeder swale add a second layer of
+// basin-scale relief inside the existing caldera rim.
+const SANCTUARY_INNER_NORTH_SHOULDER = Object.freeze([
+  [-1260, -900], [-1110, -820], [-950, -805]
+]);
+const SANCTUARY_NORTH_BASIN_FEEDER = Object.freeze([
+  [-1280, -1010], [-1160, -1040], [-1050, -1090],
+  [-1110, -1150], [-1250, -1220]
+]);
+
+// Secondary terrain forms fill the quieter spaces between the major landmarks.
+// Their broad, low-amplitude fields keep the four regions from reading as a
+// handful of isolated landmark mounds. Every crest and drainage is fixed
+// world-space design data; no random placement or runtime noise is involved.
+const FOREST_EASTERN_WOODLAND_RISE = Object.freeze([
+  [-250, 640], [-220, 730], [-230, 820], [-280, 900], [-300, 930]
+]);
+const FOREST_WESTERN_HOLLOW_FEEDER = Object.freeze([
+  [-1830, 600], [-1740, 680], [-1650, 760], [-1560, 850], [-1480, 930]
+]);
+const HIGHLANDS_NORTHWEST_SHOULDER = Object.freeze([
+  [120, -1940], [260, -1900], [410, -1850], [560, -1800], [700, -1750]
+]);
+const HIGHLANDS_EASTERN_FOOTHILL_SPINE = Object.freeze([
+  [1900, -1080], [1840, -900], [1770, -740], [1700, -610], [1630, -500]
+]);
+const KINGDOM_CENTRAL_WESTERN_RISE = Object.freeze([
+  [570, 410], [760, 470], [950, 500], [1140, 470], [1320, 410]
+]);
+const KINGDOM_EASTERN_DRAINAGE = Object.freeze([
+  [1730, 550], [1680, 680], [1580, 820], [1500, 990], [1450, 1150]
+]);
+const KINGDOM_NORTHERN_FARMLAND_RISE = Object.freeze([
+  [900, 260], [1120, 300], [1360, 365], [1570, 440], [1730, 570]
+]);
+const KINGDOM_CROWNKEEP_WESTERN_APPROACH = Object.freeze([
+  [790, 820], [930, 875], [1080, 950], [1230, 1035], [1370, 1135], [1480, 1245]
+]);
+const SANCTUARY_WESTERN_INNER_BENCH = Object.freeze([
+  [-1450, -1050], [-1300, -980], [-1120, -950], [-950, -980]
+]);
+
+
 
 /**
  * Samples authored, multi-scale landform refinements in world-space metres.
@@ -338,6 +386,20 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const marshWetlandLowland = ellipticalRadial(
         worldX, worldZ, -360, 760, 250, 145, -2.8
       );
+      // A low wooded spine separates the eastern wetland edge from the
+      // Kingdom approach without forming a wall across the travel corridor.
+      const easternWoodlandDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_EASTERN_WOODLAND_RISE
+      );
+      const easternWoodlandShoulder = 1.8 * gaussian(easternWoodlandDistance, 178);
+      const easternWoodlandCrest = 4.6 * gaussian(easternWoodlandDistance, 92);
+      // A shallow feeder hollow joins the western woodland slopes to the
+      // southern river valley; the broad floor avoids a trench-like cut.
+      const westernHollowDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_WESTERN_HOLLOW_FEEDER
+      );
+      const westernHollow = -2.1 * gaussian(westernHollowDistance, 52);
+      const westernHollowCut = -0.65 * gaussian(westernHollowDistance, 16);
       return rolling + westernUplandMass + northernLowBasin +
         southernWoodlandShelf + westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
         northRootwoodShoulder + northRootwoodRidge + riverValley + riverFloodplain +
@@ -347,7 +409,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernTributaryValley + westernTributaryBed +
         westernRiverConfluence + easternRidgeShoulder + easternRidge +
         clearingRimShoulder + clearingRimCrest + clearingFloor + elderHummock +
-        mossfallCut + marshBasin + marshWetlandLowland;
+        mossfallCut + marshBasin + marshWetlandLowland +
+        easternWoodlandShoulder + easternWoodlandCrest +
+        westernHollow + westernHollowCut;
     }
 
     case "highlands": {
@@ -357,7 +421,16 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Their wide Gaussian shoulders overlap the main ridge instead of
       // producing isolated spikes or angular low-poly peaks.
       const westernSummitDome = radial(worldX, worldZ, 650, -1660, 245, 24);
-      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 260, 38);
+      // Northwatch's crown is narrower than the massif beneath it, with a
+      // slightly offset crest and a shallow lee-side notch. The overlapping
+      // fields break the broad mesa-like silhouette without introducing
+      // sharp ridges or disturbing the southern approach to the summit.
+      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 220, 43);
+      const northwatchCrownRidgeDistance = distanceToPolyline(
+        worldX, worldZ, [[1010, -1580], [1070, -1550], [1135, -1495], [1200, -1450]]
+      );
+      const northwatchCrownRidge = 5.2 * gaussian(northwatchCrownRidgeDistance, 58);
+      const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
       // Widen the main massif into a coherent mountain body beneath the ridge.
       const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 26);
@@ -577,8 +650,23 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const spurSaddle = radial(worldX, worldZ, 1010, -760, 115, -4.5);
       const northwatchShoulder = radial(worldX, worldZ, 1120, -1510, 175, 8);
       const brokenPassSaddle = radial(worldX, worldZ, 520, -780, 145, -7);
+      // This secondary shoulder carries the north-west massif down toward
+      // the pass approach, adding a connected foothill rather than a lone
+      // summit bump.
+      const northwestShoulderDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_NORTHWEST_SHOULDER
+      );
+      const northwestShoulder = 2.2 * gaussian(northwestShoulderDistance, 205);
+      const northwestCrest = 5.2 * gaussian(northwestShoulderDistance, 105);
+      // A broad, low eastern foothill spine ties the outer mountain wall into
+      // the lower drainage basin while leaving the existing outlet open.
+      const easternFoothillSpineDistance = distanceToPolyline(
+        worldX, worldZ, HIGHLANDS_EASTERN_FOOTHILL_SPINE
+      );
+      const easternFoothillSpineShoulder = 1.8 * gaussian(easternFoothillSpineDistance, 190);
+      const easternFoothillSpine = 4.4 * gaussian(easternFoothillSpineDistance, 98);
       return mainSpine + westernSummitDome + northwatchSummitDome +
-        easternSummitDome + massifShoulder + westernFoothillBench +
+        easternSummitDome + northwatchCrownRidge + northwatchLeeNotch + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtressShoulder + westernButtress + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
@@ -599,7 +687,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         passTributaryConfluence + passNorthShoulder + passNorthCrest +
         passSouthShoulder + passSouthCrest + passGatewaySaddle +
         southernSpurShoulderLine + southernSpur +
-        southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle;
+        southernSpurShoulder + spurSaddle + northwatchShoulder + brokenPassSaddle +
+        northwestShoulder + northwestCrest +
+        easternFoothillSpineShoulder + easternFoothillSpine;
     }
 
     case "forgotten-kingdom": {
@@ -679,13 +769,48 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const crownkeepSpurBroadShoulder = 2.1 * gaussian(crownkeepSpurDistance, 205);
       const crownkeepSpur = 5.8 * gaussian(crownkeepSpurDistance, 88);
       const crownkeepSpurShoulder = radial(worldX, worldZ, 1540, 1390, 205, 3.2);
+      // A broken, low central rise adds a second terrain scale between the
+      // village approach and Crownkeep's southern ridge.
+      const centralWesternRiseDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_CENTRAL_WESTERN_RISE
+      );
+      const centralWesternRiseShoulder = 1.7 * gaussian(centralWesternRiseDistance, 190);
+      const centralWesternRise = 4.1 * gaussian(centralWesternRiseDistance, 94);
+      // A shallow eastern drainage line descends from the outer farmland
+      // shoulder toward the village lowlands; it remains broad enough to read
+      // as a natural swale instead of a narrow artificial trench.
+      const easternDrainageDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_EASTERN_DRAINAGE
+      );
+      const easternDrainage = -2.0 * gaussian(easternDrainageDistance, 48);
+      const easternDrainageCut = -0.55 * gaussian(easternDrainageDistance, 15);
+      // A low, broken farmland shoulder gives the northern outer fields a
+      // readable rise between the western village approach and eastern
+      // drainage. Its broad footprint keeps the route corridor open.
+      const northernFarmlandDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_NORTHERN_FARMLAND_RISE
+      );
+      const northernFarmlandShoulder = 1.8 * gaussian(northernFarmlandDistance, 185);
+      const northernFarmlandCrest = 4.2 * gaussian(northernFarmlandDistance, 92);
+      // A shallow, meandering lowland links the Old Village terrace to
+      // Crownkeep's western approach. Its broad floor and faint inner swale
+      // make the authored route feel terrain-led, not like a raised road.
+      const crownkeepApproachDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_CROWNKEEP_WESTERN_APPROACH
+      );
+      const crownkeepApproachLowland = -2.1 * gaussian(crownkeepApproachDistance, 76);
+      const crownkeepApproachSwale = -0.45 * gaussian(crownkeepApproachDistance, 23);
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
         gateApproachIncision + villageApproachTerrace + westernEscarpmentToe + westernEscarpmentShoulder + westernEscarpment +
         easternTerrace + crownkeepCrest + sunkenCourtyard + courtyardRim +
         courtyardOutletSwale + courtyardOutletCut + courtyardOutletFan +
         courtyardOutletFanCut + courtyardApproach + villageRise +
-        southernRidge + crownkeepSpurBroadShoulder + crownkeepSpur + crownkeepSpurShoulder;
+        southernRidge + crownkeepSpurBroadShoulder + crownkeepSpur + crownkeepSpurShoulder +
+        centralWesternRiseShoulder + centralWesternRise +
+        northernFarmlandShoulder + northernFarmlandCrest +
+        crownkeepApproachLowland + crownkeepApproachSwale +
+        easternDrainage + easternDrainageCut;
     }
 
     case "eclipse-sanctuary": {
@@ -699,6 +824,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const southernRimShoulder = 2.5 * gaussian(southernRimDistance, 225);
       const southernRimRidge = 6.5 * gaussian(southernRimDistance, 110);
+      // Continue the caldera's outer wall around its north-western arc.
+      // The wide shoulder keeps the rim attached to the existing basin edge;
+      // the narrower crest adds a readable skyline without closing the gate.
+      const northwesternRimDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_NORTHWESTERN_RIM
+      );
+      const northwesternRimShoulder = 2.8 * gaussian(northwesternRimDistance, 205);
+      const northwesternRimCrest = 6.2 * gaussian(northwesternRimDistance, 104);
       // The sanctuary sits inside a broad enclosed basin, not merely a set
       // of isolated landmark bumps.
       const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -18);
@@ -734,10 +867,36 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southwestGateApron = ellipticalRadial(
         worldX, worldZ, -1130, -1330, 175, 130, -2.4
       );
-      return outerRimShoulder + outerRimRidge + southernRimShoulder + southernRimRidge + innerCalderaBasin +
+      const innerNorthDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_INNER_NORTH_SHOULDER
+      );
+      const innerNorthShoulder = 2.1 * gaussian(innerNorthDistance, 145);
+      const innerNorthCrest = 6.4 * gaussian(innerNorthDistance, 66);
+      const northFeederDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_NORTH_BASIN_FEEDER
+      );
+      const northFeederSwale = -3.2 * gaussian(northFeederDistance, 42);
+      const northFeederCut = -0.85 * gaussian(northFeederDistance, 14);
+      const northFeederFan = ellipticalRadial(
+        worldX, worldZ, -1170, -1170, 110, 76, -1.1
+      );
+      // A subdued inner-western bench breaks the long basin slope into a
+      // natural traversable shoulder. It is deliberately broad and low so
+      // the caldera floor and the existing southern drainage remain intact.
+      const westernInnerBenchDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_WESTERN_INNER_BENCH
+      );
+      const westernInnerBenchShoulder = 1.6 * gaussian(westernInnerBenchDistance, 175);
+      const westernInnerBenchCrest = 3.8 * gaussian(westernInnerBenchDistance, 88);
+      return outerRimShoulder + outerRimRidge +
+        southernRimShoulder + southernRimRidge +
+        northwesternRimShoulder + northwesternRimCrest + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
         southernGateSaddle + southernGateCut + easternBasinBench +
-        southwestGullyValley + southwestGullyCut + southwestGateApron;
+        southwestGullyValley + southwestGullyCut + southwestGateApron +
+        innerNorthShoulder + innerNorthCrest +
+        northFeederSwale + northFeederCut + northFeederFan +
+        westernInnerBenchShoulder + westernInnerBenchCrest;
     }
 
     default:

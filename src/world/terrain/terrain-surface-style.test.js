@@ -113,22 +113,33 @@ test("non-forest styles declare no secondary layer until their blend bands are a
 });
 
 
-test("Highlands elevation and cliff surfaces expose smooth secondary layers", () => {
+test("Highlands elevation and cliff surfaces expose smooth, stable material pairs", () => {
   const meadowToAlpine = style("highlands", 520, 0.1, 1120, -1510);
   const lowerMeadow = style("highlands", 250, 0.1, 1120, -1510);
-  const cliffTransition = style("highlands", 400, 0.78, 1120, -1510);
-  const cliff = style("highlands", 400, 0.9, 1120, -1510);
+  const lowCliff = style("highlands", 180, 0.78, 1120, -1510);
+  const meadowCliff = style("highlands", 400, 0.78, 1120, -1510);
+  const alpineCliff = style("highlands", 560, 0.78, 1120, -1510);
+  const exposedCliff = style("highlands", 400, 0.9, 1120, -1510);
 
   assert.equal(meadowToAlpine.materialId, "high-alpine-stone");
   assert.equal(meadowToAlpine.blendMaterialId, "mountain-meadow");
   assert.ok(meadowToAlpine.blendWeight > 0 && meadowToAlpine.blendWeight < 1);
   assert.equal(lowerMeadow.blendMaterialId, "mountain-meadow");
   assert.ok(lowerMeadow.blendWeight > 0 && lowerMeadow.blendWeight < 1);
-  assert.equal(cliffTransition.blendMaterialId, "highland-cliff");
-  assert.ok(cliffTransition.blendWeight > 0 && cliffTransition.blendWeight < 1);
-  assert.equal(cliff.materialId, "highland-cliff");
-  assert.equal(cliff.blendMaterialId, null);
-  assert.equal(cliff.blendWeight, 0);
+
+  // All steep-slope triangles use the same stone/cliff pair, regardless of
+  // whether their elevation band would otherwise classify as grass, meadow,
+  // or alpine stone. This prevents material-group boundaries following
+  // elevation contours across one continuous mountain face.
+  for (const cliffStyle of [lowCliff, meadowCliff, alpineCliff]) {
+    assert.equal(cliffStyle.materialId, "highland-cliff");
+    assert.equal(cliffStyle.blendMaterialId, "high-alpine-stone");
+    assert.ok(cliffStyle.blendWeight > 0 && cliffStyle.blendWeight < 1);
+    assert.ok(Math.abs(cliffStyle.blendWeight - meadowCliff.blendWeight) < 1e-9);
+  }
+  assert.equal(exposedCliff.materialId, "highland-cliff");
+  assert.equal(exposedCliff.blendMaterialId, null);
+  assert.equal(exposedCliff.blendWeight, 0);
 });
 
 test("Kingdom and Sanctuary steep ground fade into exposed stone", () => {

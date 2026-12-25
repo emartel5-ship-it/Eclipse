@@ -1,7 +1,7 @@
 import { triangulateSimplePolygon } from "./polygon-triangulation.js";
 import { intersectConvexPolygons } from "./polygon-intersection.js";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
-import { sampleTerrainSurfaceStyle } from "./terrain-surface-style.js";
+import { sampleTerrainSurfaceStyle, TERRAIN_SURFACE_PALETTES } from "./terrain-surface-style.js";
 
 const EPSILON = 1e-7;
 const DEFAULT_SAMPLE_SPACING = 16;
@@ -62,6 +62,55 @@ function sampleTerrainNormal(worldX, worldZ, centerSample, sampleAt, step = 2) {
   return [-dx / length, 1 / length, -dz / length];
 }
 
+export function canonicalizeTerrainStyleMaterialPair(style) {
+  if (!style?.blendMaterialId || style.blendMaterialId === style.materialId) {
+    return style;
+  }
+  if (style.materialId < style.blendMaterialId) return style;
+  return Object.freeze({
+    ...style,
+    materialId: style.blendMaterialId,
+    blendMaterialId: style.materialId,
+    blendWeight: 1 - (style.blendWeight ?? 0)
+  });
+}
+
+function getStyleColor(style) {
+  const primary = TERRAIN_SURFACE_PALETTES[style?.materialId]?.color;
+  if (!primary) return null;
+  const secondary = style.blendMaterialId
+    ? TERRAIN_SURFACE_PALETTES[style.blendMaterialId]?.color
+    : null;
+  if (!secondary) return primary;
+  const weight = Math.max(0, Math.min(1, style.blendWeight ?? 0));
+  return primary.map((channel, index) =>
+    channel * (1 - weight) + secondary[index] * weight
+  );
+}
+
+export function projectTerrainStyleOntoMaterialPair(style, primaryMaterialId, secondaryMaterialId) {
+  const color = getStyleColor(style);
+  const primary = TERRAIN_SURFACE_PALETTES[primaryMaterialId]?.color;
+  const secondary = TERRAIN_SURFACE_PALETTES[secondaryMaterialId]?.color;
+  if (!color || !primary || !secondary) return style?.blendWeight ?? 0;
+
+  // A triangle keeps one shader material pair, but a neighbouring vertex can
+  // legitimately classify into a different pair (for example alpine stone
+  // beside a cliff/meadow transition). Project that vertex's composed palette
+  // colour onto this triangle's pair instead of copying the centroid weight.
+  // This preserves a spatially varying transition and avoids triangular
+  // patches where the pair changes across the mountain surface.
+  let numerator = 0;
+  let denominator = 0;
+  for (let channel = 0; channel < 3; channel++) {
+    const direction = secondary[channel] - primary[channel];
+    numerator += (color[channel] - primary[channel]) * direction;
+    denominator += direction * direction;
+  }
+  if (denominator <= 1e-10) return 0;
+  return Math.max(0, Math.min(1, numerator / denominator));
+}
+
 function validateChunk(chunk, sampleSpacing) {
   if (!chunk || typeof chunk.regionId !== "string" ||
       !Array.isArray(chunk.clipPolygon) || chunk.clipPolygon.length < 3 ||
@@ -120,6 +169,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
   const triangleMaterialIds = [];
   const triangleBlendMaterialIds = [];
   const triangleBlendWeights = [];
+  const vertexBlendWeights = [];
   const materialTriangleCounts = {};
   let coveredArea = 0;
   let rejectedOwnershipArea = 0;
@@ -176,13 +226,17 @@ export function buildWorldTerrainChunkMeshData(chunk, {
             rejectedOwnershipArea += areaOf(triangle);
             continue;
           }
-          const style = sampleTerrainSurfaceStyle({
+          const sampledStyle = sampleTerrainSurfaceStyle({
             regionId: centerSample.regionId,
             elevation: centerSample.terrainHeight,
             slope,
             worldX: centroidX,
             worldZ: centroidZ
           });
+          // Keep an unordered material transition in one stable orientation.
+          // Otherwise adjacent triangles can build separate shader groups for
+          // A→B and B→A, producing visible patch boundaries on the same blend.
+          const style = canonicalizeTerrainStyleMaterialPair(sampledStyle);
           if (!style) {
             rejectedOwnershipArea += areaOf(triangle);
             continue;
@@ -191,6 +245,31 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           const vertexSamples = triangle.map(([worldX, worldZ]) =>
             sampleAt(worldX, worldZ)
           );
+          // Material transitions are evaluated at each vertex as well as at
+          // the triangle centre. Keeping the centre's material pair stable
+          // avoids per-vertex material changes, while interpolating its blend
+          // weight removes the visible constant-weight triangular patches.
+          const triangleVertexBlendWeights = triangle.map(([worldX, worldZ], vertex) => {
+            const vertexSample = vertexSamples[vertex];
+            if (!vertexSample) return style.blendWeight ?? 0;
+            const vertexSlope = sampleSlope(
+              worldX, worldZ, Math.min(2, sampleSpacing / 4), vertexSample, sampleAt
+            );
+            if (vertexSlope === null) return style.blendWeight ?? 0;
+            const vertexStyle = sampleTerrainSurfaceStyle({
+              regionId: vertexSample.regionId,
+              elevation: vertexSample.terrainHeight,
+              slope: vertexSlope,
+              worldX,
+              worldZ
+            });
+            if (!style.blendMaterialId) return 0;
+            return projectTerrainStyleOntoMaterialPair(
+              vertexStyle,
+              style.materialId,
+              style.blendMaterialId
+            );
+          });
           const verticesMatchOwnership = vertexSamples.every(sample =>
             sample &&
             sample.regionId === chunk.regionId &&
@@ -221,6 +300,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           triangleMaterialIds.push(style.materialId);
           triangleBlendMaterialIds.push(style.blendMaterialId ?? null);
           triangleBlendWeights.push(style.blendMaterialId ? style.blendWeight : 0);
+          vertexBlendWeights.push(...triangleVertexBlendWeights);
           materialTriangleCounts[style.materialId] =
             (materialTriangleCounts[style.materialId] || 0) + 1;
           coveredArea += areaOf(triangle);
@@ -245,6 +325,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
     triangleMaterialIds: Object.freeze(triangleMaterialIds),
     triangleBlendMaterialIds: Object.freeze(triangleBlendMaterialIds),
     triangleBlendWeights: Object.freeze(triangleBlendWeights),
+    vertexBlendWeights: Object.freeze(vertexBlendWeights),
     materialTriangleCounts: Object.freeze(materialTriangleCounts),
     coveredArea,
     rejectedOwnershipArea,

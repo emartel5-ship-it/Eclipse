@@ -30,8 +30,8 @@ test("unimported terrain definitions create safe palette materials without netwo
     textureLoader: { async loadAsync() { loadCount++; throw new Error("must not load"); } }
   });
   assert.equal(loadCount, 0);
-  assert.equal(materialSet.materials.length, 10);
-  assert.equal(materialSet.materialIds.length, 10);
+  assert.equal(materialSet.materials.length, 9);
+  assert.equal(materialSet.materialIds.length, 9);
   assert.ok(materialSet.materials.every(material => material.isMeshStandardMaterial));
   assert.equal(materialSet.materialIndexById["forest-floor"], undefined);
   assert.ok(materialSet.materialIds.every(id =>
@@ -71,6 +71,19 @@ test("imported PBR maps load with correct color spaces and world-metre tiling", 
 
   disposeTerrainPbrMaterialSet(materialSet);
   assert.ok(loaded.every(entry => entry.texture.disposed));
+});
+
+test("Northwatch cliff material uses restrained normal strength", async () => {
+  const base = getAllTerrainMaterialDefinitions().find(item => item.id === "highland-cliff");
+  const definition = { ...base, textureStatus: "imported" };
+  const materialSet = await createTerrainPbrMaterialSet({
+    textureLoader: { async loadAsync() { return makeTexture(); } },
+    materialDefinitions: [definition]
+  });
+  const material = materialSet.materials[0];
+  assert.equal(material.normalScale.x, 0.12);
+  assert.equal(material.normalScale.y, 0.12);
+  disposeTerrainPbrMaterialSet(materialSet);
 });
 
 test("imported terrain definitions require a loader and fall back when assets fail", async () => {
@@ -133,7 +146,7 @@ test("one failed Poly Haven set does not discard other successfully loaded PBR s
     materialDefinitions: definitions
   });
   const pbrCount = materialSet.materials.filter(material => material.map).length;
-  assert.equal(pbrCount, 6);
+  assert.equal(pbrCount, 7);
   assert.equal(materialSet.fallbackMaterialIds.length, 1);
   assert.equal(materialSet.failedTextureSets[0].id, "forest-moss");
   assert.ok(loadedUrls.length > 4);

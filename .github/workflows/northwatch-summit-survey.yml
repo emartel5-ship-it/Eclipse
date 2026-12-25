@@ -1,0 +1,31 @@
+name: ECLIPSE Northwatch summit survey
+
+on:
+  push:
+    branches: [terrain-qa-camera-investigation]
+    paths:
+      - "src/world/terrain/northwatch-summit-survey.test.js"
+      - "src/world/terrain/fixed-terrain-sampler.js"
+      - "src/world/terrain/terrain-detail.js"
+      - "src/world/terrain/highlands-heightmap.js"
+      - "src/world/terrain/highlands-northwatch-route.js"
+      - "src/world/terrain/highlands-northwatch-route.test.js"
+      - ".github/workflows/northwatch-summit-survey.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ECLIPSE
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install project dependencies
+        run: npm install --no-package-lock
+      - name: Survey Northwatch contour route
+        run: node --test src/world/terrain/northwatch-summit-survey.test.js src/world/terrain/highlands-northwatch-route.test.js

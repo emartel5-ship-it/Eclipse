@@ -4,6 +4,8 @@ import { buildWorldTerrainChunkPlan } from "./world-terrain-chunk-plan.js";
 import { createTerrainSampleCache } from "./terrain-sample-cache.js";
 import {
   buildWorldTerrainChunkMeshData,
+  canonicalizeTerrainStyleMaterialPair,
+  projectTerrainStyleOntoMaterialPair,
   WORLD_TERRAIN_DEFAULT_SAMPLE_SPACING
 } from "./world-terrain-chunk-mesh-data.js";
 
@@ -15,6 +17,37 @@ function findChunk(plan, regionId, column, row) {
     chunk.row === row
   );
 }
+
+test("reversed terrain material pairs canonicalize to one stable shader orientation", () => {
+  const cliffToStone = canonicalizeTerrainStyleMaterialPair({
+    materialId: "highland-cliff",
+    blendMaterialId: "high-alpine-stone",
+    blendWeight: 0.2
+  });
+  const stoneToCliff = canonicalizeTerrainStyleMaterialPair({
+    materialId: "high-alpine-stone",
+    blendMaterialId: "highland-cliff",
+    blendWeight: 0.8
+  });
+
+  assert.equal(cliffToStone.materialId, "high-alpine-stone");
+  assert.equal(cliffToStone.blendMaterialId, "highland-cliff");
+  assert.equal(cliffToStone.blendWeight, 0.8);
+  assert.deepEqual(cliffToStone, stoneToCliff);
+});
+
+test("terrain blend projection preserves vertex variation when adjacent vertices classify into another material pair", () => {
+  const weight = projectTerrainStyleOntoMaterialPair({
+    materialId: "mountain-meadow",
+    blendMaterialId: "highland-grass",
+    blendWeight: 0.35
+  }, "high-alpine-stone", "highland-cliff");
+
+  assert.ok(weight > 0.7 && weight < 0.9,
+    "a meadow vertex should project to its nearest continuous blend position on an alpine/cliff triangle");
+  assert.notEqual(weight, 0.5,
+    "a mismatched vertex pair must not inherit the triangle-centre weight");
+});
 
 test("world chunk mesh data contains finite sampled geometry and world-space UVs", () => {
   const plan = buildWorldTerrainChunkPlan();
@@ -39,6 +72,8 @@ test("world chunk mesh data contains finite sampled geometry and world-space UVs
   assert.equal(mesh.triangleMaterialIds.length, mesh.triangleCount);
   assert.equal(mesh.triangleBlendMaterialIds.length, mesh.triangleCount);
   assert.equal(mesh.triangleBlendWeights.length, mesh.triangleCount);
+  assert.equal(mesh.vertexBlendWeights.length, mesh.vertexCount);
+  assert.ok(mesh.vertexBlendWeights.every(weight => Number.isFinite(weight) && weight >= 0 && weight <= 1));
   assert.ok(mesh.triangleBlendWeights.every(weight =>
     Number.isFinite(weight) && weight >= 0 && weight <= 1
   ));
@@ -311,4 +346,33 @@ test("adjacent chunk builds reuse a bounded shared world-sample cache", () => {
   assert.ok(after.entries <= after.maxEntries);
   cache.clear();
   assert.equal(cache.getStats().entries, 0);
+});
+
+
+test("Highlands material blend weights vary smoothly across triangle vertices", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const candidates = plan.chunks.filter(chunk =>
+    chunk.regionId === "highlands" && !chunk.transitionOnly
+  );
+  let varyingTriangle = null;
+
+  for (const chunk of candidates) {
+    const mesh = buildWorldTerrainChunkMeshData(chunk, { sampleSpacing: 16 });
+    for (let triangle = 0; triangle < mesh.triangleCount; triangle++) {
+      if (!mesh.triangleBlendMaterialIds[triangle]) continue;
+      const weights = mesh.vertexBlendWeights.slice(triangle * 3, triangle * 3 + 3);
+      const spread = Math.max(...weights) - Math.min(...weights);
+      if (spread > 0.02) {
+        varyingTriangle = { chunkId: chunk.id, weights };
+        break;
+      }
+    }
+    if (varyingTriangle) break;
+  }
+
+  assert.ok(varyingTriangle,
+    "at least one Highlands material transition should interpolate blend weights across its triangle vertices");
+  assert.ok(varyingTriangle.weights.every(weight =>
+    Number.isFinite(weight) && weight >= 0 && weight <= 1
+  ));
 });

@@ -86,12 +86,12 @@ test("live terrain runtime loads imported PBR maps and disposes its owned textur
   });
 
   assert.equal(runtime.getStats().materialMode, "mixed");
-  assert.equal(runtime.getStats().pbrMaterialCount, 7);
-  assert.equal(runtime.getStats().fallbackMaterialCount, 10);
-  assert.equal(runtime.getStats().fallbackMaterialIds.length, 10);
+  assert.equal(runtime.getStats().pbrMaterialCount, 8);
+  assert.equal(runtime.getStats().fallbackMaterialCount, 9);
+  assert.equal(runtime.getStats().fallbackMaterialIds.length, 9);
   assert.ok(!runtime.getStats().fallbackMaterialIds.includes("highland-grass"));
   assert.ok(!runtime.getStats().fallbackMaterialIds.includes("forest-floor"));
-  assert.equal(textures.length, 28);
+  assert.equal(textures.length, 32);
   assert.ok(textures.every(texture => texture.wrapS !== null && texture.wrapT !== null));
   runtime.dispose();
   assert.ok(textures.every(texture => texture.disposed));
@@ -120,8 +120,8 @@ test("terrain runtime preserves available PBR surfaces when one imported set fai
   });
   const stats = runtime.getStats();
   assert.equal(stats.materialMode, "mixed");
-  assert.equal(stats.pbrMaterialCount, 6);
-  assert.equal(stats.fallbackMaterialCount, 11);
+  assert.equal(stats.pbrMaterialCount, 7);
+  assert.equal(stats.fallbackMaterialCount, 10);
   assert.equal(stats.failedTextureSets.length, 1);
   assert.equal(stats.failedTextureSets[0].id, "forest-moss");
   assert.ok(stats.fallbackMaterialIds.includes("forest-moss"));
@@ -276,4 +276,29 @@ test("live terrain runtime rejects an invalid timing hook", async () => {
     createWorldTerrainRuntime(new Group(), { now: null }),
     /requires a timing function/
   );
+});
+
+test("the default streamed world uses a consistent 16 m terrain lattice in all four biomes", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    radius: 0,
+    maxActiveChunks: 4
+  });
+  const biomeSamples = [
+    { regionId: "ancient-forest", x: -1120, z: 520 },
+    { regionId: "highlands", x: 1400, z: -1200 },
+    { regionId: "forgotten-kingdom", x: 720, z: 780 },
+    { regionId: "eclipse-sanctuary", x: -880, z: -1210 }
+  ];
+
+  for (const sample of biomeSamples) {
+    runtime.update(sample.x, sample.z);
+    const mesh = scene.children.find(child =>
+      child.userData.regionId === sample.regionId
+    );
+    assert.ok(mesh, sample.regionId + " chunk should be generated");
+    assert.equal(mesh.userData.sampleSpacing, 16, sample.regionId);
+  }
+
+  runtime.dispose();
 });

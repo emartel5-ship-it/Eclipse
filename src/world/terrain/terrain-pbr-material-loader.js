@@ -89,6 +89,12 @@ export async function createTerrainPbrMaterialSet({
         roughness: definition.pbr.roughness,
         metalness: definition.pbr.metalness
       });
+      // Keep steep alpine faces on the same fine-grained natural stone set as
+      // exposed summit rock. A restrained normal response avoids turning
+      // high-frequency surface relief into distant, repeated visual bands.
+      if (definition.id === "highland-cliff") {
+        material.normalScale.set(0.12, 0.12);
+      }
 
       if (definition.textureStatus === "imported") {
         if (!textureLoader || typeof textureLoader.loadAsync !== "function") {
