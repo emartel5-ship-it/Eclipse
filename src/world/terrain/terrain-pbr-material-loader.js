@@ -93,7 +93,7 @@ export async function createTerrainPbrMaterialSet({
       // normal response keeps distant mountain faces from resolving into
       // repeated high-contrast bands while retaining close-range rock detail.
       if (definition.id === "highland-cliff") {
-        material.normalScale.set(0.4, 0.4);
+        material.normalScale.set(0.12, 0.12);
       }
 
       if (definition.textureStatus === "imported") {
