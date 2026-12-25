@@ -70,6 +70,7 @@ test("four verified highland texture sets include a dedicated cliff-face surface
   const cliff = getTerrainMaterialDefinition("highland-cliff");
   assert.equal(cliff.sourceUrl, "https://polyhaven.com/a/cliff_side");
   assert.equal(cliff.textureSetId, "highlands/weathered-cliff");
+  assert.equal(cliff.uv.tileMeters, 8);
   assert.equal(cliff.textureStatus, "imported");
   assert.equal(cliff.source, "Poly Haven");
   assert.equal(cliff.license, "CC0-1.0");
