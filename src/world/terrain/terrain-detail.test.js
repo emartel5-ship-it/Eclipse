@@ -472,3 +472,18 @@ test("Ranger's Clearing sits in a shallow hollow beneath a broken wooded rim", (
   assert.ok(liveRim.terrainDetailHeight > liveClearing.terrainDetailHeight + 3,
     "the live Forest terrain should preserve the clearing's natural enclosure");
 });
+
+test("Sanctuary inner shoulder and northern feeder add connected basin-scale relief", () => {
+  const crest = sampleAuthoredTerrainDetail("eclipse-sanctuary", -950, -805);
+  const flank = sampleAuthoredTerrainDetail("eclipse-sanctuary", -950, -690);
+  const feeder = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1050, -1090);
+  const feederBank = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1050, -1045);
+  const liveCrest = sampleFixedTerrainAt(-950, -805);
+  const liveFeeder = sampleFixedTerrainAt(-1050, -1090);
+
+  assert.ok(crest > flank + 2.5);
+  assert.ok(feeder < feederBank - 0.8);
+  assert.ok(liveCrest && liveFeeder);
+  assert.equal(liveCrest.regionId, "eclipse-sanctuary");
+  assert.equal(liveFeeder.regionId, "eclipse-sanctuary");
+});
