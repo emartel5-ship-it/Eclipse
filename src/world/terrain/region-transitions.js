@@ -34,7 +34,10 @@ export const HIGHLANDS_SANCTUARY_TRANSITION_DESIGN = Object.freeze({
     Object.freeze([-132.5, -1400]),
     Object.freeze([-163.5, -1550])
   ]),
-  halfWidth: 90,
+  halfWidth: 72,
+  endTaperStartProgress: 0.08,
+  endTaperEndProgress: 1,
+  endHalfWidth: 86,
   ownershipSwitchProgress: 0.5,
   finiteEnds: true,
   status: "active"
