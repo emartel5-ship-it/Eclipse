@@ -277,3 +277,28 @@ test("live terrain runtime rejects an invalid timing hook", async () => {
     /requires a timing function/
   );
 });
+
+test("the default streamed world uses a consistent 16 m terrain lattice in all four biomes", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    radius: 0,
+    maxActiveChunks: 4
+  });
+  const biomeSamples = [
+    { regionId: "ancient-forest", x: -1120, z: 520 },
+    { regionId: "highlands", x: 1400, z: -1200 },
+    { regionId: "forgotten-kingdom", x: 720, z: 780 },
+    { regionId: "eclipse-sanctuary", x: -880, z: -1210 }
+  ];
+
+  for (const sample of biomeSamples) {
+    runtime.update(sample.x, sample.z);
+    const mesh = scene.children.find(child =>
+      child.userData.regionId === sample.regionId
+    );
+    assert.ok(mesh, sample.regionId + " chunk should be generated");
+    assert.equal(mesh.userData.sampleSpacing, 16, sample.regionId);
+  }
+
+  runtime.dispose();
+});
