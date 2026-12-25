@@ -847,7 +847,6 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         southernGateSaddle + southernGateCut + easternBasinBench +
         southwestGullyValley + southwestGullyCut + southwestGateApron +
         innerNorthShoulder + innerNorthCrest +
-        northFeederSwale + northFeederCut + northFeederFan +
         northFeederSwale + northFeederCut + northFeederFan;
     }
 
