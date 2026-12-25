@@ -85,7 +85,7 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
 
     const lateralAmount = Math.max(0, Math.min(1,
       (saddleTransition.signedOffset /
-        HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.halfWidth + 1) / 2
+        saddleTransition.corridorHalfWidth + 1) / 2
     ));
     const lateralSmooth = lateralAmount * lateralAmount *
       (3 - 2 * lateralAmount);
@@ -99,7 +99,7 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
     const progressEnvelope = Math.sin(Math.PI * saddleTransition.progress) ** 2;
     const lateral = saddleTransition.signedOffset;
     const normalizedOffset = Math.abs(lateral) /
-      HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.halfWidth;
+      saddleTransition.corridorHalfWidth;
     const edgeFadeAmount = Math.max(0, Math.min(1,
       (normalizedOffset - 0.78) / 0.22
     ));
