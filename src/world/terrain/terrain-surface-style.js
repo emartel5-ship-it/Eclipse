@@ -100,7 +100,7 @@ export function sampleTerrainSurfaceStyle({
       break;
 
     case "highlands":
-      if (slope >= 0.82) materialId = "highland-cliff";
+      if (slope >= 0.68) materialId = "highland-cliff";
       else if (elevation >= 520) materialId = "high-alpine-stone";
       else if (elevation >= 260) materialId = "mountain-meadow";
       else materialId = "highland-grass";
