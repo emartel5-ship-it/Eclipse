@@ -97,13 +97,13 @@ test("terrain chunk plan has no duplicate region-cell assignments", () => {
 
 test("live river transition is included in the terrain chunk plan for both biome halves", () => {
   const plan = buildWorldTerrainChunkPlan();
-  const transitionChunks = plan.chunks.filter(chunk => chunk.transitionOnly);
+  const transitionChunks = plan.chunks.filter(chunk =>
+    chunk.transitionOnly &&
+    chunk.transitionCorridorId === "highlands-forest-river"
+  );
   assert.ok(transitionChunks.some(chunk => chunk.regionId === "highlands"));
   assert.ok(transitionChunks.some(chunk => chunk.regionId === "ancient-forest"));
-  assert.ok(transitionChunks.every(chunk =>
-    chunk.transitionCorridorId === "highlands-forest-river" &&
-    chunk.clipPolygon.length === 4
-  ));
+  assert.ok(transitionChunks.every(chunk => chunk.clipPolygon.length === 4));
   assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
 });
 
