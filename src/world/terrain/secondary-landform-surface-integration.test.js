@@ -34,6 +34,16 @@ const LAND_FORM_PATHS = Object.freeze([
     name: "eastern drainage",
     points: [[1730, 550], [1680, 680], [1580, 820], [1500, 990], [1450, 1150]]
   },
+  {
+    regionId: "forgotten-kingdom",
+    name: "northern farmland rise",
+    points: [[900, 260], [1120, 300], [1360, 365], [1570, 440], [1730, 570]]
+  },
+  {
+    regionId: "eclipse-sanctuary",
+    name: "western inner bench",
+    points: [[-1450, -1050], [-1300, -980], [-1120, -950], [-950, -980]]
+  },
 ]);
 
 function samplePath(path) {
