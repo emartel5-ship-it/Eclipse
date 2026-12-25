@@ -107,6 +107,36 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
   ])
 });
 
+// Transition definitions are immutable world-design data. Prepare their
+// segment lengths and cumulative distances once instead of rebuilding those
+// arrays for every terrain vertex sampled by chunk meshes and player queries.
+const preparedTransitions = new WeakMap();
+
+function getPreparedTransition(transition) {
+  const immutable = Object.isFrozen(transition) &&
+    Object.isFrozen(transition.centerline) &&
+    transition.centerline.every(Object.isFrozen);
+  let prepared = immutable ? preparedTransitions.get(transition) : null;
+  if (prepared) return prepared;
+
+  const segmentLengths = [];
+  const cumulativeLengths = [0];
+  for (let index = 0; index < transition.centerline.length - 1; index++) {
+    const a = transition.centerline[index];
+    const b = transition.centerline[index + 1];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    segmentLengths.push(length);
+    cumulativeLengths.push(cumulativeLengths.at(-1) + length);
+  }
+  prepared = Object.freeze({
+    segmentLengths: Object.freeze(segmentLengths),
+    cumulativeLengths: Object.freeze(cumulativeLengths),
+    totalLength: cumulativeLengths.at(-1)
+  });
+  if (immutable) preparedTransitions.set(transition, prepared);
+  return prepared;
+}
+
 function closestPointOnSegment(x, z, a, b) {
   const dx = b[0] - a[0];
   const dz = b[1] - a[1];
@@ -147,20 +177,11 @@ export function getTransitionCorridorAt(x, z, transition) {
   }
 
   const points = transition.centerline;
-  let totalLength = 0;
-  const segmentLengths = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    const length = Math.hypot(
-      points[i + 1][0] - points[i][0],
-      points[i + 1][1] - points[i][1]
-    );
-    segmentLengths.push(length);
-    totalLength += length;
-  }
+  const prepared = getPreparedTransition(transition);
+  const { segmentLengths, totalLength } = prepared;
   if (totalLength === 0) return null;
 
   let best = null;
-  let distanceBefore = 0;
   for (let i = 0; i < points.length - 1; i++) {
     const projected = closestPointOnSegment(x, z, points[i], points[i + 1]);
     if (!best || projected.distance < best.distance) {
@@ -169,10 +190,10 @@ export function getTransitionCorridorAt(x, z, transition) {
         signedOffset: projected.signedOffset,
         segmentIndex: i,
         rawT: projected.rawT,
-        along: distanceBefore + projected.t * segmentLengths[i]
+        along: prepared.cumulativeLengths[i] +
+          projected.t * segmentLengths[i]
       };
     }
-    distanceBefore += segmentLengths[i];
   }
 
   const lastSegmentIndex = segmentLengths.length - 1;
