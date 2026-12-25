@@ -202,7 +202,7 @@ function appendTransitionChunks(chunks, transition, chunkSize) {
           }),
           clipPolygon: polygon,
           transitionOnly: true,
-          transitionCorridorId: "highlands-forest-river"
+          transitionCorridorId: transition.id ?? "highlands-forest-river"
         }));
       }
     }
