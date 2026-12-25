@@ -49,11 +49,12 @@ test("four verified forest texture sets are connected to their materials", () =>
   }
 });
 
-test("three verified highland texture sets support alpine surfaces while cliff texture stays reserved", () => {
+test("four verified highland texture sets include a dedicated cliff-face surface", () => {
   const imported = {
     "highland-grass": "highlands/alpine-grass",
     "mountain-meadow": "highlands/mountain-meadow",
-    "high-alpine-stone": "highlands/alpine-stone"
+    "high-alpine-stone": "highlands/alpine-stone",
+    "highland-cliff": "highlands/weathered-cliff"
   };
   for (const [materialId, textureSetId] of Object.entries(imported)) {
     const material = getTerrainMaterialDefinition(materialId);
@@ -66,10 +67,15 @@ test("three verified highland texture sets support alpine surfaces while cliff t
     }
   }
 
-  const reservedCliff = getTerrainMaterialDefinition("highland-cliff");
-  assert.equal(reservedCliff.textureSetId, "highlands/weathered-cliff");
-  assert.equal(reservedCliff.textureStatus, "not-imported");
-  assert.equal(reservedCliff.source, null);
+  const cliff = getTerrainMaterialDefinition("highland-cliff");
+  assert.equal(cliff.sourceUrl, "https://polyhaven.com/a/cliff_side");
+  assert.equal(cliff.textureSetId, "highlands/weathered-cliff");
+  assert.equal(cliff.textureStatus, "imported");
+  assert.equal(cliff.source, "Poly Haven");
+  assert.equal(cliff.license, "CC0-1.0");
+  for (const mapName of ["albedo", "normal", "roughness", "ambientOcclusion"]) {
+    assert.match(cliff.maps[mapName], /\\.jpg$/);
+  }
 });
 
 test("terrain texture contracts use correct color spaces and immutable data", () => {
