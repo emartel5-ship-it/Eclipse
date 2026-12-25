@@ -257,7 +257,7 @@ const SANCTUARY_NORTH_BASIN_FEEDER = Object.freeze([
 // handful of isolated landmark mounds. Every crest and drainage is fixed
 // world-space design data; no random placement or runtime noise is involved.
 const FOREST_EASTERN_WOODLAND_RISE = Object.freeze([
-  [-245, 410], [-205, 555], [-225, 705], [-290, 855], [-335, 1010]
+  [-245, 410], [-205, 555], [-225, 705], [-290, 855], [-300, 930]
 ]);
 const FOREST_WESTERN_HOLLOW_FEEDER = Object.freeze([
   [-1690, 720], [-1510, 790], [-1320, 900], [-1120, 1010], [-930, 1110]
@@ -272,7 +272,7 @@ const KINGDOM_CENTRAL_WESTERN_RISE = Object.freeze([
   [570, 410], [760, 470], [950, 500], [1140, 470], [1320, 410]
 ]);
 const KINGDOM_EASTERN_DRAINAGE = Object.freeze([
-  [1760, 480], [1680, 660], [1580, 820], [1500, 990], [1450, 1150]
+  [1730, 550], [1680, 680], [1580, 820], [1500, 990], [1450, 1150]
 ]);
 const SANCTUARY_WESTERN_INNER_BENCH = Object.freeze([
   [-1450, -1050], [-1300, -1010], [-1140, -990], [-980, -1015], [-830, -1080]
