@@ -294,6 +294,7 @@ test("Ranger clearing diagnostics separate candidate generation, region rejectio
     "diagnostic counters must remain deterministic and must not alter placement");
   const report = first.diagnostics.find(item => item.zoneId === ring.id);
   assert.ok(report, "the canopy ring must expose a diagnostic report");
+  console.log("RANGER_CLEARING_CANOPY_DIAGNOSTICS " + JSON.stringify(report));
   assert.equal(report.accepted, first.instances.filter(item => item.zoneId === ring.id).length);
   assert.equal(report.acceptedWithin85m,
     first.instances.filter(item => item.zoneId === ring.id &&
