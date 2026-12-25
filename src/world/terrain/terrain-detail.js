@@ -273,6 +273,12 @@ const KINGDOM_CENTRAL_WESTERN_RISE = Object.freeze([
 const KINGDOM_EASTERN_DRAINAGE = Object.freeze([
   [1730, 550], [1680, 680], [1580, 820], [1500, 990], [1450, 1150]
 ]);
+const KINGDOM_NORTHERN_FARMLAND_RISE = Object.freeze([
+  [900, 260], [1120, 300], [1360, 365], [1570, 440], [1730, 570]
+]);
+const SANCTUARY_WESTERN_INNER_BENCH = Object.freeze([
+  [-1450, -1050], [-1300, -980], [-1120, -950], [-950, -980]
+]);
 
 
 
@@ -771,6 +777,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const easternDrainage = -2.0 * gaussian(easternDrainageDistance, 48);
       const easternDrainageCut = -0.55 * gaussian(easternDrainageDistance, 15);
+      // A low, broken farmland shoulder gives the northern outer fields a
+      // readable rise between the western village approach and eastern
+      // drainage. Its broad footprint keeps the route corridor open.
+      const northernFarmlandDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_NORTHERN_FARMLAND_RISE
+      );
+      const northernFarmlandShoulder = 1.8 * gaussian(northernFarmlandDistance, 185);
+      const northernFarmlandCrest = 4.2 * gaussian(northernFarmlandDistance, 92);
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
         gateApproachIncision + villageApproachTerrace + westernEscarpmentToe + westernEscarpmentShoulder + westernEscarpment +
@@ -779,6 +793,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         courtyardOutletFanCut + courtyardApproach + villageRise +
         southernRidge + crownkeepSpurBroadShoulder + crownkeepSpur + crownkeepSpurShoulder +
         centralWesternRiseShoulder + centralWesternRise +
+        northernFarmlandShoulder + northernFarmlandCrest +
         easternDrainage + easternDrainageCut;
     }
 
@@ -841,12 +856,21 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northFeederFan = ellipticalRadial(
         worldX, worldZ, -1170, -1170, 110, 76, -1.1
       );
+      // A subdued inner-western bench breaks the long basin slope into a
+      // natural traversable shoulder. It is deliberately broad and low so
+      // the caldera floor and the existing southern drainage remain intact.
+      const westernInnerBenchDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_WESTERN_INNER_BENCH
+      );
+      const westernInnerBenchShoulder = 1.6 * gaussian(westernInnerBenchDistance, 175);
+      const westernInnerBenchCrest = 3.8 * gaussian(westernInnerBenchDistance, 88);
       return outerRimShoulder + outerRimRidge + southernRimShoulder + southernRimRidge + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
         southernGateSaddle + southernGateCut + easternBasinBench +
         southwestGullyValley + southwestGullyCut + southwestGateApron +
         innerNorthShoulder + innerNorthCrest +
-        northFeederSwale + northFeederCut + northFeederFan;
+        northFeederSwale + northFeederCut + northFeederFan +
+        westernInnerBenchShoulder + westernInnerBenchCrest;
     }
 
     default:
