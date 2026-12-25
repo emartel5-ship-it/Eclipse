@@ -18,6 +18,29 @@ export const FOREST_SANCTUARY_TRANSITION = Object.freeze({
 });
 
 /**
+ * A broad, low mountain saddle linking the Sanctuary's eastern rim to the
+ * Highlands' western foothills. The corridor lies inside the overlap of both
+ * authored heightmap domains; the live sampler blends those two measured
+ * sources laterally and carves only a restrained central lowland.
+ */
+export const HIGHLANDS_SANCTUARY_TRANSITION_DESIGN = Object.freeze({
+  id: "highlands-sanctuary-saddle",
+  fromRegionId: "eclipse-sanctuary",
+  toRegionId: "highlands",
+  centerline: Object.freeze([
+    Object.freeze([-29.5, -900]),
+    Object.freeze([-70, -1100]),
+    Object.freeze([-101, -1250]),
+    Object.freeze([-132.5, -1400]),
+    Object.freeze([-163.5, -1550])
+  ]),
+  halfWidth: 90,
+  ownershipSwitchProgress: 0.5,
+  finiteEnds: true,
+  status: "active"
+});
+
+/**
  * Authored live Highlands–Forest river gorge. Endpoint cross-sections are
  * anchored to measured regional source heights. At the middle and Forest
  * endpoint, the source heightmap covers only the south-west bank; the
