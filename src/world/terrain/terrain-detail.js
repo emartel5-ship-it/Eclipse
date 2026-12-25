@@ -263,7 +263,7 @@ const FOREST_WESTERN_HOLLOW_FEEDER = Object.freeze([
   [-1830, 600], [-1740, 680], [-1650, 760], [-1560, 850], [-1480, 930]
 ]);
 const HIGHLANDS_NORTHWEST_SHOULDER = Object.freeze([
-  [120, -1870], [260, -1800], [410, -1710], [560, -1630], [700, -1570]
+  [120, -1940], [260, -1900], [410, -1850], [560, -1800], [700, -1750]
 ]);
 const HIGHLANDS_EASTERN_FOOTHILL_SPINE = Object.freeze([
   [1900, -1080], [1840, -900], [1770, -740], [1700, -610], [1630, -500]
@@ -274,9 +274,7 @@ const KINGDOM_CENTRAL_WESTERN_RISE = Object.freeze([
 const KINGDOM_EASTERN_DRAINAGE = Object.freeze([
   [1730, 550], [1680, 680], [1580, 820], [1500, 990], [1450, 1150]
 ]);
-const SANCTUARY_WESTERN_INNER_BENCH = Object.freeze([
-  [-1450, -1050], [-1300, -1010], [-1140, -990], [-980, -1015], [-830, -1080]
-]);
+
 
 
 /**
@@ -844,20 +842,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northFeederFan = ellipticalRadial(
         worldX, worldZ, -930, -1160, 105, 70, -1.1
       );
-      // A broad inner bench gives the western basin floor a more legible
-      // sequence of traversable shelves beneath the caldera rim.
-      const westernInnerBenchDistance = distanceToPolyline(
-        worldX, worldZ, SANCTUARY_WESTERN_INNER_BENCH
-      );
-      const westernInnerBenchShoulder = 1.6 * gaussian(westernInnerBenchDistance, 175);
-      const westernInnerBench = 3.8 * gaussian(westernInnerBenchDistance, 88);
       return outerRimShoulder + outerRimRidge + southernRimShoulder + southernRimRidge + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
         southernGateSaddle + southernGateCut + easternBasinBench +
         southwestGullyValley + southwestGullyCut + southwestGateApron +
         innerNorthShoulder + innerNorthCrest +
         northFeederSwale + northFeederCut + northFeederFan +
-        westernInnerBenchShoulder + westernInnerBench;
+        northFeederSwale + northFeederCut + northFeederFan;
     }
 
     default:
