@@ -73,6 +73,19 @@ test("imported PBR maps load with correct color spaces and world-metre tiling", 
   assert.ok(loaded.every(entry => entry.texture.disposed));
 });
 
+test("Northwatch cliff material uses restrained normal strength", async () => {
+  const base = getAllTerrainMaterialDefinitions().find(item => item.id === "highland-cliff");
+  const definition = { ...base, textureStatus: "imported" };
+  const materialSet = await createTerrainPbrMaterialSet({
+    textureLoader: { async loadAsync() { return makeTexture(); } },
+    materialDefinitions: [definition]
+  });
+  const material = materialSet.materials[0];
+  assert.equal(material.normalScale.x, 0.4);
+  assert.equal(material.normalScale.y, 0.4);
+  disposeTerrainPbrMaterialSet(materialSet);
+});
+
 test("imported terrain definitions require a loader and fall back when assets fail", async () => {
   const base = getAllTerrainMaterialDefinitions()[0];
   const imported = { ...base, textureStatus: "imported" };
