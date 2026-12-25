@@ -280,6 +280,9 @@ const KINGDOM_EASTERN_DRAINAGE = Object.freeze([
 const KINGDOM_NORTHERN_FARMLAND_RISE = Object.freeze([
   [900, 260], [1120, 300], [1360, 365], [1570, 440], [1730, 570]
 ]);
+const KINGDOM_CROWNKEEP_WESTERN_APPROACH = Object.freeze([
+  [790, 820], [930, 875], [1080, 950], [1230, 1035], [1370, 1135], [1480, 1245]
+]);
 const SANCTUARY_WESTERN_INNER_BENCH = Object.freeze([
   [-1450, -1050], [-1300, -980], [-1120, -950], [-950, -980]
 ]);
@@ -789,6 +792,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const northernFarmlandShoulder = 1.8 * gaussian(northernFarmlandDistance, 185);
       const northernFarmlandCrest = 4.2 * gaussian(northernFarmlandDistance, 92);
+      // A shallow, meandering lowland links the Old Village terrace to
+      // Crownkeep's western approach. Its broad floor and faint inner swale
+      // make the authored route feel terrain-led, not like a raised road.
+      const crownkeepApproachDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_CROWNKEEP_WESTERN_APPROACH
+      );
+      const crownkeepApproachLowland = -2.1 * gaussian(crownkeepApproachDistance, 76);
+      const crownkeepApproachSwale = -0.45 * gaussian(crownkeepApproachDistance, 23);
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
         gateApproachIncision + villageApproachTerrace + westernEscarpmentToe + westernEscarpmentShoulder + westernEscarpment +
@@ -798,6 +809,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         southernRidge + crownkeepSpurBroadShoulder + crownkeepSpur + crownkeepSpurShoulder +
         centralWesternRiseShoulder + centralWesternRise +
         northernFarmlandShoulder + northernFarmlandCrest +
+        crownkeepApproachLowland + crownkeepApproachSwale +
         easternDrainage + easternDrainageCut;
     }
 
