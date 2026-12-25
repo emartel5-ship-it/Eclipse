@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { WORLD_REGIONS, WORLD_SIZE } from "./world-layout.js";
-import { HIGHLANDS_FOREST_TRANSITION_DESIGN } from "./region-transitions.js";
+import {
+  HIGHLANDS_FOREST_TRANSITION_DESIGN,
+  HIGHLANDS_SANCTUARY_TRANSITION_DESIGN
+} from "./region-transitions.js";
 import {
   buildWorldTerrainChunkPlan,
   WORLD_TERRAIN_CHUNK_SIZE
@@ -102,4 +105,18 @@ test("live river transition is included in the terrain chunk plan for both biome
     chunk.clipPolygon.length === 4
   ));
   assert.equal(HIGHLANDS_FOREST_TRANSITION_DESIGN.status, "active");
+});
+
+test("live Highlands–Sanctuary saddle is included in both streamed corridor halves", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const saddleChunks = plan.chunks.filter(chunk =>
+    chunk.transitionOnly &&
+    chunk.transitionCorridorId === HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.id
+  );
+
+  assert.ok(saddleChunks.length > 0);
+  assert.ok(saddleChunks.some(chunk => chunk.regionId === "eclipse-sanctuary"));
+  assert.ok(saddleChunks.some(chunk => chunk.regionId === "highlands"));
+  assert.ok(saddleChunks.every(chunk => chunk.clipPolygon.length === 4));
+  assert.equal(HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.status, "active");
 });
