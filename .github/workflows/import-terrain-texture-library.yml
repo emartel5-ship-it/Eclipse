@@ -2,7 +2,7 @@ name: Import ECLIPSE terrain PBR textures
 
 on:
   push:
-    branches: [main]
+    branches: [main, terrain-qa-camera-investigation]
     paths:
       - ".github/workflows/import-terrain-texture-library.yml"
       - "scripts/import-terrain-texture-library.mjs"
@@ -21,7 +21,7 @@ jobs:
       - name: Check out ECLIPSE
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -38,4 +38,4 @@ jobs:
             exit 0
           fi
           git commit -m "Import CC0 forest and highland terrain texture sets"
-          git push origin HEAD:main
+          git push origin "HEAD:${GITHUB_REF_NAME}"
