@@ -69,7 +69,13 @@ export function getAncientForestPlacementPlan(bounds, { maxInstances = Infinity 
 
   let remaining = maxInstances;
   const selected = [];
-  for (const zone of ANCIENT_FOREST_PLACEMENT_ZONES) {
+  // Allocate constrained chunk budgets to the most important authored sites
+  // first. This also ensures hero landmark framing is not starved by broad,
+  // lower-priority ecology zones that happen to appear earlier in the catalog.
+  const prioritizedZones = ANCIENT_FOREST_PLACEMENT_ZONES
+    .map((zone, index) => ({ zone, index }))
+    .sort((a, b) => (b.zone.priority ?? 0) - (a.zone.priority ?? 0) || a.index - b.index);
+  for (const { zone } of prioritizedZones) {
     const [x, z] = zone.center;
     const intersects = x + zone.radius >= bounds.minX && x - zone.radius <= bounds.maxX &&
       z + zone.radius >= bounds.minZ && z - zone.radius <= bounds.maxZ;
