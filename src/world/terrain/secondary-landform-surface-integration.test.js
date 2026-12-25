@@ -44,6 +44,11 @@ const LAND_FORM_PATHS = Object.freeze([
     name: "western inner bench",
     points: [[-1450, -1050], [-1300, -980], [-1120, -950], [-950, -980]]
   },
+  {
+    regionId: "eclipse-sanctuary",
+    name: "northwestern caldera rim",
+    points: [[-1450, -1580], [-1250, -1690], [-1050, -1740], [-850, -1710], [-650, -1630]]
+  },
 ]);
 
 function samplePath(path) {
