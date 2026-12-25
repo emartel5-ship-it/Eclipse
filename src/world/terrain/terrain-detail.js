@@ -257,16 +257,16 @@ const SANCTUARY_NORTH_BASIN_FEEDER = Object.freeze([
 // handful of isolated landmark mounds. Every crest and drainage is fixed
 // world-space design data; no random placement or runtime noise is involved.
 const FOREST_EASTERN_WOODLAND_RISE = Object.freeze([
-  [-245, 410], [-205, 555], [-225, 705], [-290, 855], [-300, 930]
+  [-250, 640], [-220, 730], [-230, 820], [-280, 900], [-300, 930]
 ]);
 const FOREST_WESTERN_HOLLOW_FEEDER = Object.freeze([
-  [-1690, 720], [-1510, 790], [-1320, 900], [-1120, 1010], [-930, 1110]
+  [-1830, 600], [-1740, 680], [-1650, 760], [-1560, 850], [-1480, 930]
 ]);
 const HIGHLANDS_NORTHWEST_SHOULDER = Object.freeze([
-  [120, -1570], [260, -1510], [390, -1410], [500, -1280], [570, -1140]
+  [120, -1870], [260, -1800], [410, -1710], [560, -1630], [700, -1570]
 ]);
 const HIGHLANDS_EASTERN_FOOTHILL_SPINE = Object.freeze([
-  [1760, -1030], [1650, -850], [1510, -690], [1350, -560], [1190, -470]
+  [1900, -1080], [1840, -900], [1770, -740], [1700, -610], [1630, -500]
 ]);
 const KINGDOM_CENTRAL_WESTERN_RISE = Object.freeze([
   [570, 410], [760, 470], [950, 500], [1140, 470], [1320, 410]
@@ -277,9 +277,7 @@ const KINGDOM_EASTERN_DRAINAGE = Object.freeze([
 const SANCTUARY_WESTERN_INNER_BENCH = Object.freeze([
   [-1450, -1050], [-1300, -1010], [-1140, -990], [-980, -1015], [-830, -1080]
 ]);
-const SANCTUARY_SOUTHEAST_SWALE = Object.freeze([
-  [-900, -900], [-790, -850], [-680, -820], [-570, -835], [-470, -900]
-]);
+
 
 /**
  * Samples authored, multi-scale landform refinements in world-space metres.
@@ -853,21 +851,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const westernInnerBenchShoulder = 1.6 * gaussian(westernInnerBenchDistance, 175);
       const westernInnerBench = 3.8 * gaussian(westernInnerBenchDistance, 88);
-      // A soft swale links the northern inner basin toward the eastern bench,
-      // helping the enclosed basin read as one connected landform.
-      const southeastSwaleDistance = distanceToPolyline(
-        worldX, worldZ, SANCTUARY_SOUTHEAST_SWALE
-      );
-      const southeastSwale = -1.8 * gaussian(southeastSwaleDistance, 46);
-      const southeastSwaleCut = -0.5 * gaussian(southeastSwaleDistance, 14);
       return outerRimShoulder + outerRimRidge + southernRimShoulder + southernRimRidge + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
         southernGateSaddle + southernGateCut + easternBasinBench +
         southwestGullyValley + southwestGullyCut + southwestGateApron +
         innerNorthShoulder + innerNorthCrest +
         northFeederSwale + northFeederCut + northFeederFan +
-        westernInnerBenchShoulder + westernInnerBench +
-        southeastSwale + southeastSwaleCut;
+        westernInnerBenchShoulder + westernInnerBench;
     }
 
     default:
