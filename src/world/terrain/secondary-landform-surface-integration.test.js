@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 import { findSurfaceRegionAt } from "./region-boundaries.js";
 
-const LANDform_PATHS = Object.freeze([
+const LAND_FORM_PATHS = Object.freeze([
   {
     regionId: "ancient-forest",
     name: "eastern woodland rise",
@@ -91,7 +91,7 @@ function samplePath(path) {
 }
 
 test("secondary authored landforms remain on finite, continuous live terrain", () => {
-  for (const path of LANDform_PATHS) {
+  for (const path of LAND_FORM_PATHS) {
     const result = samplePath(path);
     assert.ok(result.samples > 20, path.name + " must be meaningfully sampled");
     assert.ok(
