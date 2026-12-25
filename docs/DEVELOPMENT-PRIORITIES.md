@@ -404,3 +404,14 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 - Commits from this checkpoint are expected to trigger fresh CI. Do not mark the route or camera fix complete until the new `main` CI passes and its Northwatch artifact is inspected.
 - Next priority after verification: instrument Ranger's Clearing candidate/acceptance counts by radius, region eligibility, hero-site exclusion, asset-role selection and cross-zone spacing. Fix the spatial distribution without weakening the 160-total / 80-near-frame requirements or compromising the open meadow.
 - Then return to broad four-biome world completion: connected valleys/basins, drainage corridors, region ownership coverage, and actual in-game visual inspection. Keep shader work and decorative detail postponed until the broad map is stable.
+
+
+## Scheduled diagnostics checkpoint — 2026-12-25
+
+- Re-checked current main at `24ba743c18fd0d680ec2ae9b6b5724ed600ba0c7`, its latest commit, the durable development ledger, and push CI run #1166.
+- The latest run completes all terrain audits, all 4 km surface surveys, the four-biome and live 12 m benchmarks, the production build, and both actual-browser screenshot uploads. The 488-test suite finishes 487/488.
+- The previous Northwatch coarse-route failure is no longer present: the latest run's Northwatch QA capture and screenshot upload both succeed. The only remaining test failure is Ranger's Clearing: 31 mature canopy instances within 85 m versus the unchanged requirement of 80.
+- Added opt-in, deterministic diagnostics to the Ancient Forest instance planner. Per-zone reports separate candidate generation attempts, outside-region rejection, hero-site exclusion, invalid terrain samples, within-zone spacing rejection, candidate counts intersecting the queried chunk, cross-zone spacing rejection, asset-diversity cap rejection, accepted radial bands (0–85 m, 85–130 m, 130 m+), and accepted counts by role.
+- Diagnostics are returned only when `includeDiagnostics: true`; normal runtime plans retain their existing public shape and placement decisions. Added a regression checking deterministic reports and counter accounting. No canopy density, radius, spacing, species palette, meadow opening, or acceptance threshold was changed.
+- Next: use the new counters to identify whether the near-frame shortage comes from authored candidate generation (region/hero/spacing) or from global cross-zone spacing and asset caps. Only then make a measured spatial-distribution correction and inspect the new Ranger screenshot.
+- CI for the diagnostics change is pending. No visual improvement or full-map sign-off is claimed in this checkpoint.

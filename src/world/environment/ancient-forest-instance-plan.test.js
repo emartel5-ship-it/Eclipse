@@ -271,6 +271,43 @@ test("bundled four-form source scenes are never placed as whole clusters", () =>
 });
 
 
+
+test("Ranger clearing diagnostics separate candidate generation, region rejection and cross-zone limits", () => {
+  const ring = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone =>
+    zone.id === "ranger-clearing-canopy-ring"
+  );
+  const bounds = {
+    minX: ring.center[0] - ring.radius,
+    maxX: ring.center[0] + ring.radius,
+    minZ: ring.center[1] - ring.radius,
+    maxZ: ring.center[1] + ring.radius
+  };
+  const options = {
+    maxInstances: 420,
+    maxUniqueAssets: 16,
+    maxSpeciesPerZone: 16,
+    includeDiagnostics: true
+  };
+  const first = getAncientForestInstancePlan(bounds, options);
+  const second = getAncientForestInstancePlan(bounds, options);
+  assert.deepEqual(first.diagnostics, second.diagnostics,
+    "diagnostic counters must remain deterministic and must not alter placement");
+  const report = first.diagnostics.find(item => item.zoneId === ring.id);
+  assert.ok(report, "the canopy ring must expose a diagnostic report");
+  assert.equal(report.accepted, first.instances.filter(item => item.zoneId === ring.id).length);
+  assert.equal(report.acceptedWithin85m,
+    first.instances.filter(item => item.zoneId === ring.id &&
+      Math.hypot(item.x - ring.center[0], item.z - ring.center[1]) <= 85).length);
+  assert.equal(report.generation.accepted, report.generation.roleAccepted.canopy);
+  assert.equal(report.generation.attempts,
+    report.generation.outsideForest + report.generation.heroSiteExcluded +
+    report.generation.invalidTerrain + report.generation.withinZoneSpacing +
+    report.generation.accepted);
+  assert.equal(report.acceptedRadial.near85, report.acceptedWithin85m);
+  assert.equal(first.diagnostics.some(item => item.crossZoneSpacingRejected > 0), true,
+    "the report must distinguish cross-zone spacing pressure when it occurs");
+});
+
 test("Ranger's Clearing has a mature canopy ring while its central meadow stays open", () => {
   const ring = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone =>
     zone.id === "ranger-clearing-canopy-ring"

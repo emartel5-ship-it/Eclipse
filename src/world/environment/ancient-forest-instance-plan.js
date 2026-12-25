@@ -101,7 +101,7 @@ function getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidat
     return cached;
   }
 
-  const generated = Object.freeze(buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates));
+  const generated = buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates);
   zoneInstanceCache.set(key, generated);
   if (zoneInstanceCache.size > MAX_CACHED_ZONE_VARIANTS) {
     const oldestKey = zoneInstanceCache.keys().next().value;
@@ -118,7 +118,26 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     return isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates) &&
       Array.isArray(zone.roles) && zone.roles.includes(definition.role);
   });
-  if (availableSpecies.length === 0) return instances;
+  const generation = {
+    attempts: 0,
+    outsideForest: 0,
+    heroSiteExcluded: 0,
+    invalidTerrain: 0,
+    withinZoneSpacing: 0,
+    accepted: 0,
+    radialAttempts: { near85: 0, middle85To130: 0, outer130Plus: 0 },
+    roleAttempts: {},
+    roleAccepted: {}
+  };
+  const emptyGeneration = () => Object.freeze({
+    ...generation,
+    radialAttempts: Object.freeze({ ...generation.radialAttempts }),
+    roleAttempts: Object.freeze({ ...generation.roleAttempts }),
+    roleAccepted: Object.freeze({ ...generation.roleAccepted })
+  });
+  if (availableSpecies.length === 0) return Object.freeze({
+    instances: Object.freeze([]), generation: emptyGeneration()
+  });
 
   // Reserve a model slot for each available authored role before adding
   // extra species. This prevents a zone from accidentally becoming a
@@ -153,7 +172,9 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     selectedSpecies.push(remaining[index]);
     remainingSpecies.delete(remaining[index]);
   }
-  if (selectedSpecies.length === 0) return instances;
+  if (selectedSpecies.length === 0) return Object.freeze({
+    instances: Object.freeze([]), generation: emptyGeneration()
+  });
 
   // Natural forest structure has many small ground-layer plants, fewer
   // shrubs and deadwood features, and much fewer canopy/large-form objects.
@@ -226,6 +247,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
   };
 
   for (let attempt = 0; attempt < maxAttempts && instances.length < targetInstances; attempt++) {
+    generation.attempts++;
     // sqrt(random) keeps samples uniform over the zone's circular area.
     const innerRadius = Number.isFinite(zone.innerRadius)
       ? Math.min(zone.radius, Math.max(0, zone.innerRadius))
@@ -240,13 +262,29 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     const angle = random() * Math.PI * 2;
     const x = zone.center[0] + Math.cos(angle) * radius;
     const z = zone.center[1] + Math.sin(angle) * radius;
-    if (!isAncientForestWorldPoint(x, z) || !isClearOfHeroSites(x, z)) continue;
+    const radialBin = radius <= 85 ? "near85" : radius <= 130 ? "middle85To130" : "outer130Plus";
+    generation.radialAttempts[radialBin]++;
+    if (!isAncientForestWorldPoint(x, z)) {
+      generation.outsideForest++;
+      continue;
+    }
+    if (!isClearOfHeroSites(x, z)) {
+      generation.heroSiteExcluded++;
+      continue;
+    }
     const y = sampleFixedTerrainHeight(x, z);
-    if (!Number.isFinite(y)) continue;
+    if (!Number.isFinite(y)) {
+      generation.invalidTerrain++;
+      continue;
+    }
     const assetId = chooseAsset();
     const role = getAncientForestAssetDefinition(assetId)?.role ?? "understory";
+    generation.roleAttempts[role] = (generation.roleAttempts[role] ?? 0) + 1;
     const requiredSpacing = getAncientForestRoleSpacing(role, zone.minSpacing);
-    if (hasSpacingConflict(x, z, requiredSpacing)) continue;
+    if (hasSpacingConflict(x, z, requiredSpacing)) {
+      generation.withinZoneSpacing++;
+      continue;
+    }
 
     const instance = Object.freeze({
       id: zone.id + ":" + String(instances.length).padStart(3, "0"),
@@ -261,6 +299,8 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
       scale: (() => { const [min, max] = getRoleScaleRange(role); return min + random() * (max - min); })()
     });
     instances.push(instance);
+    generation.accepted++;
+    generation.roleAccepted[role] = (generation.roleAccepted[role] ?? 0) + 1;
     const cell = getBucketCoordinates(x, z);
     const bucketKey = cell.x + ":" + cell.z;
     const bucket = spacingBuckets.get(bucketKey) ?? [];
@@ -268,7 +308,10 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     spacingBuckets.set(bucketKey, bucket);
   }
 
-  return instances;
+  return Object.freeze({
+    instances: Object.freeze(instances),
+    generation: emptyGeneration()
+  });
 }
 
 /**
@@ -294,6 +337,7 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
   const instances = [];
   const selectedAssetIds = new Set();
   const spacingByZone = new Map(placement.zones.map(zone => [zone.id, zone.minSpacing]));
+  const zoneDiagnostics = [];
 
   // A cell is at least as wide as the largest canopy spacing in any selected
   // zone. Since every other role has equal or smaller spacing, a conflicting
@@ -331,14 +375,40 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
 
   for (const zone of placement.zones) {
     if (instances.length >= maxInstances) break;
-    const candidates = getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates).filter(point => isInsideBounds(point, bounds));
+    const generated = getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates);
+    const candidates = generated.instances.filter(point => isInsideBounds(point, bounds));
+    const zoneReport = {
+      zoneId: zone.id,
+      generatedCandidates: generated.instances.length,
+      candidatesInChunk: candidates.length,
+      outsideChunk: generated.instances.length - candidates.length,
+      generation: generated.generation,
+      crossZoneSpacingRejected: 0,
+      assetLimitRejected: 0,
+      accepted: 0,
+      acceptedWithin85m: 0,
+      acceptedRadial: { near85: 0, middle85To130: 0, outer130Plus: 0 },
+      acceptedByRole: {}
+    };
     let acceptedFromZone = 0;
     for (const candidate of candidates) {
       if (acceptedFromZone >= zone.budget || instances.length >= maxInstances) break;
-      if (hasAcceptedSpacingConflict(candidate, zone)) continue;
-      if (!selectedAssetIds.has(candidate.assetId) && selectedAssetIds.size >= maxUniqueAssets) continue;
+      if (hasAcceptedSpacingConflict(candidate, zone)) {
+        zoneReport.crossZoneSpacingRejected++;
+        continue;
+      }
+      if (!selectedAssetIds.has(candidate.assetId) && selectedAssetIds.size >= maxUniqueAssets) {
+        zoneReport.assetLimitRejected++;
+        continue;
+      }
       selectedAssetIds.add(candidate.assetId);
       instances.push(candidate);
+      zoneReport.accepted++;
+      zoneReport.acceptedByRole[candidate.role] = (zoneReport.acceptedByRole[candidate.role] ?? 0) + 1;
+      const radialDistance = Math.hypot(candidate.x - zone.center[0], candidate.z - zone.center[1]);
+      const radialBin = radialDistance <= 85 ? "near85" : radialDistance <= 130 ? "middle85To130" : "outer130Plus";
+      zoneReport.acceptedRadial[radialBin]++;
+      if (radialDistance <= 85) zoneReport.acceptedWithin85m++;
       const cell = getBucket(candidate.x, candidate.z);
       const bucketKey = cell.x + ":" + cell.z;
       const bucket = acceptedBuckets.get(bucketKey) ?? [];
@@ -346,11 +416,19 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
       acceptedBuckets.set(bucketKey, bucket);
       acceptedFromZone++;
     }
+    zoneDiagnostics.push(Object.freeze({
+      ...zoneReport,
+      acceptedRadial: Object.freeze({ ...zoneReport.acceptedRadial }),
+      acceptedByRole: Object.freeze({ ...zoneReport.acceptedByRole })
+    }));
   }
 
   return Object.freeze({
     instances: Object.freeze(instances),
     heroSites: placement.heroSites,
-    instanceCount: instances.length
+    instanceCount: instances.length,
+    ...(options.includeDiagnostics === true
+      ? { diagnostics: Object.freeze(zoneDiagnostics) }
+      : {})
   });
 }
