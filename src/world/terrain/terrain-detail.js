@@ -244,12 +244,11 @@ const SANCTUARY_SOUTHWEST_GULLY = Object.freeze([
 // A broken inner shoulder and its feeder swale add a second layer of
 // basin-scale relief inside the existing caldera rim.
 const SANCTUARY_INNER_NORTH_SHOULDER = Object.freeze([
-  [-1260, -900], [-1110, -820], [-950, -805], [-790, -850],
-  [-660, -940]
+  [-1260, -900], [-1110, -820], [-950, -805]
 ]);
 const SANCTUARY_NORTH_BASIN_FEEDER = Object.freeze([
   [-1280, -1010], [-1160, -1040], [-1050, -1090],
-  [-960, -1145], [-900, -1210]
+  [-1110, -1150], [-1250, -1220]
 ]);
 
 // Secondary terrain forms fill the quieter spaces between the major landmarks.
@@ -833,14 +832,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, SANCTUARY_INNER_NORTH_SHOULDER
       );
       const innerNorthShoulder = 2.1 * gaussian(innerNorthDistance, 145);
-      const innerNorthCrest = 5.4 * gaussian(innerNorthDistance, 66);
+      const innerNorthCrest = 6.4 * gaussian(innerNorthDistance, 66);
       const northFeederDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_NORTH_BASIN_FEEDER
       );
       const northFeederSwale = -3.2 * gaussian(northFeederDistance, 42);
       const northFeederCut = -0.85 * gaussian(northFeederDistance, 14);
       const northFeederFan = ellipticalRadial(
-        worldX, worldZ, -930, -1160, 105, 70, -1.1
+        worldX, worldZ, -1170, -1170, 110, 76, -1.1
       );
       return outerRimShoulder + outerRimRidge + southernRimShoulder + southernRimRidge + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
