@@ -7,22 +7,22 @@ const LAND_FORM_PATHS = Object.freeze([
   {
     regionId: "ancient-forest",
     name: "eastern woodland rise",
-    points: [[-245, 410], [-205, 555], [-225, 705], [-290, 855], [-300, 930]]
+    points: [[-250, 640], [-220, 730], [-230, 820], [-280, 900], [-300, 930]]
   },
   {
     regionId: "ancient-forest",
     name: "western hollow feeder",
-    points: [[-1690, 720], [-1510, 790], [-1320, 900], [-1120, 1010], [-930, 1110]]
+    points: [[-1830, 600], [-1740, 680], [-1650, 760], [-1560, 850], [-1480, 930]]
   },
   {
     regionId: "highlands",
     name: "north-west shoulder",
-    points: [[120, -1570], [260, -1510], [390, -1410], [500, -1280], [570, -1140]]
+    points: [[120, -1870], [260, -1800], [410, -1710], [560, -1630], [700, -1570]]
   },
   {
     regionId: "highlands",
     name: "eastern foothill spine",
-    points: [[1760, -1030], [1650, -850], [1510, -690], [1350, -560], [1190, -470]]
+    points: [[1900, -1080], [1840, -900], [1770, -740], [1700, -610], [1630, -500]]
   },
   {
     regionId: "forgotten-kingdom",
@@ -39,11 +39,6 @@ const LAND_FORM_PATHS = Object.freeze([
     name: "western inner bench",
     points: [[-1450, -1050], [-1300, -1010], [-1140, -990], [-980, -1015], [-830, -1080]]
   },
-  {
-    regionId: "eclipse-sanctuary",
-    name: "south-east swale",
-    points: [[-900, -900], [-790, -850], [-680, -820], [-570, -835], [-470, -900]]
-  }
 ]);
 
 function samplePath(path) {
