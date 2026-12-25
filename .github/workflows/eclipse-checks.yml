@@ -2,7 +2,7 @@ name: ECLIPSE checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, terrain-qa-camera-investigation]
   pull_request:
     branches: [main]
   workflow_dispatch:
