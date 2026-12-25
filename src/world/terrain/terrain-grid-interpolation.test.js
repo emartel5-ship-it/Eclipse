@@ -107,3 +107,15 @@ test("terrain interpolation rejects invalid and out-of-bounds samples", () => {
   assert.equal(sampleTerrainHeight(heightmap, 0, -1.01, bounds), null);
   assert.equal(sampleTerrainHeight([[0, Infinity], [2, 3]], 0, 0, bounds), null);
 });
+
+test("heightmap validation cache never hides edits to mutable grids", () => {
+  const heightmap = [[0, 1], [2, 3]];
+  assert.equal(sampleTerrainHeight(heightmap, 0, 0, bounds), 1.5);
+  heightmap[0][1] = Infinity;
+  assert.equal(sampleTerrainHeight(heightmap, 0, 0, bounds), null);
+});
+
+test("heightmap validation rejects sparse rows instead of treating holes as heights", () => {
+  const heightmap = [[0, , 1], [2, 3, 4]];
+  assert.equal(sampleTerrainHeight(heightmap, 0, 0, bounds), null);
+});
