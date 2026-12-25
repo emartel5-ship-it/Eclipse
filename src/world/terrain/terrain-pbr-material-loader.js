@@ -89,6 +89,12 @@ export async function createTerrainPbrMaterialSet({
         roughness: definition.pbr.roughness,
         metalness: definition.pbr.metalness
       });
+      // The Cliff Side source has pronounced stratified relief. A restrained
+      // normal response keeps distant mountain faces from resolving into
+      // repeated high-contrast bands while retaining close-range rock detail.
+      if (definition.id === "highland-cliff") {
+        material.normalScale.set(0.4, 0.4);
+      }
 
       if (definition.textureStatus === "imported") {
         if (!textureLoader || typeof textureLoader.loadAsync !== "function") {
