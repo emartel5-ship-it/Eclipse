@@ -17,7 +17,7 @@ const LAND_FORM_PATHS = Object.freeze([
   {
     regionId: "highlands",
     name: "north-west shoulder",
-    points: [[120, -1870], [260, -1800], [410, -1710], [560, -1630], [700, -1570]]
+    points: [[120, -1940], [260, -1900], [410, -1850], [560, -1800], [700, -1750]]
   },
   {
     regionId: "highlands",
@@ -33,11 +33,6 @@ const LAND_FORM_PATHS = Object.freeze([
     regionId: "forgotten-kingdom",
     name: "eastern drainage",
     points: [[1730, 550], [1680, 680], [1580, 820], [1500, 990], [1450, 1150]]
-  },
-  {
-    regionId: "eclipse-sanctuary",
-    name: "western inner bench",
-    points: [[-1450, -1050], [-1300, -1010], [-1140, -990], [-980, -1015], [-830, -1080]]
   },
 ]);
 
