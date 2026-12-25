@@ -7,7 +7,7 @@ const LAND_FORM_PATHS = Object.freeze([
   {
     regionId: "ancient-forest",
     name: "eastern woodland rise",
-    points: [[-245, 410], [-205, 555], [-225, 705], [-290, 855], [-335, 1010]]
+    points: [[-245, 410], [-205, 555], [-225, 705], [-290, 855], [-300, 930]]
   },
   {
     regionId: "ancient-forest",
@@ -32,7 +32,7 @@ const LAND_FORM_PATHS = Object.freeze([
   {
     regionId: "forgotten-kingdom",
     name: "eastern drainage",
-    points: [[1760, 480], [1680, 660], [1580, 820], [1500, 990], [1450, 1150]]
+    points: [[1730, 550], [1680, 680], [1580, 820], [1500, 990], [1450, 1150]]
   },
   {
     regionId: "eclipse-sanctuary",
