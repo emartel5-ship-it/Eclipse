@@ -81,8 +81,8 @@ test("Northwatch cliff material uses restrained normal strength", async () => {
     materialDefinitions: [definition]
   });
   const material = materialSet.materials[0];
-  assert.equal(material.normalScale.x, 0.4);
-  assert.equal(material.normalScale.y, 0.4);
+  assert.equal(material.normalScale.x, 0.12);
+  assert.equal(material.normalScale.y, 0.12);
   disposeTerrainPbrMaterialSet(materialSet);
 });
 
