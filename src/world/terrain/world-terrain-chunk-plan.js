@@ -1,5 +1,8 @@
 import { WORLD_REGIONS, WORLD_SIZE } from "./world-layout.js";
-import { HIGHLANDS_FOREST_TRANSITION_DESIGN } from "./region-transitions.js";
+import {
+  HIGHLANDS_FOREST_TRANSITION_DESIGN,
+  HIGHLANDS_SANCTUARY_TRANSITION_DESIGN
+} from "./region-transitions.js";
 
 export const WORLD_TERRAIN_CHUNK_SIZE = 256;
 
@@ -187,8 +190,8 @@ function appendTransitionChunks(chunks, transition, chunkSize) {
         };
         if (!polygonIntersectsRect(polygon, rect, bounds)) continue;
         chunks.push(Object.freeze({
-          id: "transition:highlands-forest-river:" +
-            partIndex + ":" + part.regionId + ":" + column + ":" + row,
+          id: "transition:" + (transition.id ?? "highlands-forest-river") +
+            ":" + partIndex + ":" + part.regionId + ":" + column + ":" + row,
           regionId: part.regionId,
           column,
           row,
@@ -257,6 +260,12 @@ export function buildWorldTerrainChunkPlan({ chunkSize = WORLD_TERRAIN_CHUNK_SIZ
   appendTransitionChunks(
     chunks,
     HIGHLANDS_FOREST_TRANSITION_DESIGN,
+    chunkSize
+  );
+
+  appendTransitionChunks(
+    chunks,
+    HIGHLANDS_SANCTUARY_TRANSITION_DESIGN,
     chunkSize
   );
 
