@@ -614,6 +614,7 @@ const keys = new Set();
 const clock = new THREE.Clock();
 let cameraYaw = 0;
 let cameraPitch = 0.22;
+let qaCameraOverride = false;
 let cameraDistance = 6.8;
 const minCameraDistance = 3.2;
 const maxCameraDistance = 10.5;
@@ -1459,6 +1460,45 @@ if (import.meta.env.DEV) {
     });
   };
 
+  globalThis.__ECLIPSE_QA_SET_CAMERA__ = ({
+    cameraX,
+    cameraZ,
+    cameraHeightAboveGround = 300,
+    targetX,
+    targetZ,
+    targetHeightAboveGround = 10
+  } = {}) => {
+    if (![cameraX, cameraZ, targetX, targetZ,
+      cameraHeightAboveGround, targetHeightAboveGround].every(Number.isFinite)) {
+      throw new Error("ECLIPSE QA camera requires finite world coordinates and height offsets.");
+    }
+    const cameraSurface = sampleFixedWorldSurfaceAt(cameraX, cameraZ);
+    const targetSurface = sampleFixedWorldSurfaceAt(targetX, targetZ);
+    if (!cameraSurface || !targetSurface) {
+      throw new Error("ECLIPSE QA camera points must be inside authored surface terrain.");
+    }
+    const cameraWorld = worldToSceneCoordinates(cameraX, cameraZ);
+    const targetWorld = worldToSceneCoordinates(targetX, targetZ);
+    camera.position.set(
+      cameraWorld.x,
+      worldHeightToSceneHeight(cameraSurface.surfaceHeight + cameraHeightAboveGround),
+      cameraWorld.z
+    );
+    camera.lookAt(
+      targetWorld.x,
+      worldHeightToSceneHeight(targetSurface.surfaceHeight + targetHeightAboveGround),
+      targetWorld.z
+    );
+    camera.updateMatrixWorld(true);
+    qaCameraOverride = true;
+    return Object.freeze({
+      cameraWorld: { x: cameraX, z: cameraZ, height: cameraSurface.surfaceHeight + cameraHeightAboveGround },
+      targetWorld: { x: targetX, z: targetZ, height: targetSurface.surfaceHeight + targetHeightAboveGround },
+      cameraPosition: camera.position.toArray(),
+      targetPosition: targetWorld
+    });
+  };
+
   globalThis.__ECLIPSE_QA_SCENE_DIAGNOSTICS__ = () => {
     const worldPosition = sceneToWorldCoordinates(
       player.position.x,
@@ -1769,6 +1809,7 @@ function updatePlayer(dt) {
   applyCombatRootMotion(dt);
 }
 function updateCamera(dt) {
+  if (qaCameraOverride) return;
   // Smooth the camera's look-at point separately from the player. This filters
   // the tiny vertical jumps between stair treads so the view glides uphill.
   rawCameraTarget.set(player.position.x, player.position.y + 1.15, player.position.z);

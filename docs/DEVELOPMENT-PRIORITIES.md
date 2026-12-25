@@ -389,3 +389,18 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 - Ranger's Clearing remains at 31 accepted mature canopy instances within 85 m against the unchanged 80-tree requirement. Do not weaken thresholds or make another unmeasured radius/bias change.
 - After renderer and streamer recovery, inspect the actual settled browser screenshot. Then resume the unfinished broad 4 km × 4 km four-biome landform/ownership coverage; numeric region audits do not prove the whole surface is visually complete.
 
+
+
+## Scheduled development checkpoint — 2026-12-25
+
+- Re-checked the current `main` head (`1688a4d6f9d91d77f4741df2cd46cda8c65793a7`), recent commits, the durable priority ledger, open draft PR #1, and the latest push CI for `main` (#51650875939).
+- Main CI completed the production/browser capture path and uploaded actual Ranger's Clearing and Northwatch screenshots, but the test stage finished at 485/487. The two failures were:
+  - Ranger's Clearing: only 31 mature canopy instances within 85 m (required 80). Keep the assertion unchanged; distribution/rejection analysis is still required.
+  - Northwatch route: the coarse 9-point path measured an 85.6% maximum segment grade, above the 65% target.
+- Inspected the real screenshots. The Ranger's Clearing capture confirms the test meadow and surrounding trees render, but it is not evidence of the full 4 km world. The original Northwatch follow-camera capture showed only sky and the character even though 16 Highlands terrain chunks were loaded and visible. The issue was QA framing, not missing terrain meshes.
+- Ported the surveyed Northwatch contour route from the existing draft terrain-QA branch: 62 authored waypoints, with the branch's dedicated survey reporting 64.4% maximum sampled grade. Added a regression requiring at least 50 waypoints and no control-point gap over 30 m, so future edits cannot silently collapse the route back to coarse straight segments.
+- Added a development-only explicit QA camera override and changed the Chromium visual-smoke capture to frame Northwatch from a sampled highland camera position toward the summit. This is QA-only; it does not alter the normal player camera or spawn. The draft-branch screenshot demonstrates the intended mountain framing, but the corresponding `main` capture must still be verified after this port.
+- No claim of full-map visual sign-off: the inspected Northwatch frame shows a real mountain surface, but broad 4 km surface ownership/coverage and the other three biome regions still need deliberate inspection.
+- Commits from this checkpoint are expected to trigger fresh CI. Do not mark the route or camera fix complete until the new `main` CI passes and its Northwatch artifact is inspected.
+- Next priority after verification: instrument Ranger's Clearing candidate/acceptance counts by radius, region eligibility, hero-site exclusion, asset-role selection and cross-zone spacing. Fix the spatial distribution without weakening the 160-total / 80-near-frame requirements or compromising the open meadow.
+- Then return to broad four-biome world completion: connected valleys/basins, drainage corridors, region ownership coverage, and actual in-game visual inspection. Keep shader work and decorative detail postponed until the broad map is stable.

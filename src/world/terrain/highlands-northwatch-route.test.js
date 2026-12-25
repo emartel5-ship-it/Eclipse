@@ -37,3 +37,15 @@ test("Northwatch route rejects malformed route data", () => {
   assert.equal(getNorthwatchRouteLength({ points: [] }), 0);
   assert.equal(getNorthwatchRouteMaximumGrade([]), null);
 });
+
+test("Northwatch route retains surveyed contour waypoints instead of cutting across steep slopes", () => {
+  assert.ok(HIGHLANDS_NORTHWATCH_ROUTE.points.length >= 50,
+    "the summit trail must retain its surveyed intermediate switchbacks");
+  for (let index = 1; index < HIGHLANDS_NORTHWATCH_ROUTE.points.length; index++) {
+    const a = HIGHLANDS_NORTHWATCH_ROUTE.points[index - 1];
+    const b = HIGHLANDS_NORTHWATCH_ROUTE.points[index];
+    const spacing = Math.hypot(b.x - a.x, b.z - a.z);
+    assert.ok(spacing <= 30,
+      `route segment ${a.id}->${b.id} skips too much surveyed contour: ${spacing.toFixed(1)} m`);
+  }
+});
