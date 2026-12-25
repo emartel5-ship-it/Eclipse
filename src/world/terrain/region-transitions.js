@@ -28,16 +28,16 @@ export const HIGHLANDS_SANCTUARY_TRANSITION_DESIGN = Object.freeze({
   fromRegionId: "eclipse-sanctuary",
   toRegionId: "highlands",
   centerline: Object.freeze([
-    Object.freeze([-29.5, -900]),
-    Object.freeze([-70, -1100]),
-    Object.freeze([-101, -1250]),
-    Object.freeze([-132.5, -1400]),
-    Object.freeze([-163.5, -1550])
+    Object.freeze([-112, -900]),
+    Object.freeze([-126, -1100]),
+    Object.freeze([-140, -1250]),
+    Object.freeze([-155, -1400]),
+    Object.freeze([-170, -1550])
   ]),
-  halfWidth: 72,
+  halfWidth: 42,
   endTaperStartProgress: 0.08,
   endTaperEndProgress: 1,
-  endHalfWidth: 86,
+  endHalfWidth: 48,
   ownershipSwitchProgress: 0.5,
   finiteEnds: true,
   status: "active"
