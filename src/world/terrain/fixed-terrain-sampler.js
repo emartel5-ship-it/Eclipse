@@ -1,8 +1,10 @@
 import { sampleTerrainHeight } from "./terrain-grid.js";
 import { findSurfaceRegionAt, getRegionMaskAt } from "./region-boundaries.js";
 import {
+  getTransitionCorridorAt,
   getForestSanctuaryTransitionAt,
-  HIGHLANDS_FOREST_TRANSITION_DESIGN
+  HIGHLANDS_FOREST_TRANSITION_DESIGN,
+  HIGHLANDS_SANCTUARY_TRANSITION_DESIGN
 } from "./region-transitions.js";
 import { sampleTransitionLandformAt } from "./transition-landform-sampler.js";
 import { ANCIENT_FOREST_TERRAIN } from "./ancient-forest-heightmap.js";
@@ -63,6 +65,83 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return null;
 
   const authoredRegion = findSurfaceRegionAt(worldX, worldZ);
+  const saddleTransition = getTransitionCorridorAt(
+    worldX,
+    worldZ,
+    HIGHLANDS_SANCTUARY_TRANSITION_DESIGN
+  );
+  const saddleRegions = [
+    HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.fromRegionId,
+    HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.toRegionId
+  ];
+  // The saddle is only active in its authored connector. Blend the two
+  // existing regional sources across the corridor width; the outer edges
+  // resolve exactly to their respective source, with no extrapolation.
+  if (saddleTransition &&
+      (!authoredRegion || saddleRegions.includes(authoredRegion.id))) {
+    const sanctuary = sampleRegionHeight("eclipse-sanctuary", worldX, worldZ);
+    const highlands = sampleRegionHeight("highlands", worldX, worldZ);
+    if (!sanctuary || !highlands) return null;
+
+    const lateralAmount = Math.max(0, Math.min(1,
+      (saddleTransition.signedOffset /
+        HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.halfWidth + 1) / 2
+    ));
+    const lateralSmooth = lateralAmount * lateralAmount *
+      (3 - 2 * lateralAmount);
+    const baseHeightmapHeight =
+      sanctuary.baseHeightmapHeight * (1 - lateralSmooth) +
+      highlands.baseHeightmapHeight * lateralSmooth;
+    const blendedDetail =
+      sanctuary.terrainDetailHeight * (1 - lateralSmooth) +
+      highlands.terrainDetailHeight * lateralSmooth;
+
+    const progressEnvelope = Math.sin(Math.PI * saddleTransition.progress) ** 2;
+    const lateral = saddleTransition.signedOffset;
+    const normalizedOffset = Math.abs(lateral) /
+      HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.halfWidth;
+    const edgeFadeAmount = Math.max(0, Math.min(1,
+      (normalizedOffset - 0.78) / 0.22
+    ));
+    const edgeFade = 1 - edgeFadeAmount * edgeFadeAmount *
+      (3 - 2 * edgeFadeAmount);
+    const centralLowland = -5.5 * Math.exp(
+      -0.5 * (lateral / 34) ** 2
+    );
+    const leftShoulder = 2.0 * Math.exp(
+      -0.5 * ((lateral + 55) / 22) ** 2
+    );
+    const rightShoulder = 2.0 * Math.exp(
+      -0.5 * ((lateral - 55) / 22) ** 2
+    );
+    const saddleRelief = progressEnvelope * edgeFade *
+      (centralLowland + leftShoulder + rightShoulder);
+    const terrainDetailHeight = blendedDetail + saddleRelief;
+    const regionId = saddleTransition.progress <
+      HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.ownershipSwitchProgress
+      ? HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.fromRegionId
+      : HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.toRegionId;
+
+    return Object.freeze({
+      worldX,
+      worldZ,
+      regionId,
+      terrainHeight: baseHeightmapHeight + terrainDetailHeight,
+      baseHeightmapHeight,
+      terrainDetailHeight,
+      transition: Object.freeze({
+        corridorId: HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.id,
+        fromRegionId: HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.fromRegionId,
+        toRegionId: HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.toRegionId,
+        progress: saddleTransition.progress,
+        lateralOffset: lateral,
+        blend: lateralSmooth,
+        saddleRelief
+      }),
+      heightSource: "authored-highlands-sanctuary-sources+carved-saddle"
+    });
+  }
+
   const riverTransition = sampleTransitionLandformAt(
     worldX,
     worldZ,
