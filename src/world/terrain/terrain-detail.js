@@ -229,6 +229,10 @@ const SANCTUARY_SOUTHERN_RIM = Object.freeze([
   [-320, -1210], [-500, -1450], [-850, -1570], [-1200, -1480],
   [-1500, -1260]
 ]);
+const SANCTUARY_NORTHWESTERN_RIM = Object.freeze([
+  [-1450, -1580], [-1250, -1690], [-1050, -1740],
+  [-850, -1710], [-650, -1630]
+]);
 const SANCTUARY_SOUTHERN_GATE = Object.freeze([
   [-1260, -1570], [-1220, -1490], [-1170, -1410], [-1110, -1340],
   [-1050, -1270]
@@ -808,6 +812,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const southernRimShoulder = 2.5 * gaussian(southernRimDistance, 225);
       const southernRimRidge = 6.5 * gaussian(southernRimDistance, 110);
+      // Continue the caldera's outer wall around its north-western arc.
+      // The wide shoulder keeps the rim attached to the existing basin edge;
+      // the narrower crest adds a readable skyline without closing the gate.
+      const northwesternRimDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_NORTHWESTERN_RIM
+      );
+      const northwesternRimShoulder = 2.8 * gaussian(northwesternRimDistance, 205);
+      const northwesternRimCrest = 6.2 * gaussian(northwesternRimDistance, 104);
       // The sanctuary sits inside a broad enclosed basin, not merely a set
       // of isolated landmark bumps.
       const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -18);
@@ -864,7 +876,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const westernInnerBenchShoulder = 1.6 * gaussian(westernInnerBenchDistance, 175);
       const westernInnerBenchCrest = 3.8 * gaussian(westernInnerBenchDistance, 88);
-      return outerRimShoulder + outerRimRidge + southernRimShoulder + southernRimRidge + innerCalderaBasin +
+      return outerRimShoulder + outerRimRidge +
+        southernRimShoulder + southernRimRidge +
+        northwesternRimShoulder + northwesternRimCrest + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
         southernGateSaddle + southernGateCut + easternBasinBench +
         southwestGullyValley + southwestGullyCut + southwestGateApron +
