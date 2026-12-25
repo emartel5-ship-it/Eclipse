@@ -49,12 +49,12 @@ test("four verified forest texture sets are connected to their materials", () =>
   }
 });
 
-test("four verified highland texture sets include a dedicated cliff-face surface", () => {
+test("highland steep faces reuse natural alpine stone instead of banded cliff strata", () => {
   const imported = {
     "highland-grass": "highlands/alpine-grass",
     "mountain-meadow": "highlands/mountain-meadow",
     "high-alpine-stone": "highlands/alpine-stone",
-    "highland-cliff": "highlands/weathered-cliff"
+    "highland-cliff": "highlands/alpine-stone"
   };
   for (const [materialId, textureSetId] of Object.entries(imported)) {
     const material = getTerrainMaterialDefinition(materialId);
@@ -68,9 +68,9 @@ test("four verified highland texture sets include a dedicated cliff-face surface
   }
 
   const cliff = getTerrainMaterialDefinition("highland-cliff");
-  assert.equal(cliff.sourceUrl, "https://polyhaven.com/a/cliff_side");
-  assert.equal(cliff.textureSetId, "highlands/weathered-cliff");
-  assert.equal(cliff.uv.tileMeters, 16);
+  assert.equal(cliff.sourceUrl, "https://polyhaven.com/a/rock_ground");
+  assert.equal(cliff.textureSetId, "highlands/alpine-stone");
+  assert.equal(cliff.uv.tileMeters, 5);
   assert.equal(cliff.textureStatus, "imported");
   assert.equal(cliff.source, "Poly Haven");
   assert.equal(cliff.license, "CC0-1.0");
