@@ -62,7 +62,7 @@ export function selectWorldTerrainChunks(plan, worldX, worldZ, {
  */
 export async function createWorldTerrainRuntime(scene, {
   chunkSize = WORLD_TERRAIN_CHUNK_SIZE,
-  sampleSpacing = 24,
+  sampleSpacing = 16,
   radius = 1,
   maxActiveChunks = 12,
   materialSet = null,
@@ -111,12 +111,11 @@ export async function createWorldTerrainRuntime(scene, {
   let maxChunkBuildMs = 0;
 
   function buildChunk(chunk) {
-    // The mountain skyline benefits from a tighter mesh lattice. Keep the
-    // other broad regions at the configured spacing to limit Chromebook GPU
-    // and geometry costs across the 4 km world.
-    const chunkSampleSpacing = chunk.regionId === "highlands"
-      ? Math.min(sampleSpacing, 16)
-      : sampleSpacing;
+    // Use the same 16 m maximum lattice in every surface biome. The former
+    // 24 m default made the forest, kingdom and sanctuary visibly coarser than
+    // the Highlands and softened the authored ravines, shelves and riverbanks.
+    // A caller may still request a finer lattice for controlled QA captures.
+    const chunkSampleSpacing = Math.min(sampleSpacing, 16);
     const data = buildWorldTerrainChunkMeshData(chunk, {
       sampleSpacing: chunkSampleSpacing,
       sampleTerrainAt: terrainSampleCache.sampleAt
