@@ -40,6 +40,11 @@ const LAND_FORM_PATHS = Object.freeze([
     points: [[900, 260], [1120, 300], [1360, 365], [1570, 440], [1730, 570]]
   },
   {
+    regionId: "forgotten-kingdom",
+    name: "Crownkeep western approach lowland",
+    points: [[790, 820], [930, 875], [1080, 950], [1230, 1035], [1370, 1135], [1480, 1245]]
+  },
+  {
     regionId: "eclipse-sanctuary",
     name: "western inner bench",
     points: [[-1450, -1050], [-1300, -980], [-1120, -950], [-950, -980]]
