@@ -9,9 +9,10 @@ const USER_AGENT = "ECLIPSE-Terrain-Texture-Importer/1.0 (https://github.com/ema
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
 
-// Focus imports on high-impact gameplay surfaces. This batch adds alpine
-// grass, mixed mountain meadow and exposed high-country stone. All sources are
-// CC0 and validated from Poly Haven metadata before download.
+// Focus imports on high-impact gameplay surfaces. This batch includes the
+// alpine ground layers plus a dedicated stratified cliff-face material for
+// exposed mountain walls. All sources are CC0 and validated from Poly Haven
+// metadata before download.
 const SETS = [
   { key: "forest/forest-floor", id: "forest_floor", name: "Forest Floor" },
   { key: "forest/mossy-soil", id: "forrest_ground_01", name: "Forest Ground 01" },
@@ -19,7 +20,8 @@ const SETS = [
   { key: "forest/forest-rock", id: "forest_ground_04", name: "Forest Ground 04" },
   { key: "highlands/alpine-grass", id: "sparse_grass", name: "Sparse Grass" },
   { key: "highlands/mountain-meadow", id: "rocky_terrain_02", name: "Rocky Terrain 02" },
-  { key: "highlands/alpine-stone", id: "rock_ground", name: "Rock Ground" }
+  { key: "highlands/alpine-stone", id: "rock_ground", name: "Rock Ground" },
+  { key: "highlands/weathered-cliff", id: "cliff_side", name: "Cliff Side" }
 ];
 
 async function fetchJson(url) {
@@ -80,7 +82,7 @@ const catalog = {};
 let totalBytes = 0;
 for (const set of SETS) {
   const metadata = await fetchJson("https://api.polyhaven.com/info/" + set.id);
-  if (metadata.type !== 1 || !/ground|terrain/i.test(metadata.category ?? "") ||
+  if (metadata.type !== 1 || !/ground|terrain|rock|cliff/i.test(metadata.category ?? "") ||
       !metadata.authors || !metadata.name) {
     throw new Error("Poly Haven metadata validation failed for " + set.id);
   }
