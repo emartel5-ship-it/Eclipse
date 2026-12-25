@@ -89,9 +89,9 @@ export async function createTerrainPbrMaterialSet({
         roughness: definition.pbr.roughness,
         metalness: definition.pbr.metalness
       });
-      // The Cliff Side source has pronounced stratified relief. A restrained
-      // normal response keeps distant mountain faces from resolving into
-      // repeated high-contrast bands while retaining close-range rock detail.
+      // Keep steep alpine faces on the same fine-grained natural stone set as
+      // exposed summit rock. A restrained normal response avoids turning
+      // high-frequency surface relief into distant, repeated visual bands.
       if (definition.id === "highland-cliff") {
         material.normalScale.set(0.12, 0.12);
       }
