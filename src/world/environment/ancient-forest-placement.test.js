@@ -56,6 +56,10 @@ test("major hero sites are deliberately separated and have explicit vegetation k
     }
   }
   assert.ok(ANCIENT_FOREST_PLACEMENT_ZONES.every(zone => zone.minSpacing >= 8));
+  const clearing = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "ranger-clearing");
+  const canopyRing = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "ranger-clearing-canopy-ring");
+  assert.ok(clearing.priority > canopyRing.priority,
+    "the clearing ground layer must receive a budget before its surrounding canopy ring");
 });
 
 test("forest boundary checks reject non-finite and outside points", () => {
