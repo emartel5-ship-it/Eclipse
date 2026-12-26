@@ -57,7 +57,7 @@ function getRoleScaleRange(role) {
 export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
   if (!Number.isFinite(zoneMinSpacing) || zoneMinSpacing <= 0) return Infinity;
   const multipliers = {
-    canopy: 1.2,
+    canopy: 1.45,
     understory: 0.42,
     wetland: 0.38,
     groundcover: 0.16,
@@ -66,7 +66,7 @@ export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
     habitat: 0.36
   };
   const minimums = {
-    canopy: 10,
+    canopy: 12,
     understory: 4.5,
     wetland: 3.5,
     groundcover: 1.6,
