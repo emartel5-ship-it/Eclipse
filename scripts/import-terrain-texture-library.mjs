@@ -7,7 +7,7 @@ const OUTPUT_ROOT = path.join(ROOT, "public/assets/textures/terrain");
 const CATALOG_PATH = path.join(ROOT, "src/world/terrain/terrain-texture-catalog.js");
 const USER_AGENT = "ECLIPSE-Terrain-Texture-Importer/1.0 (https://github.com/emartel5-ship-it/Eclipse)";
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
-const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 48 * 1024 * 1024;
 
 // Focus imports on high-impact gameplay surfaces. This batch includes the
 // alpine ground layers plus a dedicated stratified cliff-face material for
@@ -25,9 +25,7 @@ const SETS = [
   { key: "kingdom/overgrown-grass", id: "leafy_grass", name: "Leafy Grass" },
   { key: "kingdom/damp-earth", id: "dirt", name: "Dirt" },
   { key: "kingdom/ancient-paving", id: "concrete_rock_path", name: "Concrete Rock Path" },
-  { key: "kingdom/weathered-masonry", id: "rock_path", name: "Rock Path" },
-  { key: "sanctuary/dark-ground", id: "rocks_ground_08", name: "Rocks Ground 08" },
-  { key: "sanctuary/dark-stone", id: "rocks_ground_01", name: "Rocks Ground 01" }
+  { key: "sanctuary/dark-ground", id: "rocks_ground_08", name: "Rocks Ground 08" }
 ];
 
 async function fetchJson(url) {
