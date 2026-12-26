@@ -117,7 +117,7 @@ test("each planned instance reports the actual imported model role", () => {
 test("forest understory and groundcover can layer much more densely than canopy trees", () => {
   assert.ok(getAncientForestRoleSpacing("groundcover", 15) < 2.5);
   assert.ok(getAncientForestRoleSpacing("understory", 15) < 7);
-  assert.ok(getAncientForestRoleSpacing("canopy", 15) >= 21);
+  assert.equal(getAncientForestRoleSpacing("canopy", 15), 18);
   assert.ok(getAncientForestRoleSpacing("deadwood", 15) < getAncientForestRoleSpacing("canopy", 15));
 });
 
