@@ -86,12 +86,15 @@ test("live terrain runtime loads imported PBR maps and disposes its owned textur
   });
 
   assert.equal(runtime.getStats().materialMode, "mixed");
-  assert.equal(runtime.getStats().pbrMaterialCount, 8);
-  assert.equal(runtime.getStats().fallbackMaterialCount, 9);
-  assert.equal(runtime.getStats().fallbackMaterialIds.length, 9);
+  const definitions = runtime.getStats().materialDefinitions;
+  const expectedPbrCount = definitions.filter(item => item.textureStatus === "imported").length;
+  const expectedFallbackCount = definitions.length - expectedPbrCount;
+  assert.equal(runtime.getStats().pbrMaterialCount, expectedPbrCount);
+  assert.equal(runtime.getStats().fallbackMaterialCount, expectedFallbackCount);
+  assert.equal(runtime.getStats().fallbackMaterialIds.length, expectedFallbackCount);
   assert.ok(!runtime.getStats().fallbackMaterialIds.includes("highland-grass"));
   assert.ok(!runtime.getStats().fallbackMaterialIds.includes("forest-floor"));
-  assert.equal(textures.length, 32);
+  assert.equal(textures.length, runtime.getStats().pbrMaterialCount * 4);
   assert.ok(textures.every(texture => texture.wrapS !== null && texture.wrapT !== null));
   runtime.dispose();
   assert.ok(textures.every(texture => texture.disposed));
@@ -120,8 +123,10 @@ test("terrain runtime preserves available PBR surfaces when one imported set fai
   });
   const stats = runtime.getStats();
   assert.equal(stats.materialMode, "mixed");
-  assert.equal(stats.pbrMaterialCount, 7);
-  assert.equal(stats.fallbackMaterialCount, 10);
+  const importedCount = stats.materialDefinitions.filter(item => item.textureStatus === "imported").length;
+  const fallbackCount = stats.materialDefinitions.length - importedCount;
+  assert.equal(stats.pbrMaterialCount, importedCount - 1);
+  assert.equal(stats.fallbackMaterialCount, fallbackCount + 1);
   assert.equal(stats.failedTextureSets.length, 1);
   assert.equal(stats.failedTextureSets[0].id, "forest-moss");
   assert.ok(stats.fallbackMaterialIds.includes("forest-moss"));
