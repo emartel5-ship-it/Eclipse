@@ -79,6 +79,36 @@ test("highland steep faces reuse natural alpine stone instead of banded cliff st
   }
 });
 
+test("Kingdom and Sanctuary ground surfaces use verified imported CC0 PBR maps", () => {
+  const expected = {
+    "kingdom-grass": "kingdom/overgrown-grass",
+    "kingdom-damp-earth": "kingdom/damp-earth",
+    "kingdom-ruin-stone": "kingdom/ancient-paving",
+    "sanctuary-ground": "sanctuary/dark-ground"
+  };
+  for (const [materialId, textureSetId] of Object.entries(expected)) {
+    const material = getTerrainMaterialDefinition(materialId);
+    assert.equal(material.textureSetId, textureSetId);
+    assert.equal(material.textureStatus, "imported");
+    assert.equal(material.source, "Poly Haven");
+    assert.equal(material.license, "CC0-1.0");
+    for (const mapName of ["albedo", "normal", "roughness", "ambientOcclusion"]) {
+      assert.match(material.maps[mapName], /\\.(jpg)$/);
+    }
+  }
+
+  for (const materialId of [
+    "kingdom-weathered-rock",
+    "sanctuary-stone",
+    "moonwell-stone"
+  ]) {
+    const material = getTerrainMaterialDefinition(materialId);
+    assert.equal(material.textureStatus, "imported");
+    assert.equal(material.source, "Poly Haven");
+    assert.equal(material.license, "CC0-1.0");
+  }
+});
+
 test("terrain texture contracts use correct color spaces and immutable data", () => {
   for (const material of getAllTerrainMaterialDefinitions()) {
     assert.deepEqual(material.colorSpace, {
