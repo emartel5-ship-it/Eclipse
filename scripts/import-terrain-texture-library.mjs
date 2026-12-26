@@ -21,7 +21,13 @@ const SETS = [
   { key: "highlands/alpine-grass", id: "sparse_grass", name: "Sparse Grass" },
   { key: "highlands/mountain-meadow", id: "rocky_terrain_02", name: "Rocky Terrain 02" },
   { key: "highlands/alpine-stone", id: "rock_ground", name: "Rock Ground" },
-  { key: "highlands/weathered-cliff", id: "cliff_side", name: "Cliff Side" }
+  { key: "highlands/weathered-cliff", id: "cliff_side", name: "Cliff Side" },
+  { key: "kingdom/overgrown-grass", id: "leafy_grass", name: "Leafy Grass" },
+  { key: "kingdom/damp-earth", id: "dirt", name: "Dirt" },
+  { key: "kingdom/ancient-paving", id: "concrete_rock_path", name: "Concrete Rock Path" },
+  { key: "kingdom/weathered-masonry", id: "rock_path", name: "Rock Path" },
+  { key: "sanctuary/dark-ground", id: "rocks_ground_08", name: "Rocks Ground 08" },
+  { key: "sanctuary/dark-stone", id: "rocks_ground_01", name: "Rocks Ground 01" }
 ];
 
 async function fetchJson(url) {
