@@ -339,7 +339,11 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
   assert.ok(nearCanopy.length >= 80,
     `mature trees must visibly frame the clearing at playable distance; found ${nearCanopy.length} within 85 m`);
   assert.ok(ring.radialBias >= 1,
-    "the clearing-edge canopy should distribute mature trees across the near frame and outer woodland");
+    "the clearing-edge canopy should retain a broad outer-woodland distribution");
+  assert.equal(ring.radialBandRadius, 85,
+    "the near woodland frame should have an explicit, measurable outer radius");
+  assert.ok(ring.radialBandShare >= 0.55 && ring.radialBandShare <= 0.65,
+    "the near frame should receive a bounded candidate share rather than relying on a global spacing reduction");
   assert.ok(ringInstances.every(instance => instance.role === "canopy"),
     "the mature canopy ring must use only full-sized tree models");
   const understoryRing = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone =>
