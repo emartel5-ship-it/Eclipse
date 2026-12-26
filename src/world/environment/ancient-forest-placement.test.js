@@ -184,7 +184,7 @@ test("mature canopy spacing allows the clearing's near-frame ring to fill withou
   // Ranger's Clearing uses a 9 m zone spacing. Its mature canopy therefore
   // retains 10.8 m separation; larger authored zones retain proportionally
   // wider spacing.
-  assert.equal(getAncientForestRoleSpacing("canopy", 9), 10.8);
-  assert.equal(getAncientForestRoleSpacing("canopy", 16), 19.2);
+  assert.ok(Math.abs(getAncientForestRoleSpacing("canopy", 9) - 10.8) < 1e-9);
+  assert.ok(Math.abs(getAncientForestRoleSpacing("canopy", 16) - 19.2) < 1e-9);
   assert.equal(getAncientForestRoleSpacing("groundcover", 9), 1.6);
 });
