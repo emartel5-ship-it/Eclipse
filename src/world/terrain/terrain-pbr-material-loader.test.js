@@ -30,8 +30,9 @@ test("unimported terrain definitions create safe palette materials without netwo
     textureLoader: { async loadAsync() { loadCount++; throw new Error("must not load"); } }
   });
   assert.equal(loadCount, 0);
-  assert.equal(materialSet.materials.length, 9);
-  assert.equal(materialSet.materialIds.length, 9);
+  const expectedFallbackCount = getAllTerrainMaterialDefinitions().filter(item => item.textureStatus === "not-imported").length;
+  assert.equal(materialSet.materials.length, expectedFallbackCount);
+  assert.equal(materialSet.materialIds.length, expectedFallbackCount);
   assert.ok(materialSet.materials.every(material => material.isMeshStandardMaterial));
   assert.equal(materialSet.materialIndexById["forest-floor"], undefined);
   assert.ok(materialSet.materialIds.every(id =>
@@ -146,7 +147,8 @@ test("one failed Poly Haven set does not discard other successfully loaded PBR s
     materialDefinitions: definitions
   });
   const pbrCount = materialSet.materials.filter(material => material.map).length;
-  assert.equal(pbrCount, 7);
+  const expectedImportedCount = definitions.length - 1;
+  assert.equal(pbrCount, expectedImportedCount);
   assert.equal(materialSet.fallbackMaterialIds.length, 1);
   assert.equal(materialSet.failedTextureSets[0].id, "forest-moss");
   assert.ok(loadedUrls.length > 4);
