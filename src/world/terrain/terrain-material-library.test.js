@@ -93,7 +93,7 @@ test("Kingdom and Sanctuary ground surfaces use verified imported CC0 PBR maps",
     assert.equal(material.source, "Poly Haven");
     assert.equal(material.license, "CC0-1.0");
     for (const mapName of ["albedo", "normal", "roughness", "ambientOcclusion"]) {
-      assert.match(material.maps[mapName], /\\.(jpg)$/);
+      assert.match(material.maps[mapName], /\.jpg$/);
     }
   }
 
