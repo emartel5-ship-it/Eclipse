@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Group } from "three";
 import { buildWorldTerrainChunkPlan } from "./world-terrain-chunk-plan.js";
 import { createWorldTerrainRuntime, selectWorldTerrainChunks } from "./world-terrain-runtime.js";
+import { getAllTerrainMaterialDefinitions } from "./terrain-material-library.js";
 
 test("terrain runtime selects a bounded nearest-first window around the player", () => {
   const plan = buildWorldTerrainChunkPlan();
@@ -86,7 +87,7 @@ test("live terrain runtime loads imported PBR maps and disposes its owned textur
   });
 
   assert.equal(runtime.getStats().materialMode, "mixed");
-  const definitions = runtime.getStats().materialDefinitions;
+  const definitions = getAllTerrainMaterialDefinitions();
   const expectedPbrCount = definitions.filter(item => item.textureStatus === "imported").length;
   const expectedFallbackCount = definitions.length - expectedPbrCount;
   assert.equal(runtime.getStats().pbrMaterialCount, expectedPbrCount);
@@ -123,8 +124,9 @@ test("terrain runtime preserves available PBR surfaces when one imported set fai
   });
   const stats = runtime.getStats();
   assert.equal(stats.materialMode, "mixed");
-  const importedCount = stats.materialDefinitions.filter(item => item.textureStatus === "imported").length;
-  const fallbackCount = stats.materialDefinitions.length - importedCount;
+  const definitions = getAllTerrainMaterialDefinitions();
+  const importedCount = definitions.filter(item => item.textureStatus === "imported").length;
+  const fallbackCount = definitions.length - importedCount;
   assert.equal(stats.pbrMaterialCount, importedCount - 1);
   assert.equal(stats.fallbackMaterialCount, fallbackCount + 1);
   assert.equal(stats.failedTextureSets.length, 1);
