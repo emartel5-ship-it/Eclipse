@@ -54,8 +54,9 @@ function getRoleScaleRange(role) {
   return ranges[role] ?? [0.8, 1.2];
 }
 
-export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12) {
+export function getAncientForestRoleSpacing(role, zoneMinSpacing = 12, overrides = {}) {
   if (!Number.isFinite(zoneMinSpacing) || zoneMinSpacing <= 0) return Infinity;
+  if (Number.isFinite(overrides[role]) && overrides[role] > 0) return overrides[role];
   const multipliers = {
     canopy: 1.45,
     understory: 0.42,
@@ -199,7 +200,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
   // Canopy spacing is the largest role spacing in this zone. Using it as
   // the spatial-hash cell width means any conflicting pair must be in the
   // same cell or one of its eight neighbors.
-  const spacingCellSize = getAncientForestRoleSpacing("canopy", zone.minSpacing);
+  const spacingCellSize = getAncientForestRoleSpacing("canopy", zone.minSpacing, zone.roleSpacingOverrides);
   const spacingBuckets = new Map();
   const getBucketCoordinates = (x, z) => ({
     x: Math.floor(x / spacingCellSize),
@@ -216,7 +217,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
           const dz = point.z - z;
           const pairSpacing = Math.max(
             requiredSpacing,
-            getAncientForestRoleSpacing(point.role, zone.minSpacing)
+            getAncientForestRoleSpacing(point.role, zone.minSpacing, zone.roleSpacingOverrides)
           );
           if (dx * dx + dz * dz < pairSpacing * pairSpacing) return true;
         }
@@ -245,7 +246,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     if (!Number.isFinite(y)) continue;
     const assetId = chooseAsset();
     const role = getAncientForestAssetDefinition(assetId)?.role ?? "understory";
-    const requiredSpacing = getAncientForestRoleSpacing(role, zone.minSpacing);
+    const requiredSpacing = getAncientForestRoleSpacing(role, zone.minSpacing, zone.roleSpacingOverrides);
     if (hasSpacingConflict(x, z, requiredSpacing)) continue;
 
     const instance = Object.freeze({
@@ -293,7 +294,7 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
   const placement = getAncientForestPlacementPlan(bounds, { maxInstances });
   const instances = [];
   const selectedAssetIds = new Set();
-  const spacingByZone = new Map(placement.zones.map(zone => [zone.id, zone.minSpacing]));
+  const zoneById = new Map(placement.zones.map(zone => [zone.id, zone]));
 
   // A cell is at least as wide as the largest canopy spacing in any selected
   // zone. Since every other role has equal or smaller spacing, a conflicting
@@ -302,7 +303,7 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
   // candidate against every already accepted instance.
   const spacingCellSize = Math.max(
     1,
-    ...placement.zones.map(zone => getAncientForestRoleSpacing("canopy", zone.minSpacing))
+    ...placement.zones.map(zone => getAncientForestRoleSpacing("canopy", zone.minSpacing, zone.roleSpacingOverrides))
   );
   const acceptedBuckets = new Map();
   const getBucket = (x, z) => ({
@@ -311,14 +312,14 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
   });
   const hasAcceptedSpacingConflict = (candidate, candidateZone) => {
     const cell = getBucket(candidate.x, candidate.z);
-    const candidateSpacing = getAncientForestRoleSpacing(candidate.role, candidateZone.minSpacing);
+    const candidateSpacing = getAncientForestRoleSpacing(candidate.role, candidateZone.minSpacing, candidateZone.roleSpacingOverrides);
     for (let offsetX = -1; offsetX <= 1; offsetX++) {
       for (let offsetZ = -1; offsetZ <= 1; offsetZ++) {
         const bucket = acceptedBuckets.get((cell.x + offsetX) + ":" + (cell.z + offsetZ));
         if (!bucket) continue;
         for (const existing of bucket) {
-          const existingZoneSpacing = spacingByZone.get(existing.zoneId) ?? 12;
-          const existingSpacing = getAncientForestRoleSpacing(existing.role, existingZoneSpacing);
+          const existingZone = zoneById.get(existing.zoneId);
+          const existingSpacing = getAncientForestRoleSpacing(existing.role, existingZone?.minSpacing ?? 12, existingZone?.roleSpacingOverrides);
           const requiredSpacing = Math.max(candidateSpacing, existingSpacing);
           const dx = existing.x - candidate.x;
           const dz = existing.z - candidate.z;
