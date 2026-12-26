@@ -8,6 +8,7 @@ import {
   isAncientForestWorldPoint
 } from "./ancient-forest-placement.js";
 import { ANCIENT_FOREST_ASSET_MANIFEST, getAncientForestAssetDefinition } from "./ancient-forest-asset-manifest.js";
+import { getAncientForestRoleSpacing } from "./ancient-forest-instance-plan.js";
 
 const forestBounds = { minX: -1950, maxX: -100, minZ: -720, maxZ: 1450 };
 
@@ -176,4 +177,14 @@ test("authored zone density controls the intended population while maxInstances 
     assert.ok(selected.targetInstances <= zone.maxInstances);
     assert.ok(selected.density >= 0 && selected.density <= 1);
   }
+});
+
+
+test("mature canopy spacing allows the clearing's near-frame ring to fill without collapsing tree separation", () => {
+  // Ranger's Clearing uses a 9 m zone spacing. Its mature canopy therefore
+  // retains 10.8 m separation; larger authored zones retain proportionally
+  // wider spacing.
+  assert.equal(getAncientForestRoleSpacing("canopy", 9), 10.8);
+  assert.equal(getAncientForestRoleSpacing("canopy", 16), 19.2);
+  assert.equal(getAncientForestRoleSpacing("groundcover", 9), 1.6);
 });
