@@ -93,7 +93,7 @@ function isRuntimeEligibleAsset(assetId, allowUnreviewedCandidates) {
 }
 
 function getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) {
-  const key = zone.id + ":" + (zone.targetInstances ?? zone.maxInstances) + ":" + maxSpeciesPerZone + ":" + (allowUnreviewedCandidates ? "candidates" : "approved");
+  const key = zone.id + ":" + (zone.targetInstances ?? zone.maxInstances) + ":" + zone.minSpacing + ":" + JSON.stringify(zone.roleSpacingOverrides ?? {}) + ":" + maxSpeciesPerZone + ":" + (allowUnreviewedCandidates ? "candidates" : "approved");
   const cached = zoneInstanceCache.get(key);
   if (cached) {
     // Refresh insertion order so frequently queried chunk variants stay warm.
