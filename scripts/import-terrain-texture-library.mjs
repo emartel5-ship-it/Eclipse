@@ -9,10 +9,9 @@ const USER_AGENT = "ECLIPSE-Terrain-Texture-Importer/1.0 (https://github.com/ema
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 48 * 1024 * 1024;
 
-// Focus imports on high-impact gameplay surfaces. This batch includes the
-// alpine ground layers plus a dedicated stratified cliff-face material for
-// exposed mountain walls. All sources are CC0 and validated from Poly Haven
-// metadata before download.
+// Import representative CC0 PBR ground surfaces for all four playable biomes.
+// Reuse matching rock materials where doing so avoids redundant texture weight.
+// Every source is validated against Poly Haven metadata before download.
 const SETS = [
   { key: "forest/forest-floor", id: "forest_floor", name: "Forest Floor" },
   { key: "forest/mossy-soil", id: "forrest_ground_01", name: "Forest Ground 01" },
