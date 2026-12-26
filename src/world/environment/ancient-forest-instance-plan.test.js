@@ -129,7 +129,7 @@ test("overlapping ecological zones use role-aware spacing across zone boundaries
     maxUniqueAssets: 24,
     maxSpeciesPerZone: 8
   });
-  const spacingByZone = new Map(ANCIENT_FOREST_PLACEMENT_ZONES.map(zone => [zone.id, zone.minSpacing]));
+  const zoneById = new Map(ANCIENT_FOREST_PLACEMENT_ZONES.map(zone => [zone.id, zone]));
   const crossZonePairs = [];
   for (let i = 0; i < plan.instances.length; i++) {
     const a = plan.instances[i];
@@ -137,8 +137,8 @@ test("overlapping ecological zones use role-aware spacing across zone boundaries
       const b = plan.instances[j];
       if (a.zoneId === b.zoneId) continue;
       const required = Math.max(
-        getAncientForestRoleSpacing(a.role, spacingByZone.get(a.zoneId)),
-        getAncientForestRoleSpacing(b.role, spacingByZone.get(b.zoneId))
+        getAncientForestRoleSpacing(a.role, zoneById.get(a.zoneId).minSpacing, zoneById.get(a.zoneId).roleSpacingOverrides),
+        getAncientForestRoleSpacing(b.role, zoneById.get(b.zoneId).minSpacing, zoneById.get(b.zoneId).roleSpacingOverrides)
       );
       const distance = Math.hypot(a.x - b.x, a.z - b.z);
       assert.ok(distance >= required - 1e-8,
