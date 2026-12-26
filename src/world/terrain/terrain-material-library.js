@@ -17,8 +17,8 @@ const DEFINITIONS = {
   "kingdom-ruin-stone": ["kingdom/ancient-paving", 2.4, 0.92, 0.0],
   "kingdom-weathered-rock": ["kingdom/weathered-masonry", 2.8, 0.97, 0.0],
   "sanctuary-ground": ["sanctuary/dark-ground", 4.0, 0.95, 0.0],
-  "sanctuary-stone": ["sanctuary/dark-cut-stone", 2.5, 0.88, 0.0],
-  "moonwell-stone": ["sanctuary/moonwell-stone", 1.8, 0.84, 0.0],
+  "sanctuary-stone": ["sanctuary/dark-stone", 2.5, 0.88, 0.0],
+  "moonwell-stone": ["sanctuary/dark-stone", 1.8, 0.84, 0.0],
   "road-gravel": ["shared/packed-road-gravel", 2.2, 0.99, 0.0],
   "road-shoulder": ["shared/roadside-earth", 3.2, 0.97, 0.0]
 };
