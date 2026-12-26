@@ -257,8 +257,28 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     const radialBias = Number.isFinite(zone.radialBias)
       ? Math.min(4, Math.max(0.25, zone.radialBias))
       : 1;
-    const radius = innerRadius + Math.pow(random(), radialBias) *
-      (zone.radius - innerRadius);
+    const bandRadius = Number.isFinite(zone.radialBandRadius)
+      ? Math.min(zone.radius, Math.max(innerRadius, zone.radialBandRadius))
+      : null;
+    const nearBandShare = Number.isFinite(zone.radialBandShare)
+      ? Math.min(1, Math.max(0, zone.radialBandShare))
+      : null;
+    let radius;
+    if (bandRadius !== null && nearBandShare !== null && bandRadius > innerRadius && bandRadius < zone.radius) {
+      // Allocate a measured share of candidates to the near woodland band,
+      // sampling uniformly by annular area inside each band. This avoids
+      // over-packing the inner edge while giving the clearing a real tree frame.
+      if (random() < nearBandShare) {
+        radius = Math.sqrt(innerRadius * innerRadius +
+          random() * (bandRadius * bandRadius - innerRadius * innerRadius));
+      } else {
+        radius = Math.sqrt(bandRadius * bandRadius +
+          random() * (zone.radius * zone.radius - bandRadius * bandRadius));
+      }
+    } else {
+      radius = innerRadius + Math.pow(random(), radialBias) *
+        (zone.radius - innerRadius);
+    }
     const angle = random() * Math.PI * 2;
     const x = zone.center[0] + Math.cos(angle) * radius;
     const z = zone.center[1] + Math.sin(angle) * radius;
