@@ -84,7 +84,7 @@ const FOREST_EASTERN_RIDGE = Object.freeze([
   [-80, 430], [-130, 600], [-200, 760], [-260, 900], [-170, 1030]
 ]);
 const FOREST_RANGERS_CLEARING_RIM = Object.freeze([
-  [-1490, 400], [-1330, 600], [-1120, 680], [-930, 620], [-800, 480]
+  [-1490, 400], [-1330, 650], [-1120, 740], [-930, 660], [-800, 480]
 ]);
 const HIGHLANDS_NORTHERN_SPUR = Object.freeze([
   [700, -1900], [900, -1770], [1150, -1650], [1400, -1500],
