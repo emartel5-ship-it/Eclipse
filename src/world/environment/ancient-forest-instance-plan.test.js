@@ -347,6 +347,33 @@ test("overlapping forest zones are accepted in authored priority order", () => {
     "the authored clearing-edge understory must retain its priority over the camp ground layer");
 });
 
+test("small chunk caps preserve canopy, understory and clearing-layer representation", () => {
+  const ring = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone =>
+    zone.id === "ranger-clearing-canopy-ring"
+  );
+  const bounds = {
+    minX: ring.center[0] - ring.radius,
+    maxX: ring.center[0] + ring.radius,
+    minZ: ring.center[1] - ring.radius,
+    maxZ: ring.center[1] + ring.radius
+  };
+  const plan = getAncientForestInstancePlan(bounds, {
+    maxInstances: 64,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 16,
+    includeDiagnostics: true
+  });
+  const accepted = new Set(plan.instances.map(instance => instance.zoneId));
+  assert.ok(accepted.has("ranger-clearing-canopy-ring"),
+    "the priority canopy should retain representation under a bounded chunk cap");
+  assert.ok(accepted.has("ranger-clearing-understory-ring"),
+    "the forest floor should not be starved by the canopy zone");
+  assert.ok(accepted.has("ranger-clearing"),
+    "the clearing's authored ground layer should retain representation");
+  assert.ok(plan.instanceCount <= 64);
+  assert.ok(plan.diagnostics.find(item => item.zoneId === "ranger-clearing-canopy-ring").accepted > 0);
+});
+
 test("Ranger's Clearing has a mature canopy ring while its central meadow stays open", () => {
   const ring = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone =>
     zone.id === "ranger-clearing-canopy-ring"
