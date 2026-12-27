@@ -332,7 +332,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernRidgeDistance = distanceToPolyline(
         worldX, worldZ, FOREST_SOUTH_RIDGE
       );
-      const southernRidgeShoulder = 4.4 * gaussian(southernRidgeDistance, 275);
+      const southernRidgeShoulder = 4.4 * gaussian(southernRidgeDistance, 205);
       const southernRidge = 12.5 * gaussian(southernRidgeDistance, 140);
       const northRootwoodDistance = distanceToPolyline(
         worldX, worldZ, FOREST_NORTH_ROOTWOOD_RIDGE
@@ -390,7 +390,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const clearingRimDistance = distanceToPolyline(
         worldX, worldZ, FOREST_RANGERS_CLEARING_RIM
       );
-      const clearingRimShoulder = 5.2 * gaussian(clearingRimDistance, 220);
+      const clearingRimShoulder = 5.2 * gaussian(clearingRimDistance, 155);
       const clearingRimCrest = 18.0 * gaussian(clearingRimDistance, 112);
       const clearingFloor = radial(worldX, worldZ, -1120, 520, 190, -3.0);
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
