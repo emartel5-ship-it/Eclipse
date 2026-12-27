@@ -114,7 +114,8 @@ test("real Ancient Forest landforms define secondary ridges and a connected rive
   const ridgeFlank = sampleAuthoredTerrainDetail("ancient-forest", -1320, 650);
   const riverValley = sampleAuthoredTerrainDetail("ancient-forest", -760, 1120);
   const valleyFlank = sampleAuthoredTerrainDetail("ancient-forest", -880, 1120);
-  assert.ok(westernRidge > ridgeFlank + 4);
+  assert.ok(westernRidge > ridgeFlank + 7,
+    "the western spine should create a clearly readable connected upland rise");
   assert.ok(riverValley < valleyFlank);
 });
 
@@ -465,11 +466,11 @@ test("Ranger's Clearing sits in a shallow hollow beneath a broken wooded rim", (
   const liveRim = sampleFixedTerrainAt(-1120, 740);
   const liveClearing = sampleFixedTerrainAt(-1120, 520);
 
-  assert.ok(rim > clearing + 3,
+  assert.ok(rim > clearing + 5,
     "the broken wooded rim should rise above the open starting hollow");
   assert.ok(liveRim && liveClearing,
     "both landforms should remain on the authoritative Forest surface");
-  assert.ok(liveRim.terrainDetailHeight > liveClearing.terrainDetailHeight + 3,
+  assert.ok(liveRim.terrainDetailHeight > liveClearing.terrainDetailHeight + 5,
     "the live Forest terrain should preserve the clearing's natural enclosure");
 });
 
