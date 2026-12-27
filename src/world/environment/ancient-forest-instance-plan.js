@@ -126,12 +126,14 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     withinZoneSpacing: 0,
     accepted: 0,
     radialAttempts: { near85: 0, middle85To130: 0, outer130Plus: 0 },
+    radialWithinZoneSpacing: { near85: 0, middle85To130: 0, outer130Plus: 0 },
     roleAttempts: {},
     roleAccepted: {}
   };
   const emptyGeneration = () => Object.freeze({
     ...generation,
     radialAttempts: Object.freeze({ ...generation.radialAttempts }),
+    radialWithinZoneSpacing: Object.freeze({ ...generation.radialWithinZoneSpacing }),
     roleAttempts: Object.freeze({ ...generation.roleAttempts }),
     roleAccepted: Object.freeze({ ...generation.roleAccepted })
   });
@@ -303,6 +305,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     const requiredSpacing = getAncientForestRoleSpacing(role, zone.minSpacing);
     if (hasSpacingConflict(x, z, requiredSpacing)) {
       generation.withinZoneSpacing++;
+      generation.radialWithinZoneSpacing[radialBin]++;
       continue;
     }
 
@@ -404,6 +407,7 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
       outsideChunk: generated.instances.length - candidates.length,
       generation: generated.generation,
       crossZoneSpacingRejected: 0,
+      crossZoneSpacingRejectedRadial: { near85: 0, middle85To130: 0, outer130Plus: 0 },
       assetLimitRejected: 0,
       accepted: 0,
       acceptedWithin85m: 0,
@@ -415,6 +419,9 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
       if (acceptedFromZone >= zone.budget || instances.length >= maxInstances) break;
       if (hasAcceptedSpacingConflict(candidate, zone)) {
         zoneReport.crossZoneSpacingRejected++;
+        const radialDistance = Math.hypot(candidate.x - zone.center[0], candidate.z - zone.center[1]);
+        const radialBin = radialDistance <= 85 ? "near85" : radialDistance <= 130 ? "middle85To130" : "outer130Plus";
+        zoneReport.crossZoneSpacingRejectedRadial[radialBin]++;
         continue;
       }
       if (!selectedAssetIds.has(candidate.assetId) && selectedAssetIds.size >= maxUniqueAssets) {
@@ -439,6 +446,7 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
     zoneDiagnostics.push(Object.freeze({
       ...zoneReport,
       acceptedRadial: Object.freeze({ ...zoneReport.acceptedRadial }),
+      crossZoneSpacingRejectedRadial: Object.freeze({ ...zoneReport.crossZoneSpacingRejectedRadial }),
       acceptedByRole: Object.freeze({ ...zoneReport.acceptedByRole })
     }));
   }
