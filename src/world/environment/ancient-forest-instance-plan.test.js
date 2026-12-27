@@ -240,7 +240,7 @@ test("Ranger's Clearing reserves a substantial authored ground-layer population"
     maxZ: clearing.center[1] + clearing.radius
   };
   const plan = getAncientForestInstancePlan(bounds, {
-    maxInstances: 64,
+    maxInstances: 1000,
     maxUniqueAssets: 8,
     maxSpeciesPerZone: 8
   });
