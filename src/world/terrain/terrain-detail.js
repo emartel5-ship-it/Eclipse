@@ -309,6 +309,21 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernUplandMass = radial(worldX, worldZ, -1640, 360, 390, 7.5);
       const northernLowBasin = radial(worldX, worldZ, -760, -430, 330, -3.8);
       const southernWoodlandShelf = radial(worldX, worldZ, -1120, 1190, 430, 4.2);
+      // Broad, overlapping woodland hummocks break up the long gentle
+      // heightmap slopes around the starting forest. Their wide bases merge
+      // into the surrounding uplands, avoiding isolated circular mounds.
+      const westernWoodlandHummock = ellipticalRadial(
+        worldX, worldZ, -1510, 180, 310, 205, 5.2
+      );
+      const northernWoodlandShoulder = ellipticalRadial(
+        worldX, worldZ, -900, 40, 360, 245, 4.1
+      );
+      const westernSouthernBench = ellipticalRadial(
+        worldX, worldZ, -1510, 930, 390, 225, 3.6
+      );
+      const clearingEasternShoulder = ellipticalRadial(
+        worldX, worldZ, -760, 500, 290, 190, 3.2
+      );
       const westernSpineDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_SPINE
       );
@@ -401,7 +416,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernHollow = -2.1 * gaussian(westernHollowDistance, 52);
       const westernHollowCut = -0.65 * gaussian(westernHollowDistance, 16);
       return rolling + westernUplandMass + northernLowBasin +
-        southernWoodlandShelf + westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
+        southernWoodlandShelf + westernWoodlandHummock + northernWoodlandShoulder +\n        westernSouthernBench + clearingEasternShoulder +\n        westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
         northRootwoodShoulder + northRootwoodRidge + riverValley + riverFloodplain +
         riverTerrace + riverbed + southernRiverOutletApron +
         tributaryValley + tributaryBed + marshFeederValley +
