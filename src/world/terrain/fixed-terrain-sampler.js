@@ -12,6 +12,7 @@ import { HIGHLANDS_TERRAIN } from "./highlands-heightmap.js";
 import { FORGOTTEN_KINGDOM_TERRAIN } from "./forgotten-kingdom-heightmap.js";
 import { ECLIPSE_SANCTUARY_TERRAIN } from "./eclipse-sanctuary-heightmap.js";
 import { sampleAuthoredTerrainDetail } from "./terrain-detail.js";
+import { sampleTerrainMicrorelief } from "./terrain-microrelief.js";
 
 const TERRAIN_BY_REGION = Object.freeze({
   "ancient-forest": ANCIENT_FOREST_TERRAIN,
@@ -61,7 +62,7 @@ export function sampleAuthoredRegionTerrainAt(regionId, worldX, worldZ) {
  * The Forest / Sanctuary overlap corridor blends both authored heightfields
  * using the same transition weights that define region ownership.
  */
-export function sampleFixedTerrainAt(worldX, worldZ) {
+function sampleFixedTerrainAtBase(worldX, worldZ) {
   if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return null;
 
   const authoredRegion = findSurfaceRegionAt(worldX, worldZ);
@@ -342,6 +343,24 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
     terrainDetailHeight: primary.terrainDetailHeight,
     transition: null,
     heightSource: "authored-heightmap+landform-detail"
+  });
+}
+
+/**
+ * Samples the authored macro terrain plus a shared, deterministic secondary
+ * relief field. Because the relief is evaluated in absolute world coordinates,
+ * neighbouring streamed chunks and biome seams receive identical heights.
+ */
+export function sampleFixedTerrainAt(worldX, worldZ) {
+  const sample = sampleFixedTerrainAtBase(worldX, worldZ);
+  if (!sample) return null;
+
+  const microreliefHeight = sampleTerrainMicrorelief(worldX, worldZ);
+  return Object.freeze({
+    ...sample,
+    terrainHeight: sample.terrainHeight + microreliefHeight,
+    microreliefHeight,
+    heightSource: sample.heightSource + "+world-space-microrelief"
   });
 }
 
