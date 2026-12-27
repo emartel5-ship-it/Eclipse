@@ -304,6 +304,21 @@ test("Ranger clearing diagnostics separate candidate generation, region rejectio
     report.generation.outsideForest + report.generation.heroSiteExcluded +
     report.generation.invalidTerrain + report.generation.withinZoneSpacing +
     report.generation.accepted);
+  assert.equal(
+    Object.values(report.generation.radialAttempts).reduce((sum, value) => sum + value, 0),
+    report.generation.attempts,
+    "radial candidate bins must account for every generated attempt"
+  );
+  assert.equal(
+    Object.values(report.generation.radialWithinZoneSpacing).reduce((sum, value) => sum + value, 0),
+    report.generation.withinZoneSpacing,
+    "within-zone spacing rejections must be attributable to a radial band"
+  );
+  assert.equal(
+    Object.values(report.crossZoneSpacingRejectedRadial).reduce((sum, value) => sum + value, 0),
+    report.crossZoneSpacingRejected,
+    "cross-zone spacing rejections must be attributable to a radial band"
+  );
   assert.equal(report.acceptedRadial.near85, report.acceptedWithin85m);
   assert.equal(first.diagnostics.some(item => item.crossZoneSpacingRejected > 0), true,
     "the report must distinguish cross-zone spacing pressure when it occurs");
