@@ -10,8 +10,7 @@ import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHei
 import { createAncientForestVegetationRuntime } from "./world/environment/ancient-forest-vegetation-runtime.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
 import {
-  buildForestKingdomRoadSurfaceData,
-  buildForestKingdomRoadShoulderData
+  buildForestKingdomRoadSurfaceData
 } from "./world/terrain/forest-kingdom-road-surface.js";
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
 import { buildHighlandsForestRiverSurfaceData } from "./world/water/highlands-forest-river-surface.js";
@@ -375,58 +374,10 @@ forestKingdomRoadMesh.castShadow = false;
 forestKingdomRoadMesh.frustumCulled = true;
 scene.add(forestKingdomRoadMesh);
 
-// Broad natural verges tie the 12 m road surface back into the authored
-// landscape. The inner edge tucks beneath the road; the outer edge follows
-// sampled terrain rather than creating a floating shoulder shelf.
-const forestKingdomShoulderData = buildForestKingdomRoadShoulderData();
-const forestKingdomShoulderGeometry = new THREE.BufferGeometry();
-const forestKingdomShoulderPositions = [];
-for (let i = 0; i < forestKingdomShoulderData.positions.length; i += 3) {
-  const worldX = forestKingdomShoulderData.positions[i];
-  const worldY = forestKingdomShoulderData.positions[i + 1];
-  const worldZ = forestKingdomShoulderData.positions[i + 2];
-  const scenePoint = worldToSceneCoordinates(worldX, worldZ);
-  forestKingdomShoulderPositions.push(
-    scenePoint.x,
-    worldHeightToSceneHeight(worldY),
-    scenePoint.z
-  );
-}
-forestKingdomShoulderGeometry.setAttribute(
-  "position",
-  new THREE.Float32BufferAttribute(forestKingdomShoulderPositions, 3)
-);
-forestKingdomShoulderGeometry.setAttribute(
-  "uv",
-  new THREE.Float32BufferAttribute(forestKingdomShoulderData.uvs, 2)
-);
-forestKingdomShoulderGeometry.setIndex(forestKingdomShoulderData.indices);
-forestKingdomShoulderGeometry.computeVertexNormals();
-forestKingdomShoulderGeometry.computeBoundingBox();
-forestKingdomShoulderGeometry.computeBoundingSphere();
-const forestKingdomShoulderMaterial = new THREE.MeshStandardMaterial({
-  map: loadRoadTexture(
-    "/assets/textures/terrain/forest/forest-floor/albedo.jpg",
-    THREE.SRGBColorSpace
-  ),
-  normalMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/normal.jpg"),
-  roughnessMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/roughness.jpg"),
-  color: 0xb2b5a1,
-  roughness: 1,
-  metalness: 0,
-  side: THREE.DoubleSide
-});
-forestKingdomShoulderMaterial.normalScale.set(0.7, 0.7);
-const forestKingdomShoulderMesh = new THREE.Mesh(
-  forestKingdomShoulderGeometry,
-  forestKingdomShoulderMaterial
-);
-forestKingdomShoulderMesh.name = "ECLIPSE Forest–Kingdom natural road verges";
-forestKingdomShoulderMesh.receiveShadow = true;
-forestKingdomShoulderMesh.castShadow = false;
-forestKingdomShoulderMesh.frustumCulled = true;
+// The road's broad verge ribbons are intentionally not rendered yet. Their
+// separate textured strips read as detached flat bands against the live ground;
+// keep the playable landscape unobstructed until they can be blended into terrain.
 
-scene.add(forestKingdomShoulderMesh);
 
 // Render the authored Mossfall-to-Broken-Pass trail and its sampled natural
 // verges. The bridge span remains the separate modeled timber assembly.
