@@ -8,6 +8,7 @@ import {
   sampleAuthoredRegionTerrainAt,
   sampleFixedTerrainAt
 } from "./fixed-terrain-sampler.js";
+import { sampleTerrainMicrorelief } from "./terrain-microrelief.js";
 
 const design = HIGHLANDS_SANCTUARY_TRANSITION_DESIGN;
 
@@ -21,7 +22,7 @@ test("Highlands–Sanctuary saddle stays inside both authored source heightfield
   }
 });
 
-test("saddle corridor edges resolve exactly to their corresponding regional sources", () => {
+test("saddle corridor edges preserve regional sources plus shared world-space microrelief", () => {
   for (let segment = 0; segment < design.centerline.length - 1; segment++) {
     const a = design.centerline[segment];
     const b = design.centerline[segment + 1];
@@ -38,8 +39,10 @@ test("saddle corridor edges resolve exactly to their corresponding regional sour
       const source = sampleAuthoredRegionTerrainAt(regionId, point.x, point.z);
       const live = sampleFixedTerrainAt(point.x, point.z);
       assert.ok(source && live, `${regionId} edge sample must remain covered`);
-      assert.ok(Math.abs(live.terrainHeight - source.terrainHeight) < 1e-8,
-        `${regionId} corridor edge must match its source exactly`);
+      const expected = source.terrainHeight +
+        sampleTerrainMicrorelief(point.x, point.z);
+      assert.ok(Math.abs(live.terrainHeight - expected) < 1e-6,
+        `${regionId} corridor edge must preserve its source and shared microrelief`);
     }
   }
 });
