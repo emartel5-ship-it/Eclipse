@@ -312,8 +312,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernSpineDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_SPINE
       );
-      const westernSpineShoulder = 2.6 * gaussian(westernSpineDistance, 205);
-      const westernSpine = 8.5 * gaussian(westernSpineDistance, 118);
+      const westernSpineShoulder = 4.2 * gaussian(westernSpineDistance, 220);
+      const westernSpine = 13.5 * gaussian(westernSpineDistance, 126);
       const southernRidgeDistance = distanceToPolyline(
         worldX, worldZ, FOREST_SOUTH_RIDGE
       );
@@ -375,9 +375,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const clearingRimDistance = distanceToPolyline(
         worldX, worldZ, FOREST_RANGERS_CLEARING_RIM
       );
-      const clearingRimShoulder = 2.4 * gaussian(clearingRimDistance, 178);
-      const clearingRimCrest = 8.2 * gaussian(clearingRimDistance, 82);
-      const clearingFloor = radial(worldX, worldZ, -1120, 520, 180, -2.4);
+      const clearingRimShoulder = 4.0 * gaussian(clearingRimDistance, 195);
+      const clearingRimCrest = 13.0 * gaussian(clearingRimDistance, 94);
+      const clearingFloor = radial(worldX, worldZ, -1120, 520, 190, -3.0);
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
