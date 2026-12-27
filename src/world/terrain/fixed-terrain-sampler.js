@@ -355,12 +355,17 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   const sample = sampleFixedTerrainAtBase(worldX, worldZ);
   if (!sample) return null;
 
-  const microreliefHeight = sampleTerrainMicrorelief(worldX, worldZ);
+  // Keep the measured Highlands–Forest river profile exact on its channel
+  // centre and fade the added relief only across its surveyed outer shoulder.
+  const reliefWeight = sample.transition?.corridorId === "highlands-forest-river"
+    ? Math.max(0, Math.min(1, sample.transition.edgeBlend ?? 0))
+    : 1;
+  const microreliefHeight = sampleTerrainMicrorelief(worldX, worldZ) * reliefWeight;
   return Object.freeze({
     ...sample,
     terrainHeight: sample.terrainHeight + microreliefHeight,
-    microreliefHeight,
-    heightSource: sample.heightSource + "+world-space-microrelief"
+    terrainDetailHeight: (sample.terrainDetailHeight ?? 0) + microreliefHeight,
+    microreliefHeight
   });
 }
 
