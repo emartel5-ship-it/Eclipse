@@ -396,65 +396,85 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
     return false;
   };
 
-  // Authored priority controls cross-zone ownership when envelopes overlap.
-  // The mature clearing canopy (priority 12) must claim its near-frame
-  // positions before the lower-priority camp layer; otherwise valid trees
-  // are discarded as cross-zone spacing conflicts.
+  // Authored priority controls the first opportunity in each deterministic
+  // acceptance pass. Round-robin passes prevent a large high-priority zone
+  // from consuming the entire chunk cap before overlapping understory and
+  // clearing-ground layers can contribute. Higher-priority candidates are
+  // checked first in every pass, so they win genuine spatial conflicts.
   const zonesByPriority = [...placement.zones].sort((a, b) =>
     (b.priority ?? 0) - (a.priority ?? 0)
   );
-  for (const zone of zonesByPriority) {
-    if (instances.length >= maxInstances) break;
+  const zoneWork = zonesByPriority.map(zone => {
     const generated = getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates);
     const candidates = generated.instances.filter(point => isInsideBounds(point, bounds));
-    const zoneReport = {
-      zoneId: zone.id,
-      generatedCandidates: generated.instances.length,
-      candidatesInChunk: candidates.length,
-      outsideChunk: generated.instances.length - candidates.length,
-      generation: generated.generation,
-      crossZoneSpacingRejected: 0,
-      crossZoneSpacingRejectedRadial: { near85: 0, middle85To130: 0, outer130Plus: 0 },
-      assetLimitRejected: 0,
-      accepted: 0,
-      acceptedWithin85m: 0,
-      acceptedRadial: { near85: 0, middle85To130: 0, outer130Plus: 0 },
-      acceptedByRole: {}
+    return {
+      zone,
+      candidates,
+      candidateIndex: 0,
+      acceptedFromZone: 0,
+      report: {
+        zoneId: zone.id,
+        generatedCandidates: generated.instances.length,
+        candidatesInChunk: candidates.length,
+        outsideChunk: generated.instances.length - candidates.length,
+        generation: generated.generation,
+        crossZoneSpacingRejected: 0,
+        crossZoneSpacingRejectedRadial: { near85: 0, middle85To130: 0, outer130Plus: 0 },
+        assetLimitRejected: 0,
+        accepted: 0,
+        acceptedWithin85m: 0,
+        acceptedRadial: { near85: 0, middle85To130: 0, outer130Plus: 0 },
+        acceptedByRole: {}
+      }
     };
-    let acceptedFromZone = 0;
-    for (const candidate of candidates) {
-      if (acceptedFromZone >= zone.budget || instances.length >= maxInstances) break;
+  });
+
+  let madeProgress = true;
+  while (instances.length < maxInstances && madeProgress) {
+    madeProgress = false;
+    for (const work of zoneWork) {
+      if (instances.length >= maxInstances) break;
+      const { zone, candidates, report } = work;
+      if (work.acceptedFromZone >= zone.budget ||
+          work.candidateIndex >= candidates.length) continue;
+
+      const candidate = candidates[work.candidateIndex++];
+      madeProgress = true;
       if (hasAcceptedSpacingConflict(candidate, zone)) {
-        zoneReport.crossZoneSpacingRejected++;
+        report.crossZoneSpacingRejected++;
         const radialDistance = Math.hypot(candidate.x - zone.center[0], candidate.z - zone.center[1]);
         const radialBin = radialDistance <= 85 ? "near85" : radialDistance <= 130 ? "middle85To130" : "outer130Plus";
-        zoneReport.crossZoneSpacingRejectedRadial[radialBin]++;
+        report.crossZoneSpacingRejectedRadial[radialBin]++;
         continue;
       }
       if (!selectedAssetIds.has(candidate.assetId) && selectedAssetIds.size >= maxUniqueAssets) {
-        zoneReport.assetLimitRejected++;
+        report.assetLimitRejected++;
         continue;
       }
+
       selectedAssetIds.add(candidate.assetId);
       instances.push(candidate);
-      zoneReport.accepted++;
-      zoneReport.acceptedByRole[candidate.role] = (zoneReport.acceptedByRole[candidate.role] ?? 0) + 1;
+      report.accepted++;
+      report.acceptedByRole[candidate.role] = (report.acceptedByRole[candidate.role] ?? 0) + 1;
       const radialDistance = Math.hypot(candidate.x - zone.center[0], candidate.z - zone.center[1]);
       const radialBin = radialDistance <= 85 ? "near85" : radialDistance <= 130 ? "middle85To130" : "outer130Plus";
-      zoneReport.acceptedRadial[radialBin]++;
-      if (radialDistance <= 85) zoneReport.acceptedWithin85m++;
+      report.acceptedRadial[radialBin]++;
+      if (radialDistance <= 85) report.acceptedWithin85m++;
       const cell = getBucket(candidate.x, candidate.z);
       const bucketKey = cell.x + ":" + cell.z;
       const bucket = acceptedBuckets.get(bucketKey) ?? [];
       bucket.push(candidate);
       acceptedBuckets.set(bucketKey, bucket);
-      acceptedFromZone++;
+      work.acceptedFromZone++;
     }
+  }
+
+  for (const { report } of zoneWork) {
     zoneDiagnostics.push(Object.freeze({
-      ...zoneReport,
-      acceptedRadial: Object.freeze({ ...zoneReport.acceptedRadial }),
-      crossZoneSpacingRejectedRadial: Object.freeze({ ...zoneReport.crossZoneSpacingRejectedRadial }),
-      acceptedByRole: Object.freeze({ ...zoneReport.acceptedByRole })
+      ...report,
+      acceptedRadial: Object.freeze({ ...report.acceptedRadial }),
+      crossZoneSpacingRejectedRadial: Object.freeze({ ...report.crossZoneSpacingRejectedRadial }),
+      acceptedByRole: Object.freeze({ ...report.acceptedByRole })
     }));
   }
 
