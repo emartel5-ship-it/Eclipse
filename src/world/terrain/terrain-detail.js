@@ -393,6 +393,18 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const clearingRimShoulder = 5.2 * gaussian(clearingRimDistance, 155);
       const clearingRimCrest = 18.0 * gaussian(clearingRimDistance, 112);
       const clearingFloor = radial(worldX, worldZ, -1120, 520, 190, -3.0);
+      // The starting meadow should feel gently rolling underfoot, not like a
+      // flat staging pad. These broad, overlapping rises and a shallow swale
+      // shape the floor itself while leaving the central route open.
+      const clearingNorthwestRoll = ellipticalRadial(
+        worldX, worldZ, -1325, 430, 245, 165, 4.6
+      );
+      const clearingEasternRoll = ellipticalRadial(
+        worldX, worldZ, -900, 535, 225, 155, 3.8
+      );
+      const clearingSouthernSwale = ellipticalRadial(
+        worldX, worldZ, -1110, 650, 255, 105, -2.4
+      );
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
@@ -425,7 +437,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         marshFeederCut + marshRiverConfluence +
         westernTributaryValley + westernTributaryBed +
         westernRiverConfluence + easternRidgeShoulder + easternRidge +
-        clearingRimShoulder + clearingRimCrest + clearingFloor + elderHummock +
+        clearingRimShoulder + clearingRimCrest + clearingFloor +
+        clearingNorthwestRoll + clearingEasternRoll + clearingSouthernSwale +
+        elderHummock +
         mossfallCut + marshBasin + marshWetlandLowland +
         easternWoodlandShoulder + easternWoodlandCrest +
         westernHollow + westernHollowCut;
