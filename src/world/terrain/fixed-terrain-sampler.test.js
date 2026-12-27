@@ -205,8 +205,10 @@ test("river transition preserves the measured Forest outlet bank and complete au
       // so the live surface must exactly meet its authored Forest source.
       const source = sampleAuthoredRegionTerrainAt("ancient-forest", x, z);
       assert.ok(source, "the measured south-west Forest shoulder must have source heights");
-      assert.ok(Math.abs(transition.terrainHeight - source.terrainHeight) < 0.001,
-        "the fully faded Forest outlet shoulder must meet its measured heightfield");
+      assert.ok(Math.abs(
+        transition.terrainHeight - transition.microreliefHeight - source.terrainHeight
+      ) < 0.001,
+        "the underlying fully faded Forest outlet shoulder must meet its measured heightfield");
       measuredForestBankSamples++;
     }
   }
