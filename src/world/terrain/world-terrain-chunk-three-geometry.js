@@ -91,6 +91,24 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "  vec2 uvY = p.xz * repeatValue + offsetValue;",
       "  vec2 uvZ = p.xy * repeatValue + offsetValue;",
       "  return texture2D(tex, uvX) * weights.x + texture2D(tex, uvY) * weights.y + texture2D(tex, uvZ) * weights.z;",
+      "}",
+      "float eclipseHash(vec2 p) {",
+      "  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);",
+      "}",
+      "float eclipseValueNoise(vec2 p) {",
+      "  vec2 cell = floor(p);",
+      "  vec2 local = fract(p);",
+      "  local = local * local * (3.0 - 2.0 * local);",
+      "  float a = eclipseHash(cell);",
+      "  float b = eclipseHash(cell + vec2(1.0, 0.0));",
+      "  float c = eclipseHash(cell + vec2(0.0, 1.0));",
+      "  float d = eclipseHash(cell + vec2(1.0, 1.0));",
+      "  return mix(mix(a, b, local.x), mix(c, d, local.x), local.y);",
+      "}",
+      "float eclipseNaturalBlendWeight(float weight, vec3 positionValue) {",
+      "  float edgeMask = smoothstep(0.04, 0.32, weight) * (1.0 - smoothstep(0.68, 0.96, weight));",
+      "  float broadNoise = eclipseValueNoise(positionValue.xz * 0.018) * 0.72 + eclipseValueNoise(positionValue.xz * 0.052) * 0.28;",
+      "  return clamp(weight + (broadNoise - 0.5) * 0.24 * edgeMask, 0.0, 1.0);",
       "}"
     ].join("\n");
     shader.fragmentShader = replaceShaderChunk(shader.fragmentShader, "common", declarations);
@@ -99,7 +117,8 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "map_fragment",
       "vec3 eclipsePrimaryRgb = terrainPrimaryHasMap ? eclipseTriSample(terrainPrimaryMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset).rgb * terrainPrimaryColor : terrainPrimaryColor;\n" +
       "vec3 eclipseSecondaryRgb = terrainBlendHasMap ? eclipseTriSample(terrainBlendMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).rgb * terrainBlendColor : terrainBlendColor;\n" +
-      "diffuseColor.rgb = mix(eclipsePrimaryRgb, eclipseSecondaryRgb, clamp(vTerrainBlendWeight, 0.0, 1.0));"
+      "float eclipseBlendWeight = eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition);\\n" +
+      "diffuseColor.rgb = mix(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight);"
     );
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
@@ -108,7 +127,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "if (terrainPrimaryHasRoughnessMap) eclipsePrimaryRoughness *= eclipseTriSample(terrainPrimaryRoughnessMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset).g;\n" +
       "float eclipseSecondaryRoughness = terrainSecondaryRoughness;\n" +
       "if (terrainBlendHasRoughnessMap) eclipseSecondaryRoughness *= eclipseTriSample(terrainBlendRoughnessMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).g;\n" +
-      "roughnessFactor = mix(eclipsePrimaryRoughness, eclipseSecondaryRoughness, clamp(vTerrainBlendWeight, 0.0, 1.0));"
+      "roughnessFactor = mix(eclipsePrimaryRoughness, eclipseSecondaryRoughness, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition));"
     );
   };
   material.customProgramCacheKey = () =>
