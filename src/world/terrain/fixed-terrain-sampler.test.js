@@ -364,10 +364,10 @@ test("Forest / Sanctuary corridor blends both heightfields with its authored wei
   assert.equal(endSample.transition.toWeight, 1);
   for (const sample of [startSample, middleSample, endSample]) {
     assert.ok(Number.isFinite(sample.terrainHeight));
-    assert.equal(
-      sample.terrainHeight,
-      sample.baseHeightmapHeight + sample.terrainDetailHeight
-    );
+    assert.ok(Math.abs(
+      sample.terrainHeight -
+      (sample.baseHeightmapHeight + sample.terrainDetailHeight)
+    ) < 1e-10, "height components should sum within floating-point tolerance");
     assert.equal(sample.heightSource,
       "authored-heightmaps+blended-landform-detail");
   }
