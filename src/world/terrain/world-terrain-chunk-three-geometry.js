@@ -117,7 +117,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "map_fragment",
       "vec3 eclipsePrimaryRgb = terrainPrimaryHasMap ? eclipseTriSample(terrainPrimaryMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset).rgb * terrainPrimaryColor : terrainPrimaryColor;\n" +
       "vec3 eclipseSecondaryRgb = terrainBlendHasMap ? eclipseTriSample(terrainBlendMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).rgb * terrainBlendColor : terrainBlendColor;\n" +
-      "float eclipseBlendWeight = eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition);\\n" +
+      "float eclipseBlendWeight = eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition);\n" +
       "diffuseColor.rgb = mix(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight);"
     );
     shader.fragmentShader = replaceShaderChunk(
