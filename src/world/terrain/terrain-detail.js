@@ -416,7 +416,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernHollow = -2.1 * gaussian(westernHollowDistance, 52);
       const westernHollowCut = -0.65 * gaussian(westernHollowDistance, 16);
       return rolling + westernUplandMass + northernLowBasin +
-        southernWoodlandShelf + westernWoodlandHummock + northernWoodlandShoulder +\n        westernSouthernBench + clearingEasternShoulder +\n        westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
+        southernWoodlandShelf + westernWoodlandHummock + northernWoodlandShoulder +
+        westernSouthernBench + clearingEasternShoulder +
+        westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
         northRootwoodShoulder + northRootwoodRidge + riverValley + riverFloodplain +
         riverTerrace + riverbed + southernRiverOutletApron +
         tributaryValley + tributaryBed + marshFeederValley +
