@@ -324,6 +324,29 @@ test("Ranger clearing diagnostics separate candidate generation, region rejectio
     "the report must distinguish cross-zone spacing pressure when it occurs");
 });
 
+test("overlapping forest zones are accepted in authored priority order", () => {
+  const ring = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone =>
+    zone.id === "ranger-clearing-canopy-ring"
+  );
+  const bounds = {
+    minX: ring.center[0] - ring.radius,
+    maxX: ring.center[0] + ring.radius,
+    minZ: ring.center[1] - ring.radius,
+    maxZ: ring.center[1] + ring.radius
+  };
+  const plan = getAncientForestInstancePlan(bounds, {
+    maxInstances: 1000,
+    maxUniqueAssets: 24,
+    maxSpeciesPerZone: 16,
+    includeDiagnostics: true
+  });
+  const ids = plan.diagnostics.map(report => report.zoneId);
+  assert.ok(ids.indexOf("ranger-clearing-canopy-ring") < ids.indexOf("ranger-clearing"),
+    "the high-priority mature canopy must claim shared space before the lower-priority camp layer");
+  assert.ok(ids.indexOf("ranger-clearing-understory-ring") < ids.indexOf("ranger-clearing"),
+    "the authored clearing-edge understory must retain its priority over the camp ground layer");
+});
+
 test("Ranger's Clearing has a mature canopy ring while its central meadow stays open", () => {
   const ring = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone =>
     zone.id === "ranger-clearing-canopy-ring"

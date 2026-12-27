@@ -396,7 +396,14 @@ export function getAncientForestInstancePlan(bounds, options = {}) {
     return false;
   };
 
-  for (const zone of placement.zones) {
+  // Authored priority controls cross-zone ownership when envelopes overlap.
+  // The mature clearing canopy (priority 12) must claim its near-frame
+  // positions before the lower-priority camp layer; otherwise valid trees
+  // are discarded as cross-zone spacing conflicts.
+  const zonesByPriority = [...placement.zones].sort((a, b) =>
+    (b.priority ?? 0) - (a.priority ?? 0)
+  );
+  for (const zone of zonesByPriority) {
     if (instances.length >= maxInstances) break;
     const generated = getCachedZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates);
     const candidates = generated.instances.filter(point => isInsideBounds(point, bounds));
