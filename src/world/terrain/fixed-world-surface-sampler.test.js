@@ -46,9 +46,10 @@ test("ground immediately outside the narrow road is ordinary authored terrain", 
   assert.equal(surface.heightSource, base.heightSource);
 });
 
-test("numeric surface query returns null for ungrounded locations", () => {
+test("numeric surface query covers the complete 4 km world and rejects outside coordinates", () => {
   assert.equal(sampleFixedWorldSurfaceAt(NaN, 0), null);
-  assert.equal(sampleFixedWorldSurfaceHeight(1990, 1990), null);
+  assert.equal(sampleFixedWorldSurfaceHeight(2100, 2100), null);
+  assert.ok(Number.isFinite(sampleFixedWorldSurfaceHeight(1990, 1990)));
   assert.equal(
     sampleFixedWorldSurfaceHeight(-1420, 80),
     sampleFixedWorldSurfaceAt(-1420, 80).surfaceHeight
@@ -79,4 +80,17 @@ test("the former bridge control now has real blended base terrain beneath the ro
   assert.ok(Number.isFinite(surface.baseTerrainHeight));
   assert.equal(surface.regionId, "ancient-forest");
   assert.equal(surface.heightSource, "authored-road-profile");
+});
+
+
+test("outer world fill provides a walkable surface without overriding authored biome terrain", () => {
+  const outer = sampleFixedWorldSurfaceAt(1990, 1990);
+  assert.ok(outer);
+  assert.equal(outer.surfaceType, "terrain");
+  assert.equal(outer.regionId, "forgotten-kingdom");
+  assert.equal(outer.heightSource, "authored-quadrant-heightmaps+smooth-world-edge-fill");
+
+  const biome = sampleFixedWorldSurfaceAt(-1420, 80);
+  assert.equal(biome.heightSource, "authored-heightmap+landform-detail");
+  assert.equal(biome.regionId, "ancient-forest");
 });
