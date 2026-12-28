@@ -4,11 +4,8 @@ import { sampleForestKingdomRoadCrossSection } from "./region-route-cross-sectio
 
 /**
  * Shared fixed-world surface query for future mesh vertices and player
- * ground sampling. Road overlays take precedence over base terrain.
- *
- * A road can cross an unassigned polygon gap because its elevation is
- * explicitly authored. A shoulder still requires a valid base-terrain
- * sample; when that source is absent, surfaceHeight remains null.
+ * ground sampling. The narrow road ribbon overlays base terrain; all ground
+ * outside that ribbon remains the untouched authored landscape.
  *
  * This is query/design infrastructure only. It is not connected to the
  * prototype runtime and does not create or render geometry.
@@ -35,11 +32,7 @@ export function sampleFixedWorldSurfaceAt(worldX, worldZ) {
       surfaceHeight: road.surfaceHeight,
       regionId: baseTerrain?.regionId ?? null,
       baseTerrainHeight: baseTerrain?.terrainHeight ?? null,
-      heightSource: road.zone === "road"
-        ? "authored-road-profile"
-        : road.surfaceHeight === null
-          ? "unresolved-missing-base-terrain"
-          : "road-shoulder-blend",
+      heightSource: "authored-road-profile",
       routeId: road.routeId
     });
   }
