@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   getAllTerrainMaterialDefinitions,
   getTerrainMaterialDefinition,
@@ -148,6 +150,31 @@ test("all four biome surface materials have verified CC0 PBR maps", () => {
       }
     }
   }
+});
+
+test("every imported biome PBR map resolves to a real non-empty asset", () => {
+  const checkedPaths = new Set();
+  for (const material of getAllTerrainMaterialDefinitions()) {
+    if (material.textureStatus !== "imported") continue;
+    for (const mapName of ["albedo", "normal", "roughness", "ambientOcclusion"]) {
+      const publicPath = resolve(
+        process.cwd(),
+        "public",
+        material.maps[mapName].replace(/^\\/+/, "")
+      );
+      assert.equal(
+        existsSync(publicPath),
+        true,
+        material.id + " is missing its " + mapName + " file"
+      );
+      assert.ok(
+        statSync(publicPath).size > 100_000,
+        material.id + " has an unexpectedly small " + mapName + " file"
+      );
+      checkedPaths.add(publicPath);
+    }
+  }
+  assert.equal(checkedPaths.size, 48, "the four biomes must resolve 12 complete PBR texture sets");
 });
 
 test("unknown material IDs are rejected", () => {
