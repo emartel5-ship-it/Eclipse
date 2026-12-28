@@ -106,6 +106,7 @@ export async function createWorldTerrainRuntime(scene, {
   const distantFailed = new Set();
   let desiredKeys = [];
   let desiredChunks = [];
+  let distantQueue = [];
   let lastCellKey = null;
   let disposed = false;
   let chunkBuildCount = 0;
@@ -164,6 +165,13 @@ export async function createWorldTerrainRuntime(scene, {
       lastCellKey = cellKey;
       desiredChunks = selectWorldTerrainChunks(plan, worldX, worldZ, { radius, maxChunks: maxActiveChunks });
       desiredKeys = desiredChunks.map(chunk => chunk.id);
+      distantQueue = plan.chunks
+        .filter(chunk => !distantBuilt.has(chunk.id) && !distantFailed.has(chunk.id))
+        .sort((a, b) =>
+          distanceToChunkSquared(a, worldX, worldZ) -
+            distanceToChunkSquared(b, worldX, worldZ) ||
+          a.id.localeCompare(b.id)
+        );
       const desiredSet = new Set(desiredKeys);
       for (const [key, mesh] of loaded) {
         if (!desiredSet.has(key)) {
@@ -183,7 +191,7 @@ export async function createWorldTerrainRuntime(scene, {
     // centered high-detail window. It fills the horizon across all four biomes;
     // detailed chunks temporarily replace matching distant chunks to avoid
     // z-fighting, then the distant mesh returns when the player moves away.
-    const nextDistant = plan.chunks.find(chunk =>
+    const nextDistant = distantQueue.find(chunk =>
       !distantBuilt.has(chunk.id) && !distantFailed.has(chunk.id)
     );
     if (nextDistant) {
@@ -230,7 +238,7 @@ export async function createWorldTerrainRuntime(scene, {
       loadedChunks: loaded.size,
       distantLoadedChunks: distantLoaded.size,
       distantBuiltChunks: distantBuilt.size,
-      distantQueuedChunks: plan.chunks.length - distantBuilt.size - distantFailed.size,
+      distantQueuedChunks: plan.chunks.length - distantBuilt.size,
       distantFailedChunks: distantFailed.size,
       distantTerrainComplete: distantBuilt.size + distantFailed.size === plan.chunks.length &&
         distantFailed.size === 0,
