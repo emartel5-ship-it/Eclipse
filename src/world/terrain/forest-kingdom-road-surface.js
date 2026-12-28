@@ -9,7 +9,8 @@ export const FOREST_KINGDOM_ROAD_SURFACE = Object.freeze({
   sampleSpacing: 4,
   roadWidth: FOREST_KINGDOM_ROUTE.roadWidth,
   surfaceLift: 0.09,
-  centerCrown: 0.025
+  centerCrown: 0.025,
+  textureTileMeters: 3.2
 });
 
 function sampleCenterline(distance) {
@@ -95,8 +96,11 @@ export function buildForestKingdomRoadSurfaceData({
       center.x, centerY, center.z,
       rightX, rightHeight, rightZ
     );
-    const v = distance / 8;
-    uvs.push(0, v, halfWidth, v, halfWidth * 2, v);
+    // The live road uses the same 3.2 m mossy-soil texture scale as the
+    // surrounding forest-floor material. Keep U and V in matching world units.
+    const v = distance / FOREST_KINGDOM_ROAD_SURFACE.textureTileMeters;
+    const centerU = halfWidth / FOREST_KINGDOM_ROAD_SURFACE.textureTileMeters;
+    uvs.push(0, v, centerU, v, centerU * 2, v);
     stations.push(Object.freeze({
       distance,
       x: center.x,
