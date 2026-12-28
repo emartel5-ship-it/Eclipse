@@ -67,3 +67,21 @@ test("road mesh density is bounded by the requested sample spacing", () => {
   }
 });
 
+
+
+test("road texture UVs preserve the mossy-soil 3.2 m world tiling", () => {
+  const data = buildForestKingdomRoadSurfaceData();
+  const tileMeters = 3.2;
+  const halfWidth = FOREST_KINGDOM_ROUTE.roadWidth / 2;
+  const firstV = data.uvs[1];
+  const firstCenterU = data.uvs[2];
+  const firstRightU = data.uvs[4];
+  assert.equal(firstV, 0);
+  assert.ok(Math.abs(firstCenterU - halfWidth / tileMeters) < 1e-8);
+  assert.ok(Math.abs(firstRightU - FOREST_KINGDOM_ROUTE.roadWidth / tileMeters) < 1e-8);
+
+  const nextStation = data.stations[1];
+  const nextV = data.uvs[6 + 1];
+  assert.ok(Math.abs(nextV -
+    (nextStation.distance / tileMeters)) < 1e-8);
+});
