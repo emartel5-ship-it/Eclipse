@@ -309,3 +309,46 @@ test("the default streamed world uses a consistent 16 m terrain lattice in all f
 
   runtime.dispose();
 });
+
+
+test("live world keeps a coarse authored ground shell beneath the detailed player window", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    sampleSpacing: 8,
+    radius: 0,
+    maxActiveChunks: 1
+  });
+
+  const surfaceRegions = new Set(
+    runtime.plan.chunks
+      .filter(chunk => !chunk.transitionOnly)
+      .map(chunk => chunk.regionId)
+  );
+  for (const regionId of [
+    "ancient-forest",
+    "highlands",
+    "forgotten-kingdom",
+    "eclipse-sanctuary"
+  ]) {
+    assert.ok(surfaceRegions.has(regionId), "Distant world plan must include " + regionId);
+  }
+
+  runtime.update(-1120, 520);
+  const stats = runtime.getStats();
+  assert.equal(stats.distantBuiltChunks, 1);
+  assert.equal(stats.distantLoadedChunks, 1);
+  assert.ok(stats.distantQueuedChunks > 0);
+  const nearMesh = scene.children.find(mesh =>
+    mesh.userData.worldDetailLevel === "near"
+  );
+  assert.ok(nearMesh, "Player window should still build detailed terrain");
+  const overlappingDistantMesh = scene.children.find(mesh =>
+    mesh.userData.worldDetailLevel === "distant" &&
+    mesh.userData.worldChunkId === nearMesh.userData.worldChunkId
+  );
+  assert.equal(overlappingDistantMesh, undefined,
+    "Detailed terrain must replace its distant counterpart without z-fighting");
+
+  runtime.dispose();
+  assert.equal(scene.children.length, 0);
+});
