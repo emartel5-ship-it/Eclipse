@@ -396,9 +396,6 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The starting meadow should feel gently rolling underfoot, not like a
       // flat staging pad. These broad, overlapping rises and a shallow swale
       // shape the floor itself while leaving the central route open.
-      const clearingNorthwestRoll = ellipticalRadial(
-        worldX, worldZ, -1000, 430, 230, 150, 4.6
-      );
       const clearingEasternRoll = ellipticalRadial(
         worldX, worldZ, -900, 535, 225, 155, 3.8
       );
@@ -438,8 +435,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernTributaryValley + westernTributaryBed +
         westernRiverConfluence + easternRidgeShoulder + easternRidge +
         clearingRimShoulder + clearingRimCrest + clearingFloor +
-        clearingNorthwestRoll + clearingEasternRoll + clearingSouthernSwale +
-        elderHummock +
+        clearingEasternRoll + clearingSouthernSwale + elderHummock +
         mossfallCut + marshBasin + marshWetlandLowland +
         easternWoodlandShoulder + easternWoodlandCrest +
         westernHollow + westernHollowCut;
