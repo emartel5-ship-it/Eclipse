@@ -2,7 +2,14 @@ import * as THREE from "three";
 import { buildHighlandsApproachSurfaceData } from "./highlands-approach-surface.js";
 import { PROTOTYPE_WORLD_ORIGIN } from "./prototype-world-transform.js";
 
-function buildStripGeometry(strip, columns) {
+// Match the source texture contracts: mossy soil tiles at 3.2 m and
+// forest rock at 3.0 m. Both UV axes are expressed in real world metres.
+export const HIGHLANDS_APPROACH_TEXTURE_TILE_METERS = Object.freeze({
+  "forest-trail": 3.2,
+  "highland-trail": 3.0
+});
+
+function buildStripGeometry(strip, columns, textureTileMeters) {
   const geometry = new THREE.BufferGeometry();
   const positions = strip.vertices;
   const uvs = [];
@@ -25,7 +32,7 @@ function buildStripGeometry(strip, columns) {
         positions[offset] - firstX,
         positions[offset + 2] - firstZ
       );
-      uvs.push(distanceAlong / 4, across / 3.5);
+      uvs.push(distanceAlong / textureTileMeters, across / textureTileMeters);
     }
   }
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
@@ -66,7 +73,7 @@ export function buildHighlandsApproachSceneObject({
   for (const strip of data.strips) {
     if (strip.surface === "bridge") continue;
     const mesh = new THREE.Mesh(
-      buildStripGeometry(strip, 2),
+      buildStripGeometry(strip, 2, HIGHLANDS_APPROACH_TEXTURE_TILE_METERS[strip.surface]),
       trailMaterials[strip.surface]
     );
     mesh.name = `ECLIPSE ${strip.surface} route ${strip.startPointId} to ${strip.endPointId}`;
