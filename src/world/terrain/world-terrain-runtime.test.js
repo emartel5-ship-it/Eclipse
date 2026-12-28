@@ -159,7 +159,7 @@ test("streamed terrain chunks dispose their private blend materials when unloade
     maxActiveChunks: 4
   });
 
-  runtime.update(-1120, 520);
+  runtime.update(-760, 1155);
   const forestMesh = scene.children.find(mesh =>
     mesh.userData.regionId === "ancient-forest"
   );
