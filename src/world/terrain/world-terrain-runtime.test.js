@@ -148,7 +148,7 @@ test("terrain runtime rejects unsafe streaming limits before allocating material
   );
   await assert.rejects(
     createWorldTerrainRuntime(scene, { maxActiveChunks: 26 }),
-    /active chunk limit must be an integer from 1 to 16/
+    /active chunk limit must be an integer from 1 to 25/
   );
 });
 
