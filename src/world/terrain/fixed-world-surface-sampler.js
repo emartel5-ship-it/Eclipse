@@ -7,8 +7,8 @@ import { sampleForestKingdomRoadCrossSection } from "./region-route-cross-sectio
  * ground sampling. The narrow road ribbon overlays base terrain; all ground
  * outside that ribbon remains the untouched authored landscape.
  *
- * This is query/design infrastructure only. It is not connected to the
- * prototype runtime and does not create or render geometry.
+ * The same query grounds the player and supplies terrain vertices, so movement
+ * and the rendered 4 km surface agree on the exact same world height.
  */
 export function sampleFixedWorldSurfaceAt(worldX, worldZ) {
   if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return null;
