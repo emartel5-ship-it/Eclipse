@@ -132,7 +132,7 @@ const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   radius: 2,
   // A full 5×5 chunk window keeps the detailed playable ground around the player.
   // The runtime also streams the authored 4 km distant surface behind it.
-  maxActiveChunks: 25
+  maxActiveChunks: 64
 });
 
 // Render the authored Ancient Forest river as a separate water ribbon. Its
