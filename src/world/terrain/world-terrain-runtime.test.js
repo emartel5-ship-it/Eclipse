@@ -33,7 +33,7 @@ test("expanded world view can select a bounded two-ring terrain window", () => {
   const worldX = -1120;
   const worldZ = 520;
   const radius = 2;
-  const maxChunks = 16;
+  const maxChunks = 25;
   const selected = selectWorldTerrainChunks(plan, worldX, worldZ, {
     radius,
     maxChunks
@@ -147,7 +147,7 @@ test("terrain runtime rejects unsafe streaming limits before allocating material
     /chunk radius must be an integer from 0 to 4/
   );
   await assert.rejects(
-    createWorldTerrainRuntime(scene, { maxActiveChunks: 17 }),
+    createWorldTerrainRuntime(scene, { maxActiveChunks: 26 }),
     /active chunk limit must be an integer from 1 to 16/
   );
 });
