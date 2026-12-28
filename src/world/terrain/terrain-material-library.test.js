@@ -144,7 +144,7 @@ test("all four biome surface materials have verified CC0 PBR maps", () => {
       assert.equal(material.source, "Poly Haven", biome + " / " + materialId);
       assert.equal(material.license, "CC0-1.0", biome + " / " + materialId);
       for (const mapName of ["albedo", "normal", "roughness", "ambientOcclusion"]) {
-        assert.match(material.maps[mapName], /\\.jpg$/, biome + " / " + materialId + " / " + mapName);
+        assert.match(material.maps[mapName], /\.jpg$/, biome + " / " + materialId + " / " + mapName);
       }
     }
   }
