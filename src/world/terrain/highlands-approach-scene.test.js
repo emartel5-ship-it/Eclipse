@@ -4,16 +4,12 @@ import * as THREE from "three";
 import { buildHighlandsApproachSceneObject } from "./highlands-approach-scene.js";
 import { PROTOTYPE_WORLD_ORIGIN } from "./prototype-world-transform.js";
 
-test("Mossfall-to-Broken-Pass trail and verges are integrated into the live scene", () => {
+test("Mossfall-to-Broken-Pass trail is integrated without detached verge strips", () => {
   const forestTrail = new THREE.MeshStandardMaterial();
   const highlandTrail = new THREE.MeshStandardMaterial();
-  const forestVerge = new THREE.MeshStandardMaterial();
-  const highlandVerge = new THREE.MeshStandardMaterial();
   const route = buildHighlandsApproachSceneObject({
     forestTrailMaterial: forestTrail,
     highlandTrailMaterial: highlandTrail,
-    forestShoulderMaterial: forestVerge,
-    highlandShoulderMaterial: highlandVerge,
     castShadow: false
   });
   assert.ok(route instanceof THREE.Group);
@@ -21,7 +17,9 @@ test("Mossfall-to-Broken-Pass trail and verges are integrated into the live scen
   assert.equal(route.userData.routeId, "mossfall-to-broken-pass");
   assert.ok(route.userData.routeSectionCount > 30);
   assert.equal(route.userData.trailMeshCount, 2);
-  assert.ok(route.userData.vergeMeshCount >= 2);
+  assert.equal(route.userData.vergeMeshCount, 0);
+  assert.equal(route.children.length, 2);
+  assert.ok(route.children.every(mesh => mesh.userData.kind !== "verge"));
   assert.ok(route.children.every(mesh => mesh.isMesh));
   assert.ok(route.children.every(mesh =>
     mesh.geometry.getAttribute("position")?.count > 0 &&
@@ -31,8 +29,6 @@ test("Mossfall-to-Broken-Pass trail and verges are integrated into the live scen
   ));
   assert.ok(route.children.some(mesh => mesh.material === forestTrail));
   assert.ok(route.children.some(mesh => mesh.material === highlandTrail));
-  assert.ok(route.children.some(mesh => mesh.material === forestVerge));
-  assert.ok(route.children.some(mesh => mesh.material === highlandVerge));
   assert.ok(route.children.every(mesh => !mesh.castShadow));
   assert.deepEqual(route.position.toArray(), [
     -PROTOTYPE_WORLD_ORIGIN.worldX,
@@ -65,5 +61,5 @@ test("approach surface sampler follows rendered trail ribbons but excludes verge
   assert.ok(Number.isFinite(height));
   assert.ok(Math.abs(height - expectedY) < 0.1);
   assert.equal(sample(10000, 10000), null);
-  assert.ok(route.children.some(mesh => mesh.userData.kind === "verge"));
+  assert.equal(route.children.some(mesh => mesh.userData.kind === "verge"), false);
 });
