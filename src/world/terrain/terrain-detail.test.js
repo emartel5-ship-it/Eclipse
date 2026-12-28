@@ -522,3 +522,20 @@ test("Ranger's Clearing meadow floor has broad, offset rolling ground contours",
   assert.ok(liveRise.terrainDetailHeight > liveFlank.terrainDetailHeight + 1,
     "the live ground mesh should retain the meadow's broad relief");
 });
+test("Kingdom north-eastern fields roll through a broad shoulder into a shallow swale", () => {
+  const fieldRise = sampleAuthoredTerrainDetail("forgotten-kingdom", 1830, 250);
+  const outerFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 1500, 250);
+  const fieldSwale = sampleAuthoredTerrainDetail("forgotten-kingdom", 1750, 650);
+  const liveRise = sampleFixedTerrainAt(1830, 250);
+  const liveSwale = sampleFixedTerrainAt(1750, 650);
+
+  assert.ok(fieldRise > outerFlank + 1,
+    "the outer fields should rise gently above their western flank");
+  assert.ok(fieldSwale < fieldRise,
+    "the eastern field swale should remain below the broad outer shoulder");
+  assert.ok(liveRise && liveSwale,
+    "both field contours should remain on the authoritative Kingdom surface");
+  assert.ok(Number.isFinite(liveRise.terrainDetailHeight) &&
+    Number.isFinite(liveSwale.terrainDetailHeight),
+    "the live outer fields should retain finite terrain heights");
+});
