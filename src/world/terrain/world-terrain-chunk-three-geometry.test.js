@@ -216,7 +216,7 @@ test("palette-only terrain blends do not depend on UV shader attributes", () => 
 
   blended.onBeforeCompile(shader, {});
   assert.equal(shader.uniforms.terrainBlendHasMap.value, false);
-  assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-triplanar-pbr-blend-v2:primary-palette:secondary-palette:no-primary-roughness:no-secondary-roughness:no-primary-normal:no-secondary-normal:no-primary-ao:no-secondary-ao");
+  assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-triplanar-pbr-blend-v3:primary-palette:secondary-palette:no-primary-roughness:no-secondary-roughness:no-primary-normal:no-secondary-normal:no-primary-ao:no-secondary-ao");
   assert.match(shader.vertexShader, /vTerrainBlendPosition/);
   assert.match(shader.fragmentShader, /eclipseTriSample/);
   assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix\(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight/);
