@@ -215,7 +215,10 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           const centerSample = sampleAt(centroidX, centroidZ);
           const isTransitionSample = typeof chunk.transitionCorridorId === "string" &&
             centerSample?.transition?.corridorId === chunk.transitionCorridorId;
-          if (!centerSample || centerSample.regionId !== chunk.regionId ||
+          const centerOwnsChunk = chunk.worldFill
+            ? centerSample?.worldFill === true
+            : centerSample?.regionId === chunk.regionId;
+          if (!centerSample || !centerOwnsChunk ||
               Boolean(chunk.transitionOnly) !== isTransitionSample) {
             rejectedOwnershipArea += areaOf(triangle);
             continue;
@@ -272,7 +275,9 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           });
           const verticesMatchOwnership = vertexSamples.every(sample =>
             sample &&
-            sample.regionId === chunk.regionId &&
+            (chunk.worldFill
+              ? sample.worldFill === true
+              : sample.regionId === chunk.regionId) &&
             Boolean(chunk.transitionOnly) === (
               typeof chunk.transitionCorridorId === "string" &&
               sample.transition?.corridorId === chunk.transitionCorridorId
