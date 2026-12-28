@@ -105,22 +105,28 @@ export function sampleTerrainSurfaceStyle({
       else materialId = "highland-grass";
       break;
 
-    case "forgotten-kingdom":
+    case "forgotten-kingdom": {
+      const ruinDistance = distanceToPoint(worldX, worldZ, 1510, 1320);
+      const dampEarthDistance = distanceToPoint(worldX, worldZ, 280, 1280);
+      const ruinInfluence = 1 - smoothstep(165, 245, ruinDistance);
+      const dampEarthInfluence = 1 - smoothstep(115, 185, dampEarthDistance);
       if (slope >= 0.78) materialId = "kingdom-weathered-rock";
-      else if (distanceToPoint(worldX, worldZ, 1510, 1320) <= 205) {
-        materialId = "kingdom-ruin-stone";
-      } else if (distanceToPoint(worldX, worldZ, 280, 1280) <= 150) {
-        materialId = "kingdom-damp-earth";
-      } else materialId = "kingdom-grass";
+      else if (ruinInfluence >= 0.5) materialId = "kingdom-ruin-stone";
+      else if (dampEarthInfluence >= 0.5) materialId = "kingdom-damp-earth";
+      else materialId = "kingdom-grass";
       break;
+    }
 
-    case "eclipse-sanctuary":
-      if (distanceToPoint(worldX, worldZ, -430, -1050) <= 125) {
-        materialId = "moonwell-stone";
-      } else if (slope >= 0.62 || distanceToPoint(worldX, worldZ, -880, -1210) <= 220) {
-        materialId = "sanctuary-stone";
-      } else materialId = "sanctuary-ground";
+    case "eclipse-sanctuary": {
+      const moonwellDistance = distanceToPoint(worldX, worldZ, -430, -1050);
+      const sanctumDistance = distanceToPoint(worldX, worldZ, -880, -1210);
+      const moonwellInfluence = 1 - smoothstep(95, 155, moonwellDistance);
+      const sanctumInfluence = 1 - smoothstep(180, 260, sanctumDistance);
+      if (moonwellInfluence >= 0.5) materialId = "moonwell-stone";
+      else if (slope >= 0.62 || sanctumInfluence >= 0.5) materialId = "sanctuary-stone";
+      else materialId = "sanctuary-ground";
       break;
+    }
 
     default:
       return null;
@@ -226,6 +232,44 @@ export function sampleTerrainSurfaceStyle({
       blendWeight = materialId === "sanctuary-stone"
         ? 1 - slopeStoneWeight
         : slopeStoneWeight;
+    }
+  }
+
+  // Landmark ground zones fade into their surrounding biome instead of
+  // ending as hard-edged circles. Keep the dominant material stable at each
+  // point and express only the secondary surface as a continuous blend.
+  if (regionId === "forgotten-kingdom" &&
+      materialId !== "kingdom-weathered-rock") {
+    const ruinInfluence = 1 - smoothstep(
+      165, 245, distanceToPoint(worldX, worldZ, 1510, 1320)
+    );
+    const dampEarthInfluence = 1 - smoothstep(
+      115, 185, distanceToPoint(worldX, worldZ, 280, 1280)
+    );
+    const featureInfluence = Math.max(ruinInfluence, dampEarthInfluence);
+    if (featureInfluence > 1e-5) {
+      const featureMaterial = ruinInfluence >= dampEarthInfluence
+        ? "kingdom-ruin-stone"
+        : "kingdom-damp-earth";
+      const featureIsPrimary = materialId === featureMaterial;
+      blendMaterialId = featureIsPrimary ? "kingdom-grass" : featureMaterial;
+      blendWeight = featureIsPrimary
+        ? 1 - featureInfluence
+        : featureInfluence;
+    }
+  } else if (regionId === "eclipse-sanctuary" &&
+      materialId !== "sanctuary-stone") {
+    const moonwellInfluence = 1 - smoothstep(
+      95, 155, distanceToPoint(worldX, worldZ, -430, -1050)
+    );
+    if (moonwellInfluence > 1e-5) {
+      const featureIsPrimary = materialId === "moonwell-stone";
+      blendMaterialId = featureIsPrimary
+        ? "sanctuary-ground"
+        : "moonwell-stone";
+      blendWeight = featureIsPrimary
+        ? 1 - moonwellInfluence
+        : moonwellInfluence;
     }
   }
 
