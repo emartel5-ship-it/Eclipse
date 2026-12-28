@@ -269,6 +269,43 @@ export function buildWorldTerrainChunkPlan({ chunkSize = WORLD_TERRAIN_CHUNK_SIZ
     chunkSize
   );
 
+  // Add a continuous, lower-priority fill layer over every cell of the 4 km
+  // world. The mesh sampler emits geometry only where no authored biome or
+  // transition owns the point, so these chunks close genuine holes without
+  // overlapping or replacing the four designed biome surfaces.
+  const fillColumns = Math.ceil(WORLD_SIZE.width / chunkSize);
+  const fillRows = Math.ceil(WORLD_SIZE.depth / chunkSize);
+  for (let row = 0; row < fillRows; row++) {
+    for (let column = 0; column < fillColumns; column++) {
+      const minX = WORLD_SIZE.minX + column * chunkSize;
+      const minZ = WORLD_SIZE.minZ + row * chunkSize;
+      const rect = {
+        minX,
+        maxX: Math.min(minX + chunkSize, WORLD_SIZE.maxX),
+        minZ,
+        maxZ: Math.min(minZ + chunkSize, WORLD_SIZE.maxZ)
+      };
+      chunks.push(Object.freeze({
+        id: "world-fill:" + column + ":" + row,
+        regionId: "world-fill",
+        column,
+        row,
+        bounds: Object.freeze(rect),
+        center: Object.freeze({
+          x: (rect.minX + rect.maxX) / 2,
+          z: (rect.minZ + rect.maxZ) / 2
+        }),
+        clipPolygon: Object.freeze([
+          [rect.minX, rect.minZ],
+          [rect.maxX, rect.minZ],
+          [rect.maxX, rect.maxZ],
+          [rect.minX, rect.maxZ]
+        ]),
+        worldFill: true
+      }));
+    }
+  }
+
   chunks.sort((a, b) =>
     a.regionId.localeCompare(b.regionId) || a.row - b.row ||
     a.column - b.column || a.id.localeCompare(b.id)
