@@ -427,11 +427,30 @@ export function sampleCompleteWorldTerrainAt(worldX, worldZ) {
 
   const xBlend = smoothWorldEdgeBlend(worldX);
   const zBlend = smoothWorldEdgeBlend(worldZ);
-  const northWest = clampToHeightmap(WORLD_QUADRANT_REGIONS["north-west"], worldX, worldZ);
-  const northEast = clampToHeightmap(WORLD_QUADRANT_REGIONS["north-east"], worldX, worldZ);
-  const southWest = clampToHeightmap(WORLD_QUADRANT_REGIONS["south-west"], worldX, worldZ);
-  const southEast = clampToHeightmap(WORLD_QUADRANT_REGIONS["south-east"], worldX, worldZ);
-  if (![northWest, northEast, southWest, southEast].every(Boolean)) return null;
+
+  // Only evaluate heightfields that can contribute to this interpolation.
+  // Away from the central joins, the smoothstep weight is exactly 0 or 1,
+  // so sampling the opposite quadrant is wasted work for every mesh vertex.
+  let northWest = null;
+  let northEast = null;
+  let southWest = null;
+  let southEast = null;
+  if (zBlend < 1) {
+    if (xBlend < 1) {
+      northWest = clampToHeightmap(WORLD_QUADRANT_REGIONS["north-west"], worldX, worldZ);
+    }
+    if (xBlend > 0) {
+      northEast = clampToHeightmap(WORLD_QUADRANT_REGIONS["north-east"], worldX, worldZ);
+    }
+  }
+  if (zBlend > 0) {
+    if (xBlend < 1) {
+      southWest = clampToHeightmap(WORLD_QUADRANT_REGIONS["south-west"], worldX, worldZ);
+    }
+    if (xBlend > 0) {
+      southEast = clampToHeightmap(WORLD_QUADRANT_REGIONS["south-east"], worldX, worldZ);
+    }
+  }
 
   const blendSamples = (a, b, amount) => ({
     baseHeightmapHeight: a.baseHeightmapHeight * (1 - amount) +
@@ -439,9 +458,27 @@ export function sampleCompleteWorldTerrainAt(worldX, worldZ) {
     terrainDetailHeight: a.terrainDetailHeight * (1 - amount) +
       b.terrainDetailHeight * amount
   });
-  const northBlend = blendSamples(northWest, northEast, xBlend);
-  const southBlend = blendSamples(southWest, southEast, xBlend);
-  const blended = blendSamples(northBlend, southBlend, zBlend);
+  const blendAxis = (westSample, eastSample, amount) => {
+    if (amount <= 0) return westSample;
+    if (amount >= 1) return eastSample;
+    if (!westSample || !eastSample) return null;
+    return blendSamples(westSample, eastSample, amount);
+  };
+
+  const northBlend = zBlend < 1
+    ? blendAxis(northWest, northEast, xBlend)
+    : null;
+  const southBlend = zBlend > 0
+    ? blendAxis(southWest, southEast, xBlend)
+    : null;
+  const blended = zBlend <= 0
+    ? northBlend
+    : zBlend >= 1
+      ? southBlend
+      : northBlend && southBlend
+        ? blendSamples(northBlend, southBlend, zBlend)
+        : null;
+  if (!blended) return null;
   const microreliefHeight = sampleTerrainMicrorelief(worldX, worldZ);
   return Object.freeze({
     worldX,
