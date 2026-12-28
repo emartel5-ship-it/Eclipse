@@ -62,7 +62,6 @@ export const FOREST_KINGDOM_ROUTE = Object.freeze({
   name: "Ranger's Clearing to the Old Village",
   style: "overgrown woodland road becoming an old stone approach",
   roadWidth: 12,
-  shoulderWidth: 24,
   points: Object.freeze(routePoints)
 });
 
@@ -130,12 +129,8 @@ export function sampleAuthoredRouteAtDistance(
 
 
 /**
- * Finds the closest point on the fixed route and classifies the road and
- * grading shoulder at a world-space X/Z position.
- *
- * roadWidth is the full drivable road width. shoulderWidth is the combined
- * width of both shoulders outside the road (12 m per side for this route).
- * The grading radius is therefore roadWidth / 2 + shoulderWidth / 2.
+ * Finds the closest point on the fixed route and classifies only the narrow
+ * drivable road ribbon. The surrounding landscape remains untouched terrain.
  *
  * Returns null for invalid coordinates or malformed route data. This is
  * shared design/query data only; it does not deform terrain or create meshes.
@@ -147,8 +142,7 @@ export function getAuthoredRouteCorridorAt(
 ) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !route ||
       !Array.isArray(route.points) || route.points.length < 2 ||
-      !Number.isFinite(route.roadWidth) || route.roadWidth <= 0 ||
-      !Number.isFinite(route.shoulderWidth) || route.shoulderWidth < 0) {
+      !Number.isFinite(route.roadWidth) || route.roadWidth <= 0) {
     return null;
   }
 
@@ -197,22 +191,8 @@ export function getAuthoredRouteCorridorAt(
   if (!best) return null;
 
   const roadHalfWidth = route.roadWidth / 2;
-  const gradingRadius = roadHalfWidth + route.shoulderWidth / 2;
-  let zone = "outside";
-  const boundaryEpsilon = 1e-6;
-  if (best.distance <= roadHalfWidth + boundaryEpsilon) zone = "road";
-  else if (best.distance <= gradingRadius + boundaryEpsilon) zone = "shoulder";
-
-  const shoulderProgress = gradingRadius === roadHalfWidth
-    ? 0
-    : Math.max(0, Math.min(1,
-      (best.distance - roadHalfWidth) / (gradingRadius - roadHalfWidth)
-    ));
-  const shoulderWeight = zone === "road"
-    ? 1
-    : zone === "shoulder"
-      ? 1 - shoulderProgress * shoulderProgress * (3 - 2 * shoulderProgress)
-      : 0;
+  const gradingRadius = roadHalfWidth;
+  const zone = best.distance <= roadHalfWidth + 1e-6 ? "road" : "outside";
 
   return {
     routeId: route.id ?? null,
@@ -227,7 +207,6 @@ export function getAuthoredRouteCorridorAt(
     zone,
     roadHalfWidth,
     gradingRadius,
-    roadWeight: zone === "road" ? 1 : 0,
-    shoulderWeight
+    roadWeight: zone === "road" ? 1 : 0
   };
 }
