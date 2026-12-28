@@ -539,3 +539,20 @@ test("Kingdom north-eastern fields roll through a broad shoulder into a shallow 
     Number.isFinite(liveSwale.terrainDetailHeight),
     "the live outer fields should retain finite terrain heights");
 });
+test("Ancient Forest central woodland forms a broad rolling shoulder and offset swale", () => {
+  const shoulder = sampleAuthoredTerrainDetail("ancient-forest", -610, 300);
+  const shoulderFlank = sampleAuthoredTerrainDetail("ancient-forest", -930, 300);
+  const swale = sampleAuthoredTerrainDetail("ancient-forest", -430, 500);
+  const liveShoulder = sampleFixedTerrainAt(-610, 300);
+  const liveSwale = sampleFixedTerrainAt(-430, 500);
+
+  assert.ok(shoulder > shoulderFlank + 1,
+    "the central woodland should rise gently above its western flank");
+  assert.ok(swale < shoulder,
+    "the offset woodland swale should sit below the broad shoulder");
+  assert.ok(liveShoulder && liveSwale,
+    "both landforms should remain part of the live Ancient Forest surface");
+  assert.ok(Number.isFinite(liveShoulder.terrainDetailHeight) &&
+    Number.isFinite(liveSwale.terrainDetailHeight),
+    "the live woodland contours should have finite terrain heights");
+});
