@@ -359,3 +359,24 @@ test("live world keeps a coarse authored ground shell beneath the detailed playe
   runtime.dispose();
   assert.equal(scene.children.length, 0);
 });
+
+
+test("the live runtime builds walkable world-fill terrain at the outer 4 km boundary", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    sampleSpacing: 8,
+    radius: 0,
+    maxActiveChunks: 64
+  });
+
+  runtime.update(-1900, -1900);
+  const fillMesh = scene.children.find(mesh =>
+    mesh.userData.worldDetailLevel === "near" &&
+    mesh.userData.worldChunkId === "world-fill:0:0"
+  );
+  assert.ok(fillMesh, "outer north-west world edge should render a real fill mesh");
+  assert.ok(fillMesh.geometry.getAttribute("position").count > 0);
+  assert.equal(fillMesh.userData.regionId, "world-fill");
+  runtime.dispose();
+  assert.equal(scene.children.length, 0);
+});
