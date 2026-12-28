@@ -131,12 +131,13 @@ function validateChunk(chunk, sampleSpacing) {
  * Builds renderer-independent, world-space terrain mesh data for one chunk.
  *
  * A globally aligned sampling lattice keeps neighbouring chunk boundaries
- * consistent. The region polygon is clipped to each lattice cell before
- * triangulation, so no triangle extends beyond its authored region outline.
+ * consistent. Biome polygons are clipped to each lattice cell before
+ * triangulation. Separate world-fill chunks use the complete-world sampler
+ * and emit geometry only where no authored biome or transition owns the point.
  * Heights and surface classifications come from the fixed world samplers.
  *
- * This produces geometry/material IDs only. It does not load image textures,
- * create Three.js objects, or replace the live prototype world.
+ * This produces geometry/material IDs for the live 4 km terrain runtime. It
+ * does not load image textures or create Three.js objects.
  */
 export function buildWorldTerrainChunkMeshData(chunk, {
   sampleSpacing = DEFAULT_SAMPLE_SPACING,
