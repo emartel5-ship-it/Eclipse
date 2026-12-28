@@ -333,13 +333,18 @@ test("live world keeps a coarse authored ground shell beneath the detailed playe
     assert.ok(surfaceRegions.has(regionId), "Distant world plan must include " + regionId);
   }
 
-  for (let attempt = 0; attempt < 4 && runtime.getStats().distantLoadedChunks === 0; attempt++) {
+  for (let attempt = 0;
+       attempt < runtime.plan.chunks.length + 2 &&
+       !runtime.getStats().distantTerrainComplete;
+       attempt++) {
     runtime.update(-1120, 520);
   }
   const stats = runtime.getStats();
+  assert.equal(stats.distantTerrainComplete, true,
+    "Every planned chunk across the four surface biomes should build for the distant ground shell");
   assert.ok(stats.distantBuiltChunks > 0);
   assert.ok(stats.distantLoadedChunks > 0);
-  assert.ok(stats.distantQueuedChunks > 0);
+  assert.equal(stats.distantQueuedChunks, 0);
   const nearMesh = scene.children.find(mesh =>
     mesh.userData.worldDetailLevel === "near"
   );
