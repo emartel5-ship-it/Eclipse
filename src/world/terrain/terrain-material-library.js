@@ -19,8 +19,7 @@ const DEFINITIONS = {
   "sanctuary-ground": ["sanctuary/dark-ground", 4.0, 0.95, 0.0],
   "sanctuary-stone": ["highlands/alpine-stone", 2.5, 0.88, 0.0],
   "moonwell-stone": ["kingdom/ancient-paving", 1.8, 0.84, 0.0],
-  "road-gravel": ["shared/packed-road-gravel", 2.2, 0.99, 0.0],
-  "road-shoulder": ["shared/roadside-earth", 3.2, 0.97, 0.0]
+  "road-gravel": ["shared/packed-road-gravel", 2.2, 0.99, 0.0]
 };
 
 function makeReservedTextureMapSet(textureSetId) {
