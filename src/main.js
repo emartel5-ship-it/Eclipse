@@ -61,9 +61,10 @@ function createFlowingWaterMaterial({
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bb8b0);
-scene.fog = new THREE.Fog(0x9bb8b0, 520, 1500);
+// Keep the full authored 4 km landscape visible from normal play distance.
+scene.fog = new THREE.Fog(0x9bb8b0, 1750, 4200);
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 1800);
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 5000);
 camera.position.set(0, 4.5, 8);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -129,7 +130,8 @@ const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   // not a change to world coverage or region ownership.
   sampleSpacing: 4,
   radius: 2,
-  // A full 5×5 chunk window gives the player a broader continuous ground horizon.
+  // A full 5×5 chunk window keeps the detailed playable ground around the player.
+  // The runtime also streams the authored 4 km distant surface behind it.
   maxActiveChunks: 25
 });
 
