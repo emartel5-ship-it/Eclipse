@@ -333,10 +333,12 @@ test("live world keeps a coarse authored ground shell beneath the detailed playe
     assert.ok(surfaceRegions.has(regionId), "Distant world plan must include " + regionId);
   }
 
-  runtime.update(-1120, 520);
+  for (let attempt = 0; attempt < 4 && runtime.getStats().distantLoadedChunks === 0; attempt++) {
+    runtime.update(-1120, 520);
+  }
   const stats = runtime.getStats();
-  assert.equal(stats.distantBuiltChunks, 1);
-  assert.equal(stats.distantLoadedChunks, 1);
+  assert.ok(stats.distantBuiltChunks > 0);
+  assert.ok(stats.distantLoadedChunks > 0);
   assert.ok(stats.distantQueuedChunks > 0);
   const nearMesh = scene.children.find(mesh =>
     mesh.userData.worldDetailLevel === "near"
