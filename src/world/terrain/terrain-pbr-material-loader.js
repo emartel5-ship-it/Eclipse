@@ -132,6 +132,11 @@ export async function createTerrainPbrMaterialSet({
           material.normalMap = normalMap;
           material.roughnessMap = roughnessMap;
           material.aoMap = aoMap;
+          // Imported albedo textures already contain the authored surface
+          // colour. Multiplying them by the dark fallback palette would crush
+          // their values and make every biome look muddy; reserve palette tint
+          // exclusively for the offline fallback path.
+          material.color.setRGB(1, 1, 1);
           material.needsUpdate = true;
         }
       } else {
