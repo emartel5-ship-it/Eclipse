@@ -773,6 +773,16 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernEscarpmentDistance, 92
       );
       const easternTerrace = radial(worldX, worldZ, 1660, 920, 260, 4.5);
+      // The far north-eastern fields roll into a broad outer shoulder before
+      // easing down toward the eastern drainage. These low, overlapping forms
+      // add landscape-scale variation without creating a straight strip or
+      // a raised route-like band.
+      const northeasternOuterFieldRise = ellipticalRadial(
+        worldX, worldZ, 1830, 250, 270, 205, 3.0
+      );
+      const easternOuterFieldSwale = ellipticalRadial(
+        worldX, worldZ, 1750, 650, 285, 185, -2.0
+      );
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
       const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -12);
       // A broken, asymmetric rim gives the courtyard a natural enclosing
@@ -850,7 +860,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
         gateApproachIncision + villageApproachTerrace + westernEscarpmentToe + westernEscarpmentShoulder + westernEscarpment +
-        easternTerrace + crownkeepCrest + sunkenCourtyard + courtyardRim +
+        easternTerrace + northeasternOuterFieldRise + easternOuterFieldSwale +
+        crownkeepCrest + sunkenCourtyard + courtyardRim +
         courtyardOutletSwale + courtyardOutletCut + courtyardOutletFan +
         courtyardOutletFanCut + courtyardApproach + villageRise +
         southernRidge + crownkeepSpurBroadShoulder + crownkeepSpur + crownkeepSpurShoulder +
