@@ -389,3 +389,10 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 - Ranger's Clearing remains at 31 accepted mature canopy instances within 85 m against the unchanged 80-tree requirement. Do not weaken thresholds or make another unmeasured radius/bias change.
 - After renderer and streamer recovery, inspect the actual settled browser screenshot. Then resume the unfinished broad 4 km × 4 km four-biome landform/ownership coverage; numeric region audits do not prove the whole surface is visually complete.
 
+## Complete-world ground continuity and sampling pass — 2026-12-28
+
+- Optimized the outer 4 km world-fill sampler so it evaluates only the quadrant heightfields that contribute to the current smooth blend: one heightfield in the interior of a quadrant, two near a single central join, and four only near the central four-way join. This preserves the existing smoothstep interpolation while removing unnecessary authored-detail and microrelief sampling work from distant world-fill vertices.
+- Added central-axis coverage checks, representative join samples, a 33 × 33 full-world deterministic finite-height survey, and explicit out-of-bounds rejection checks.
+- Commits: `1e55162` (contributing-heightfield sampling), `eeab217` (central-join regressions), `5eca740` (full-world survey).
+- These are code and regression additions only. The test suite and in-game rendering have not yet been run in this session; no visual sign-off is claimed.
+- Next ground priorities remain the full 4 km visual inspection, natural landform/ownership continuity in the outer fill, and resolving the documented Northwatch summit and Ranger ground-material strip defects against actual game screenshots. Do not start Meshy or spend credits in this pass.
