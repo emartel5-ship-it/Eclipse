@@ -424,18 +424,6 @@ export function sampleCompleteWorldTerrainAt(worldX, worldZ) {
   const regionId = WORLD_QUADRANT_REGIONS[
     (north ? "north-" : "south-") + (west ? "west" : "east")
   ];
-  const westRegion = north
-    ? WORLD_QUADRANT_REGIONS["north-west"]
-    : WORLD_QUADRANT_REGIONS["south-west"];
-  const eastRegion = north
-    ? WORLD_QUADRANT_REGIONS["north-east"]
-    : WORLD_QUADRANT_REGIONS["south-east"];
-  const northRegion = west
-    ? WORLD_QUADRANT_REGIONS["north-west"]
-    : WORLD_QUADRANT_REGIONS["north-east"];
-  const southRegion = west
-    ? WORLD_QUADRANT_REGIONS["south-west"]
-    : WORLD_QUADRANT_REGIONS["south-east"];
 
   const xBlend = smoothWorldEdgeBlend(worldX);
   const zBlend = smoothWorldEdgeBlend(worldZ);
