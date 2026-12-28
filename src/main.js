@@ -130,8 +130,8 @@ const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   // not a change to world coverage or region ownership.
   sampleSpacing: 4,
   radius: 2,
-  // A full 5×5 chunk window keeps the detailed playable ground around the player.
-  // The runtime also streams the authored 4 km distant surface behind it.
+  // Include biome chunks and unowned-area fill chunks across the 5×5 nearby window.
+  // The runtime also streams the complete authored 4 km distant surface behind it.
   maxActiveChunks: 64
 });
 
