@@ -868,6 +868,18 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const crownkeepApproachLowland = -2.1 * gaussian(crownkeepApproachDistance, 76);
       const crownkeepApproachSwale = -0.45 * gaussian(crownkeepApproachDistance, 23);
+      // The open eastern farmland is shaped by overlapping, irregular low
+      // rises and a shallow hollow. These broad forms break up the long
+      // heightmap slopes without creating parallel bands or route-like strips.
+      const easternFarmlandHummock = ellipticalRadial(
+        worldX, worldZ, 1190, 610, 285, 205, 3.4
+      );
+      const easternFarmlandBench = ellipticalRadial(
+        worldX, worldZ, 1510, 390, 245, 175, 2.3
+      );
+      const easternFarmlandHollow = ellipticalRadial(
+        worldX, worldZ, 1370, 760, 220, 145, -1.9
+      );
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
         gateApproachIncision + villageApproachTerrace + westernEscarpmentToe + westernEscarpmentShoulder + westernEscarpment +
@@ -879,6 +891,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         centralWesternRiseShoulder + centralWesternRise +
         northernFarmlandShoulder + northernFarmlandCrest +
         crownkeepApproachLowland + crownkeepApproachSwale +
+        easternFarmlandHummock + easternFarmlandBench + easternFarmlandHollow +
         easternDrainage + easternDrainageCut;
     }
 
