@@ -308,6 +308,15 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // these are hundreds of metres wide, not small prop-scale detail.
       const westernUplandMass = radial(worldX, worldZ, -1640, 360, 390, 7.5);
       const northernLowBasin = radial(worldX, worldZ, -760, -430, 330, -3.8);
+      // The north-west woodland rises into a broad shoulder, then eases into
+      // a shallow saddle before the Rootwood ridge. These overlapping forms
+      // add a continuous landform between existing landmarks, not isolated mounds.
+      const northwesternWoodlandShoulder = ellipticalRadial(
+        worldX, worldZ, -1630, -570, 320, 205, 5.0
+      );
+      const upperWoodlandSaddle = ellipticalRadial(
+        worldX, worldZ, -1320, -590, 270, 160, -2.6
+      );
       const southernWoodlandShelf = radial(worldX, worldZ, -1120, 1190, 430, 4.2);
       // Broad, overlapping woodland hummocks break up the long gentle
       // heightmap slopes around the starting forest. Their wide bases merge
@@ -434,6 +443,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernHollow = -2.1 * gaussian(westernHollowDistance, 52);
       const westernHollowCut = -0.65 * gaussian(westernHollowDistance, 16);
       return rolling + westernUplandMass + northernLowBasin +
+        northwesternWoodlandShoulder + upperWoodlandSaddle +
         southernWoodlandShelf + westernWoodlandHummock + northernWoodlandShoulder +
         westernSouthernBench + clearingEasternShoulder +
         westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
