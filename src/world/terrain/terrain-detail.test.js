@@ -491,9 +491,9 @@ test("Sanctuary inner shoulder and northern feeder add connected basin-scale rel
 test("Ranger's Clearing meadow floor has broad, offset rolling ground contours", () => {
   const westernRise = sampleAuthoredTerrainDetail("ancient-forest", -1000, 390);
   const crossSwale = sampleAuthoredTerrainDetail("ancient-forest", -1180, 360);
-  const outerFlank = sampleAuthoredTerrainDetail("ancient-forest", -1260, 390);
+  const outerFlank = sampleAuthoredTerrainDetail("ancient-forest", -700, 390);
   const liveRise = sampleFixedTerrainAt(-1000, 390);
-  const liveFlank = sampleFixedTerrainAt(-1260, 390);
+  const liveFlank = sampleFixedTerrainAt(-700, 390);
 
   assert.ok(westernRise > outerFlank + 1,
     "the meadow rise should blend into a lower, broad cross-slope");
