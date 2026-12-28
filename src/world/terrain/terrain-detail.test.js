@@ -488,3 +488,19 @@ test("Sanctuary inner shoulder and northern feeder add connected basin-scale rel
   assert.equal(liveCrest.regionId, "eclipse-sanctuary");
   assert.equal(liveFeeder.regionId, "eclipse-sanctuary");
 });
+test("Ranger's Clearing meadow floor has broad, offset rolling ground contours", () => {
+  const westernRise = sampleAuthoredTerrainDetail("ancient-forest", -1000, 390);
+  const crossSwale = sampleAuthoredTerrainDetail("ancient-forest", -1180, 360);
+  const outerFlank = sampleAuthoredTerrainDetail("ancient-forest", -1260, 390);
+  const liveRise = sampleFixedTerrainAt(-1000, 390);
+  const liveFlank = sampleFixedTerrainAt(-1260, 390);
+
+  assert.ok(westernRise > outerFlank + 1,
+    "the meadow rise should blend into a lower, broad cross-slope");
+  assert.ok(crossSwale < westernRise,
+    "the shallow swale should sit below the adjacent meadow rise");
+  assert.ok(liveRise && liveFlank,
+    "the rolling contours should remain on the authoritative Forest surface");
+  assert.ok(liveRise.terrainDetailHeight > liveFlank.terrainDetailHeight + 1,
+    "the live ground mesh should retain the meadow's broad relief");
+});
