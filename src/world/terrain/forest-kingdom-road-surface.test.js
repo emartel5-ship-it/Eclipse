@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 import { FOREST_KINGDOM_ROUTE } from "./region-routes.js";
 import {
-  buildForestKingdomRoadSurfaceData
+  buildForestKingdomRoadSurfaceData,
+  FOREST_KINGDOM_ROAD_SURFACE
 } from "./forest-kingdom-road-surface.js";
 
 test("Forest–Kingdom road ribbon is a finite indexed surface", () => {
@@ -71,7 +72,7 @@ test("road mesh density is bounded by the requested sample spacing", () => {
 
 test("road texture UVs preserve the mossy-soil 3.2 m world tiling", () => {
   const data = buildForestKingdomRoadSurfaceData();
-  const tileMeters = 3.2;
+  const tileMeters = FOREST_KINGDOM_ROAD_SURFACE.textureTileMeters;
   const halfWidth = FOREST_KINGDOM_ROUTE.roadWidth / 2;
   const firstV = data.uvs[1];
   const firstCenterU = data.uvs[2];
