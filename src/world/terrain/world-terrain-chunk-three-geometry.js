@@ -39,10 +39,10 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
   material.normalMap = null;
   material.aoMap = null;
 
-  // Blended terrain uses triplanar projection for both rock/ground albedo and
-  // roughness. The regular terrain UVs are X/Z map coordinates; on steep
-  // slopes they stretch horizontally and create long, false-looking bands.
-  // Projection weights follow the interpolated geometric normal instead.
+  // All blended PBR channels use world-space triplanar projection. Regular
+  // terrain UVs are X/Z map coordinates; on steep slopes they stretch and
+  // create long, false-looking bands. Projection weights follow the geometric
+  // normal, and normal-map samples are reoriented into the terrain's local axes.
   if (!primaryMap && (secondaryMap || secondaryRoughnessMap)) {
     material.map = secondaryMap ?? secondaryRoughnessMap;
   }
@@ -80,7 +80,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       replaceShaderChunk(
         shader.vertexShader,
         "common",
-        "attribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec3 vTerrainBlendPosition;\nvarying vec3 vTerrainBlendNormal;"
+        "attribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec3 vTerrainBlendPosition;\nvarying vec3 vTerrainBlendNormal;\nvarying vec3 vTerrainNormalMatrix0;\nvarying vec3 vTerrainNormalMatrix1;\nvarying vec3 vTerrainNormalMatrix2;"
       ),
       "begin_vertex",
       "vTerrainBlendWeight = blendWeight;\nvTerrainBlendPosition = position;\nvTerrainBlendNormal = normalize(objectNormal);\nvTerrainNormalMatrix0 = normalMatrix[0];\nvTerrainNormalMatrix1 = normalMatrix[1];\nvTerrainNormalMatrix2 = normalMatrix[2];"
