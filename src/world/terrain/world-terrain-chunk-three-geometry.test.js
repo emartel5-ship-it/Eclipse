@@ -153,7 +153,6 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   mesh.material[0].onBeforeCompile(shader, {});
   assert.match(shader.vertexShader, /attribute float blendWeight/);
   assert.match(shader.vertexShader, /vTerrainBlendPosition = position/);
-  assert.match(shader.vertexShader, /vTerrainNormalMatrix0 = normalMatrix\[0\]/);
   assert.match(shader.fragmentShader, /terrainBlendColor/);
   assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix/);
   assert.match(shader.fragmentShader, /eclipseNaturalBlendWeight/);
@@ -181,7 +180,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   assert.equal(shader.uniforms.terrainBlendAoMap.value, mossAoTexture);
   assert.equal(shader.uniforms.terrainBlendAoIntensity.value, 0.8);
   assert.match(shader.fragmentShader, /eclipseTriNormalSample/);
-  assert.match(shader.fragmentShader, /normal = normalize\(vTerrainNormalMatrix0/);
+  assert.match(shader.fragmentShader, /normal = normalize\\(normalMatrix \\*/);
   assert.match(shader.fragmentShader, /eclipseBlendedAo/);
   assert.match(mesh.material[0].customProgramCacheKey(), /primary-palette:secondary-albedo:no-primary-roughness:secondary-roughness:primary-normal:secondary-normal:primary-ao:secondary-ao/);
 
