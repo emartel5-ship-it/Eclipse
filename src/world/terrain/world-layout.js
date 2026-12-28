@@ -5,9 +5,9 @@
  * X: west (-2000) to east (+2000)
  * Z: north (-2000) to south (+2000)
  *
- * This is design data only. It does not create terrain, scatter objects,
- * or alter the running prototype. Region outlines and landmark positions
- * are intentionally explicit and deterministic.
+ * These bounds, region outlines and landmark positions are the authoritative
+ * world layout consumed by the live 3D terrain streamer and gameplay surface
+ * sampler. All coordinates are explicit and deterministic.
  */
 export const WORLD_SIZE = Object.freeze({
   width: 4000,
