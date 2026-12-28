@@ -333,6 +333,16 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const clearingEasternShoulder = ellipticalRadial(
         worldX, worldZ, -760, 500, 290, 190, 3.2
       );
+      // Between the upper Rootwood ridge and the river-side woodland, the
+      // ground broadens into a low, gently rolling saddle. A second offset
+      // swale gives the landform a natural drainage direction without making
+      // a straight corridor or a road-like strip.
+      const centralWoodlandShoulder = ellipticalRadial(
+        worldX, worldZ, -610, 300, 315, 225, 3.1
+      );
+      const centralWoodlandSwale = ellipticalRadial(
+        worldX, worldZ, -430, 500, 260, 165, -1.8
+      );
       const westernSpineDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_SPINE
       );
@@ -455,7 +465,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernRiverConfluence + easternRidgeShoulder + easternRidge +
         clearingRimShoulder + clearingRimCrest + clearingFloor +
         clearingEasternRoll + clearingSouthernSwale +
-        clearingWesternMeadowRise + clearingMeadowCrossSwale + elderHummock +
+        clearingWesternMeadowRise + clearingMeadowCrossSwale +
+        centralWoodlandShoulder + centralWoodlandSwale + elderHummock +
         mossfallCut + marshBasin + marshWetlandLowland +
         easternWoodlandShoulder + easternWoodlandCrest +
         westernHollow + westernHollowCut;
