@@ -663,3 +663,39 @@ test("world-fill remains available near each central join and at outer quadrants
     assert.ok(Number.isFinite(sample.terrainHeight));
   }
 });
+
+test("the complete 4 km world returns deterministic finite ground on a regular survey lattice", () => {
+  const columns = 32;
+  const rows = 32;
+  let sampled = 0;
+  let authored = 0;
+  let filled = 0;
+  for (let row = 0; row <= rows; row++) {
+    const z = -2000 + 4000 * row / rows;
+    for (let column = 0; column <= columns; column++) {
+      const x = -2000 + 4000 * column / columns;
+      const first = sampleCompleteWorldTerrainAt(x, z);
+      const second = sampleCompleteWorldTerrainAt(x, z);
+      assert.ok(first, "world ground exists at (" + x + ", " + z + ")");
+      assert.ok(Number.isFinite(first.terrainHeight));
+      assert.equal(second.terrainHeight, first.terrainHeight,
+        "world terrain is deterministic at (" + x + ", " + z + ")");
+      assert.equal(first.worldX, x);
+      assert.equal(first.worldZ, z);
+      sampled++;
+      if (first.worldFill) filled++;
+      else authored++;
+    }
+  }
+  assert.equal(sampled, (columns + 1) * (rows + 1));
+  assert.ok(authored > 0, "survey must include authored biome terrain");
+  assert.ok(filled > 0, "survey must include the outer-world continuation");
+});
+
+test("complete-world terrain rejects points just outside the authored 4 km bounds", () => {
+  for (const [x, z] of [
+    [-2000.01, 0], [2000.01, 0], [0, -2000.01], [0, 2000.01]
+  ]) {
+    assert.equal(sampleCompleteWorldTerrainAt(x, z), null);
+  }
+});
