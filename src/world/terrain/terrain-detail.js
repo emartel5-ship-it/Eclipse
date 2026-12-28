@@ -332,8 +332,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernRidgeDistance = distanceToPolyline(
         worldX, worldZ, FOREST_SOUTH_RIDGE
       );
-      const southernRidgeShoulder = 4.4 * gaussian(southernRidgeDistance, 205);
-      const southernRidge = 12.5 * gaussian(southernRidgeDistance, 140);
+      const southernRidgeShoulder = 7.2 * gaussian(southernRidgeDistance, 205);
+      const southernRidge = 16.0 * gaussian(southernRidgeDistance, 140);
       const northRootwoodDistance = distanceToPolyline(
         worldX, worldZ, FOREST_NORTH_ROOTWOOD_RIDGE
       );
@@ -390,8 +390,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const clearingRimDistance = distanceToPolyline(
         worldX, worldZ, FOREST_RANGERS_CLEARING_RIM
       );
-      const clearingRimShoulder = 5.2 * gaussian(clearingRimDistance, 155);
-      const clearingRimCrest = 18.0 * gaussian(clearingRimDistance, 112);
+      const clearingRimShoulder = 5.2 * gaussian(clearingRimDistance, 95);
+      const clearingRimCrest = 18.0 * gaussian(clearingRimDistance, 70);
       const clearingFloor = radial(worldX, worldZ, -1120, 520, 190, -3.0);
       // The starting meadow should feel gently rolling underfoot, not like a
       // flat staging pad. These broad, overlapping rises and a shallow swale
