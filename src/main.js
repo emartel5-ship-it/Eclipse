@@ -129,7 +129,8 @@ const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   // not a change to world coverage or region ownership.
   sampleSpacing: 4,
   radius: 2,
-  maxActiveChunks: 16
+  // A full 5×5 chunk window gives the player a broader continuous ground horizon.
+  maxActiveChunks: 25
 });
 
 // Render the authored Ancient Forest river as a separate water ribbon. Its
