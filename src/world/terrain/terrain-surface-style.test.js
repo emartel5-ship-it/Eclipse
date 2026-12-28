@@ -166,3 +166,36 @@ test("the western Forest tributary receives its own soft riverbank material band
   assert.ok(nearBank.blendWeight > 0 && nearBank.blendWeight < 1);
   assert.equal(upland.materialId, "forest-floor");
 });
+
+test("Kingdom landmark ground zones fade smoothly into surrounding grass", () => {
+  const ruinCore = style("forgotten-kingdom", 100, 0.1, 1510, 1320);
+  const ruinBoundary = style("forgotten-kingdom", 100, 0.1, 1715, 1320);
+  const ruinOutside = style("forgotten-kingdom", 100, 0.1, 1760, 1320);
+  const dampBoundary = style("forgotten-kingdom", 20, 0.1, 485, 1280);
+
+  assert.equal(ruinCore.materialId, "kingdom-ruin-stone");
+  assert.equal(ruinCore.blendMaterialId, null);
+  assert.equal(ruinBoundary.materialId, "kingdom-ruin-stone");
+  assert.equal(ruinBoundary.blendMaterialId, "kingdom-grass");
+  assert.ok(Math.abs(ruinBoundary.blendWeight - 0.5) < 1e-5);
+  assert.equal(ruinOutside.materialId, "kingdom-grass");
+  assert.equal(ruinOutside.blendMaterialId, null);
+  assert.equal(dampBoundary.materialId, "kingdom-damp-earth");
+  assert.equal(dampBoundary.blendMaterialId, "kingdom-grass");
+  assert.ok(dampBoundary.blendWeight > 0 && dampBoundary.blendWeight < 1);
+});
+
+test("Sanctuary landmark stone fades into the basin ground", () => {
+  const moonwellCore = style("eclipse-sanctuary", 60, 0.1, -430, -1050);
+  const moonwellBoundary = style("eclipse-sanctuary", 60, 0.1, -305, -1050);
+  const sanctumBoundary = style("eclipse-sanctuary", 100, 0.1, -660, -1210);
+
+  assert.equal(moonwellCore.materialId, "moonwell-stone");
+  assert.equal(moonwellCore.blendMaterialId, null);
+  assert.equal(moonwellBoundary.materialId, "moonwell-stone");
+  assert.equal(moonwellBoundary.blendMaterialId, "sanctuary-ground");
+  assert.ok(Math.abs(moonwellBoundary.blendWeight - 0.5) < 1e-5);
+  assert.equal(sanctumBoundary.materialId, "sanctuary-stone");
+  assert.equal(sanctumBoundary.blendMaterialId, "sanctuary-ground");
+  assert.ok(Math.abs(sanctumBoundary.blendWeight - 0.5) < 1e-5);
+});
