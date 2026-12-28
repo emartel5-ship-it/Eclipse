@@ -77,6 +77,29 @@ test("imported PBR maps load with correct color spaces and world-metre tiling", 
   assert.ok(loaded.every(entry => entry.texture.disposed));
 });
 
+test("all imported four-biome PBR materials preserve their authored albedo colors", async () => {
+  const definitions = getAllTerrainMaterialDefinitions()
+    .filter(item => item.textureStatus === "imported");
+  const materialSet = await createTerrainPbrMaterialSet({
+    materialDefinitions: definitions,
+    textureLoader: { async loadAsync() { return makeTexture(); } }
+  });
+
+  assert.equal(materialSet.materials.length, definitions.length);
+  for (const material of materialSet.materials) {
+    assert.ok(material.map, material.name + " must load an albedo map");
+    assert.equal(material.color.r, 1, material.name + " red tint");
+    assert.equal(material.color.g, 1, material.name + " green tint");
+    assert.equal(material.color.b, 1, material.name + " blue tint");
+    assert.ok(material.normalMap, material.name + " must load a normal map");
+    assert.ok(material.roughnessMap, material.name + " must load a roughness map");
+    assert.ok(material.aoMap, material.name + " must load an AO map");
+  }
+
+  assert.equal(materialSet.fallbackMaterialIds.length, 0);
+  disposeTerrainPbrMaterialSet(materialSet);
+});
+
 test("Northwatch cliff material uses restrained normal strength", async () => {
   const base = getAllTerrainMaterialDefinitions().find(item => item.id === "highland-cliff");
   const definition = { ...base, textureStatus: "imported" };
