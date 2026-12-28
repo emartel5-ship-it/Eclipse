@@ -402,6 +402,15 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const clearingSouthernSwale = ellipticalRadial(
         worldX, worldZ, -1110, 650, 255, 105, -2.4
       );
+      // Two wide, offset contours carry the open meadow into the surrounding
+      // woodland: a low rounded rise and a shallow cross-slope swale. Their
+      // overlapping footprints avoid straight bands or isolated mound shapes.
+      const clearingWesternMeadowRise = ellipticalRadial(
+        worldX, worldZ, -1000, 390, 260, 170, 4.2
+      );
+      const clearingMeadowCrossSwale = ellipticalRadial(
+        worldX, worldZ, -1180, 360, 220, 120, -2.0
+      );
       const elderHummock = radial(worldX, worldZ, -1420, 80, 190, 3.2);
       const mossfallCut = radial(worldX, worldZ, -520, 80, 105, -9.5);
       const marshBasin = radial(worldX, worldZ, -360, 760, 175, -4.2);
@@ -435,7 +444,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernTributaryValley + westernTributaryBed +
         westernRiverConfluence + easternRidgeShoulder + easternRidge +
         clearingRimShoulder + clearingRimCrest + clearingFloor +
-        clearingEasternRoll + clearingSouthernSwale + elderHummock +
+        clearingEasternRoll + clearingSouthernSwale +
+        clearingWesternMeadowRise + clearingMeadowCrossSwale + elderHummock +
         mossfallCut + marshBasin + marshWetlandLowland +
         easternWoodlandShoulder + easternWoodlandCrest +
         westernHollow + westernHollowCut;
