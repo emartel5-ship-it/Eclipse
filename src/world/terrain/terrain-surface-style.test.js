@@ -155,3 +155,16 @@ test("the western Forest tributary receives its own soft riverbank material band
   assert.ok(nearBank.blendWeight > 0 && nearBank.blendWeight < 1);
   assert.equal(upland.materialId, "forest-floor");
 });
+
+test("Highlands cliff blend keeps one exposed-rock substrate across elevation bands", () => {
+  const elevations = [180, 300, 560];
+  const styles = elevations.map(elevation =>
+    style("highlands", elevation, 0.78, 1120, -1510)
+  );
+
+  assert.ok(styles.every(sample => sample.materialId === "highland-cliff"));
+  assert.ok(styles.every(sample => sample.blendMaterialId === "high-alpine-stone"));
+  assert.ok(styles.every(sample => sample.blendWeight > 0 && sample.blendWeight < 1));
+  assert.ok(styles.every(sample => Math.abs(sample.blendWeight - styles[0].blendWeight) < 1e-12),
+    "the cliff-to-rock blend must not change when elevation crosses grass/meadow/stone bands");
+});
