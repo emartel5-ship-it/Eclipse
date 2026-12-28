@@ -380,3 +380,38 @@ test("the live runtime builds walkable world-fill terrain at the outer 4 km boun
   runtime.dispose();
   assert.equal(scene.children.length, 0);
 });
+
+test("live runtime can stream walkable world-fill meshes in all four outer quadrants", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    sampleSpacing: 8,
+    radius: 0,
+    maxActiveChunks: 64
+  });
+  const corners = [
+    { x: -1900, z: -1900, id: "world-fill:0:0", label: "north-west" },
+    { x: 1900, z: -1900, id: "world-fill:15:0", label: "north-east" },
+    { x: -1900, z: 1900, id: "world-fill:0:15", label: "south-west" },
+    { x: 1900, z: 1900, id: "world-fill:15:15", label: "south-east" }
+  ];
+
+  for (const corner of corners) {
+    let fillMesh = scene.children.find(mesh =>
+      mesh.userData.worldDetailLevel === "near" &&
+      mesh.userData.worldChunkId === corner.id
+    );
+    for (let attempt = 0; attempt < 64 && !fillMesh; attempt++) {
+      runtime.update(corner.x, corner.z);
+      fillMesh = scene.children.find(mesh =>
+        mesh.userData.worldDetailLevel === "near" &&
+        mesh.userData.worldChunkId === corner.id
+      );
+    }
+    assert.ok(fillMesh, corner.label + " outer world-fill mesh should stream");
+    assert.ok(fillMesh.geometry.getAttribute("position").count > 0);
+    assert.equal(fillMesh.userData.regionId, "world-fill");
+  }
+
+  runtime.dispose();
+  assert.equal(scene.children.length, 0);
+});
