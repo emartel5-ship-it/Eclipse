@@ -409,27 +409,9 @@ const highlandsMountainTrailMaterial = new THREE.MeshStandardMaterial({
   metalness: 0
 });
 highlandsMountainTrailMaterial.normalScale.set(0.78, 0.78);
-const highlandsForestVergeMaterial = new THREE.MeshStandardMaterial({
-  map: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/albedo.jpg", THREE.SRGBColorSpace),
-  normalMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/normal.jpg"),
-  roughnessMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/roughness.jpg"),
-  roughness: 1,
-  side: THREE.DoubleSide
-});
-highlandsForestVergeMaterial.normalScale.set(0.72, 0.72);
-const highlandsMountainVergeMaterial = new THREE.MeshStandardMaterial({
-  map: highlandsRockTexture,
-  normalMap: highlandsRockNormal,
-  roughnessMap: highlandsRockRoughness,
-  roughness: 1,
-  side: THREE.DoubleSide
-});
-highlandsMountainVergeMaterial.normalScale.set(0.85, 0.85);
 const highlandsApproachRoute = buildHighlandsApproachSceneObject({
   forestTrailMaterial: highlandsForestTrailMaterial,
-  highlandTrailMaterial: highlandsMountainTrailMaterial,
-  forestShoulderMaterial: highlandsForestVergeMaterial,
-  highlandShoulderMaterial: highlandsMountainVergeMaterial
+  highlandTrailMaterial: highlandsMountainTrailMaterial
 });
 scene.add(highlandsApproachRoute);
 const sampleHighlandsApproachSurface = createHighlandsApproachSurfaceSampler(highlandsApproachRoute);
