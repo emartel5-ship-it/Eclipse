@@ -7,17 +7,6 @@ import {
 } from "./fixed-world-surface-sampler.js";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
-function offsetFromFirstSegment(distance) {
-  const a = FOREST_KINGDOM_ROUTE.points[0];
-  const b = FOREST_KINGDOM_ROUTE.points[1];
-  const dx = b.x - a.x;
-  const dz = b.z - a.z;
-  const length = Math.hypot(dx, dz);
-  return {
-    x: (a.x + b.x) / 2 - dz / length * distance,
-    z: (a.z + b.z) / 2 + dx / length * distance
-  };
-}
 
 test("ordinary surface queries exactly reuse authoritative base terrain", () => {
   const point = { x: -1420, z: 80 };
@@ -38,26 +27,25 @@ test("road centerline overlays base terrain with its authored profile", () => {
   assert.equal(surface.surfaceHeight, corridor.centerlineHeight);
   assert.equal(surface.heightSource, "authored-road-profile");
 });
-
-test("shoulder uses the connected base terrain across the Forest–Kingdom transition", () => {
-  const point = offsetFromFirstSegment(12);
+test("ground immediately outside the narrow road is ordinary authored terrain", () => {
+  const a = FOREST_KINGDOM_ROUTE.points[0];
+  const b = FOREST_KINGDOM_ROUTE.points[1];
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const length = Math.hypot(dx, dz);
+  const point = {
+    x: (a.x + b.x) / 2 - dz / length * 6.1,
+    z: (a.z + b.z) / 2 + dx / length * 6.1
+  };
+  const base = sampleFixedTerrainAt(point.x, point.z);
+  const corridor = getAuthoredRouteCorridorAt(point.x, point.z);
   const surface = sampleFixedWorldSurfaceAt(point.x, point.z);
-  assert.equal(surface.surfaceType, "shoulder");
-  assert.ok(Number.isFinite(surface.surfaceHeight));
-  assert.equal(surface.heightSource, "road-shoulder-blend");
-
-  // The former polygon gap now has a blended base-terrain sample.
-  const gapShoulder = { x: 19.3, z: 316.1 };
-  const base = sampleFixedTerrainAt(gapShoulder.x, gapShoulder.z);
-  assert.ok(base);
-  assert.equal(base.regionId, "ancient-forest");
-  const gapCorridor = getAuthoredRouteCorridorAt(gapShoulder.x, gapShoulder.z);
-  assert.equal(gapCorridor.zone, "shoulder");
-  const resolved = sampleFixedWorldSurfaceAt(gapShoulder.x, gapShoulder.z);
-  assert.equal(resolved.surfaceType, "shoulder");
-  assert.ok(Number.isFinite(resolved.surfaceHeight));
-  assert.equal(resolved.heightSource, "road-shoulder-blend");
+  assert.equal(corridor.zone, "outside");
+  assert.equal(surface.surfaceType, "terrain");
+  assert.equal(surface.surfaceHeight, base.terrainHeight);
+  assert.equal(surface.heightSource, base.heightSource);
 });
+
 test("numeric surface query returns null for ungrounded locations", () => {
   assert.equal(sampleFixedWorldSurfaceAt(NaN, 0), null);
   assert.equal(sampleFixedWorldSurfaceHeight(1990, 1990), null);
