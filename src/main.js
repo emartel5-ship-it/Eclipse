@@ -123,9 +123,11 @@ let worldTerrainRuntime = null;
 const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   textureLoader: new THREE.TextureLoader(),
   chunkSize: 256,
-  // An 8 m live lattice gives authored ridges, gullies and secondary relief
-  // a denser surface while retaining the same bounded two-ring chunk window.
-  sampleSpacing: 8,
+  // A 4 m live lattice resolves the authored ridge, ravine and riverbank
+  // profiles much more faithfully than the earlier 8 m blockout mesh.
+  // Keep the same bounded chunk window; this is a geometry-quality increase,
+  // not a change to world coverage or region ownership.
+  sampleSpacing: 4,
   radius: 2,
   maxActiveChunks: 16
 });
