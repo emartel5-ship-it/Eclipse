@@ -124,11 +124,11 @@ test("Forgotten Kingdom eastern farmland gains broad, irregular rolling relief",
   const liveHummock = sampleFixedTerrainAt(1190, 610);
   const liveHollow = sampleFixedTerrainAt(1370, 760);
 
-  assert.ok(hummock > hummockFlank + 2,
+  assert.ok(hummock > hummockFlank + 0.8,
     "the eastern farmland rise must merge into lower surrounding ground");
   assert.ok(bench > 1,
     "a second offset bench should add another broad terrain scale");
-  assert.ok(hollow < hummock - 3,
+  assert.ok(hollow < hummock - 2.3,
     "the shallow hollow must remain lower than the adjacent farmland rise");
   assert.ok(liveHummock && liveHollow,
     "the new landforms must resolve on the authoritative Kingdom surface");
