@@ -116,6 +116,24 @@ test("Forgotten Kingdom detail raises Crownkeep and deepens Sunken Courtyard", (
   assert.ok(village > 2);
 });
 
+test("Forgotten Kingdom eastern farmland gains broad, irregular rolling relief", () => {
+  const hummock = sampleAuthoredTerrainDetail("forgotten-kingdom", 1190, 610);
+  const hummockFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 1500, 610);
+  const bench = sampleAuthoredTerrainDetail("forgotten-kingdom", 1510, 390);
+  const hollow = sampleAuthoredTerrainDetail("forgotten-kingdom", 1370, 760);
+  const liveHummock = sampleFixedTerrainAt(1190, 610);
+  const liveHollow = sampleFixedTerrainAt(1370, 760);
+
+  assert.ok(hummock > hummockFlank + 2,
+    "the eastern farmland rise must merge into lower surrounding ground");
+  assert.ok(bench > 1,
+    "a second offset bench should add another broad terrain scale");
+  assert.ok(hollow < hummock - 3,
+    "the shallow hollow must remain lower than the adjacent farmland rise");
+  assert.ok(liveHummock && liveHollow,
+    "the new landforms must resolve on the authoritative Kingdom surface");
+});
+
 test("Eclipse Sanctuary detail shapes the sanctum shelf and Moonwell hollow", () => {
   const sanctum = sampleAuthoredTerrainDetail("eclipse-sanctuary", -880, -1210);
   const moonwell = sampleAuthoredTerrainDetail("eclipse-sanctuary", -430, -1050);
