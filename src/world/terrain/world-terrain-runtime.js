@@ -1,6 +1,7 @@
 import { Color, MeshStandardMaterial } from "three";
 import { buildWorldTerrainChunkPlan, WORLD_TERRAIN_CHUNK_SIZE } from "./world-terrain-chunk-plan.js";
 import { buildWorldTerrainChunkMeshData } from "./world-terrain-chunk-mesh-data.js";
+import { sampleCompleteWorldTerrainAt } from "./fixed-terrain-sampler.js";
 import {
   createWorldTerrainChunkMesh,
   disposeWorldTerrainChunkMesh
@@ -86,7 +87,10 @@ export async function createWorldTerrainRuntime(scene, {
     throw new Error("World terrain sample cache must contain between 256 and 65536 entries.");
   }
   const plan = buildWorldTerrainChunkPlan({ chunkSize });
-  const terrainSampleCache = createTerrainSampleCache({ maxEntries: sampleCacheEntries });
+  const terrainSampleCache = createTerrainSampleCache({
+    maxEntries: sampleCacheEntries,
+    sampleAt: sampleCompleteWorldTerrainAt
+  });
   let ownsMaterials = !materialSet;
   let ownedMaterialSet = materialSet;
   if (!ownedMaterialSet && textureLoader) {
