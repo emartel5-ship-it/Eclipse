@@ -110,8 +110,8 @@ test("Eclipse Sanctuary detail shapes the sanctum shelf and Moonwell hollow", ()
 });
 
 test("real Ancient Forest landforms define secondary ridges and a connected river valley", () => {
-  const westernRidge = sampleAuthoredTerrainDetail("ancient-forest", -1320, 410);
-  const ridgeFlank = sampleAuthoredTerrainDetail("ancient-forest", -1320, 650);
+  const westernRidge = sampleAuthoredTerrainDetail("ancient-forest", -1600, 330);
+  const ridgeFlank = sampleAuthoredTerrainDetail("ancient-forest", -1600, 650);
   const riverValley = sampleAuthoredTerrainDetail("ancient-forest", -760, 1120);
   const valleyFlank = sampleAuthoredTerrainDetail("ancient-forest", -880, 1120);
   assert.ok(westernRidge > ridgeFlank + 7,
