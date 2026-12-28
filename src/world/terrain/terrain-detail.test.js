@@ -12,6 +12,24 @@ test("terrain detail is deterministic and rejects unknown regions or invalid coo
   assert.equal(sampleAuthoredTerrainDetail(null, 0, 0), null);
 });
 
+test("Ancient Forest northern woodland adds a broad shoulder and shallow saddle", () => {
+  const shoulder = sampleAuthoredTerrainDetail("ancient-forest", -1630, -570);
+  const shoulderFlank = sampleAuthoredTerrainDetail("ancient-forest", -1950, -570);
+  const saddle = sampleAuthoredTerrainDetail("ancient-forest", -1320, -590);
+  const saddleFlank = sampleAuthoredTerrainDetail("ancient-forest", -1320, -820);
+  const liveShoulder = sampleFixedTerrainAt(-1630, -570);
+  const liveSaddle = sampleFixedTerrainAt(-1320, -590);
+
+  assert.ok(shoulder > shoulderFlank + 2,
+    "the north-west woodland should rise into a broad shoulder");
+  assert.ok(saddle < saddleFlank,
+    "the upper woodland saddle should remain lower than its adjacent flank");
+  assert.ok(liveShoulder && liveSaddle,
+    "both authored landforms should belong to the live Ancient Forest surface");
+  assert.ok(liveShoulder.terrainDetailHeight > liveSaddle.terrainDetailHeight + 2,
+    "the live surface should preserve the shoulder-to-saddle relief");
+});
+
 test("Ancient Forest detail adds gentle rolling relief and a local landmark hummock", () => {
   const elder = sampleAuthoredTerrainDetail("ancient-forest", -1420, 80);
   const far = sampleAuthoredTerrainDetail("ancient-forest", -1900, 1450);
