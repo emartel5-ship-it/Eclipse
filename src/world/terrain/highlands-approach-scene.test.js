@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
-import { buildHighlandsApproachSceneObject } from "./highlands-approach-scene.js";
+import {
+  buildHighlandsApproachSceneObject,
+  HIGHLANDS_APPROACH_TEXTURE_TILE_METERS
+} from "./highlands-approach-scene.js";
 import { PROTOTYPE_WORLD_ORIGIN } from "./prototype-world-transform.js";
 
 test("Mossfall-to-Broken-Pass trail is integrated without detached verge strips", () => {
@@ -62,4 +65,28 @@ test("approach surface sampler follows rendered trail ribbons but excludes verge
   assert.ok(Math.abs(height - expectedY) < 0.1);
   assert.equal(sample(10000, 10000), null);
   assert.equal(route.children.some(mesh => mesh.userData.kind === "verge"), false);
+});
+
+
+test("Highlands trail UVs use the matching world-scale tile for each PBR surface", () => {
+  const route = buildHighlandsApproachSceneObject();
+  for (const mesh of route.children) {
+    const tileMeters = HIGHLANDS_APPROACH_TEXTURE_TILE_METERS[mesh.userData.surface];
+    const positions = mesh.geometry.getAttribute("position");
+    const uvs = mesh.geometry.getAttribute("uv");
+    assert.ok(tileMeters > 0);
+    const firstRowWidth = Math.hypot(
+      positions.getX(1) - positions.getX(0),
+      positions.getZ(1) - positions.getZ(0)
+    );
+    assert.ok(Math.abs(uvs.getY(1) - firstRowWidth / tileMeters) < 1e-5,
+      mesh.userData.surface + " cross-trail texture scale should match its PBR tile size");
+
+    const nextRowDistance = Math.hypot(
+      positions.getX(2) - positions.getX(0),
+      positions.getZ(2) - positions.getZ(0)
+    );
+    assert.ok(Math.abs(uvs.getX(2) - nextRowDistance / tileMeters) < 1e-5,
+      mesh.userData.surface + " along-trail texture scale should match its PBR tile size");
+  }
 });
