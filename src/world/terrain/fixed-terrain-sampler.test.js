@@ -5,7 +5,7 @@ import {
   FOREST_SANCTUARY_TRANSITION,
   HIGHLANDS_FOREST_TRANSITION_DESIGN
 } from "./region-transitions.js";
-import { sampleAuthoredRegionTerrainAt, sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
+import { sampleAuthoredRegionTerrainAt, sampleCompleteWorldTerrainAt, sampleFixedTerrainAt, sampleFixedTerrainHeight } from "./fixed-terrain-sampler.js";
 import { sampleTerrainHeight } from "./terrain-grid.js";
 import { sampleTransitionLandformAt } from "./transition-landform-sampler.js";
 
@@ -606,4 +606,37 @@ test("live Highlands–Forest gorge has rounded rock shoulders around its river 
   assert.ok(samples[2].terrainHeight > baseline[2].terrainHeight + 2.4);
   assert.ok(Math.abs(samples[1].terrainHeight - baseline[1].terrainHeight) < 1e-9,
     "the measured river centreline elevation must remain unchanged");
+});
+
+
+test("the complete 4 km square has real authored ground at all four outer corners", () => {
+  const corners = [
+    { x: -2000, z: -2000, regionId: "eclipse-sanctuary" },
+    { x: 2000, z: -2000, regionId: "highlands" },
+    { x: -2000, z: 2000, regionId: "ancient-forest" },
+    { x: 2000, z: 2000, regionId: "forgotten-kingdom" }
+  ];
+
+  for (const corner of corners) {
+    const sample = sampleCompleteWorldTerrainAt(corner.x, corner.z);
+    assert.ok(sample, corner.regionId + " world edge must have terrain");
+    assert.equal(sample.regionId, corner.regionId);
+    assert.equal(sample.worldFill, true);
+    assert.ok(Number.isFinite(sample.terrainHeight));
+  }
+});
+
+test("authored biome terrain always takes priority over the outer-world fill", () => {
+  const points = [
+    [-1120, 520, "ancient-forest"],
+    [1400, -1200, "highlands"],
+    [720, 780, "forgotten-kingdom"],
+    [-880, -1210, "eclipse-sanctuary"]
+  ];
+  for (const [x, z, regionId] of points) {
+    const sample = sampleCompleteWorldTerrainAt(x, z);
+    assert.equal(sample?.regionId, regionId);
+    assert.equal(sample?.worldFill, false);
+    assert.ok(Number.isFinite(sample?.terrainHeight));
+  }
 });
