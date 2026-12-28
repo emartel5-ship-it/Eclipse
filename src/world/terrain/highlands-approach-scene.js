@@ -38,15 +38,13 @@ function buildStripGeometry(strip, columns) {
 }
 
 /**
- * Converts the authored Mossfall-to-Broken-Pass route and terrain-conforming
- * verges into live Three.js meshes. The bridge deck itself remains the
- * individually modeled timber assembly and is deliberately not overdrawn.
+ * Converts the authored Mossfall-to-Broken-Pass trail into live Three.js
+ * meshes. The surrounding ground remains the continuous streamed terrain;
+ * separate verge ribbons are deliberately not rendered as detached strips.
  */
 export function buildHighlandsApproachSceneObject({
   forestTrailMaterial = null,
   highlandTrailMaterial = null,
-  forestShoulderMaterial = null,
-  highlandShoulderMaterial = null,
   castShadow = true,
   receiveShadow = true
 } = {}) {
@@ -61,21 +59,10 @@ export function buildHighlandsApproachSceneObject({
   const fallbackHighland = new THREE.MeshStandardMaterial({
     color: 0x777b78, roughness: 0.98, side: THREE.DoubleSide
   });
-  const fallbackForestShoulder = new THREE.MeshStandardMaterial({
-    color: 0x68704f, roughness: 1, side: THREE.DoubleSide
-  });
-  const fallbackHighlandShoulder = new THREE.MeshStandardMaterial({
-    color: 0x696d6b, roughness: 1, side: THREE.DoubleSide
-  });
   const trailMaterials = {
     "forest-trail": forestTrailMaterial ?? fallbackForest,
     "highland-trail": highlandTrailMaterial ?? fallbackHighland
   };
-  const shoulderMaterials = {
-    "forest-trail": forestShoulderMaterial ?? fallbackForestShoulder,
-    "highland-trail": highlandShoulderMaterial ?? fallbackHighlandShoulder
-  };
-
   for (const strip of data.strips) {
     if (strip.surface === "bridge") continue;
     const mesh = new THREE.Mesh(
@@ -92,22 +79,6 @@ export function buildHighlandsApproachSceneObject({
     group.add(mesh);
   }
 
-  for (const strip of data.shoulderStrips) {
-    const mesh = new THREE.Mesh(
-      buildStripGeometry(strip, strip.columns),
-      shoulderMaterials[strip.surface]
-    );
-    mesh.name = `ECLIPSE ${strip.surface} natural verge ${strip.side}`;
-    mesh.castShadow = false;
-    mesh.receiveShadow = receiveShadow;
-    mesh.userData.surface = strip.surface;
-    mesh.userData.kind = "verge";
-    mesh.userData.side = strip.side;
-    mesh.userData.startPointId = strip.startPointId;
-    mesh.userData.endPointId = strip.endPointId;
-    group.add(mesh);
-  }
-
   group.position.set(
     -PROTOTYPE_WORLD_ORIGIN.worldX,
     -PROTOTYPE_WORLD_ORIGIN.worldY,
@@ -117,7 +88,7 @@ export function buildHighlandsApproachSceneObject({
   group.userData.routeId = data.routeId;
   group.userData.routeSectionCount = data.sections.length;
   group.userData.trailMeshCount = data.strips.filter(strip => strip.surface !== "bridge").length;
-  group.userData.vergeMeshCount = data.shoulderStrips.length;
+  group.userData.vergeMeshCount = 0;
   group.userData.sceneIntegrated = true;
   return group;
 }
