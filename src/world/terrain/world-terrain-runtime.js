@@ -240,7 +240,7 @@ export async function createWorldTerrainRuntime(scene, {
       distantBuiltChunks: distantBuilt.size,
       distantQueuedChunks: plan.chunks.length - distantBuilt.size,
       distantFailedChunks: distantFailed.size,
-      distantTerrainComplete: distantBuilt.size + distantFailed.size === plan.chunks.length &&
+      distantTerrainComplete: distantBuilt.size === plan.chunks.length &&
         distantFailed.size === 0,
       desiredChunks: desiredKeys.length,
       queuedChunks: desiredKeys.filter(key => !built.has(key) && !failed.has(key)).length,
