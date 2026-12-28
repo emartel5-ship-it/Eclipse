@@ -16,8 +16,7 @@ const PALETTES = Object.freeze({
   "sanctuary-ground": Object.freeze({ color: Object.freeze([0.43, 0.44, 0.38]), roughness: 0.95 }),
   "sanctuary-stone": Object.freeze({ color: Object.freeze([0.58, 0.57, 0.49]), roughness: 0.88 }),
   "moonwell-stone": Object.freeze({ color: Object.freeze([0.35, 0.38, 0.37]), roughness: 0.84 }),
-  "road-gravel": Object.freeze({ color: Object.freeze([0.31, 0.28, 0.23]), roughness: 0.99 }),
-  "road-shoulder": Object.freeze({ color: Object.freeze([0.38, 0.35, 0.28]), roughness: 0.97 })
+  "road-gravel": Object.freeze({ color: Object.freeze([0.31, 0.28, 0.23]), roughness: 0.99 })
 });
 
 // Fixed world polylines are queried for many terrain vertices. Prepare
@@ -298,14 +297,6 @@ export function sampleFixedWorldSurfaceStyle({
       materialId: "road-gravel",
       color: PALETTES["road-gravel"].color,
       roughness: PALETTES["road-gravel"].roughness
-    });
-  }
-  if (surface.surfaceType === "shoulder") {
-    return Object.freeze({
-      regionId: surface.regionId ?? null,
-      materialId: "road-shoulder",
-      color: PALETTES["road-shoulder"].color,
-      roughness: PALETTES["road-shoulder"].roughness
     });
   }
 
