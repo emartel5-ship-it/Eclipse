@@ -1138,28 +1138,46 @@ function resize() {
 }
 addEventListener("resize", resize);
 
+function toggleFlightMode() {
+  if (!modelReady || climbingActive || deathActive) return false;
+  flightMode = !flightMode;
+  horizontalVelocity.set(0, 0, 0);
+  verticalVelocity = 0;
+  if (flightMode) {
+    grounded = false;
+    status.textContent = "FLIGHT · 42 m/s · SPACE up · CTRL down · SHIFT boost · V to land";
+  } else {
+    const ground = surfaceAt(player.position.x, player.position.z);
+    if (player.position.y <= ground + 0.25) {
+      player.position.y = ground;
+      grounded = true;
+    } else {
+      grounded = false;
+      fallStartY = player.position.y;
+    }
+    status.textContent = grounded ? "Flight ended · back on the ground" : "Flight ended · falling";
+  }
+  const flightButton = document.querySelector("#flight-toggle");
+  if (flightButton) {
+    flightButton.textContent = flightMode ? "LAND" : "TAKE OFF";
+    flightButton.setAttribute("aria-pressed", String(flightMode));
+  }
+  return true;
+}
+
+const flightButton = document.querySelector("#flight-toggle");
+flightButton?.addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  toggleFlightMode();
+});
+
 addEventListener("keydown", e => {
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   keys.add(e.code);
   if (e.repeat) return;
-  if (e.code === "KeyV" && modelReady && !climbingActive && !deathActive) {
-    flightMode = !flightMode;
-    horizontalVelocity.set(0, 0, 0);
-    verticalVelocity = 0;
-    if (flightMode) {
-      grounded = false;
-      status.textContent = "FLIGHT · 42 m/s · SPACE up · CTRL down · SHIFT boost · V to land";
-    } else {
-      const ground = surfaceAt(player.position.x, player.position.z);
-      if (player.position.y <= ground + 0.25) {
-        player.position.y = ground;
-        grounded = true;
-      } else {
-        grounded = false;
-        fallStartY = player.position.y;
-      }
-      status.textContent = grounded ? "Flight ended · back on the ground" : "Flight ended · falling";
-    }
+  if (e.code === "KeyV") {
+    toggleFlightMode();
     return;
   }
   if (flightMode && ["Space","ControlLeft","ControlRight"].includes(e.code)) return;
