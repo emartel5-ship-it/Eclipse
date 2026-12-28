@@ -257,19 +257,30 @@ export function sampleTerrainSurfaceStyle({
         ? 1 - featureInfluence
         : featureInfluence;
     }
-  } else if (regionId === "eclipse-sanctuary" &&
-      materialId !== "sanctuary-stone") {
+  } else if (regionId === "eclipse-sanctuary") {
     const moonwellInfluence = 1 - smoothstep(
       95, 155, distanceToPoint(worldX, worldZ, -430, -1050)
     );
-    if (moonwellInfluence > 1e-5) {
-      const featureIsPrimary = materialId === "moonwell-stone";
-      blendMaterialId = featureIsPrimary
+    const sanctumInfluence = 1 - smoothstep(
+      180, 260, distanceToPoint(worldX, worldZ, -880, -1210)
+    );
+    const featureInfluence = Math.max(moonwellInfluence, sanctumInfluence);
+    if (featureInfluence > 1e-5 &&
+        (materialId === "moonwell-stone" ||
+         materialId === "sanctuary-stone" || slope < 0.62)) {
+      const featureMaterial = moonwellInfluence >= sanctumInfluence
+        ? "moonwell-stone"
+        : "sanctuary-stone";
+      const featureIsPrimary = materialId === featureMaterial;
+      const surroundingMaterial = featureMaterial === "moonwell-stone"
         ? "sanctuary-ground"
-        : "moonwell-stone";
+        : "sanctuary-ground";
+      blendMaterialId = featureIsPrimary
+        ? surroundingMaterial
+        : featureMaterial;
       blendWeight = featureIsPrimary
-        ? 1 - moonwellInfluence
-        : moonwellInfluence;
+        ? 1 - featureInfluence
+        : featureInfluence;
     }
   }
 
