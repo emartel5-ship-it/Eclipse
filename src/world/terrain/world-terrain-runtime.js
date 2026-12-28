@@ -116,12 +116,12 @@ export async function createWorldTerrainRuntime(scene, {
 
   function buildChunk(chunk, requestedSpacing = sampleSpacing, detail = true) {
     // The distant shell is sampled from the exact same authored terrain and
-    // biome masks as the foreground streamer, but at 64 m spacing. Near chunks
+    // biome masks as the foreground streamer, but at 32 m spacing. Near chunks
     // replace it with the 4 m gameplay surface, so this is real terrain at two
     // levels of detail—not a flat proxy or a separate map.
     const chunkSampleSpacing = detail
       ? Math.min(requestedSpacing, 16)
-      : 64;
+      : Math.min(requestedSpacing, 32);
     const data = buildWorldTerrainChunkMeshData(chunk, {
       sampleSpacing: chunkSampleSpacing,
       sampleTerrainAt: terrainSampleCache.sampleAt
@@ -141,7 +141,7 @@ export async function createWorldTerrainRuntime(scene, {
     mesh.geometry.computeBoundingBox();
     mesh.geometry.computeBoundingSphere();
     mesh.name = "ECLIPSE " + (detail ? "near" : "distant") + " terrain " + chunk.id;
-    mesh.receiveShadow = true;
+    mesh.receiveShadow = detail;
     mesh.castShadow = false;
     mesh.frustumCulled = true;
     mesh.userData.worldChunkId = chunk.id;
@@ -197,7 +197,7 @@ export async function createWorldTerrainRuntime(scene, {
     if (nextDistant) {
       distantBuilt.add(nextDistant.id);
       try {
-        const mesh = buildChunk(nextDistant, 64, false);
+        const mesh = buildChunk(nextDistant, 32, false);
         if (mesh) {
           distantLoaded.set(nextDistant.id, mesh);
           if (loaded.has(nextDistant.id)) scene.remove(mesh);
