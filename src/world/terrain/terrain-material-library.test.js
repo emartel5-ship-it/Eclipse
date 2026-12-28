@@ -160,7 +160,7 @@ test("every imported biome PBR map resolves to a real non-empty asset", () => {
       const publicPath = resolve(
         process.cwd(),
         "public",
-        material.maps[mapName].replace(/^\\/+/, "")
+        material.maps[mapName].replace(/^\/+/, "")
       );
       assert.equal(
         existsSync(publicPath),
