@@ -100,7 +100,7 @@ export function sampleTerrainSurfaceStyle({
       break;
 
     case "highlands":
-      if (slope >= 0.82) materialId = "highland-cliff";
+      if (slope >= 0.68) materialId = "highland-cliff";
       else if (elevation >= 520) materialId = "high-alpine-stone";
       else if (elevation >= 260) materialId = "mountain-meadow";
       else materialId = "highland-grass";
@@ -173,9 +173,11 @@ export function sampleTerrainSurfaceStyle({
   if (regionId === "highlands") {
     const cliffWeight = smoothstep(0.68, 0.88, slope);
     if (cliffWeight > 0) {
-      const underlying = elevation >= 520
-        ? "high-alpine-stone"
-        : elevation >= 260 ? "mountain-meadow" : "highland-grass";
+      // Keep one stable exposed-rock substrate across all elevation bands.
+      // Selecting grass/meadow/stone independently made the cliff blend pair
+      // switch along elevation contours, creating visible diagonal material
+      // seams on steep mountain faces.
+      const underlying = "high-alpine-stone";
       blendMaterialId = materialId === "highland-cliff"
         ? underlying
         : "highland-cliff";
