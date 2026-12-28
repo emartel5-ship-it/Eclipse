@@ -1,4 +1,5 @@
 import { sampleTerrainHeight } from "./terrain-grid.js";
+import { WORLD_SIZE } from "./world-layout.js";
 import { findSurfaceRegionAt, getRegionMaskAt } from "./region-boundaries.js";
 import {
   getTransitionCorridorAt,
@@ -371,4 +372,100 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
 
 export function sampleFixedTerrainHeight(worldX, worldZ) {
   return sampleFixedTerrainAt(worldX, worldZ)?.terrainHeight ?? null;
+}
+
+
+const WORLD_QUADRANT_REGIONS = Object.freeze({
+  "north-west": "eclipse-sanctuary",
+  "north-east": "highlands",
+  "south-west": "ancient-forest",
+  "south-east": "forgotten-kingdom"
+});
+
+function clampToHeightmap(regionId, worldX, worldZ) {
+  const terrain = TERRAIN_BY_REGION[regionId];
+  if (!terrain) return null;
+  const x = Math.max(
+    terrain.centerX - terrain.width / 2,
+    Math.min(terrain.centerX + terrain.width / 2, worldX)
+  );
+  const z = Math.max(
+    terrain.centerZ - terrain.depth / 2,
+    Math.min(terrain.centerZ + terrain.depth / 2, worldZ)
+  );
+  return sampleRegionHeight(regionId, x, z);
+}
+
+function smoothWorldEdgeBlend(value, halfWidth = 120) {
+  const amount = Math.max(0, Math.min(1, (value + halfWidth) / (2 * halfWidth)));
+  return amount * amount * (3 - 2 * amount);
+}
+
+/**
+ * Complete playable 4 km × 4 km surface query.
+ *
+ * Authored biome polygons and transition corridors always take priority.
+ * The remaining outer-world gaps use the matching quadrant's existing
+ * authored heightmap, edge-clamped only where its source grid ends. A narrow
+ * smooth blend across the two central axes joins neighbouring heightfields.
+ * This is a real continuation of the four authored landforms, not a flat
+ * placeholder plane or a randomly generated terrain patch.
+ */
+export function sampleCompleteWorldTerrainAt(worldX, worldZ) {
+  if (!Number.isFinite(worldX) || !Number.isFinite(worldZ) ||
+      worldX < WORLD_SIZE.minX || worldX > WORLD_SIZE.maxX ||
+      worldZ < WORLD_SIZE.minZ || worldZ > WORLD_SIZE.maxZ) return null;
+
+  const authored = sampleFixedTerrainAt(worldX, worldZ);
+  if (authored) return Object.freeze({ ...authored, worldFill: false });
+
+  const west = worldX < 0;
+  const north = worldZ < 0;
+  const regionId = WORLD_QUADRANT_REGIONS[
+    (north ? "north-" : "south-") + (west ? "west" : "east")
+  ];
+  const westRegion = north
+    ? WORLD_QUADRANT_REGIONS["north-west"]
+    : WORLD_QUADRANT_REGIONS["south-west"];
+  const eastRegion = north
+    ? WORLD_QUADRANT_REGIONS["north-east"]
+    : WORLD_QUADRANT_REGIONS["south-east"];
+  const northRegion = west
+    ? WORLD_QUADRANT_REGIONS["north-west"]
+    : WORLD_QUADRANT_REGIONS["north-east"];
+  const southRegion = west
+    ? WORLD_QUADRANT_REGIONS["south-west"]
+    : WORLD_QUADRANT_REGIONS["south-east"];
+
+  const xBlend = smoothWorldEdgeBlend(worldX);
+  const zBlend = smoothWorldEdgeBlend(worldZ);
+  const northWest = clampToHeightmap(WORLD_QUADRANT_REGIONS["north-west"], worldX, worldZ);
+  const northEast = clampToHeightmap(WORLD_QUADRANT_REGIONS["north-east"], worldX, worldZ);
+  const southWest = clampToHeightmap(WORLD_QUADRANT_REGIONS["south-west"], worldX, worldZ);
+  const southEast = clampToHeightmap(WORLD_QUADRANT_REGIONS["south-east"], worldX, worldZ);
+  if (![northWest, northEast, southWest, southEast].every(Boolean)) return null;
+
+  const blendSamples = (a, b, amount) => ({
+    baseHeightmapHeight: a.baseHeightmapHeight * (1 - amount) +
+      b.baseHeightmapHeight * amount,
+    terrainDetailHeight: a.terrainDetailHeight * (1 - amount) +
+      b.terrainDetailHeight * amount
+  });
+  const northBlend = blendSamples(northWest, northEast, xBlend);
+  const southBlend = blendSamples(southWest, southEast, xBlend);
+  const blended = blendSamples(northBlend, southBlend, zBlend);
+  const microreliefHeight = sampleTerrainMicrorelief(worldX, worldZ);
+  return Object.freeze({
+    worldX,
+    worldZ,
+    regionId,
+    terrainHeight: blended.baseHeightmapHeight +
+      blended.terrainDetailHeight + microreliefHeight,
+    baseHeightmapHeight: blended.baseHeightmapHeight,
+    terrainDetailHeight: blended.terrainDetailHeight + microreliefHeight,
+    microreliefHeight,
+    transition: null,
+    worldFill: true,
+    heightSource: "authored-quadrant-heightmaps+smooth-world-edge-fill"
+  });
 }
