@@ -1,4 +1,4 @@
-import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+import { sampleCompleteWorldTerrainAt } from "./fixed-terrain-sampler.js";
 import { getAuthoredRouteCorridorAt } from "./region-routes.js";
 import { sampleForestKingdomRoadCrossSection } from "./region-route-cross-section.js";
 
@@ -13,7 +13,7 @@ import { sampleForestKingdomRoadCrossSection } from "./region-route-cross-sectio
 export function sampleFixedWorldSurfaceAt(worldX, worldZ) {
   if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return null;
 
-  const baseTerrain = sampleFixedTerrainAt(worldX, worldZ);
+  const baseTerrain = sampleCompleteWorldTerrainAt(worldX, worldZ);
   const corridor = getAuthoredRouteCorridorAt(worldX, worldZ);
 
   if (corridor && corridor.zone !== "outside") {
