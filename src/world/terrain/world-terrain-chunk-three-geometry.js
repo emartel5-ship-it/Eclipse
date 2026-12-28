@@ -80,10 +80,10 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       replaceShaderChunk(
         shader.vertexShader,
         "common",
-        "attribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec3 vTerrainBlendPosition;\nvarying vec3 vTerrainBlendNormal;\nvarying vec3 vTerrainNormalMatrix0;\nvarying vec3 vTerrainNormalMatrix1;\nvarying vec3 vTerrainNormalMatrix2;"
+        "attribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec3 vTerrainBlendPosition;\nvarying vec3 vTerrainBlendNormal;"
       ),
       "begin_vertex",
-      "vTerrainBlendWeight = blendWeight;\nvTerrainBlendPosition = position;\nvTerrainBlendNormal = normalize(objectNormal);\nvTerrainNormalMatrix0 = normalMatrix[0];\nvTerrainNormalMatrix1 = normalMatrix[1];\nvTerrainNormalMatrix2 = normalMatrix[2];"
+      "vTerrainBlendWeight = blendWeight;\nvTerrainBlendPosition = position;\nvTerrainBlendNormal = normalize(objectNormal);"
     );
 
     const declarations = [
@@ -188,7 +188,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "vec3 eclipseSecondaryNormal = vTerrainBlendNormal;\n" +
       "if (terrainBlendHasNormalMap) eclipseSecondaryNormal = eclipseTriNormalSample(terrainBlendNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset, terrainBlendNormalScale);\n" +
       "vec3 eclipseObjectNormal = normalize(mix(eclipsePrimaryNormal, eclipseSecondaryNormal, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition)));\n" +
-      "normal = normalize(vTerrainNormalMatrix0 * eclipseObjectNormal.x + vTerrainNormalMatrix1 * eclipseObjectNormal.y + vTerrainNormalMatrix2 * eclipseObjectNormal.z);"
+      "normal = normalize(normalMatrix * eclipseObjectNormal);"
     );
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
@@ -203,7 +203,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     );
   };
   material.customProgramCacheKey = () =>
-    "eclipse-terrain-triplanar-pbr-blend-v2:" +
+    "eclipse-terrain-triplanar-pbr-blend-v3:" +
     (primaryMap ? "primary-albedo" : "primary-palette") + ":" +
     (secondaryMap ? "secondary-albedo" : "secondary-palette") + ":" +
     (primaryRoughnessMap ? "primary-roughness" : "no-primary-roughness") + ":" +
