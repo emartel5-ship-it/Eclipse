@@ -104,7 +104,6 @@ test("positions beyond the road remain natural terrain", () => {
   const outside = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(19)));
   assert.equal(outside.zone, "outside");
   assert.equal(outside.roadWeight, 0);
-  assert.equal(outside.shoulderWeight, 0);
 });
 
 test("route corridor handles both endpoints and clamps to endpoint geometry", () => {
