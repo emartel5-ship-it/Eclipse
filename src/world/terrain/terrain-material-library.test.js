@@ -125,6 +125,31 @@ test("terrain texture contracts use correct color spaces and immutable data", ()
   }
 });
 
+test("all four biome surface materials have verified CC0 PBR maps", () => {
+  const biomeMaterials = {
+    forest: ["forest-floor", "forest-moss", "forest-riverbank", "forest-rock"],
+    highlands: ["highland-grass", "mountain-meadow", "high-alpine-stone", "highland-cliff"],
+    kingdom: ["kingdom-grass", "kingdom-damp-earth", "kingdom-ruin-stone", "kingdom-weathered-rock"],
+    sanctuary: ["sanctuary-ground", "sanctuary-stone", "moonwell-stone"]
+  };
+
+  assert.deepEqual(Object.keys(biomeMaterials), [
+    "forest", "highlands", "kingdom", "sanctuary"
+  ]);
+  for (const [biome, materialIds] of Object.entries(biomeMaterials)) {
+    assert.ok(materialIds.length >= 3, biome + " must have multiple ground surfaces");
+    for (const materialId of materialIds) {
+      const material = getTerrainMaterialDefinition(materialId);
+      assert.equal(material.textureStatus, "imported", biome + " / " + materialId);
+      assert.equal(material.source, "Poly Haven", biome + " / " + materialId);
+      assert.equal(material.license, "CC0-1.0", biome + " / " + materialId);
+      for (const mapName of ["albedo", "normal", "roughness", "ambientOcclusion"]) {
+        assert.match(material.maps[mapName], /\\.jpg$/, biome + " / " + materialId + " / " + mapName);
+      }
+    }
+  }
+});
+
 test("unknown material IDs are rejected", () => {
   assert.equal(getTerrainMaterialDefinition("not-a-material"), null);
 });
