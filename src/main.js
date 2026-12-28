@@ -379,8 +379,9 @@ scene.add(forestKingdomRoadMesh);
 // keep the playable landscape unobstructed until they can be blended into terrain.
 
 
-// Render the authored Mossfall-to-Broken-Pass trail and its sampled natural
-// verges. The bridge span remains the separate modeled timber assembly.
+// Render the authored Mossfall-to-Broken-Pass trail ribbons directly over
+// the continuous streamed ground. Detached verge strips stay disabled; the
+// bridge span remains the separate modeled timber assembly.
 const highlandsTrailTexture = loadRoadTexture(
   "/assets/textures/terrain/forest/mossy-soil/albedo.jpg",
   THREE.SRGBColorSpace
