@@ -101,6 +101,9 @@ export async function createWorldTerrainRuntime(scene, {
   const loaded = new Map();
   const built = new Set();
   const failed = new Set();
+  const distantLoaded = new Map();
+  const distantBuilt = new Set();
+  const distantFailed = new Set();
   let desiredKeys = [];
   let desiredChunks = [];
   let lastCellKey = null;
@@ -110,12 +113,14 @@ export async function createWorldTerrainRuntime(scene, {
   let totalChunkBuildMs = 0;
   let maxChunkBuildMs = 0;
 
-  function buildChunk(chunk) {
-    // Use the same 16 m maximum lattice in every surface biome. The former
-    // 24 m default made the forest, kingdom and sanctuary visibly coarser than
-    // the Highlands and softened the authored ravines, shelves and riverbanks.
-    // A caller may still request a finer lattice for controlled QA captures.
-    const chunkSampleSpacing = Math.min(sampleSpacing, 16);
+  function buildChunk(chunk, requestedSpacing = sampleSpacing, detail = true) {
+    // The distant shell is sampled from the exact same authored terrain and
+    // biome masks as the foreground streamer, but at 64 m spacing. Near chunks
+    // replace it with the 4 m gameplay surface, so this is real terrain at two
+    // levels of detail—not a flat proxy or a separate map.
+    const chunkSampleSpacing = detail
+      ? Math.min(requestedSpacing, 16)
+      : 64;
     const data = buildWorldTerrainChunkMeshData(chunk, {
       sampleSpacing: chunkSampleSpacing,
       sampleTerrainAt: terrainSampleCache.sampleAt
@@ -134,13 +139,14 @@ export async function createWorldTerrainRuntime(scene, {
     positions.needsUpdate = true;
     mesh.geometry.computeBoundingBox();
     mesh.geometry.computeBoundingSphere();
-    mesh.name = "ECLIPSE terrain " + chunk.id;
+    mesh.name = "ECLIPSE " + (detail ? "near" : "distant") + " terrain " + chunk.id;
     mesh.receiveShadow = true;
     mesh.castShadow = false;
     mesh.frustumCulled = true;
     mesh.userData.worldChunkId = chunk.id;
     mesh.userData.regionId = chunk.regionId;
     mesh.userData.sampleSpacing = chunkSampleSpacing;
+    mesh.userData.worldDetailLevel = detail ? "near" : "distant";
     mesh.userData.worldBounds = chunk.bounds;
     scene.add(mesh);
     return mesh;
@@ -161,19 +167,50 @@ export async function createWorldTerrainRuntime(scene, {
       const desiredSet = new Set(desiredKeys);
       for (const [key, mesh] of loaded) {
         if (!desiredSet.has(key)) {
-          scene.remove(mesh); disposeWorldTerrainChunkMesh(mesh); loaded.delete(key); built.delete(key); failed.delete(key);
+          scene.remove(mesh);
+          disposeWorldTerrainChunkMesh(mesh);
+          loaded.delete(key);
+          built.delete(key);
+          failed.delete(key);
+          const distantMesh = distantLoaded.get(key);
+          if (distantMesh) scene.add(distantMesh);
         }
       }
       for (const key of [...built]) if (!desiredSet.has(key)) built.delete(key);
       for (const key of [...failed]) if (!desiredSet.has(key)) failed.delete(key);
     }
+    // Keep a coarse, authored full-world surface underneath the player-
+    // centered high-detail window. It fills the horizon across all four biomes;
+    // detailed chunks temporarily replace matching distant chunks to avoid
+    // z-fighting, then the distant mesh returns when the player moves away.
+    const nextDistant = plan.chunks.find(chunk =>
+      !distantBuilt.has(chunk.id) && !distantFailed.has(chunk.id)
+    );
+    if (nextDistant) {
+      distantBuilt.add(nextDistant.id);
+      try {
+        const mesh = buildChunk(nextDistant, 64, false);
+        if (mesh) {
+          distantLoaded.set(nextDistant.id, mesh);
+          if (loaded.has(nextDistant.id)) scene.remove(mesh);
+        }
+      } catch (error) {
+        distantFailed.add(nextDistant.id);
+        console.error("ECLIPSE distant terrain chunk failed:", nextDistant.id, error);
+      }
+    }
+
     const next = desiredChunks.find(chunk => !built.has(chunk.id) && !failed.has(chunk.id));
     if (next) {
       built.add(next.id);
       const buildStartedAt = now();
       try {
         const mesh = buildChunk(next);
-        if (mesh) loaded.set(next.id, mesh);
+        if (mesh) {
+          loaded.set(next.id, mesh);
+          const distantMesh = distantLoaded.get(next.id);
+          if (distantMesh) scene.remove(distantMesh);
+        }
       } catch (error) {
         failed.add(next.id);
         console.error("ECLIPSE terrain chunk failed:", next.id, error);
@@ -191,6 +228,12 @@ export async function createWorldTerrainRuntime(scene, {
   function getStats() {
     return Object.freeze({
       loadedChunks: loaded.size,
+      distantLoadedChunks: distantLoaded.size,
+      distantBuiltChunks: distantBuilt.size,
+      distantQueuedChunks: plan.chunks.length - distantBuilt.size - distantFailed.size,
+      distantFailedChunks: distantFailed.size,
+      distantTerrainComplete: distantBuilt.size + distantFailed.size === plan.chunks.length &&
+        distantFailed.size === 0,
       desiredChunks: desiredKeys.length,
       queuedChunks: desiredKeys.filter(key => !built.has(key) && !failed.has(key)).length,
       failedChunks: desiredKeys.filter(key => failed.has(key)).length,
@@ -222,6 +265,11 @@ export async function createWorldTerrainRuntime(scene, {
       disposeWorldTerrainChunkMesh(mesh);
     }
     loaded.clear();
+    for (const mesh of distantLoaded.values()) {
+      scene.remove(mesh);
+      disposeWorldTerrainChunkMesh(mesh);
+    }
+    distantLoaded.clear();
     terrainSampleCache.clear();
     if (ownsMaterials) {
       if (ownedMaterialSet.materials.some(material => material.map || material.normalMap ||
