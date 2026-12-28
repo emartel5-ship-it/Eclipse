@@ -77,8 +77,8 @@ export async function createWorldTerrainRuntime(scene, {
   if (!Number.isInteger(radius) || radius < 0 || radius > 4) {
     throw new Error("World terrain chunk radius must be an integer from 0 to 4.");
   }
-  if (!Number.isInteger(maxActiveChunks) || maxActiveChunks < 1 || maxActiveChunks > 16) {
-    throw new Error("World terrain active chunk limit must be an integer from 1 to 16.");
+  if (!Number.isInteger(maxActiveChunks) || maxActiveChunks < 1 || maxActiveChunks > 25) {
+    throw new Error("World terrain active chunk limit must be an integer from 1 to 25.");
   }
 
   if (typeof now !== "function") throw new Error("World terrain runtime requires a timing function.");
