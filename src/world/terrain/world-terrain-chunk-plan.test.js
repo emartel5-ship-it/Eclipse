@@ -120,3 +120,24 @@ test("live Highlands–Sanctuary saddle is included in both streamed corridor ha
   assert.ok(saddleChunks.every(chunk => chunk.clipPolygon.length === 4));
   assert.equal(HIGHLANDS_SANCTUARY_TRANSITION_DESIGN.status, "active");
 });
+
+
+test("the terrain plan includes non-overlapping-priority fill cells for the entire 4 km square", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const fillChunks = plan.chunks.filter(chunk => chunk.worldFill);
+  assert.equal(fillChunks.length, 16 * 16);
+  assert.ok(fillChunks.every(chunk =>
+    chunk.regionId === "world-fill" &&
+    chunk.clipPolygon.length === 4 &&
+    chunk.bounds.maxX - chunk.bounds.minX <= plan.chunkSize &&
+    chunk.bounds.maxZ - chunk.bounds.minZ <= plan.chunkSize
+  ));
+  for (const [x, z] of [
+    [-2000, -2000], [2000, -2000], [-2000, 2000], [2000, 2000]
+  ]) {
+    assert.ok(fillChunks.some(chunk =>
+      x >= chunk.bounds.minX && x <= chunk.bounds.maxX &&
+      z >= chunk.bounds.minZ && z <= chunk.bounds.maxZ
+    ));
+  }
+});
