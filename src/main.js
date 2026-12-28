@@ -553,6 +553,9 @@ const keys = new Set();
 const clock = new THREE.Clock();
 let cameraYaw = 0;
 let cameraPitch = 0.22;
+let flightMode = false;
+const flightCruiseSpeed = 42;
+const flightBoostMultiplier = 3.6;
 let qaCameraOverride = false;
 let cameraDistance = 6.8;
 const minCameraDistance = 3.2;
@@ -1138,6 +1141,27 @@ addEventListener("keydown", e => {
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   keys.add(e.code);
   if (e.repeat) return;
+  if (e.code === "KeyV" && modelReady && !climbingActive && !deathActive) {
+    flightMode = !flightMode;
+    horizontalVelocity.set(0, 0, 0);
+    verticalVelocity = 0;
+    if (flightMode) {
+      grounded = false;
+      status.textContent = "FLIGHT · 42 m/s · SPACE up · CTRL down · SHIFT boost · V to land";
+    } else {
+      const ground = surfaceAt(player.position.x, player.position.z);
+      if (player.position.y <= ground + 0.25) {
+        player.position.y = ground;
+        grounded = true;
+      } else {
+        grounded = false;
+        fallStartY = player.position.y;
+      }
+      status.textContent = grounded ? "Flight ended · back on the ground" : "Flight ended · falling";
+    }
+    return;
+  }
+  if (flightMode && ["Space","ControlLeft","ControlRight"].includes(e.code)) return;
   if (e.code === "KeyC") {
     startCombatAction(rollAction());
   } else if (e.code === "KeyF") {
@@ -1526,8 +1550,55 @@ const cameraHits = [];
 const cameraCollisionClock = { elapsed: 1 / 30 };
 let cameraSafeDistance = 10.5;
 
+function movingFlightInput(forward, side, vertical) {
+  return forward !== 0 || side !== 0 || vertical !== 0;
+}
+
 function updatePlayer(dt) {
   if (!modelReady) return;
+  if (flightMode) {
+    const forwardInput = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
+      (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+    const sideInput = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
+      (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+    const verticalInput = (keys.has("Space") ? 1 : 0) -
+      (keys.has("ControlLeft") || keys.has("ControlRight") ? 1 : 0);
+    const pitchCos = Math.cos(cameraPitch);
+    const forward = new THREE.Vector3(
+      -Math.sin(cameraYaw) * pitchCos,
+      Math.sin(cameraPitch),
+      -Math.cos(cameraYaw) * pitchCos
+    );
+    const right = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
+    const direction = forward.multiplyScalar(forwardInput)
+      .addScaledVector(right, sideInput)
+      .add(new THREE.Vector3(0, verticalInput, 0));
+    if (direction.lengthSq() > 1) direction.normalize();
+    const boosting = keys.has("ShiftLeft") || keys.has("ShiftRight");
+    const speed = flightCruiseSpeed * (boosting ? flightBoostMultiplier : 1);
+    const next = player.position.clone().addScaledVector(direction, speed * dt);
+    const worldPosition = sceneToWorldCoordinates(next.x, next.z);
+    // Keep flight inside the authored 4 km play area; altitude remains unrestricted.
+    if (worldPosition && sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)) {
+      player.position.copy(next);
+    }
+    horizontalVelocity.set(0, 0, 0);
+    verticalVelocity = 0;
+    grounded = false;
+    if (movingFlightInput(forwardInput, sideInput, verticalInput)) {
+      const flatForward = new THREE.Vector3(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
+      const flatDirection = flatForward.multiplyScalar(forwardInput)
+        .addScaledVector(right, sideInput);
+      if (flatDirection.lengthSq() > 0.001) {
+        player.rotation.y = Math.atan2(flatDirection.x, flatDirection.z);
+      }
+    }
+    if (mixer) mixer.update(dt);
+    status.textContent = boosting
+      ? "FLIGHT BOOST · 151 m/s · V to land"
+      : "FLIGHT · 42 m/s · SPACE up · CTRL down · SHIFT boost · V to land";
+    return;
+  }
   // Holding W automatically attaches to a marked climbable wall as soon as
   // the player reaches it; no separate jump/interaction key is required.
   if (!climbingActive && keys.has("KeyW")) beginClimbing();
