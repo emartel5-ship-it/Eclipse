@@ -171,7 +171,7 @@ test("Kingdom landmark ground zones fade smoothly into surrounding grass", () =>
   const ruinCore = style("forgotten-kingdom", 100, 0.1, 1510, 1320);
   const ruinBoundary = style("forgotten-kingdom", 100, 0.1, 1715, 1320);
   const ruinOutside = style("forgotten-kingdom", 100, 0.1, 1760, 1320);
-  const dampBoundary = style("forgotten-kingdom", 20, 0.1, 485, 1280);
+  const dampBoundary = style("forgotten-kingdom", 20, 0.1, 430, 1280);
 
   assert.equal(ruinCore.materialId, "kingdom-ruin-stone");
   assert.equal(ruinCore.blendMaterialId, null);
