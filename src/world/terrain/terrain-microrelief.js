@@ -4,9 +4,9 @@
  * without changing region ownership or introducing chunk-dependent seams.
  *
  * The same world-space field is used on every side of a biome boundary.
- * Long wavelengths are deliberately used because live terrain vertices are
- * sampled on a 12 m lattice; this is terrain undulation, not a substitute for
- * fine material normal maps.
+ * Long wavelengths are deliberately used so the relief remains coherent
+ * across streamed chunks and is resolved by the live 4 m terrain lattice;
+ * this is terrain undulation, not a substitute for fine material normal maps.
  */
 
 function latticeHash(x, z) {
