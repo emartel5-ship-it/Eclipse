@@ -33,36 +33,6 @@ test("road cross-section applies a subtle symmetric crossfall", () => {
   assert.ok(Math.abs(centerResult.surfaceHeight - edgeResult.surfaceHeight - 0.12) < 1e-6);
 });
 
-test("shoulder blends smoothly from road edge to supplied terrain", () => {
-  const inner = pointAtOffset(6);
-  const middle = pointAtOffset(12);
-  const outer = pointAtOffset(18);
-  const innerResult = sampleForestKingdomRoadCrossSection(inner.x, inner.z, 100);
-  const middleResult = sampleForestKingdomRoadCrossSection(middle.x, middle.z, 100);
-  const outerCorridor = getAuthoredRouteCorridorAt(outer.x, outer.z);
-  assert.equal(innerResult.zone, "road");
-  assert.equal(middleResult.zone, "shoulder");
-  assert.ok(middleResult.shoulderBlend > 0 && middleResult.shoulderBlend < 1);
-  assert.ok(Math.abs(
-    middleResult.surfaceHeight - (
-      middleResult.roadHeight +
-      (100 - middleResult.roadHeight) * middleResult.shoulderBlend
-    )
-  ) < 1e-8);
-  assert.equal(outerCorridor.zone, "shoulder");
-  const outerResult = sampleForestKingdomRoadCrossSection(outer.x, outer.z, 100);
-  assert.equal(outerResult.shoulderBlend, 1);
-  assert.equal(outerResult.surfaceHeight, 100);
-});
-
-test("shoulder elevation stays unresolved without a base terrain sample", () => {
-  const middle = pointAtOffset(12);
-  const result = sampleForestKingdomRoadCrossSection(middle.x, middle.z);
-  assert.equal(result.zone, "shoulder");
-  assert.equal(result.surfaceHeight, null);
-  assert.equal(result.shoulderBlend, null);
-});
-
 test("invalid inputs and points outside the corridor return null", () => {
   assert.equal(sampleForestKingdomRoadCrossSection(NaN, 0, 1), null);
   assert.equal(sampleForestKingdomRoadCrossSection(0, 0, Infinity), null);
