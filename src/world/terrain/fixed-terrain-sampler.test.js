@@ -640,3 +640,26 @@ test("authored biome terrain always takes priority over the outer-world fill", (
     assert.ok(Number.isFinite(sample?.terrainHeight));
   }
 });
+
+test("world-fill interpolation stays finite across both central quadrant joins", () => {
+  for (const z of [-121, -120, -60, 0, 60, 120, 121]) {
+    for (const x of [-121, -120, -60, 0, 60, 120, 121]) {
+      const sample = sampleCompleteWorldTerrainAt(x, z);
+      assert.ok(sample, "complete world sample at (" + x + ", " + z + ")");
+      assert.ok(Number.isFinite(sample.terrainHeight),
+        "finite height at (" + x + ", " + z + ")");
+    }
+  }
+});
+
+test("world-fill remains available near each central join and at outer quadrants", () => {
+  const points = [
+    [-1800, -120], [1800, -120], [-1800, 120], [1800, 120],
+    [-120, -1800], [120, -1800], [-120, 1800], [120, 1800]
+  ];
+  for (const [x, z] of points) {
+    const sample = sampleCompleteWorldTerrainAt(x, z);
+    assert.ok(sample, "terrain sample at (" + x + ", " + z + ")");
+    assert.ok(Number.isFinite(sample.terrainHeight));
+  }
+});
