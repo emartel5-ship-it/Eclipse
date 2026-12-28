@@ -28,6 +28,16 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
   const secondaryRepeat = secondaryMap?.repeat ?? secondaryRoughnessMap?.repeat ?? { x: 1, y: 1 };
   const primaryOffset = primaryMap?.offset ?? primaryRoughnessMap?.offset ?? { x: 0, y: 0 };
   const secondaryOffset = secondaryMap?.offset ?? secondaryRoughnessMap?.offset ?? { x: 0, y: 0 };
+  const primaryNormalMap = primaryMaterial.normalMap ?? null;
+  const secondaryNormalMap = secondaryMaterial.normalMap ?? null;
+  const primaryAoMap = primaryMaterial.aoMap ?? null;
+  const secondaryAoMap = secondaryMaterial.aoMap ?? null;
+  const primaryNormalScale = primaryMaterial.normalScale ?? { x: 1, y: 1 };
+  const secondaryNormalScale = secondaryMaterial.normalScale ?? { x: 1, y: 1 };
+  const primaryAoIntensity = primaryMaterial.aoMapIntensity ?? 1;
+  const secondaryAoIntensity = secondaryMaterial.aoMapIntensity ?? 1;
+  material.normalMap = null;
+  material.aoMap = null;
 
   // Blended terrain uses triplanar projection for both rock/ground albedo and
   // roughness. The regular terrain UVs are X/Z map coordinates; on steep
@@ -53,6 +63,18 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     shader.uniforms.terrainBlendOffset = { value: secondaryOffset };
     shader.uniforms.terrainPrimaryRoughness = { value: primaryMaterial.roughness ?? 1 };
     shader.uniforms.terrainSecondaryRoughness = { value: secondaryMaterial.roughness ?? 1 };
+    shader.uniforms.terrainPrimaryNormalMap = { value: primaryNormalMap };
+    shader.uniforms.terrainBlendNormalMap = { value: secondaryNormalMap };
+    shader.uniforms.terrainPrimaryHasNormalMap = { value: Boolean(primaryNormalMap) };
+    shader.uniforms.terrainBlendHasNormalMap = { value: Boolean(secondaryNormalMap) };
+    shader.uniforms.terrainPrimaryNormalScale = { value: primaryNormalScale };
+    shader.uniforms.terrainBlendNormalScale = { value: secondaryNormalScale };
+    shader.uniforms.terrainPrimaryAoMap = { value: primaryAoMap };
+    shader.uniforms.terrainBlendAoMap = { value: secondaryAoMap };
+    shader.uniforms.terrainPrimaryHasAoMap = { value: Boolean(primaryAoMap) };
+    shader.uniforms.terrainBlendHasAoMap = { value: Boolean(secondaryAoMap) };
+    shader.uniforms.terrainPrimaryAoIntensity = { value: primaryAoIntensity };
+    shader.uniforms.terrainBlendAoIntensity = { value: secondaryAoIntensity };
 
     shader.vertexShader = replaceShaderChunk(
       replaceShaderChunk(
@@ -61,7 +83,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
         "attribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec3 vTerrainBlendPosition;\nvarying vec3 vTerrainBlendNormal;"
       ),
       "begin_vertex",
-      "vTerrainBlendWeight = blendWeight;\nvTerrainBlendPosition = position;\nvTerrainBlendNormal = normalize(normal);"
+      "vTerrainBlendWeight = blendWeight;\nvTerrainBlendPosition = position;\nvTerrainBlendNormal = normalize(objectNormal);\nvTerrainNormalMatrix0 = normalMatrix[0];\nvTerrainNormalMatrix1 = normalMatrix[1];\nvTerrainNormalMatrix2 = normalMatrix[2];"
     );
 
     const declarations = [
@@ -77,6 +99,18 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "uniform vec3 terrainBlendColor;",
       "uniform float terrainPrimaryRoughness;",
       "uniform float terrainSecondaryRoughness;",
+      "uniform sampler2D terrainPrimaryNormalMap;",
+      "uniform sampler2D terrainBlendNormalMap;",
+      "uniform vec2 terrainPrimaryNormalScale;",
+      "uniform vec2 terrainBlendNormalScale;",
+      "uniform sampler2D terrainPrimaryAoMap;",
+      "uniform sampler2D terrainBlendAoMap;",
+      "uniform float terrainPrimaryAoIntensity;",
+      "uniform float terrainBlendAoIntensity;",
+      "uniform bool terrainPrimaryHasNormalMap;",
+      "uniform bool terrainBlendHasNormalMap;",
+      "uniform bool terrainPrimaryHasAoMap;",
+      "uniform bool terrainBlendHasAoMap;",
       "uniform bool terrainPrimaryHasMap;",
       "uniform bool terrainBlendHasMap;",
       "uniform bool terrainPrimaryHasRoughnessMap;",
@@ -84,6 +118,9 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "varying float vTerrainBlendWeight;",
       "varying vec3 vTerrainBlendPosition;",
       "varying vec3 vTerrainBlendNormal;",
+      "varying vec3 vTerrainNormalMatrix0;",
+      "varying vec3 vTerrainNormalMatrix1;",
+      "varying vec3 vTerrainNormalMatrix2;",
       "vec4 eclipseTriSample(sampler2D tex, vec3 p, vec3 n, vec2 repeatValue, vec2 offsetValue) {",
       "  vec3 weights = pow(abs(normalize(n)), vec3(4.0));",
       "  weights /= max(weights.x + weights.y + weights.z, 0.0001);",
@@ -91,6 +128,20 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "  vec2 uvY = p.xz * repeatValue + offsetValue;",
       "  vec2 uvZ = p.xy * repeatValue + offsetValue;",
       "  return texture2D(tex, uvX) * weights.x + texture2D(tex, uvY) * weights.y + texture2D(tex, uvZ) * weights.z;",
+      "}",
+      "vec3 eclipseTriNormalSample(sampler2D tex, vec3 p, vec3 n, vec2 repeatValue, vec2 offsetValue, vec2 scaleValue) {",
+      "  vec3 weights = pow(abs(normalize(n)), vec3(4.0));",
+      "  weights /= max(weights.x + weights.y + weights.z, 0.0001);",
+      "  vec3 mapX = texture2D(tex, p.zy * repeatValue + offsetValue).xyz * 2.0 - 1.0;",
+      "  vec3 mapY = texture2D(tex, p.xz * repeatValue + offsetValue).xyz * 2.0 - 1.0;",
+      "  vec3 mapZ = texture2D(tex, p.xy * repeatValue + offsetValue).xyz * 2.0 - 1.0;",
+      "  mapX.xy *= scaleValue;",
+      "  mapY.xy *= scaleValue;",
+      "  mapZ.xy *= scaleValue;",
+      "  vec3 worldX = vec3(mapX.z * sign(n.x), mapX.y, mapX.x);",
+      "  vec3 worldY = vec3(mapY.x, mapY.z * sign(n.y), mapY.y);",
+      "  vec3 worldZ = vec3(mapZ.x, mapZ.y, mapZ.z * sign(n.z));",
+      "  return normalize(worldX * weights.x + worldY * weights.y + worldZ * weights.z);",
       "}",
       "float eclipseHash(vec2 p) {",
       "  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);",
@@ -129,13 +180,38 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "if (terrainBlendHasRoughnessMap) eclipseSecondaryRoughness *= eclipseTriSample(terrainBlendRoughnessMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).g;\n" +
       "roughnessFactor = mix(eclipsePrimaryRoughness, eclipseSecondaryRoughness, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition));"
     );
+    shader.fragmentShader = replaceShaderChunk(
+      shader.fragmentShader,
+      "normal_fragment_maps",
+      "vec3 eclipsePrimaryNormal = vTerrainBlendNormal;\n" +
+      "if (terrainPrimaryHasNormalMap) eclipsePrimaryNormal = eclipseTriNormalSample(terrainPrimaryNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset, terrainPrimaryNormalScale);\n" +
+      "vec3 eclipseSecondaryNormal = vTerrainBlendNormal;\n" +
+      "if (terrainBlendHasNormalMap) eclipseSecondaryNormal = eclipseTriNormalSample(terrainBlendNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset, terrainBlendNormalScale);\n" +
+      "vec3 eclipseObjectNormal = normalize(mix(eclipsePrimaryNormal, eclipseSecondaryNormal, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition)));\n" +
+      "normal = normalize(vTerrainNormalMatrix0 * eclipseObjectNormal.x + vTerrainNormalMatrix1 * eclipseObjectNormal.y + vTerrainNormalMatrix2 * eclipseObjectNormal.z);"
+    );
+    shader.fragmentShader = replaceShaderChunk(
+      shader.fragmentShader,
+      "aomap_fragment",
+      "float eclipsePrimaryAo = 1.0;\n" +
+      "if (terrainPrimaryHasAoMap) eclipsePrimaryAo = mix(1.0, eclipseTriSample(terrainPrimaryAoMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset).r, terrainPrimaryAoIntensity);\n" +
+      "float eclipseSecondaryAo = 1.0;\n" +
+      "if (terrainBlendHasAoMap) eclipseSecondaryAo = mix(1.0, eclipseTriSample(terrainBlendAoMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).r, terrainBlendAoIntensity);\n" +
+      "float eclipseBlendedAo = mix(eclipsePrimaryAo, eclipseSecondaryAo, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition));\n" +
+      "reflectedLight.indirectDiffuse *= eclipseBlendedAo;\n" +
+      "reflectedLight.indirectSpecular *= eclipseBlendedAo;"
+    );
   };
   material.customProgramCacheKey = () =>
-    "eclipse-terrain-triplanar-blend-v1:" +
+    "eclipse-terrain-triplanar-pbr-blend-v2:" +
     (primaryMap ? "primary-albedo" : "primary-palette") + ":" +
     (secondaryMap ? "secondary-albedo" : "secondary-palette") + ":" +
     (primaryRoughnessMap ? "primary-roughness" : "no-primary-roughness") + ":" +
-    (secondaryRoughnessMap ? "secondary-roughness" : "no-secondary-roughness");
+    (secondaryRoughnessMap ? "secondary-roughness" : "no-secondary-roughness") + ":" +
+    (primaryNormalMap ? "primary-normal" : "no-primary-normal") + ":" +
+    (secondaryNormalMap ? "secondary-normal" : "no-secondary-normal") + ":" +
+    (primaryAoMap ? "primary-ao" : "no-primary-ao") + ":" +
+    (secondaryAoMap ? "secondary-ao" : "no-secondary-ao");
   material.userData = { ...(material.userData ?? {}), eclipseTerrainBlend: true, eclipseTerrainTriplanar: true };
   material.needsUpdate = true;
   return material;
