@@ -87,25 +87,20 @@ test("route corridor identifies its centerline as road", () => {
   assert.equal(result.zone, "road");
   assert.equal(result.distanceToCenterline, 0);
   assert.equal(result.roadWeight, 1);
-  assert.equal(result.shoulderWeight, 1);
   assert.ok(result.centerlineHeight > Math.min(a.height, b.height));
   assert.ok(result.centerlineHeight < Math.max(a.height, b.height));
 });
 
-test("road edge is included and the shoulder fades to its outer edge", () => {
+test("road edge is included and ground immediately beyond it remains natural terrain", () => {
   const roadEdge = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(6)));
-  const shoulderMiddle = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(12)));
-  const shoulderEdge = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(18)));
-
+  const justOutside = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(6.1)));
   assert.equal(roadEdge.zone, "road");
   assert.equal(roadEdge.roadWeight, 1);
-  assert.equal(shoulderMiddle.zone, "shoulder");
-  assert.ok(shoulderMiddle.shoulderWeight > 0 && shoulderMiddle.shoulderWeight < 1);
-  assert.equal(shoulderEdge.zone, "shoulder");
-  assert.equal(shoulderEdge.shoulderWeight, 0);
+  assert.equal(justOutside.zone, "outside");
+  assert.equal(justOutside.roadWeight, 0);
 });
 
-test("positions outside the grading corridor are not masked", () => {
+test("positions beyond the road remain natural terrain", () => {
   const outside = getAuthoredRouteCorridorAt(...Object.values(offsetFromFirstSegment(19)));
   assert.equal(outside.zone, "outside");
   assert.equal(outside.roadWeight, 0);
@@ -131,7 +126,6 @@ test("invalid coordinates and malformed route data return null", () => {
   assert.equal(getAuthoredRouteCorridorAt(0, 0, {
     id: "broken",
     roadWidth: 12,
-    shoulderWidth: 24,
     points: [{ x: 0, z: 0, height: 1 }, { x: 1, z: 1, height: NaN }]
   }), null);
 });
