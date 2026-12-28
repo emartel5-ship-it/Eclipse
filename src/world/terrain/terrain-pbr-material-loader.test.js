@@ -61,6 +61,9 @@ test("imported PBR maps load with correct color spaces and world-metre tiling", 
   assert.equal(loaded.length, 4);
   assert.equal(material.map, loaded[0].texture);
   assert.equal(material.map.colorSpace, SRGBColorSpace);
+  assert.equal(material.color.r, 1);
+  assert.equal(material.color.g, 1);
+  assert.equal(material.color.b, 1);
   assert.equal(material.normalMap.colorSpace, NoColorSpace);
   assert.equal(material.roughnessMap.colorSpace, NoColorSpace);
   assert.equal(material.aoMap.colorSpace, NoColorSpace);
