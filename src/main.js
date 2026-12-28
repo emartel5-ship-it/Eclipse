@@ -6,6 +6,7 @@ import { createGatheringNode } from "./systems/interactions/gathering-node.js";
 import { isTraversalTestEnvironmentEnabled } from "./systems/traversal-test-environment.js";
 import { createAnimationLookup } from "./player/animations/action-lookup.js";
 import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-sampler.js";
+import { WORLD_SIZE } from "./world/terrain/world-layout.js";
 import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { createAncientForestVegetationRuntime } from "./world/environment/ancient-forest-vegetation-runtime.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
@@ -1578,10 +1579,13 @@ function updatePlayer(dt) {
     const speed = flightCruiseSpeed * (boosting ? flightBoostMultiplier : 1);
     const next = player.position.clone().addScaledVector(direction, speed * dt);
     const worldPosition = sceneToWorldCoordinates(next.x, next.z);
-    // Keep flight inside the authored 4 km play area; altitude remains unrestricted.
-    if (worldPosition && sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)) {
-      player.position.copy(next);
-    }
+    // Flight must not depend on a ground-surface hit: the terrain sampler can
+    // legitimately return no sample at chunk seams or while distant terrain streams.
+    // Clamp only against the authored 4 km world bounds; altitude is unrestricted.
+    const insideWorld = worldPosition &&
+      worldPosition.x >= WORLD_SIZE.minX && worldPosition.x <= WORLD_SIZE.maxX &&
+      worldPosition.z >= WORLD_SIZE.minZ && worldPosition.z <= WORLD_SIZE.maxZ;
+    if (insideWorld) player.position.copy(next);
     horizontalVelocity.set(0, 0, 0);
     verticalVelocity = 0;
     grounded = false;
