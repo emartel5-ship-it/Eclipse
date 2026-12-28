@@ -153,6 +153,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   mesh.material[0].onBeforeCompile(shader, {});
   assert.match(shader.vertexShader, /attribute float blendWeight/);
   assert.match(shader.vertexShader, /vTerrainBlendPosition = position/);
+  assert.match(shader.vertexShader, /vTerrainNormalMatrix0 = normalMatrix\[0\]/);
   assert.match(shader.fragmentShader, /terrainBlendColor/);
   assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix/);
   assert.match(shader.fragmentShader, /eclipseNaturalBlendWeight/);
@@ -191,6 +192,10 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   mossMaterial.dispose();
   mossTexture.dispose();
   mossRoughnessTexture.dispose();
+  primaryNormalTexture.dispose();
+  mossNormalTexture.dispose();
+  primaryAoTexture.dispose();
+  mossAoTexture.dispose();
 });
 
 test("palette-only terrain blends do not depend on UV shader attributes", () => {
