@@ -113,6 +113,16 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   mossRoughnessTexture.repeat.set(3, 3);
   mossRoughnessTexture.offset.set(0.25, 0.5);
   mossMaterial.roughnessMap = mossRoughnessTexture;
+  const primaryNormalTexture = new Texture();
+  const mossNormalTexture = new Texture();
+  mossMaterial.normalMap = mossNormalTexture;
+  mossMaterial.normalScale.set(0.65, 0.7);
+  forestMaterial.normalMap = primaryNormalTexture;
+  const primaryAoTexture = new Texture();
+  const mossAoTexture = new Texture();
+  forestMaterial.aoMap = primaryAoTexture;
+  mossMaterial.aoMap = mossAoTexture;
+  mossMaterial.aoMapIntensity = 0.8;
   mossMaterial.roughness = 0.94;
   const materialSet = {
     materials: [forestMaterial, rockMaterial, mossMaterial],
@@ -128,6 +138,8 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   assert.notEqual(mesh.material[0], forestMaterial);
   assert.equal(mesh.material[0].userData.eclipseTerrainBlend, true);
   assert.equal(mesh.material[0].map, mossTexture);
+  assert.equal(mesh.material[0].normalMap, null);
+  assert.equal(mesh.material[0].aoMap, null);
   assert.equal(mesh.material[1], forestMaterial);
   assert.notEqual(mesh.material[2], rockMaterial);
   assert.equal(mesh.material[2].userData.eclipseTerrainBlend, true);
@@ -136,7 +148,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   const shader = {
     uniforms: {},
     vertexShader: "#include <common>\nvoid main() {\n#include <begin_vertex>\n}",
-    fragmentShader: "#include <common>\nvoid main() {\n#include <map_fragment>\n#include <roughnessmap_fragment>\n}"
+    fragmentShader: "#include <common>\nvoid main() {\n#include <map_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <aomap_fragment>\n}"
   };
   mesh.material[0].onBeforeCompile(shader, {});
   assert.match(shader.vertexShader, /attribute float blendWeight/);
@@ -157,7 +169,20 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   assert.equal(shader.uniforms.terrainBlendHasRoughnessMap.value, true);
   assert.equal(shader.uniforms.terrainBlendRoughnessMap.value, mossRoughnessTexture);
   assert.equal(shader.uniforms.terrainSecondaryRoughness.value, 0.94);
-  assert.match(mesh.material[0].customProgramCacheKey(), /primary-palette:secondary-albedo:no-primary-roughness:secondary-roughness/);
+  assert.equal(shader.uniforms.terrainPrimaryHasNormalMap.value, true);
+  assert.equal(shader.uniforms.terrainBlendHasNormalMap.value, true);
+  assert.equal(shader.uniforms.terrainPrimaryNormalMap.value, primaryNormalTexture);
+  assert.equal(shader.uniforms.terrainBlendNormalMap.value, mossNormalTexture);
+  assert.equal(shader.uniforms.terrainBlendNormalScale.value, mossMaterial.normalScale);
+  assert.equal(shader.uniforms.terrainPrimaryHasAoMap.value, true);
+  assert.equal(shader.uniforms.terrainBlendHasAoMap.value, true);
+  assert.equal(shader.uniforms.terrainPrimaryAoMap.value, primaryAoTexture);
+  assert.equal(shader.uniforms.terrainBlendAoMap.value, mossAoTexture);
+  assert.equal(shader.uniforms.terrainBlendAoIntensity.value, 0.8);
+  assert.match(shader.fragmentShader, /eclipseTriNormalSample/);
+  assert.match(shader.fragmentShader, /normal = normalize\(vTerrainNormalMatrix0/);
+  assert.match(shader.fragmentShader, /eclipseBlendedAo/);
+  assert.match(mesh.material[0].customProgramCacheKey(), /primary-palette:secondary-albedo:no-primary-roughness:secondary-roughness:primary-normal:secondary-normal:primary-ao:secondary-ao/);
 
   disposeWorldTerrainChunkMesh(mesh);
   assert.equal(sharedBaseDisposals, 0, "chunk cleanup must not dispose shared base materials");
@@ -181,12 +206,12 @@ test("palette-only terrain blends do not depend on UV shader attributes", () => 
   const shader = {
     uniforms: {},
     vertexShader: "#include <common>\nvoid main() {\n#include <begin_vertex>\n}",
-    fragmentShader: "#include <common>\nvoid main() {\n#include <map_fragment>\n#include <roughnessmap_fragment>\n}"
+    fragmentShader: "#include <common>\nvoid main() {\n#include <map_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <aomap_fragment>\n}"
   };
 
   blended.onBeforeCompile(shader, {});
   assert.equal(shader.uniforms.terrainBlendHasMap.value, false);
-  assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-triplanar-blend-v1:primary-palette:secondary-palette:no-primary-roughness:no-secondary-roughness");
+  assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-triplanar-pbr-blend-v2:primary-palette:secondary-palette:no-primary-roughness:no-secondary-roughness:no-primary-normal:no-secondary-normal:no-primary-ao:no-secondary-ao");
   assert.match(shader.vertexShader, /vTerrainBlendPosition/);
   assert.match(shader.fragmentShader, /eclipseTriSample/);
   assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix\(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight/);
@@ -214,7 +239,7 @@ test("roughness-only secondary textures still provide valid terrain UVs", () => 
   const shader = {
     uniforms: {},
     vertexShader: "#include <common>\\n#include <begin_vertex>",
-    fragmentShader: "#include <common>\\n#include <map_fragment>\\n#include <roughnessmap_fragment>"
+    fragmentShader: "#include <common>\\n#include <map_fragment>\\n#include <roughnessmap_fragment>\\n#include <normal_fragment_maps>\\n#include <aomap_fragment>"
   };
 
   assert.equal(mesh.material[0].map, roughnessTexture);
