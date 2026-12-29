@@ -9,10 +9,6 @@ import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-s
 import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { createAncientForestVegetationRuntime } from "./world/environment/ancient-forest-vegetation-runtime.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
-import {
-  buildForestKingdomRoadSurfaceData,
-  buildForestKingdomRoadShoulderData
-} from "./world/terrain/forest-kingdom-road-surface.js";
 import { buildAncientForestRiverSurfaceData } from "./world/water/ancient-forest-river-surface.js";
 import { buildHighlandsForestRiverSurfaceData } from "./world/water/highlands-forest-river-surface.js";
 import { buildMossfallWaterfallData } from "./world/water/mossfall-waterfall.js";
@@ -315,37 +311,12 @@ const highlandsBridge = buildHighlandsBridgeSceneObject();
 scene.add(highlandsBridge);
 const sampleHighlandsBridgeSurface = createHighlandsBridgeSurfaceSampler(highlandsBridge);
 
-// Render the full Ranger's Clearing → Old Village route as a terrain-conforming
-// road ribbon. Poly Haven's CC0 mossy-soil maps provide the first real surface.
-const forestKingdomRoadData = buildForestKingdomRoadSurfaceData();
-const forestKingdomRoadGeometry = new THREE.BufferGeometry();
-const forestKingdomRoadPositions = [];
-for (let i = 0; i < forestKingdomRoadData.positions.length; i += 3) {
-  const worldX = forestKingdomRoadData.positions[i];
-  const worldY = forestKingdomRoadData.positions[i + 1];
-  const worldZ = forestKingdomRoadData.positions[i + 2];
-  const scenePoint = worldToSceneCoordinates(worldX, worldZ);
-  forestKingdomRoadPositions.push(
-    scenePoint.x,
-    worldHeightToSceneHeight(worldY),
-    scenePoint.z
-  );
-}
-forestKingdomRoadGeometry.setAttribute(
-  "position",
-  new THREE.Float32BufferAttribute(forestKingdomRoadPositions, 3)
-);
-forestKingdomRoadGeometry.setAttribute(
-  "uv",
-  new THREE.Float32BufferAttribute(forestKingdomRoadData.uvs, 2)
-);
-forestKingdomRoadGeometry.setIndex(forestKingdomRoadData.indices);
-forestKingdomRoadGeometry.computeVertexNormals();
-forestKingdomRoadGeometry.computeBoundingBox();
-forestKingdomRoadGeometry.computeBoundingSphere();
-const roadTextureLoader = new THREE.TextureLoader();
-function loadRoadTexture(path, colorSpace = THREE.NoColorSpace) {
-  const texture = roadTextureLoader.load(path, undefined, undefined, error => {
+// Road and verge meshes are intentionally not rendered in the live world yet.
+// Keep the route/cross-section modules as design data until natural trail work
+// is explicitly scheduled after the four-biome ground pass.
+const terrainTextureLoader = new THREE.TextureLoader();
+function loadTerrainTexture(path, colorSpace = THREE.NoColorSpace) {
+  const texture = terrainTextureLoader.load(path, undefined, undefined, error => {
     console.warn("ECLIPSE road texture unavailable:", path, error);
   });
   texture.wrapS = THREE.RepeatWrapping;
@@ -354,94 +325,20 @@ function loadRoadTexture(path, colorSpace = THREE.NoColorSpace) {
   texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return texture;
 }
-const forestKingdomRoadMaterial = new THREE.MeshStandardMaterial({
-  map: loadRoadTexture(
-    "/assets/textures/terrain/forest/mossy-soil/albedo.jpg",
-    THREE.SRGBColorSpace
-  ),
-  normalMap: loadRoadTexture("/assets/textures/terrain/forest/mossy-soil/normal.jpg"),
-  roughnessMap: loadRoadTexture("/assets/textures/terrain/forest/mossy-soil/roughness.jpg"),
-  roughness: 0.96,
-  metalness: 0
-});
-forestKingdomRoadMaterial.normalScale.set(0.55, 0.55);
-const forestKingdomRoadMesh = new THREE.Mesh(
-  forestKingdomRoadGeometry,
-  forestKingdomRoadMaterial
-);
-forestKingdomRoadMesh.name = "ECLIPSE Forest–Kingdom overland road";
-forestKingdomRoadMesh.receiveShadow = true;
-forestKingdomRoadMesh.castShadow = false;
-forestKingdomRoadMesh.frustumCulled = true;
-scene.add(forestKingdomRoadMesh);
-
-// Broad natural verges tie the 12 m road surface back into the authored
-// landscape. The inner edge tucks beneath the road; the outer edge follows
-// sampled terrain rather than creating a floating shoulder shelf.
-const forestKingdomShoulderData = buildForestKingdomRoadShoulderData();
-const forestKingdomShoulderGeometry = new THREE.BufferGeometry();
-const forestKingdomShoulderPositions = [];
-for (let i = 0; i < forestKingdomShoulderData.positions.length; i += 3) {
-  const worldX = forestKingdomShoulderData.positions[i];
-  const worldY = forestKingdomShoulderData.positions[i + 1];
-  const worldZ = forestKingdomShoulderData.positions[i + 2];
-  const scenePoint = worldToSceneCoordinates(worldX, worldZ);
-  forestKingdomShoulderPositions.push(
-    scenePoint.x,
-    worldHeightToSceneHeight(worldY),
-    scenePoint.z
-  );
-}
-forestKingdomShoulderGeometry.setAttribute(
-  "position",
-  new THREE.Float32BufferAttribute(forestKingdomShoulderPositions, 3)
-);
-forestKingdomShoulderGeometry.setAttribute(
-  "uv",
-  new THREE.Float32BufferAttribute(forestKingdomShoulderData.uvs, 2)
-);
-forestKingdomShoulderGeometry.setIndex(forestKingdomShoulderData.indices);
-forestKingdomShoulderGeometry.computeVertexNormals();
-forestKingdomShoulderGeometry.computeBoundingBox();
-forestKingdomShoulderGeometry.computeBoundingSphere();
-const forestKingdomShoulderMaterial = new THREE.MeshStandardMaterial({
-  map: loadRoadTexture(
-    "/assets/textures/terrain/forest/forest-floor/albedo.jpg",
-    THREE.SRGBColorSpace
-  ),
-  normalMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/normal.jpg"),
-  roughnessMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/roughness.jpg"),
-  color: 0xb2b5a1,
-  roughness: 1,
-  metalness: 0,
-  side: THREE.DoubleSide
-});
-forestKingdomShoulderMaterial.normalScale.set(0.7, 0.7);
-const forestKingdomShoulderMesh = new THREE.Mesh(
-  forestKingdomShoulderGeometry,
-  forestKingdomShoulderMaterial
-);
-forestKingdomShoulderMesh.name = "ECLIPSE Forest–Kingdom natural road verges";
-forestKingdomShoulderMesh.receiveShadow = true;
-forestKingdomShoulderMesh.castShadow = false;
-forestKingdomShoulderMesh.frustumCulled = true;
-
-scene.add(forestKingdomShoulderMesh);
-
 // Render the authored Mossfall-to-Broken-Pass trail and its sampled natural
 // verges. The bridge span remains the separate modeled timber assembly.
-const highlandsTrailTexture = loadRoadTexture(
+const highlandsTrailTexture = loadTerrainTexture(
   "/assets/textures/terrain/forest/mossy-soil/albedo.jpg",
   THREE.SRGBColorSpace
 );
-const highlandsTrailNormal = loadRoadTexture("/assets/textures/terrain/forest/mossy-soil/normal.jpg");
-const highlandsTrailRoughness = loadRoadTexture("/assets/textures/terrain/forest/mossy-soil/roughness.jpg");
-const highlandsRockTexture = loadRoadTexture(
+const highlandsTrailNormal = loadTerrainTexture("/assets/textures/terrain/forest/mossy-soil/normal.jpg");
+const highlandsTrailRoughness = loadTerrainTexture("/assets/textures/terrain/forest/mossy-soil/roughness.jpg");
+const highlandsRockTexture = loadTerrainTexture(
   "/assets/textures/terrain/forest/forest-rock/albedo.jpg",
   THREE.SRGBColorSpace
 );
-const highlandsRockNormal = loadRoadTexture("/assets/textures/terrain/forest/forest-rock/normal.jpg");
-const highlandsRockRoughness = loadRoadTexture("/assets/textures/terrain/forest/forest-rock/roughness.jpg");
+const highlandsRockNormal = loadTerrainTexture("/assets/textures/terrain/forest/forest-rock/normal.jpg");
+const highlandsRockRoughness = loadTerrainTexture("/assets/textures/terrain/forest/forest-rock/roughness.jpg");
 const highlandsForestTrailMaterial = new THREE.MeshStandardMaterial({
   map: highlandsTrailTexture,
   normalMap: highlandsTrailNormal,
@@ -459,9 +356,9 @@ const highlandsMountainTrailMaterial = new THREE.MeshStandardMaterial({
 });
 highlandsMountainTrailMaterial.normalScale.set(0.78, 0.78);
 const highlandsForestVergeMaterial = new THREE.MeshStandardMaterial({
-  map: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/albedo.jpg", THREE.SRGBColorSpace),
-  normalMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/normal.jpg"),
-  roughnessMap: loadRoadTexture("/assets/textures/terrain/forest/forest-floor/roughness.jpg"),
+  map: loadTerrainTexture("/assets/textures/terrain/forest/forest-floor/albedo.jpg", THREE.SRGBColorSpace),
+  normalMap: loadTerrainTexture("/assets/textures/terrain/forest/forest-floor/normal.jpg"),
+  roughnessMap: loadTerrainTexture("/assets/textures/terrain/forest/forest-floor/roughness.jpg"),
   roughness: 1,
   side: THREE.DoubleSide
 });
