@@ -69,6 +69,9 @@ export async function createWorldTerrainRuntime(scene, {
   materialSet = null,
   textureLoader = null,
   sampleCacheEntries = 16384,
+  // Terrain mesh generation is CPU-heavy. Pace it so streaming does not
+  // compete with the frame loop; this changes loading cadence, not mesh detail.
+  chunkBuildIntervalMs = 80,
   now = () => globalThis.performance?.now?.() ?? Date.now()
 } = {}) {
   if (!scene?.isObject3D) throw new Error("World terrain runtime requires a Three.js scene or group.");
@@ -82,6 +85,10 @@ export async function createWorldTerrainRuntime(scene, {
     throw new Error("World terrain active chunk limit must be an integer from 1 to 64.");
   }
 
+  if (!Number.isFinite(chunkBuildIntervalMs) || chunkBuildIntervalMs < 0 ||
+      chunkBuildIntervalMs > 1000) {
+    throw new Error("World terrain chunk build interval must be between 0 and 1000 ms.");
+  }
   if (typeof now !== "function") throw new Error("World terrain runtime requires a timing function.");
   if (!Number.isInteger(sampleCacheEntries) || sampleCacheEntries < 256 || sampleCacheEntries > 65536) {
     throw new Error("World terrain sample cache must contain between 256 and 65536 entries.");
@@ -117,6 +124,7 @@ export async function createWorldTerrainRuntime(scene, {
   let lastChunkBuildMs = 0;
   let totalChunkBuildMs = 0;
   let maxChunkBuildMs = 0;
+  let lastChunkBuildAt = -Infinity;
 
   function buildChunk(chunk, requestedSpacing = sampleSpacing, detail = true) {
     // The distant shell is sampled from the exact same authored terrain and
@@ -191,42 +199,45 @@ export async function createWorldTerrainRuntime(scene, {
       for (const key of [...built]) if (!desiredSet.has(key)) built.delete(key);
       for (const key of [...failed]) if (!desiredSet.has(key)) failed.delete(key);
     }
-    // Keep a coarse, authored full-world surface underneath the player-
-    // centered high-detail window. It fills the horizon across all four biomes;
-    // detailed chunks temporarily replace matching distant chunks to avoid
-    // z-fighting, then the distant mesh returns when the player moves away.
-    const nextDistant = distantQueue.find(chunk =>
-      !distantBuilt.has(chunk.id) && !distantFailed.has(chunk.id)
-    );
-    if (nextDistant) {
-      distantBuilt.add(nextDistant.id);
-      try {
-        const mesh = buildChunk(nextDistant, 32, false);
-        if (mesh) {
-          distantLoaded.set(nextDistant.id, mesh);
-          if (loaded.has(nextDistant.id)) scene.remove(mesh);
+    // Build at most one terrain mesh per interval. Near gameplay chunks take
+    // priority over distant shell chunks; this prevents two expensive geometry
+    // builds from landing in the same animation frame. Sampling density,
+    // materials, and final mesh quality are unchanged.
+    const buildTime = now();
+    if (buildTime - lastChunkBuildAt >= chunkBuildIntervalMs) {
+      const next = desiredChunks.find(chunk => !built.has(chunk.id) && !failed.has(chunk.id));
+      const nextDistant = distantQueue.find(chunk =>
+        !distantBuilt.has(chunk.id) && !distantFailed.has(chunk.id)
+      );
+      const buildStartedAt = buildTime;
+      if (next) {
+        built.add(next.id);
+        try {
+          const mesh = buildChunk(next);
+          if (mesh) {
+            loaded.set(next.id, mesh);
+            const distantMesh = distantLoaded.get(next.id);
+            if (distantMesh) scene.remove(distantMesh);
+          }
+        } catch (error) {
+          failed.add(next.id);
+          console.error("ECLIPSE terrain chunk failed:", next.id, error);
         }
-      } catch (error) {
-        distantFailed.add(nextDistant.id);
-        console.error("ECLIPSE distant terrain chunk failed:", nextDistant.id, error);
+      } else if (nextDistant) {
+        distantBuilt.add(nextDistant.id);
+        try {
+          const mesh = buildChunk(nextDistant, 32, false);
+          if (mesh) {
+            distantLoaded.set(nextDistant.id, mesh);
+            if (loaded.has(nextDistant.id)) scene.remove(mesh);
+          }
+        } catch (error) {
+          distantFailed.add(nextDistant.id);
+          console.error("ECLIPSE distant terrain chunk failed:", nextDistant.id, error);
+        }
       }
-    }
-
-    const next = desiredChunks.find(chunk => !built.has(chunk.id) && !failed.has(chunk.id));
-    if (next) {
-      built.add(next.id);
-      const buildStartedAt = now();
-      try {
-        const mesh = buildChunk(next);
-        if (mesh) {
-          loaded.set(next.id, mesh);
-          const distantMesh = distantLoaded.get(next.id);
-          if (distantMesh) scene.remove(distantMesh);
-        }
-      } catch (error) {
-        failed.add(next.id);
-        console.error("ECLIPSE terrain chunk failed:", next.id, error);
-      } finally {
+      if (next || nextDistant) {
+        lastChunkBuildAt = buildStartedAt;
         const elapsed = Math.max(0, now() - buildStartedAt);
         chunkBuildCount++;
         lastChunkBuildMs = elapsed;
