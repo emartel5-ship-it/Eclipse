@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 const MODEL_URL = "/Meshy_AI_model_20261231_animate.glb";
 const START_POSITION = new THREE.Vector3(12, 0, -12);
 const WORLD_LIMIT = 54;
+const ROAM_RADIUS = 28;
 
 export function createVeilstagTestRuntime(scene, player) {
   const root = new THREE.Group();
@@ -27,7 +28,28 @@ export function createVeilstagTestRuntime(scene, player) {
   let bodyRadius = 0.8;
   let fleeDistance = 5.5;
   let modeTimer = 0;
-  let homePosition = START_POSITION.clone();
+  const roamTarget = START_POSITION.clone();
+
+  function chooseRoamTarget() {
+    // Pick a fresh destination inside the creature's wider habitat, not its spawn point.
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 7 + Math.random() * (ROAM_RADIUS - 7);
+      const x = START_POSITION.x + Math.cos(angle) * radius;
+      const z = START_POSITION.z + Math.sin(angle) * radius;
+      if (Math.hypot(x - START_POSITION.x, z - START_POSITION.z) <= ROAM_RADIUS) {
+        roamTarget.set(
+          THREE.MathUtils.clamp(x, -WORLD_LIMIT, WORLD_LIMIT),
+          0,
+          THREE.MathUtils.clamp(z, -WORLD_LIMIT, WORLD_LIMIT)
+        );
+        return;
+      }
+    }
+    roamTarget.set(root.position.x + 8, 0, root.position.z - 6);
+    roamTarget.x = THREE.MathUtils.clamp(roamTarget.x, -WORLD_LIMIT, WORLD_LIMIT);
+    roamTarget.z = THREE.MathUtils.clamp(roamTarget.z, -WORLD_LIMIT, WORLD_LIMIT);
+  }
   const direction = new THREE.Vector3();
   const playerPosition = new THREE.Vector3();
 
@@ -131,37 +153,38 @@ export function createVeilstagTestRuntime(scene, player) {
       root.position.addScaledVector(direction, 5.2 * dt);
       root.position.x = THREE.MathUtils.clamp(root.position.x, -WORLD_LIMIT, WORLD_LIMIT);
       root.position.z = THREE.MathUtils.clamp(root.position.z, -WORLD_LIMIT, WORLD_LIMIT);
-      if (distanceToPlayer > 13) {
-        runtime.mode = "returning";
+      if (distanceToPlayer > 16) {
+        runtime.mode = "roaming";
+        chooseRoamTarget();
         play("deer_walk");
       }
-    } else if (runtime.mode === "returning") {
-      const remaining = moveToward(homePosition, 2.0, dt);
-      if (remaining < 0.45) {
+    } else if (runtime.mode === "roaming") {
+      const remaining = moveToward(roamTarget, 2.0, dt);
+      if (remaining < 0.65) {
         runtime.mode = "resting";
-        modeTimer = 4;
+        modeTimer = 2.5 + Math.random() * 3.5;
         play("deer_idle");
       }
     } else if (runtime.mode === "resting") {
       modeTimer -= dt;
       if (modeTimer <= 0) {
         runtime.mode = "grazing";
-        modeTimer = 3.5;
+        modeTimer = 3 + Math.random() * 3;
         play("dog_chigouliang");
       }
     } else if (runtime.mode === "grazing") {
       modeTimer -= dt;
       if (modeTimer <= 0) {
-        runtime.mode = "idle";
-        modeTimer = 5;
-        play("deer_idle");
+        runtime.mode = "roaming";
+        chooseRoamTarget();
+        play("deer_walk");
       }
     } else {
       modeTimer -= dt;
       if (modeTimer <= 0) {
-        runtime.mode = "grazing";
-        modeTimer = 3.5;
-        play("dog_chigouliang");
+        runtime.mode = "roaming";
+        chooseRoamTarget();
+        play("deer_walk");
       }
     }
 
