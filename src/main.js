@@ -30,6 +30,7 @@ const hud = document.querySelector("#hud");
 const errorBox = document.querySelector("#error");
 const errorMessage = document.querySelector("#error-message");
 const status = document.querySelector("#status");
+const testMapMode = new URLSearchParams(window.location.search).get("mode") === "test";
 const animatedWaterMaterials = [];
 
 function createFlowingWaterMaterial({
@@ -61,11 +62,12 @@ function createFlowingWaterMaterial({
 
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bb8b0);
-// Keep the full authored 4 km landscape visible from normal play distance.
-scene.fog = new THREE.Fog(0x9bb8b0, 1750, 4200);
+scene.background = new THREE.Color(testMapMode ? 0x9bb8a4 : 0x9bb8b0);
+scene.fog = testMapMode
+  ? new THREE.Fog(0x9bb8a4, 120, 360)
+  : new THREE.Fog(0x9bb8b0, 1750, 4200);
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 5000);
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, testMapMode ? 500 : 5000);
 camera.position.set(0, 4.5, 8);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -122,7 +124,11 @@ globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__ = () => {
 
 // The live world now uses streamed chunks from the complete authored terrain plan.
 let worldTerrainRuntime = null;
-const worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
+let worldTerrainRuntimePromise = Promise.resolve(null);
+let sampleHighlandsBridgeSurface = () => null;
+let sampleHighlandsApproachSurface = () => null;
+if (!testMapMode) {
+worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   textureLoader: new THREE.TextureLoader(),
   chunkSize: 256,
   // A 4 m live lattice resolves the authored ridge, ravine and riverbank
@@ -318,7 +324,7 @@ if (!mossfallWaterfallData.empty) {
 // same Ranger's Clearing origin used by streamed terrain and the player.
 const highlandsBridge = buildHighlandsBridgeSceneObject();
 scene.add(highlandsBridge);
-const sampleHighlandsBridgeSurface = createHighlandsBridgeSurfaceSampler(highlandsBridge);
+sampleHighlandsBridgeSurface = createHighlandsBridgeSurfaceSampler(highlandsBridge);
 
 // Render the full Ranger's Clearing → Old Village route as a terrain-conforming
 // road ribbon. Poly Haven's CC0 mossy-soil maps provide the first real surface.
@@ -421,15 +427,30 @@ const highlandsApproachRoute = buildHighlandsApproachSceneObject({
   highlandTrailMaterial: highlandsMountainTrailMaterial
 });
 scene.add(highlandsApproachRoute);
-const sampleHighlandsApproachSurface = createHighlandsApproachSurfaceSampler(highlandsApproachRoute);
+sampleHighlandsApproachSurface = createHighlandsApproachSurfaceSampler(highlandsApproachRoute);
 
+
+}
 const traversalTestEnvironmentEnabled =
   isTraversalTestEnvironmentEnabled(window.location.search);
 
 // Terrain is authored in the fixed world heightfields; no placeholder mound meshes.
 const environmentColliders = createPrototypeEnvironment(scene, {
-  includeTraversalTestProps: traversalTestEnvironmentEnabled
+  includeTraversalTestProps: traversalTestEnvironmentEnabled || testMapMode
 });
+if (testMapMode) {
+  // A compact, self-contained asset test ground. It deliberately avoids all
+  // 4 km terrain, biome textures, water, roads and vegetation streaming.
+  const testGround = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 120),
+    new THREE.MeshStandardMaterial({ color: 0x536b4d, roughness: 0.96, metalness: 0 })
+  );
+  testGround.name = "ECLIPSE lightweight Meshy test ground";
+  testGround.rotation.x = -Math.PI / 2;
+  testGround.position.y = -0.08;
+  testGround.receiveShadow = true;
+  scene.add(testGround);
+}
 const playerCollisionRadius = 0.42;
 
 // Temporary movement-test geometry is opt-in so it does not dominate the
@@ -474,10 +495,10 @@ function addStaircase(x, startZ, stepCount = 32, stepDepth = 0.58, stepRise = 0.
   }
   staircases.push({ x, startZ, endZ, stepCount, stepDepth, stepRise, width, totalHeight });
 }
-const climbableSurfaces = traversalTestEnvironmentEnabled ? [{
+const climbableSurfaces = (traversalTestEnvironmentEnabled || testMapMode) ? [{
   x: 0, width: 4.4, frontZ: -5.35, depth: 0.35, bottomY: 0, topY: 3.8
 }] : [];
-if (traversalTestEnvironmentEnabled) {
+if (traversalTestEnvironmentEnabled || testMapMode) {
   addStaircase(-8, -7.5);
   const climbingWall = new THREE.Mesh(
     new THREE.BoxGeometry(4.4, 3.8, 0.35),
@@ -1270,12 +1291,13 @@ renderer.domElement.addEventListener("wheel", e => {
 
 function canOccupyPosition(x, z, feetY = player.position.y) {
   const worldPosition = sceneToWorldCoordinates(x, z);
-  const authoredSurface = worldPosition
+  const authoredSurface = !testMapMode && worldPosition
     ? sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)
     : null;
-  if (!authoredSurface &&
+  if (!testMapMode && !authoredSurface &&
       sampleHighlandsBridgeSurface(x, z) === null &&
       sampleHighlandsApproachSurface(x, z) === null) return false;
+  if (testMapMode && (Math.abs(x) > 58 || Math.abs(z) > 58)) return false;
 
   for (const obstacle of environmentColliders) {
     if (obstacle.type === "climbable") {
@@ -1355,12 +1377,12 @@ function surfaceAt(x, z) {
   // Player ground sampling uses the same authoritative world query as the
   // rendered terrain, transformed into the prototype's local coordinate frame.
   const worldPosition = sceneToWorldCoordinates(x, z);
-  const authoredSurface = worldPosition
+  const authoredSurface = !testMapMode && worldPosition
     ? sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z)
     : null;
-  let surface = authoredSurface && Number.isFinite(authoredSurface.surfaceHeight)
+  let surface = testMapMode ? 0 : (authoredSurface && Number.isFinite(authoredSurface.surfaceHeight)
     ? worldHeightToSceneHeight(authoredSurface.surfaceHeight)
-    : 0;
+    : 0);
   const bridgeDeckHeight = sampleHighlandsBridgeSurface(x, z);
   if (bridgeDeckHeight !== null) surface = Math.max(surface, bridgeDeckHeight);
   const approachTrailHeight = sampleHighlandsApproachSurface(x, z);
@@ -1600,9 +1622,11 @@ function updatePlayer(dt) {
     // Flight must not depend on a ground-surface hit: the terrain sampler can
     // legitimately return no sample at chunk seams or while distant terrain streams.
     // Clamp only against the authored 4 km world bounds; altitude is unrestricted.
-    const insideWorld = worldPosition &&
-      worldPosition.x >= WORLD_SIZE.minX && worldPosition.x <= WORLD_SIZE.maxX &&
-      worldPosition.z >= WORLD_SIZE.minZ && worldPosition.z <= WORLD_SIZE.maxZ;
+    const insideWorld = testMapMode
+      ? Math.abs(next.x) <= 58 && Math.abs(next.z) <= 58
+      : worldPosition &&
+        worldPosition.x >= WORLD_SIZE.minX && worldPosition.x <= WORLD_SIZE.maxX &&
+        worldPosition.z >= WORLD_SIZE.minZ && worldPosition.z <= WORLD_SIZE.maxZ;
     if (insideWorld) player.position.copy(next);
     horizontalVelocity.set(0, 0, 0);
     verticalVelocity = 0;
@@ -1907,7 +1931,7 @@ function animate() {
     const shader = material.userData.eclipseWaterShader;
     if (shader) shader.uniforms.uEclipseWaterTime.value = waterTime;
   }
-  const worldPosition = sceneToWorldCoordinates(player.position.x, player.position.z);
+  const worldPosition = testMapMode ? null : sceneToWorldCoordinates(player.position.x, player.position.z);
   if (worldPosition && worldTerrainRuntime) worldTerrainRuntime.update(worldPosition.x, worldPosition.z);
   if (worldPosition && forestVegetationRuntime) forestVegetationRuntime.update(worldPosition.x, worldPosition.z);
   renderer.render(scene, camera);
@@ -1918,7 +1942,7 @@ let forestVegetationRuntime = null;
 try {
   // The runtime factory is synchronous; it manages its own asynchronous chunk
   // loads. Do not await it or chain Promise handlers during scene startup.
-  forestVegetationRuntime = createAncientForestVegetationRuntime(scene, {
+  if (!testMapMode) forestVegetationRuntime = createAncientForestVegetationRuntime(scene, {
     chunkSize: 256,
     radius: 1,
     maxActiveChunks: 9,
@@ -1934,9 +1958,11 @@ try {
 globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__ = () =>
   forestVegetationRuntime?.getStats() ?? Object.freeze({ state: "unavailable" });
 
-attachWorldProgressPreview();
+if (!testMapMode) attachWorldProgressPreview();
+if (testMapMode) status.textContent = "MESHY TEST MAP · lightweight scene";
 animate();
 worldTerrainRuntimePromise.then(runtime => {
+  if (!runtime) return;
   worldTerrainRuntime = runtime;
   // Expose read-only runtime diagnostics for the browser smoke test. This
   // verifies real terrain chunks exist before a screenshot is accepted.
