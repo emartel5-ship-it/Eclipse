@@ -25,7 +25,7 @@ export function createVeilstagTestRuntime(scene, player) {
   let modelRootBone = null;
   let modelRootBase = null;
   let bodyRadius = 0.8;
-  let fleeDistance = 1.7;
+  let fleeDistance = 5.5;
   let modeTimer = 0;
   let homePosition = START_POSITION.clone();
   const direction = new THREE.Vector3();
@@ -66,8 +66,8 @@ export function createVeilstagTestRuntime(scene, player) {
       const scaledSize = new THREE.Vector3();
       scaledBounds.getSize(scaledSize);
       bodyRadius = Math.max(scaledSize.x, scaledSize.z) * 0.5;
-      // Let the player get right up to the creature before its flee response.
-      fleeDistance = bodyRadius + 0.42 + 0.12;
+      // Veilstag is wary: it starts fleeing several metres before the player can touch it.
+      fleeDistance = Math.max(5.5, bodyRadius + 3.8);
 
       model.traverse(object => {
         if (object.isMesh) {
