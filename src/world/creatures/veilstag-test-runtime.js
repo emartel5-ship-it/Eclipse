@@ -92,6 +92,7 @@ export function createVeilstagTestRuntime(scene, player) {
       play("deer_idle", 0);
       runtime.loaded = true;
       runtime.mode = "idle";
+      modeTimer = 5;
       runtime.update = update;
       globalThis.__ECLIPSE_VEILSTAG_DIAGNOSTICS__ = () => Object.freeze({
         loaded: runtime.loaded,
