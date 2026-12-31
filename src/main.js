@@ -1396,7 +1396,7 @@ function surfaceAt(x, z) {
   // Treat each stair tread and the top landing as walkable surfaces.
   // The ledge above the marked climbing wall is a walkable landing.
   // The climb landing is now behind the wall on its far (negative-Z) side.
-  if (traversalTestEnvironmentEnabled && Math.abs(x) <= 2.0 && z >= -7.0 && z <= -5.55) {
+  if ((traversalTestEnvironmentEnabled || testMapMode) && Math.abs(x) <= 2.0 && z >= -7.0 && z <= -5.55) {
     surface = Math.max(surface, 3.8);
   }
   for (const stairs of staircases) {
