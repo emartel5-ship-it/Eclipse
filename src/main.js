@@ -1130,9 +1130,11 @@ loader.load(
     playAction(idleAction());
     loading.classList.add("hidden");
     hud.classList.remove("hidden");
-    status.textContent = gltf.animations?.length
-      ? `Ready · ${gltf.animations.length} animations · E gather / M mine`
-      : "Character ready · no animation clips found";
+    status.textContent = testMapMode
+      ? `MESHY TEST MAP · ${gltf.animations?.length ?? 0} animations`
+      : gltf.animations?.length
+        ? `Ready · ${gltf.animations.length} animations · E gather / M mine`
+        : "Character ready · no animation clips found";
   },
   progress => {
     if (progress.total) {
