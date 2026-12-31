@@ -87,8 +87,7 @@ export function createVeilstagTestRuntime(scene, player) {
       }
       runtime.animationNames = Object.keys(actions);
 
-      // These are the approved behavior clips. The other two imported clips
-      // remain loaded and available, but are not guessed into a behavior.
+      // Use the supplied deer idle/walk clips and dog grazing/run clips.
       play("deer_idle", 0);
       runtime.loaded = true;
       runtime.mode = "idle";
@@ -121,7 +120,7 @@ export function createVeilstagTestRuntime(scene, player) {
     if (runtime.mode !== "fleeing" && distanceToPlayer <= fleeDistance) {
       runtime.mode = "fleeing";
       modeTimer = 0;
-      play("Running");
+      play("dog_run");
     }
 
     if (runtime.mode === "fleeing") {
