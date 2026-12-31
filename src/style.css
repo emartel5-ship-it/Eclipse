@@ -45,3 +45,8 @@ p { color: #c1c9bd; line-height: 1.5; }
  .world-map-header strong { font-size:11px; }
  .world-map-header span { font-size:9px; }
 }
+
+.world-mode-switch { position:absolute; z-index:7; top:76px; left:25px; display:flex; gap:7px; pointer-events:auto; }
+.world-mode-switch a { padding:9px 11px; border:1px solid rgba(226,235,211,.42); border-radius:7px; color:#f2f0df; background:rgba(17,31,26,.82); text-decoration:none; font:800 9px system-ui; letter-spacing:.1em; }
+.world-mode-switch a:hover, .world-mode-switch a:focus-visible { background:#405b48; outline:2px solid #d1e6a9; outline-offset:2px; }
+@media (max-width:600px) { .world-mode-switch { top:64px; left:14px; gap:4px; } .world-mode-switch a { padding:8px 7px; font-size:8px; } }
