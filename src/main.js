@@ -21,6 +21,7 @@ import { buildHighlandsBridgeSceneObject, createHighlandsBridgeSurfaceSampler } 
 import { buildHighlandsApproachSceneObject, createHighlandsApproachSurfaceSampler } from "./world/terrain/highlands-approach-scene.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 import { attachWorldProgressPreview } from "./world/terrain/world-progress-preview.js";
+import { createVeilstagTestRuntime } from "./world/creatures/veilstag-test-runtime.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -528,6 +529,8 @@ let gatheringNode = createGatheringNode(scene);
 // The player root stays separate from the imported model so movement is controlled by game physics.
 const player = new THREE.Group();
 scene.add(player);
+let veilstagTestRuntime = null;
+if (testMapMode) veilstagTestRuntime = createVeilstagTestRuntime(scene, player);
 let mixer = null;
 let actions = {};
 let activeAction = null;
@@ -1927,6 +1930,7 @@ function animate() {
   const dt = Math.min(clock.getDelta(), .04);
   updateTrainingShots(dt);
   updatePlayer(dt);
+  if (veilstagTestRuntime?.update) veilstagTestRuntime.update(dt);
   updateCamera(dt);
   const waterTime = clock.elapsedTime;
   for (const material of animatedWaterMaterials) {
