@@ -975,7 +975,7 @@ function syncSwimmingAnimation() {
   }
 }
 
-function updateSwimmingState() {
+function updateSwimmingState(dt) {
   const shouldSwim = grounded && isInsideSwimmingZone();
   if (shouldSwim === swimmingActive) {
     if (swimmingActive) {
@@ -985,7 +985,7 @@ function updateSwimmingState() {
         player.position.y,
         swimmingZone.swimY,
         5.5,
-        1 / 60
+        dt
       );
       if (characterModel) characterModel.rotation.x = -0.10;
     } else if (characterModel) characterModel.rotation.x = 0;
@@ -1920,7 +1920,7 @@ function updatePlayer(dt) {
   } else {
     movePlayerWithCollisions(horizontalVelocity.x * dt, horizontalVelocity.z * dt, dt);
   }
-  updateSwimmingState();
+  updateSwimmingState(dt);
   syncSwimmingAnimation();
 
   // Walking off a raised rock starts a normal fall instead of hovering.
