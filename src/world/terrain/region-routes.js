@@ -11,7 +11,7 @@ const routePointDefinitions = [
   { id: "ranger-clearing", x: -1120, z: 520 },
   { id: "forest-west-bend", x: -850, z: 470 },
   { id: "forest-river-approach", x: -600, z: 420 },
-  { id: "forest-east-approach", x: -400, z: 300 },
+  { id: "forest-east-approach", x: -300, z: 500 },
   { id: "forest-boundary", x: -103.4, z: 259.5, structure: "river-bridge-abutment" },
   { id: "gap-center", x: 23.3, z: 304.75, transition: true, structure: "river-bridge-deck" },
   { id: "kingdom-boundary", x: 150, z: 350, structure: "river-bridge-abutment" },
