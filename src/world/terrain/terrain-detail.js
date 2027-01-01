@@ -555,13 +555,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 190, 165, 58
+        worldX, worldZ, 850, -1510, 225, 195, 58
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 190, 260, 72
+        worldX, worldZ, 1120, -1510, 225, 300, 72
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1380, -1480, 145, 125, 58
+        worldX, worldZ, 1380, -1480, 175, 150, 58
       );
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
