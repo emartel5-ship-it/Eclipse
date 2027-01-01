@@ -162,6 +162,8 @@ export async function createWorldTerrainRuntime(scene, {
   let desiredChunks = [];
   let distantQueue = [];
   let lastCellKey = null;
+  let lastWorldX = null;
+  let lastWorldZ = null;
   let disposed = false;
   let chunkBuildCount = 0;
   let lastChunkBuildMs = 0;
@@ -216,6 +218,8 @@ export async function createWorldTerrainRuntime(scene, {
       throw new Error("World terrain updates require finite world coordinates.");
     }
     if (disposed) return getStats();
+    lastWorldX = worldX;
+    lastWorldZ = worldZ;
     const column = Math.floor((worldX - plan.worldBounds.minX) / plan.chunkSize);
     const row = Math.floor((worldZ - plan.worldBounds.minZ) / plan.chunkSize);
     const cellKey = column + ":" + row;
@@ -302,7 +306,21 @@ export async function createWorldTerrainRuntime(scene, {
   }
 
   function getStats() {
+    // Report completion for the coarse terrain shell surrounding the current
+    // player position. Global distant completion is intentionally not required:
+    // the rest of the 4 km world can continue streaming in the background.
+    const viewRadius = 768;
+    const viewChunks = lastWorldX === null ? [] : plan.chunks.filter(chunk =>
+      distanceToChunkSquared(chunk, lastWorldX, lastWorldZ) <= viewRadius * viewRadius
+    );
+    const viewBuilt = viewChunks.filter(chunk => distantBuilt.has(chunk.id)).length;
+    const viewFailed = viewChunks.filter(chunk => distantFailed.has(chunk.id)).length;
     return Object.freeze({
+      distantViewRadius: viewRadius,
+      distantViewChunks: viewChunks.length,
+      distantViewBuiltChunks: viewBuilt,
+      distantViewQueuedChunks: viewChunks.length - viewBuilt - viewFailed,
+      distantViewFailedChunks: viewFailed,
       loadedChunks: loaded.size,
       distantLoadedChunks: distantLoaded.size,
       distantBuiltChunks: distantBuilt.size,
