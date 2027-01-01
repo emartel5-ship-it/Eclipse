@@ -70,11 +70,31 @@ export function selectWorldTerrainChunks(plan, worldX, worldZ, {
   }
   const column = Math.floor((worldX - plan.worldBounds.minX) / plan.chunkSize);
   const row = Math.floor((worldZ - plan.worldBounds.minZ) / plan.chunkSize);
+  const owner = sampleCompleteWorldTerrainAt(worldX, worldZ);
+  const ownerRank = chunk => {
+    if (!owner) return 2;
+    if (owner.transition?.corridorId &&
+        chunk.transitionOnly &&
+        chunk.transitionCorridorId === owner.transition.corridorId) return 0;
+    if (!owner.worldFill && chunk.regionId === owner.regionId &&
+        !chunk.transitionOnly && !chunk.worldFill) return 1;
+    if (owner.worldFill && chunk.worldFill) return 0;
+    if (chunk.worldFill) return 3;
+    return 2;
+  };
   return plan.chunks
     .filter(chunk => Math.abs(chunk.column - column) <= radius &&
       Math.abs(chunk.row - row) <= radius)
-    .map(chunk => ({ chunk, distance: distanceToChunkSquared(chunk, worldX, worldZ) }))
-    .sort((a, b) => a.distance - b.distance || a.chunk.id.localeCompare(b.chunk.id))
+    .map(chunk => ({
+      chunk,
+      distance: distanceToChunkSquared(chunk, worldX, worldZ),
+      ownership: ownerRank(chunk)
+    }))
+    .sort((a, b) =>
+      a.distance - b.distance ||
+      a.ownership - b.ownership ||
+      a.chunk.id.localeCompare(b.chunk.id)
+    )
     .slice(0, maxChunks)
     .map(entry => entry.chunk);
 }
