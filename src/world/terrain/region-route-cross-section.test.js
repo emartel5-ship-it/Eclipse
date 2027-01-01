@@ -60,7 +60,7 @@ test("Forest–Kingdom road remains continuous across its river bridge deck", ()
       const terrain = sampleFixedTerrainAt(x, z);
       assert.ok(terrain, "route terrain at segment " + segment + ", step " + step);
       assert.ok(Number.isFinite(terrain.terrainHeight));
-      const onRiverBridge = segment >= 6 && segment <= 7;
+      const onRiverBridge = segment >= 7 && segment <= 8;
       const roadSurface = onRiverBridge
         ? sampleForestKingdomRoadCrossSection(x, z, terrain.terrainHeight)
         : null;
