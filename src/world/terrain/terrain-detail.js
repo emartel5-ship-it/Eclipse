@@ -422,7 +422,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Widen the meeting point where Mossfall's marsh feeder reaches the
       // main river. A soft confluence hollow blends both drainage corridors
       // instead of letting them meet as two narrow, unrelated cuts.
-      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 78, -2.6);
+      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 68, -8);
       const westernTributaryDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_TRIBUTARY
       );
@@ -970,15 +970,15 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const courtyardOutletDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_COURTYARD_OUTLET
       );
-      const courtyardOutletSwale = -3.6 * gaussian(courtyardOutletDistance, 54);
-      const courtyardOutletCut = -1.1 * gaussian(courtyardOutletDistance, 17);
+      const courtyardOutletSwale = -13.5 * gaussian(courtyardOutletDistance, 54);
+      const courtyardOutletCut = -4.5 * gaussian(courtyardOutletDistance, 17);
       // Continue the courtyard's outlet into the lower foothill shelf north
       // of the southern ridge. A broad, graded swale and restrained inner
       // cut carry the basin drainage across the rising foothill shelf.
       const courtyardFanDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_COURTYARD_OUTLET_FAN
       );
-      const courtyardOutletFan = -18 * gaussian(courtyardFanDistance, 62);
+      const courtyardOutletFan = -32 * gaussian(courtyardFanDistance, 62);
       const courtyardOutletFanCut = -1.4 * gaussian(courtyardFanDistance, 18);
       // The old route descends from the village terrace to the courtyard's
       // open western rim through a shallow saddle, not a straight cliff.
@@ -1018,7 +1018,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, KINGDOM_CROWNKEEP_SPUR
       );
       const crownkeepSpurBroadShoulder = 2.1 * gaussian(crownkeepSpurDistance, 205);
-      const crownkeepSpur = 5.8 * gaussian(crownkeepSpurDistance, 88);
+      const crownkeepSpur = 20 * gaussian(crownkeepSpurDistance, 88);
       const crownkeepSpurShoulder = radial(worldX, worldZ, 1540, 1390, 205, 3.2);
       // A broken, low central rise adds a second terrain scale between the
       // village approach and Crownkeep's southern ridge.
