@@ -121,6 +121,7 @@ export function sampleRiverCurrentAt(samples, worldX, worldZ, {
   return Object.freeze({
     directionX: best.directionX,
     directionZ: best.directionZ,
+    height: best.height,
     speed: best.speed * falloff,
     grade: best.grade,
     distanceToCenterline: best.distance,
