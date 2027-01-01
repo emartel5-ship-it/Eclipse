@@ -2,8 +2,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Group } from "three";
 import { buildWorldTerrainChunkPlan } from "./world-terrain-chunk-plan.js";
-import { createWorldTerrainRuntime, selectWorldTerrainChunks } from "./world-terrain-runtime.js";
+import { createWorldTerrainRuntime, getWorldTerrainChunkSampleSpacing, selectWorldTerrainChunks } from "./world-terrain-runtime.js";
 import { getAllTerrainMaterialDefinitions } from "./terrain-material-library.js";
+
+test("terrain LOD keeps the player chunk detailed and reduces work in surrounding rings", () => {
+  const chunk = {
+    bounds: { minX: 0, maxX: 256, minZ: 0, maxZ: 256 }
+  };
+  assert.equal(getWorldTerrainChunkSampleSpacing(chunk, 128, 128, {
+    baseSpacing: 4, chunkSize: 256
+  }), 4);
+  assert.equal(getWorldTerrainChunkSampleSpacing(chunk, 300, 128, {
+    baseSpacing: 4, chunkSize: 256
+  }), 8);
+  assert.equal(getWorldTerrainChunkSampleSpacing(chunk, 600, 128, {
+    baseSpacing: 4, chunkSize: 256
+  }), 16);
+  for (const spacing of [4, 8, 16]) {
+    assert.equal(256 % spacing, 0,
+      "each LOD must share the same world-aligned chunk boundaries");
+  }
+});
 
 test("terrain runtime selects a bounded nearest-first window around the player", () => {
   const plan = buildWorldTerrainChunkPlan();
@@ -256,7 +275,8 @@ test("live chunk generation exposes deterministic per-build timing diagnostics",
       const value = clock;
       clock += 2;
       return value;
-    }
+    },
+    chunkBuildIntervalMs: 0
   });
 
   const initial = runtime.getStats();
@@ -316,7 +336,8 @@ test("live world keeps a coarse authored ground shell beneath the detailed playe
   const runtime = await createWorldTerrainRuntime(scene, {
     sampleSpacing: 8,
     radius: 0,
-    maxActiveChunks: 1
+    maxActiveChunks: 1,
+    chunkBuildIntervalMs: 0
   });
 
   const surfaceRegions = new Set(
