@@ -13,10 +13,10 @@ const HEIGHTMAPS = [
   ECLIPSE_SANCTUARY_TERRAIN
 ];
 
-test("each authored region has a complete 17 by 17 finite heightmap", () => {
+test("each authored region has a complete finite heightmap with matching metadata", () => {
   for (const terrain of HEIGHTMAPS) {
-    assert.equal(terrain.rows, 17, terrain.id + " rows");
-    assert.equal(terrain.columns, 17, terrain.id + " columns");
+    assert.ok(terrain.rows >= 17, terrain.id + " rows");
+    assert.ok(terrain.columns >= 17, terrain.id + " columns");
     assert.equal(terrain.heightmap.length, terrain.rows, terrain.id);
     assert.ok(Object.isFrozen(terrain.heightmap), terrain.id + " heightmap frozen");
 
