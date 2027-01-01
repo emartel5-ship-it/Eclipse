@@ -1043,6 +1043,30 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const northernFarmlandShoulder = 1.8 * gaussian(northernFarmlandDistance, 185);
       const northernFarmlandCrest = 4.2 * gaussian(northernFarmlandDistance, 92);
+      // A shallow cross-saddle links the central farmland contours to the
+      // Crownkeep approach. Its offset course avoids a straight channel and
+      // keeps the transition readable as open, gently rolling lowland.
+      const centralFarmlandSaddleDistance = distanceToPolyline(
+        worldX, worldZ, [
+          [850, 585], [960, 635], [1070, 710], [1175, 790], [1280, 875]
+        ]
+      );
+      const centralFarmlandSaddle = -2.6 * gaussian(
+        centralFarmlandSaddleDistance, 74
+      );
+      const centralFarmlandSaddleCut = -0.7 * gaussian(
+        centralFarmlandSaddleDistance, 23
+      );
+      // Low shoulders on either side keep the saddle integrated into the
+      // surrounding field relief instead of reading as a trench.
+      const centralFarmlandShoulderDistance = distanceToPolyline(
+        worldX, worldZ, [
+          [820, 470], [955, 525], [1080, 600], [1190, 680], [1300, 770]
+        ]
+      );
+      const centralFarmlandShoulder = 2.2 * gaussian(
+        centralFarmlandShoulderDistance, 118
+      );
       // A shallow, meandering lowland links the Old Village terrace to
       // Crownkeep's western approach. Its broad floor and faint inner swale
       // make the authored route feel terrain-led, not like a raised road.
@@ -1094,6 +1118,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         easternFarmlandHummock + easternFarmlandBench + easternFarmlandHollow +
         centralEasternFoothillRise + centralEasternFoothillShoulder +
         centralEasternFoothillHollow + northernFoothillSwale +
+        centralFarmlandSaddle + centralFarmlandSaddleCut +
+        centralFarmlandShoulder +
         easternDrainage + easternDrainageCut;
     }
 
