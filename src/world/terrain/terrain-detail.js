@@ -474,7 +474,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
 
     case "highlands": {
       const ridgeDistance = distanceToPolyline(worldX, worldZ, WORLD_MOUNTAIN_RIDGE);
-      const mainSpine = 18 * gaussian(ridgeDistance, 112);
+      // Build the primary range as a continuous alpine crest with a wide
+      // structural shoulder. The narrow crest runs the full authored ridge
+      // instead of relying on three isolated summit domes; the broad shoulder
+      // ties it into the massif and keeps the profile from reading as a wall.
+      const mainSpineShoulder = 18 * gaussian(ridgeDistance, 245);
+      const mainSpine = 34 * gaussian(ridgeDistance, 58);
       // Three broad summit domes create a rounded, irregular alpine skyline.
       // Their wide Gaussian shoulders overlap the main ridge instead of
       // producing isolated spikes or angular low-poly peaks.
@@ -723,7 +728,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const easternFoothillSpineShoulder = 1.8 * gaussian(easternFoothillSpineDistance, 190);
       const easternFoothillSpine = 4.4 * gaussian(easternFoothillSpineDistance, 98);
-      return mainSpine + westernSummitDome + northwatchSummitDome +
+      return mainSpineShoulder + mainSpine + westernSummitDome + northwatchSummitDome +
         easternSummitDome + northwatchCrownRidge + northwatchLeeNotch + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtressShoulder + westernButtress + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
