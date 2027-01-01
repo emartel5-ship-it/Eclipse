@@ -41,8 +41,8 @@ test("every terrain route control follows the current fixed-world elevation samp
     assert.ok(Number.isFinite(point.height), point.id);
     if (point.id === "gap-center") {
       assert.equal(point.source, "interpolated-terrain-transition");
-      const before = FOREST_KINGDOM_ROUTE.points[4];
-      const after = FOREST_KINGDOM_ROUTE.points[6];
+      const before = FOREST_KINGDOM_ROUTE.points[27];
+      const after = FOREST_KINGDOM_ROUTE.points[29];
       assert.ok(point.height >= Math.min(before.height, after.height));
       assert.ok(point.height <= Math.max(before.height, after.height));
       continue;
