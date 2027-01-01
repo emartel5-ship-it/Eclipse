@@ -312,10 +312,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // a shallow saddle before the Rootwood ridge. These overlapping forms
       // add a continuous landform between existing landmarks, not isolated mounds.
       const northwesternWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -1630, -570, 320, 205, 14
+        worldX, worldZ, -1630, -570, 250, 205, 14
       );
       const upperWoodlandSaddle = ellipticalRadial(
-        worldX, worldZ, -1320, -590, 270, 205, -14
+        worldX, worldZ, -1320, -590, 220, 140, -14
       );
       const southernWoodlandShelf = radial(worldX, worldZ, -1120, 1190, 430, 4.2);
       // Broad, overlapping woodland hummocks break up the long gentle
@@ -428,7 +428,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 200, 130, 11
+        worldX, worldZ, -1000, 390, 180, 120, 22
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -540,8 +540,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [1305, -1370], [1285, -1435], [1240, -1505], [1190, -1570]
         ]
       );
-      const northwatchEastGully = -3.5 * gaussian(
-        northwatchEastGullyDistance, 65
+      const northwatchEastGully = -1.5 * gaussian(
+        northwatchEastGullyDistance, 38
       );
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
