@@ -482,7 +482,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // instead of relying on three isolated summit domes; the broad shoulder
       // ties it into the massif and keeps the profile from reading as a wall.
       const mainSpineShoulder = 24 * gaussian(ridgeDistance, 260);
-      const mainSpine = 46 * gaussian(ridgeDistance, 100);
+      const mainSpine = 42 * gaussian(ridgeDistance, 120);
       // Three broad summit domes create a rounded, irregular alpine skyline.
       // Their wide Gaussian shoulders overlap the main ridge instead of
       // producing isolated spikes or angular low-poly peaks.
@@ -497,10 +497,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 170, 145, 55
+        worldX, worldZ, 850, -1510, 190, 165, 52
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 180, 230, 65
+        worldX, worldZ, 1120, -1510, 190, 260, 60
       );
       const northwatchEasternTooth = ellipticalRadial(
         worldX, worldZ, 1380, -1480, 145, 125, 50
@@ -508,7 +508,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
       const northwatchWesternSaddle = ellipticalRadial(
-        worldX, worldZ, 980, -1510, 108, 76, -44
+        worldX, worldZ, 980, -1510, 140, 96, -36
       );
       const northwatchEasternSaddle = ellipticalRadial(
         worldX, worldZ, 1250, -1470, 108, 76, -42
@@ -525,7 +525,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
-        worldX, worldZ, 1150, -1650, 240, 120, 34
+        worldX, worldZ, 1150, -1650, 240, 145, 32
       );
       const northwatchCrownRidge = 20 * gaussian(
         northwatchCrownRidgeDistance, 52
