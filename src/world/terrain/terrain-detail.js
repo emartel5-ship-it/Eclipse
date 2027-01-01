@@ -500,7 +500,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 960, -1625, 110, 95, 60
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 130, 105, 95
+        worldX, worldZ, 1120, -1510, 160, 150, 95
       );
       const northwatchEasternTooth = ellipticalRadial(
         worldX, worldZ, 1340, -1540, 110, 90, 70
@@ -528,7 +528,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 1150, -1650, 240, 80, 34
       );
       const northwatchCrownRidge = 28 * gaussian(
-        northwatchCrownRidgeDistance, 60
+        northwatchCrownRidgeDistance, 85
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
       // broad troughs separate the crown shoulders and feed the cirque below.
