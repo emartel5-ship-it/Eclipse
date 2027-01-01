@@ -167,9 +167,10 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
         : riverTransition.toRegionId);
 
     // The measured gorge cross-sections extend beyond the active ownership
-    // corridor. Blend the transition profile gradually back to its owning
-    // regional source across the full outer bank, preventing a visible height
-    // step where a road or player crosses the edge of the gorge.
+    // corridor. Fade the outer 48 m of the live profile back to its owning
+    // regional source so the transition into the surrounding hillside is
+    // gradual rather than forming a steep outer-bank ramp. The river bed and
+    // inner bank survey remain untouched; only the outer shoulders are blended.
     const preferredSource = sampleRegionHeight(regionId, worldX, worldZ);
     // In the formerly unowned diagonal connector, the progress-selected
     // region can reach beyond its heightmap edge before the ownership switch.
@@ -183,8 +184,10 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
         worldX,
         worldZ
       );
-    const edgeFadeWidth = riverTransition.corridorHalfWidth;
-    const edgeFadeStart = 0;
+    const edgeFadeWidth = 24;
+    const edgeFadeStart = Math.max(0,
+      riverTransition.corridorHalfWidth - edgeFadeWidth
+    );
     const edgeProgress = Math.max(0, Math.min(1,
       (Math.abs(riverTransition.lateralOffset) - edgeFadeStart) /
         edgeFadeWidth
