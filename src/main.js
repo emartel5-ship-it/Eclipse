@@ -65,6 +65,31 @@ function createFlowingWaterMaterial({
   return material;
 }
 
+function createRapidsRockMeshes(rocks) {
+  if (!rocks?.length) return;
+  const geometry = new THREE.IcosahedronGeometry(1, 1);
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x686b63,
+    roughness: 0.94,
+    metalness: 0
+  });
+  for (const rock of rocks) {
+    const scenePoint = worldToSceneCoordinates(rock.x, rock.z);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = "ECLIPSE submerged rapids boulder";
+    mesh.position.set(
+      scenePoint.x,
+      worldHeightToSceneHeight(rock.y),
+      scenePoint.z
+    );
+    mesh.scale.set(rock.radius * 1.2, rock.radius * 0.82, rock.radius);
+    mesh.rotation.set(rock.rotation * 0.17, rock.rotation, rock.rotation * 0.31);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+}
+
 function createRiverbedMesh(data, name, color) {
   if (!data?.channelBedPositions?.length || !data.channelBedIndices?.length) return null;
   const geometry = new THREE.BufferGeometry();
@@ -238,6 +263,7 @@ const highlandsForestRiverData = buildHighlandsForestRiverSurfaceData();
 if (!highlandsForestRiverData.empty) riverCurrentSamplers.push(highlandsForestRiverData.sampleRiverCurrentAt);
 if (!highlandsForestRiverData.empty) {
   createRiverbedMesh(highlandsForestRiverData, "ECLIPSE Highlands gorge riverbed", 0x4b4a43);
+  createRapidsRockMeshes(highlandsForestRiverData.rapidsRocks);
   const gorgeRiverGeometry = new THREE.BufferGeometry();
   const gorgeRiverPositions = [];
   for (let i = 0; i < highlandsForestRiverData.positions.length; i += 3) {
