@@ -500,7 +500,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 850, -1660, 145, 125, 58
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 180, 200, 74
+        worldX, worldZ, 1120, -1510, 180, 230, 65
       );
       const northwatchEasternTooth = ellipticalRadial(
         worldX, worldZ, 1380, -1480, 145, 125, 50
@@ -525,7 +525,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
-        worldX, worldZ, 1150, -1650, 240, 100, 34
+        worldX, worldZ, 1150, -1650, 240, 120, 34
       );
       const northwatchCrownRidge = 20 * gaussian(
         northwatchCrownRidgeDistance, 75
