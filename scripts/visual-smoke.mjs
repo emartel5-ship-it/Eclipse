@@ -102,49 +102,24 @@ try {
     throw error;
   }
 
-  console.log("Waiting for Ranger's Clearing ecology; distant shell progress is recorded separately...");
-  try {
-    await page.waitForFunction(() => {
-      const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
-      return forest?.desiredChunks > 0 &&
-        forest?.activeChunks > 0 &&
-        forest?.pendingChunks === 0 &&
-        forest?.plannedInstanceCount > 0 &&
-        forest?.failedAssets?.length === 0;
-    }, undefined, { timeout: 90000, polling: 250 });
-  } catch (error) {
-    const report = {
-      output,
-      clip,
-      readiness: "forest-incomplete",
-      error: error.message,
-      rangerTerrain: await page.evaluate(() =>
-        globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null
-      ),
-      rangersForest: await page.evaluate(() =>
-        globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null
-      ),
-      pageErrors,
-      consoleErrors,
-      failedRequests
-    };
-    await writeFile("artifacts/eclipse-browser-diagnostics.json", JSON.stringify(report, null, 2));
-    console.error("Ranger's Clearing ecology did not settle; saved live diagnostics.");
-    throw error;
-  }
+  // Forest asset streaming is tracked, but it must not block the terrain
+  // milestone screenshot. Some model requests can remain pending long after
+  // the playable terrain window is ready; record that state without treating
+  // vegetation readiness as terrain readiness.
   const rangersForest = await page.evaluate(() =>
     globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null
   );
   const rangersTerrain = await page.evaluate(() =>
     globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null
   );
-  console.log("Ranger's Clearing readiness:", JSON.stringify({
-    forest: rangersForest,
-    terrain: {
-      loadedChunks: rangersTerrain?.loadedChunks,
-      distantBuiltChunks: rangersTerrain?.distantBuiltChunks,
-      distantFailedChunks: rangersTerrain?.distantFailedChunks
-    }
+  console.log("Ranger clearing terrain capture readiness:", JSON.stringify({
+    forestState: rangersForest?.state ?? "unavailable",
+    forestActiveChunks: rangersForest?.activeChunks ?? 0,
+    forestPendingChunks: rangersForest?.pendingChunks ?? 0,
+    forestRenderedInstances: rangersForest?.renderedInstanceCount ?? 0,
+    terrainLoadedChunks: rangersTerrain?.loadedChunks ?? 0,
+    distantBuiltChunks: rangersTerrain?.distantBuiltChunks ?? 0,
+    distantFailedChunks: rangersTerrain?.distantFailedChunks ?? 0
   }));
   await page.waitForTimeout(1000);
   await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
