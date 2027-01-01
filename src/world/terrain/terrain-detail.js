@@ -978,7 +978,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const courtyardFanDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_COURTYARD_OUTLET_FAN
       );
-      const courtyardOutletFan = -32 * gaussian(courtyardFanDistance, 62);
+      const courtyardOutletFan = -42 * gaussian(courtyardFanDistance, 62);
       const courtyardOutletFanCut = -1.4 * gaussian(courtyardFanDistance, 18);
       // The old route descends from the village terrace to the courtyard's
       // open western rim through a shallow saddle, not a straight cliff.
