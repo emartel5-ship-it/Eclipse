@@ -174,7 +174,16 @@ test("every imported biome PBR map resolves to a real non-empty asset", () => {
       checkedPaths.add(publicPath);
     }
   }
-  assert.equal(checkedPaths.size, 44, "the four biomes must resolve 11 complete PBR texture sets");
+  const importedTextureSetCount = new Set(
+    getAllTerrainMaterialDefinitions()
+      .filter(material => material.textureStatus === "imported")
+      .map(material => material.textureSetId)
+  ).size;
+  assert.equal(
+    checkedPaths.size,
+    importedTextureSetCount * 4,
+    "every imported texture set must resolve its four complete PBR maps"
+  );
 });
 
 test("unknown material IDs are rejected", () => {
