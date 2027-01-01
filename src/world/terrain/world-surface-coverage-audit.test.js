@@ -80,7 +80,7 @@ test("world surface audit separates native fill from edge-clamped fill", () => {
     findOwnerAt: () => null,
     sampleTerrainAt(x) {
       return {
-        regionId: "world-fill",
+        regionId: "ancient-forest",
         terrainHeight: 12,
         worldFill: true,
         sourceClampDistance: x < 0 ? Math.abs(x) / 10 : 0
