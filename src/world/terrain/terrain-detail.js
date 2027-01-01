@@ -312,7 +312,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // a shallow saddle before the Rootwood ridge. These overlapping forms
       // add a continuous landform between existing landmarks, not isolated mounds.
       const northwesternWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -1630, -570, 250, 205, 14
+        worldX, worldZ, -1630, -570, 250, 205, 16
       );
       const upperWoodlandSaddle = ellipticalRadial(
         worldX, worldZ, -1320, -590, 220, 140, -14
@@ -428,7 +428,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 180, 120, 22
+        worldX, worldZ, -1000, 390, 260, 60, 14
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -497,33 +497,38 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 1035, -1575, 145, 118, 36
+        worldX, worldZ, 960, -1625, 110, 95, 60
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1145, -1505, 170, 132, 50
+        worldX, worldZ, 1120, -1510, 130, 105, 95
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1265, -1445, 138, 112, 32
+        worldX, worldZ, 1320, -1395, 110, 90, 70
       );
-      const northwatchCrownSaddle = ellipticalRadial(
-        worldX, worldZ, 1165, -1555, 190, 82, -18
+      // Deep, broad saddles separate the three weathered summit shoulders.
+      // They remain rounded so the skyline is broken without becoming spiky.
+      const northwatchWesternSaddle = ellipticalRadial(
+        worldX, worldZ, 1030, -1570, 110, 65, -28
+      );
+      const northwatchEasternSaddle = ellipticalRadial(
+        worldX, worldZ, 1220, -1450, 110, 65, -24
       );
       const northwatchCrownRidgeDistance = distanceToPolyline(
         worldX, worldZ, [
-          [980, -1625], [1035, -1575], [1090, -1535],
-          [1145, -1505], [1205, -1470], [1265, -1445]
+          [900, -1680], [960, -1625], [1030, -1570],
+          [1120, -1510], [1220, -1450], [1320, -1395]
         ]
       );
       const northwatchCrownShoulder = 8.5 * gaussian(
-        northwatchCrownRidgeDistance, 96
+        northwatchCrownRidgeDistance, 125
       );
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
         worldX, worldZ, 1150, -1650, 240, 80, 34
       );
-      const northwatchCrownRidge = 21 * gaussian(
-        northwatchCrownRidgeDistance, 38
+      const northwatchCrownRidge = 28 * gaussian(
+        northwatchCrownRidgeDistance, 60
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
       // broad troughs separate the crown shoulders and feed the cirque below.
@@ -780,7 +785,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFoothillSpine = 4.4 * gaussian(easternFoothillSpineDistance, 98);
       return mainSpineShoulder + mainSpine + westernSummitDome + northwatchSummitDome +
         northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
-        northwatchCrownSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge + northwatchCrownRidge +
+        northwatchWesternSaddle + northwatchEasternSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge + northwatchCrownRidge +
         northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
