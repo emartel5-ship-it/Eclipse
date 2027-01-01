@@ -73,6 +73,103 @@ export function buildRiverChannelBedData(samples, {
 }
 
 /**
+ * Builds two irregular, terrain-hugging shoreline bands. Width and stone/soil
+ * tones vary smoothly along each bank, with a small deterministic detail
+ * signal so the edge reads as a natural river margin rather than a repeated
+ * uniform trim. Colors blend from wet dark silt to gravel and mossy earth.
+ */
+export function buildRiverBankData(samples, {
+  width = 7.5,
+  sampleTerrainAt,
+  seed = 1
+} = {}) {
+  if (!Array.isArray(samples) || samples.length < 2 ||
+      !Number.isFinite(width) || width < 2 ||
+      typeof sampleTerrainAt !== "function" ||
+      !Number.isFinite(seed)) {
+    throw new Error("River banks require samples, a width, and a terrain sampler.");
+  }
+
+  const positions = [];
+  const colors = [];
+  const indices = [];
+  const lanes = [0, 0.34, 0.72, 1];
+  const basePalette = [
+    [0.20, 0.19, 0.15],
+    [0.34, 0.31, 0.24],
+    [0.39, 0.37, 0.29],
+    [0.28, 0.34, 0.25]
+  ];
+  const smoothSignal = (progress, side) =>
+    0.5 * Math.sin(progress * 17.3 + seed * 0.73 + side * 1.7) +
+    0.28 * Math.sin(progress * 39.1 + seed * 1.91 - side * 0.8) +
+    0.14 * Math.sin(progress * 83.7 + seed * 2.37 + side * 2.2);
+
+  for (let i = 0; i < samples.length; i++) {
+    const current = samples[i];
+    const previous = samples[Math.max(0, i - 1)];
+    const next = samples[Math.min(samples.length - 1, i + 1)];
+    const dx = next.x - previous.x;
+    const dz = next.z - previous.z;
+    const tangentLength = Math.hypot(dx, dz) || 1;
+    const normalX = -dz / tangentLength;
+    const normalZ = dx / tangentLength;
+    const progress = current.progress ?? i / (samples.length - 1);
+    const halfWater = Number.isFinite(current.waterHalfWidth)
+      ? current.waterHalfWidth
+      : width * (0.40 + 0.045 * Math.sin(progress * Math.PI * 2));
+    for (const side of [-1, 1]) {
+      const signal = smoothSignal(progress, side);
+      const bankWidth = Math.max(1.25, 2.65 + signal * 1.05 +
+        0.32 * Math.sin(progress * 8.1 + side));
+      const base = positions.length / 3;
+      for (let lane = 0; lane < lanes.length; lane++) {
+        const amount = lanes[lane];
+        const edgeVariation = 0.24 * Math.sin(progress * 31 + side * 2.4) +
+          0.11 * Math.sin(progress * 67 + seed + side);
+        const lateral = side * (
+          halfWater + 0.18 + amount * (bankWidth + edgeVariation)
+        );
+        const x = current.x + normalX * lateral;
+        const z = current.z + normalZ * lateral;
+        const terrain = sampleTerrainAt(x, z);
+        const y = (Number.isFinite(terrain?.terrainHeight)
+          ? terrain.terrainHeight
+          : current.height) + 0.045;
+        positions.push(x, y, z);
+
+        const palette = basePalette[lane];
+        const tone = 0.88 + 0.12 * Math.sin(progress * 53 + lane * 1.9 + side * 2.7 + seed);
+        const grain = 0.94 + 0.06 * Math.sin(progress * 127 + lane * 3.1 + seed * 4);
+        colors.push(
+          Math.max(0, Math.min(1, palette[0] * tone * grain)),
+          Math.max(0, Math.min(1, palette[1] * tone * grain)),
+          Math.max(0, Math.min(1, palette[2] * tone * grain))
+        );
+        if (lane > 0) {
+          const a = base + lane - 1;
+          const b = base + lane;
+          const priorA = a - lanes.length;
+          const priorB = b - lanes.length;
+          if (i > 0) {
+            if (side > 0) indices.push(priorA, a, priorB, a, b, priorB);
+            else indices.push(priorA, priorB, a, a, priorB, b);
+          }
+        }
+      }
+    }
+  }
+
+  return Object.freeze({
+    positions: Object.freeze(positions),
+    colors: Object.freeze(colors),
+    indices: Object.freeze(indices),
+    sampleCount: samples.length,
+    empty: indices.length === 0
+  });
+}
+
+/**
  * Returns a deterministic local current estimate at a world position.
  * Strength combines downhill grade and lateral proximity to the centerline;
  * consumers can use it for swimming drift, buoyancy and floating objects.
