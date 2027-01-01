@@ -2,7 +2,7 @@ import {
   WORLD_RIVER_POINTS,
   WORLD_SIZE
 } from "./world-layout.js";
-import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+import { sampleCompleteWorldTerrainAt } from "./fixed-terrain-sampler.js";
 import { findSurfaceRegionAt } from "./region-boundaries.js";
 import { getHighlandsForestTransitionDesignAt } from "./region-transitions.js";
 
@@ -96,15 +96,15 @@ function summarizeComponents(mask, columns, rows, spacing) {
 }
 
 /**
- * Audits the complete authored 4 km surface grid without inventing fallback
- * elevations. Missing samples are grouped into four-connected components.
- * A separate river-proximity mask isolates connector gaps from remote areas
- * that may intentionally remain outside the four surface biomes.
+ * Audits the complete playable 4 km surface grid, including the authored
+ * quadrant-heightmap world-fill used outside the four biome ownership polygons.
+ * Missing samples are grouped into four-connected components. A separate
+ * river-proximity mask isolates connector gaps from remote areas.
  */
 export function auditWorldSurfaceCoverage({
   spacing = 32,
   riverProximity = 240,
-  sampleTerrainAt = sampleFixedTerrainAt,
+  sampleTerrainAt = sampleCompleteWorldTerrainAt,
   findOwnerAt = findSurfaceRegionAt,
   riverPoints = WORLD_RIVER_POINTS
 } = {}) {
@@ -128,6 +128,7 @@ export function auditWorldSurfaceCoverage({
   const regionCounts = {};
   const missingByOwner = {};
   let unownedMissingSamples = 0;
+  let worldFillSamples = 0;
   const segmentSummaries = riverPoints.slice(0, -1).map((from, segmentIndex) => ({
     segmentIndex,
     from: [...from],
@@ -164,13 +165,13 @@ export function auditWorldSurfaceCoverage({
       if (insideActiveRiverCorridor) activeRiverCorridorSamples++;
       const sampleIsValid = sample && Number.isFinite(sample.terrainHeight) &&
         typeof sample.regionId === "string";
-      const ownerId = sampleIsValid
-        ? sample.regionId
-        : (findOwnerAt(x, z)?.id ?? null);
+      const ownerId = findOwnerAt(x, z)?.id ??
+        (sampleIsValid && !sample.worldFill ? sample.regionId : null);
       if (ownerId) authoredDomainSamples++;
 
       if (sampleIsValid) {
         valid[index] = 1;
+        if (sample.worldFill) worldFillSamples++;
         coveredSamples++;
         if (insideActiveRiverCorridor) coveredActiveRiverCorridorSamples++;
         if (ownerId) coveredAuthoredDomainSamples++;
@@ -258,6 +259,7 @@ export function auditWorldSurfaceCoverage({
       ? Number((coveredAuthoredDomainSamples / authoredDomainSamples).toFixed(6))
       : null,
     unownedMissingSamples,
+    worldFillSamples,
     missingByOwner: Object.freeze(Object.fromEntries(
       Object.entries(missingByOwner).sort(([a], [b]) => a.localeCompare(b))
     )),
