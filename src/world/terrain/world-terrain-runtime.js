@@ -35,6 +35,29 @@ function distanceToChunkSquared(chunk, x, z) {
   return dx * dx + dz * dz;
 }
 
+/**
+ * Uses the finest mesh only in the player's current chunk, then progressively
+ * coarser (but globally aligned) lattices in the surrounding rings. Every
+ * level divides the 256 m chunk size, so neighbouring chunks still share
+ * exact edge samples and normals while the full nearby world can stream
+ * without forcing every chunk to use the most expensive 4 m mesh.
+ */
+export function getWorldTerrainChunkSampleSpacing(chunk, worldX, worldZ, {
+  baseSpacing = 16,
+  chunkSize = WORLD_TERRAIN_CHUNK_SIZE
+} = {}) {
+  if (!chunk?.bounds || !Number.isFinite(worldX) || !Number.isFinite(worldZ) ||
+      !Number.isFinite(baseSpacing) || baseSpacing < 4 || baseSpacing > 64 ||
+      !Number.isFinite(chunkSize) || chunkSize <= 0) {
+    throw new Error("Terrain LOD selection requires a valid chunk, position and spacing.");
+  }
+  const distanceSquared = distanceToChunkSquared(chunk, worldX, worldZ);
+  const ringScale = distanceSquared <= 1e-9
+    ? 1
+    : distanceSquared <= chunkSize * chunkSize ? 2 : 4;
+  return Math.min(16, baseSpacing * ringScale);
+}
+
 /** Selects a bounded, nearest-first chunk window in authored world coordinates. */
 export function selectWorldTerrainChunks(plan, worldX, worldZ, {
   radius = 1,
@@ -126,14 +149,17 @@ export async function createWorldTerrainRuntime(scene, {
   let maxChunkBuildMs = 0;
   let lastChunkBuildAt = -Infinity;
 
-  function buildChunk(chunk, requestedSpacing = sampleSpacing, detail = true) {
+  function buildChunk(chunk, playerX, playerZ, detail = true) {
     // The distant shell is sampled from the exact same authored terrain and
     // biome masks as the foreground streamer, but at 32 m spacing. Near chunks
     // replace it with the 4 m gameplay surface, so this is real terrain at two
     // levels of detail—not a flat proxy or a separate map.
     const chunkSampleSpacing = detail
-      ? Math.min(requestedSpacing, 16)
-      : Math.min(requestedSpacing, 32);
+      ? getWorldTerrainChunkSampleSpacing(chunk, playerX, playerZ, {
+        baseSpacing: sampleSpacing,
+        chunkSize
+      })
+      : 32;
     const data = buildWorldTerrainChunkMeshData(chunk, {
       sampleSpacing: chunkSampleSpacing,
       sampleTerrainAt: terrainSampleCache.sampleAt
@@ -213,7 +239,7 @@ export async function createWorldTerrainRuntime(scene, {
       if (next) {
         built.add(next.id);
         try {
-          const mesh = buildChunk(next);
+          const mesh = buildChunk(next, worldX, worldZ);
           if (mesh) {
             loaded.set(next.id, mesh);
             const distantMesh = distantLoaded.get(next.id);
@@ -226,7 +252,7 @@ export async function createWorldTerrainRuntime(scene, {
       } else if (nextDistant) {
         distantBuilt.add(nextDistant.id);
         try {
-          const mesh = buildChunk(nextDistant, 32, false);
+          const mesh = buildChunk(nextDistant, worldX, worldZ, false);
           if (mesh) {
             distantLoaded.set(nextDistant.id, mesh);
             if (loaded.has(nextDistant.id)) scene.remove(mesh);
