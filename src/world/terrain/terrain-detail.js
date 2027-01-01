@@ -448,8 +448,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const centralEasternFoothillShoulder = 13.5 * gaussian(
         centralEasternFoothillDistance, 220
       );
-      const centralEasternFoothillCrest = 50 * gaussian(
-        centralEasternFoothillDistance, 118
+      // Keep the foothill crest broad and subordinate to the nearby
+      // meadow rise; a narrow high crest here lifts the clearing's outer flank.
+      const centralEasternFoothillCrest = 18 * gaussian(
+        centralEasternFoothillDistance, 145
       );
       const centralEasternFoothillMass = ellipticalRadial(
         worldX, worldZ, -390, 485, 220, 170, 18
