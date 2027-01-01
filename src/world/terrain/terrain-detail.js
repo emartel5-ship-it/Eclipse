@@ -1038,6 +1038,21 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFarmlandHollow = ellipticalRadial(
         worldX, worldZ, 1370, 760, 220, 145, -1.9
       );
+      // The central-eastern lowlands transition through a broad, broken
+      // foothill swell rather than a long featureless heightmap slope.
+      // Offset hollows interrupt the rise and leave natural drainage lanes.
+      const centralEasternFoothillRise = ellipticalRadial(
+        worldX, worldZ, 1030, 930, 315, 205, 3.4
+      );
+      const centralEasternFoothillShoulder = ellipticalRadial(
+        worldX, worldZ, 1180, 1040, 230, 155, 1.6
+      );
+      const centralEasternFoothillHollow = ellipticalRadial(
+        worldX, worldZ, 1260, 850, 245, 150, -2.5
+      );
+      const northernFoothillSwale = ellipticalRadial(
+        worldX, worldZ, 940, 720, 265, 112, -1.25
+      );
       return crownkeepTableland + westernApproachLowland +
         westernGateBasin + westernGateDepression + gateApproachTrough +
         gateApproachIncision + villageApproachTerrace + westernEscarpmentToe + westernEscarpmentShoulder + westernEscarpment +
@@ -1052,6 +1067,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northernFarmlandShoulder + northernFarmlandCrest +
         crownkeepApproachLowland + crownkeepApproachSwale +
         easternFarmlandHummock + easternFarmlandBench + easternFarmlandHollow +
+        centralEasternFoothillRise + centralEasternFoothillShoulder +
+        centralEasternFoothillHollow + northernFoothillSwale +
         easternDrainage + easternDrainageCut;
     }
 
