@@ -57,7 +57,7 @@ test("rapids turbulence adds layered surface motion and a restrained foam respon
   });
   assert.deepEqual(shader.uniforms.uEclipseTurbulence, { value: 0.92 });
   assert.match(shader.vertexShader, /uEclipseTurbulence/);
-  assert.match(shader.vertexShader, /1\.61/);
+  assert.match(shader.vertexShader, /2\.050/);
   assert.match(shader.fragmentShader, /eclipseFoam/);
   assert.match(shader.fragmentShader, /smoothstep/);
 });
