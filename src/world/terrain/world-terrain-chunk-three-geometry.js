@@ -178,11 +178,21 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "if (terrainBlendHasRoughnessMap) eclipseSecondaryRoughness *= eclipseTriSample(terrainBlendRoughnessMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).g;\n" +
       "roughnessFactor = mix(eclipsePrimaryRoughness, eclipseSecondaryRoughness, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition));"
     );
-    // Keep Three.js' standard view-space geometric normal for now. A
-    // fragment shader has no normalMatrix uniform; custom triplanar normal
-    // blending must transform its sampled basis in the vertex stage first.
-    // Leaving this chunk untouched prevents a shader compile failure that
-    // otherwise blanks the live world while preserving blended albedo/roughness/AO.
+    // Triplanar normal samples are evaluated in the terrain object's local
+    // basis. Transform the blended result once into view space, matching the
+    // coordinate system used by Three.js' lighting chunks. When neither
+    // material has a normal map, preserve Three.js' geometric normal.
+    shader.fragmentShader = replaceShaderChunk(
+      shader.fragmentShader,
+      "normal_fragment_maps",
+      "if (terrainPrimaryHasNormalMap || terrainBlendHasNormalMap) {\\n" +
+      "  vec3 eclipseGeometricNormal = normalize(vTerrainBlendNormal);\\n" +
+      "  vec3 eclipsePrimaryNormal = terrainPrimaryHasNormalMap ? eclipseTriNormalSample(terrainPrimaryNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset, terrainPrimaryNormalScale) : eclipseGeometricNormal;\\n" +
+      "  vec3 eclipseSecondaryNormal = terrainBlendHasNormalMap ? eclipseTriNormalSample(terrainBlendNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset, terrainBlendNormalScale) : eclipseGeometricNormal;\\n" +
+      "  vec3 eclipseObjectNormal = normalize(mix(eclipsePrimaryNormal, eclipseSecondaryNormal, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition)));\\n" +
+      "  normal = normalize(normalMatrix * eclipseObjectNormal);\\n" +
+      "}\\n"
+    );
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
       "aomap_fragment",
