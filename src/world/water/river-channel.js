@@ -149,8 +149,8 @@ export function buildRiverBankData(samples, {
         if (lane > 0) {
           const a = base + lane - 1;
           const b = base + lane;
-          const priorA = a - lanes.length;
-          const priorB = b - lanes.length;
+          const priorA = a - lanes.length * 2;
+          const priorB = b - lanes.length * 2;
           if (i > 0) {
             if (side > 0) indices.push(priorA, a, priorB, a, b, priorB);
             else indices.push(priorA, priorB, a, a, priorB, b);
