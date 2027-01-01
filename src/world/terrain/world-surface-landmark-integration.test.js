@@ -64,7 +64,14 @@ test("the authored highland-to-forest river has continuous live terrain support"
         const grade = verticalStep / Math.max(distance, 1e-6);
         if (grade > maximumStep) {
           maximumStep = grade;
-          steepest = { x, z, grade };
+          steepest = {
+            x, z, grade,
+            previousX: previous.x,
+            previousZ: previous.z,
+            previousHeight: previous.height,
+            height: sample.terrainHeight,
+            verticalStep
+          };
         }
       }
       previous = { x, z, height: sample.terrainHeight };
