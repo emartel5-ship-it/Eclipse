@@ -11,7 +11,7 @@ const routePointDefinitions = [
   { id: "ranger-clearing", x: -1120, z: 520 },
   { id: "forest-west-bend", x: -850, z: 470 },
   { id: "forest-river-approach", x: -600, z: 420 },
-  { id: "forest-east-approach", x: -450, z: 100 },
+  { id: "forest-east-approach", x: -400, z: 300 },
   { id: "forest-boundary", x: -103.4, z: 259.5, structure: "river-bridge-abutment" },
   { id: "gap-center", x: 23.3, z: 304.75, transition: true, structure: "river-bridge-deck" },
   { id: "kingdom-boundary", x: 150, z: 350, structure: "river-bridge-abutment" },
@@ -97,6 +97,10 @@ export function sampleAuthoredRouteAtDistance(
 
   const points = route.points;
   let remaining = Math.max(0, distance);
+  if (remaining === 0) {
+    return { routeId: route.id, segmentIndex: 0, progress: 0,
+      x: points[0].x, z: points[0].z, height: points[0].height };
+  }
 
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i];
@@ -107,7 +111,12 @@ export function sampleAuthoredRouteAtDistance(
       return null;
     }
 
-    if (remaining <= segmentLength || i === points.length - 2) {
+    if (i === points.length - 2 && remaining >= segmentLength - 1e-8) {
+      return { routeId: route.id, segmentIndex: i, progress: 1,
+        x: b.x, z: b.z, height: b.height };
+    }
+
+    if (remaining <= segmentLength) {
       const t = segmentLength === 0
         ? 0
         : Math.max(0, Math.min(1, remaining / segmentLength));
