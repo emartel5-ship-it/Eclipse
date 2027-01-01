@@ -180,11 +180,18 @@ export function buildWorldTerrainChunkMeshData(chunk, {
   const regionTriangles = triangulateSimplePolygon(outline).indices;
   const outlineTriangles = [];
   for (let i = 0; i < regionTriangles.length; i += 3) {
-    outlineTriangles.push([
+    const triangle = [
       outline[regionTriangles[i]],
       outline[regionTriangles[i + 1]],
       outline[regionTriangles[i + 2]]
-    ]);
+    ];
+    outlineTriangles.push({
+      points: triangle,
+      minX: Math.min(triangle[0][0], triangle[1][0], triangle[2][0]),
+      maxX: Math.max(triangle[0][0], triangle[1][0], triangle[2][0]),
+      minZ: Math.min(triangle[0][1], triangle[1][1], triangle[2][1]),
+      maxZ: Math.max(triangle[0][1], triangle[1][1], triangle[2][1])
+    });
   }
 
   for (let row = firstRow; row <= lastRow; row++) {
@@ -199,7 +206,14 @@ export function buildWorldTerrainChunkMeshData(chunk, {
       const cell = makeRect(cellMinX, cellMinZ, cellMaxX, cellMaxZ);
 
       for (const regionTriangle of outlineTriangles) {
-        const clipped = intersectConvexPolygons(regionTriangle, cell);
+        // Skip polygon triangles whose bounds cannot intersect this lattice
+        // cell. Large biome outlines often contain many distant triangles;
+        // this cheap test avoids running polygon clipping for most of them.
+        if (regionTriangle.maxX <= cellMinX + EPSILON ||
+            regionTriangle.minX >= cellMaxX - EPSILON ||
+            regionTriangle.maxZ <= cellMinZ + EPSILON ||
+            regionTriangle.minZ >= cellMaxZ - EPSILON) continue;
+        const clipped = intersectConvexPolygons(regionTriangle.points, cell);
         if (clipped.length < 3) continue;
         const clippedArea = areaOf(clipped);
         if (clippedArea <= EPSILON) continue;
