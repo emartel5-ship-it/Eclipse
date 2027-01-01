@@ -184,7 +184,7 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
         worldX,
         worldZ
       );
-    const edgeFadeWidth = 48;
+    const edgeFadeWidth = 24;
     const edgeFadeStart = Math.max(0,
       riverTransition.corridorHalfWidth - edgeFadeWidth
     );
