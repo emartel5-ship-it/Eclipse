@@ -49,7 +49,7 @@ export function buildRiverChannelBedData(samples, {
       // than sinking beneath the terrain mesh, which would make it invisible.
       // The existing authored channel relief supplies the basin; this darker,
       // multi-lane surface makes the submerged bed readable through the water.
-      const bedHeight = groundHeight + 0.035 - depth * depthProfile[lane] * 0.08;
+      const bedHeight = groundHeight + 0.035 - depth * depthProfile[lane] * 0.005;
       positions.push(x, bedHeight, z);
       uvs.push(i / Math.max(1, samples.length - 1) * 8, lane / (lanes.length - 1));
       if (i > 0) {
