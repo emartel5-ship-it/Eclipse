@@ -312,7 +312,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // a shallow saddle before the Rootwood ridge. These overlapping forms
       // add a continuous landform between existing landmarks, not isolated mounds.
       const northwesternWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -1630, -570, 250, 205, 16
+        worldX, worldZ, -1630, -570, 250, 205, 18
       );
       const upperWoodlandSaddle = ellipticalRadial(
         worldX, worldZ, -1320, -590, 220, 140, -14
@@ -503,7 +503,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 1120, -1510, 130, 105, 95
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1320, -1395, 110, 90, 70
+        worldX, worldZ, 1340, -1540, 110, 90, 70
       );
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
@@ -511,12 +511,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 1030, -1570, 110, 65, -28
       );
       const northwatchEasternSaddle = ellipticalRadial(
-        worldX, worldZ, 1220, -1450, 110, 65, -24
+        worldX, worldZ, 1230, -1530, 110, 65, -24
       );
       const northwatchCrownRidgeDistance = distanceToPolyline(
         worldX, worldZ, [
           [900, -1680], [960, -1625], [1030, -1570],
-          [1120, -1510], [1220, -1450], [1320, -1395]
+          [1120, -1510], [1220, -1515], [1340, -1540]
         ]
       );
       const northwatchCrownShoulder = 8.5 * gaussian(
