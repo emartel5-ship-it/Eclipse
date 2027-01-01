@@ -497,7 +497,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 190, 165, 52
+        worldX, worldZ, 850, -1510, 190, 165, 48
       );
       const northwatchCentralCrown = ellipticalRadial(
         worldX, worldZ, 1120, -1510, 190, 260, 60
