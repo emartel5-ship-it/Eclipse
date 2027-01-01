@@ -312,10 +312,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // a shallow saddle before the Rootwood ridge. These overlapping forms
       // add a continuous landform between existing landmarks, not isolated mounds.
       const northwesternWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -1630, -570, 320, 205, 6.5
+        worldX, worldZ, -1630, -570, 320, 205, 10.5
       );
       const upperWoodlandSaddle = ellipticalRadial(
-        worldX, worldZ, -1320, -590, 270, 190, -4.8
+        worldX, worldZ, -1320, -590, 270, 205, -8.0
       );
       const southernWoodlandShelf = radial(worldX, worldZ, -1120, 1190, 430, 4.2);
       // Broad, overlapping woodland hummocks break up the long gentle
@@ -338,7 +338,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // swale gives the landform a natural drainage direction without making
       // a straight corridor or a road-like strip.
       const centralWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -610, 300, 315, 225, 6.4
+        worldX, worldZ, -610, 300, 315, 225, 14.5
       );
       const centralWoodlandSwale = ellipticalRadial(
         worldX, worldZ, -430, 500, 260, 165, -2.8
@@ -488,22 +488,22 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // slightly offset crest and a shallow lee-side notch. The overlapping
       // fields break the broad mesa-like silhouette without introducing
       // sharp ridges or disturbing the southern approach to the summit.
-      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 220, 31);
+      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 220, 12);
       // Break the former single summit dome into a connected, asymmetrical
       // crown: a western horn, a higher central shoulder and an eastern tooth.
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 1035, -1575, 145, 118, 17
+        worldX, worldZ, 1035, -1575, 145, 118, 36
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1145, -1505, 170, 132, 19
+        worldX, worldZ, 1145, -1505, 170, 132, 50
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1265, -1445, 138, 112, 15
+        worldX, worldZ, 1265, -1445, 138, 112, 32
       );
       const northwatchCrownSaddle = ellipticalRadial(
-        worldX, worldZ, 1165, -1555, 190, 82, -7.5
+        worldX, worldZ, 1165, -1555, 190, 82, -18
       );
       const northwatchCrownRidgeDistance = distanceToPolyline(
         worldX, worldZ, [
@@ -511,10 +511,15 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [1145, -1505], [1205, -1470], [1265, -1445]
         ]
       );
-      const northwatchCrownShoulder = 4.8 * gaussian(
+      const northwatchCrownShoulder = 8.5 * gaussian(
         northwatchCrownRidgeDistance, 96
       );
-      const northwatchCrownRidge = 10.5 * gaussian(
+      // A long, weathered northern shoulder gives the summit a second
+      // skyline tier and keeps the approach from reading as one round dome.
+      const northwatchNorthFaceRidge = ellipticalRadial(
+        worldX, worldZ, 1150, -1650, 240, 80, 28
+      );
+      const northwatchCrownRidge = 21 * gaussian(
         northwatchCrownRidgeDistance, 38
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
@@ -524,7 +529,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [920, -1500], [975, -1540], [1035, -1595], [1090, -1650]
         ]
       );
-      const northwatchWestGully = -6.2 * gaussian(
+      const northwatchWestGully = -14 * gaussian(
         northwatchWestGullyDistance, 36
       );
       const northwatchEastGullyDistance = distanceToPolyline(
@@ -532,13 +537,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [1305, -1370], [1285, -1435], [1240, -1505], [1190, -1570]
         ]
       );
-      const northwatchEastGully = -5.4 * gaussian(
+      const northwatchEastGully = -12 * gaussian(
         northwatchEastGullyDistance, 32
       );
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
       // Widen the main massif into a coherent mountain body beneath the ridge.
-      const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 26);
+      const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 18);
       const westernFoothillBench = radial(worldX, worldZ, 430, -1370, 310, 7);
       // A broad western apron carries the massif down toward the ravine
       // crossing. The lower pass saddle keeps the approach traversable.
@@ -559,8 +564,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northernSpurDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_NORTHERN_SPUR
       );
-      const northernSpurShoulder = 2.8 * gaussian(northernSpurDistance, 205);
-      const northernSpur = 9 * gaussian(northernSpurDistance, 100);
+      const northernSpurShoulder = 4.2 * gaussian(northernSpurDistance, 205);
+      const northernSpur = 13 * gaussian(northernSpurDistance, 100);
       // The eastern buttress carries the ridge down into the lower mountain
       // shoulders, avoiding a thin crest that abruptly ends above the valley.
       const easternButtressDistance = distanceToPolyline(
@@ -772,7 +777,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFoothillSpine = 4.4 * gaussian(easternFoothillSpineDistance, 98);
       return mainSpineShoulder + mainSpine + westernSummitDome + northwatchSummitDome +
         northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
-        northwatchCrownSaddle + northwatchCrownShoulder + northwatchCrownRidge +
+        northwatchCrownSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge + northwatchCrownRidge +
         northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
@@ -839,7 +844,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // add landscape-scale variation without creating a straight strip or
       // a raised route-like band.
       const northeasternOuterFieldRise = ellipticalRadial(
-        worldX, worldZ, 1830, 250, 300, 220, 7.2
+        worldX, worldZ, 1830, 250, 240, 190, 11.0
       );
       const easternOuterFieldSwale = ellipticalRadial(
         worldX, worldZ, 1750, 650, 285, 185, -2.0
