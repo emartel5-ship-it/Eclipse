@@ -177,13 +177,15 @@ export function buildRiverBankData(samples, {
 export function sampleRiverCurrentAt(samples, worldX, worldZ, {
   baseSpeed = 1.8,
   gradeScale = 7,
-  influenceWidth = 12
+  influenceWidth = 12,
+  waterOffset = 1.25
 } = {}) {
   if (!Array.isArray(samples) || samples.length < 2 ||
       !Number.isFinite(worldX) || !Number.isFinite(worldZ) ||
       !Number.isFinite(baseSpeed) || baseSpeed < 0 ||
       !Number.isFinite(gradeScale) || gradeScale < 0 ||
-      !Number.isFinite(influenceWidth) || influenceWidth <= 0) return null;
+      !Number.isFinite(influenceWidth) || influenceWidth <= 0 ||
+      !Number.isFinite(waterOffset) || waterOffset < 0) return null;
 
   let best = null;
   for (let i = 0; i < samples.length - 1; i++) {
@@ -209,6 +211,9 @@ export function sampleRiverCurrentAt(samples, worldX, worldZ, {
         directionZ: dz / length,
         grade,
         height: a.height + (b.height - a.height) * t,
+        waterHalfWidth: Number.isFinite(a.waterHalfWidth) && Number.isFinite(b.waterHalfWidth)
+          ? a.waterHalfWidth + (b.waterHalfWidth - a.waterHalfWidth) * t
+          : 0,
         speed: baseSpeed * (1 + Math.min(1.5, grade * gradeScale))
       };
     }
@@ -219,6 +224,8 @@ export function sampleRiverCurrentAt(samples, worldX, worldZ, {
     directionX: best.directionX,
     directionZ: best.directionZ,
     height: best.height,
+    waterHeight: best.height + waterOffset,
+    waterHalfWidth: best.waterHalfWidth,
     speed: best.speed * falloff,
     grade: best.grade,
     distanceToCenterline: best.distance,
