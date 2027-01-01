@@ -85,6 +85,16 @@ test("Highlands–Forest river gorge supplies continuous authored terrain throug
   ) < 0.01, "downstream anchor must match measured Forest outlet elevation");
 });
 
+test("complete 4 km world sampler never leaves an ungrounded sample", () => {
+  for (let z = -2000; z <= 2000; z += 32) {
+    for (let x = -2000; x <= 2000; x += 32) {
+      const sample = sampleCompleteWorldTerrainAt(x, z);
+      assert.ok(sample && Number.isFinite(sample.terrainHeight),
+        "complete world terrain must be finite at (" + x + ", " + z + ")");
+    }
+  }
+});
+
 test("Highlands–Forest gorge fades its outer shoulder into regional terrain without an edge lip", () => {
   const a = [-40, 180];
   const b = [-260, 520];
