@@ -309,7 +309,8 @@ test("the default streamed world uses a consistent 16 m terrain lattice in all f
   const scene = new Group();
   const runtime = await createWorldTerrainRuntime(scene, {
     radius: 0,
-    maxActiveChunks: 4
+    maxActiveChunks: 4,
+    chunkBuildIntervalMs: 0
   });
   const biomeSamples = [
     { regionId: "ancient-forest", x: -1120, z: 520 },
@@ -321,7 +322,8 @@ test("the default streamed world uses a consistent 16 m terrain lattice in all f
   for (const sample of biomeSamples) {
     runtime.update(sample.x, sample.z);
     const mesh = scene.children.find(child =>
-      child.userData.regionId === sample.regionId
+      child.userData.regionId === sample.regionId &&
+      child.userData.worldDetailLevel === "near"
     );
     assert.ok(mesh, sample.regionId + " chunk should be generated");
     assert.equal(mesh.userData.sampleSpacing, 16, sample.regionId);
@@ -427,7 +429,8 @@ test("live runtime can stream walkable world-fill meshes in all four outer quadr
   const runtime = await createWorldTerrainRuntime(scene, {
     sampleSpacing: 8,
     radius: 0,
-    maxActiveChunks: 64
+    maxActiveChunks: 64,
+    chunkBuildIntervalMs: 0
   });
   const corners = [
     { x: -1900, z: -1900, id: "world-fill:0:0", label: "north-west" },
