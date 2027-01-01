@@ -1836,6 +1836,15 @@ function updatePlayer(dt) {
     player.rotation.y += angleDifference * (1 - Math.exp(-16 * dt));
   }
 
+  // Water current is a velocity contribution, not a per-frame impulse.
+  // Applying it to the desired velocity keeps drift stable across frame rates
+  // and prevents acceleration from growing without a physical limit.
+  if (swimmingActive && swimmingZone?.current) {
+    const current = swimmingZone.current;
+    desiredVelocity.x += current.directionX * current.speed * 0.48;
+    desiredVelocity.z += current.directionZ * current.speed * 0.48;
+  }
+
   // Smoothly build speed and slow down on release, while keeping controls responsive.
   const response = moving ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-20 * dt);
   if (combatMovementLocked) {
@@ -1845,13 +1854,6 @@ function updatePlayer(dt) {
     horizontalVelocity.lerp(desiredVelocity, response);
   }
   if (swimmingActive) {
-    // River current adds a continuous downstream drift. Rapids accelerate
-    // naturally because the current field derives speed from local channel grade.
-    const current = swimmingZone?.current;
-    if (current) {
-      horizontalVelocity.x += current.directionX * current.speed * 0.48;
-      horizontalVelocity.z += current.directionZ * current.speed * 0.48;
-    }
     // Underwater movement must not use ground-height collision checks: the
     // character root is below the pool floor's surrounding terrain height.
     // Let the player cross the shoreline instead of trapping them inside
