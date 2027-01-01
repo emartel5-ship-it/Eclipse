@@ -78,8 +78,8 @@ test("Highlands–Forest river gorge supplies continuous authored terrain throug
     samples[0].terrainHeight - 169.741
   ) < 0.01, "upstream anchor must match measured Highlands source elevation");
   assert.ok(Math.abs(
-    samples[4].terrainHeight - 19.325
-  ) < 0.01, "intermediate anchor must match measured Forest approach elevation");
+    samples[4].terrainHeight - 16.305
+  ) < 0.01, "intermediate channel anchor must include the authored 3.02 m bed cut");
   assert.ok(Math.abs(
     samples.at(-1).terrainHeight - 3.374
   ) < 0.01, "downstream anchor must match measured Forest outlet elevation");
@@ -497,7 +497,10 @@ test("Highlands ridge and glacial valley have finite terrain through a broad tra
     lowest = Math.min(lowest, sample.terrainHeight);
     if (previous !== null) {
       assert.ok(Math.abs(sample.terrainHeight - previous) < 18,
-        "ridge transect should not contain a sudden height spike");
+        "ridge transect should not contain a sudden height spike at X=" + x +
+        "; previous=" + previous.toFixed(2) +
+        "; current=" + sample.terrainHeight.toFixed(2) +
+        "; step=" + Math.abs(sample.terrainHeight - previous).toFixed(2));
     }
     previous = sample.terrainHeight;
   }
