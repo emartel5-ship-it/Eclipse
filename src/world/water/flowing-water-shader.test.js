@@ -49,6 +49,27 @@ test("vertical water keeps its stronger longitudinal flow with the explicit vary
   assert.doesNotMatch(shader.fragmentShader, /\bvUv\b/);
 });
 
+test("rapids turbulence adds layered surface motion and a restrained foam response", () => {
+  const shader = patchFlowingWaterShader(makeShader(), {
+    flowSpeed: 2.05,
+    rippleAmplitude: 0.025,
+    turbulence: 0.92
+  });
+  assert.deepEqual(shader.uniforms.uEclipseTurbulence, { value: 0.92 });
+  assert.match(shader.vertexShader, /uEclipseTurbulence/);
+  assert.match(shader.vertexShader, /1\.61/);
+  assert.match(shader.fragmentShader, /eclipseFoam/);
+  assert.match(shader.fragmentShader, /smoothstep/);
+});
+
+test("flow turbulence is constrained to a stable normalized range", () => {
+  assert.throws(() => patchFlowingWaterShader(makeShader(), {
+    flowSpeed: 1,
+    rippleAmplitude: 0.1,
+    turbulence: 1.1
+  }), /numeric motion settings/);
+});
+
 test("flowing water rejects incomplete shader variants rather than silently compiling a broken patch", () => {
   const shader = makeShader();
   shader.fragmentShader = "void main() {}";
