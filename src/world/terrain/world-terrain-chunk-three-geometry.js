@@ -87,6 +87,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     );
 
     const declarations = [
+      "uniform mat3 normalMatrix;",
       "uniform sampler2D terrainPrimaryMap;",
       "uniform sampler2D terrainBlendMap;",
       "uniform sampler2D terrainPrimaryRoughnessMap;",
