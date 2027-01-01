@@ -1,5 +1,5 @@
 import { WORLD_LANDMARKS, WORLD_REGIONS, WORLD_RIVER_POINTS, WORLD_MOUNTAIN_RIDGE, WORLD_ROUTES, WORLD_SIZE } from "./world-layout.js";
-import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+import { sampleCompleteWorldTerrainAt } from "./fixed-terrain-sampler.js";
 
 const DEFAULT_MAP_VIEW = Object.freeze({ zoom: 1, centerX: 0, centerZ: 0 });
 let activeMapView = { ...DEFAULT_MAP_VIEW };
@@ -16,7 +16,7 @@ function drawRelief(ctx,rect){
  if (!cachedReliefCanvas) {
  const n=512,c=document.createElement("canvas");c.width=n;c.height=n;const g=c.getContext("2d"),im=g.createImageData(n,n);
  const heights=new Float32Array(n*n),regionIds=new Array(n*n);let minHeight=Infinity,maxHeight=-Infinity;
- for(let py=0;py<n;py++){const z=WORLD_SIZE.minZ+py/(n-1)*WORLD_SIZE.depth;for(let px=0;px<n;px++){const x=WORLD_SIZE.minX+px/(n-1)*WORLD_SIZE.width,index=py*n+px,sample=sampleFixedTerrainAt(x,z);if(!sample||!Number.isFinite(sample.terrainHeight))continue;heights[index]=sample.terrainHeight;regionIds[index]=sample.regionId;minHeight=Math.min(minHeight,sample.terrainHeight);maxHeight=Math.max(maxHeight,sample.terrainHeight);}}
+ for(let py=0;py<n;py++){const z=WORLD_SIZE.minZ+py/(n-1)*WORLD_SIZE.depth;for(let px=0;px<n;px++){const x=WORLD_SIZE.minX+px/(n-1)*WORLD_SIZE.width,index=py*n+px,sample=sampleCompleteWorldTerrainAt(x,z);if(!sample||!Number.isFinite(sample.terrainHeight))continue;heights[index]=sample.terrainHeight;regionIds[index]=sample.regionId;minHeight=Math.min(minHeight,sample.terrainHeight);maxHeight=Math.max(maxHeight,sample.terrainHeight);}}
  const heightRange=Math.max(1,maxHeight-minHeight);
  for(let py=0;py<n;py++){for(let px=0;px<n;px++){const index=py*n+px,i=index*4,regionId=regionIds[index];if(!regionId){im.data[i]=190;im.data[i+1]=194;im.data[i+2]=177;im.data[i+3]=255;continue;}
  const h=heights[index],left=heights[py*n+Math.max(0,px-1)]||h,right=heights[py*n+Math.min(n-1,px+1)]||h,north=heights[Math.max(0,py-1)*n+px]||h,south=heights[Math.min(n-1,py+1)*n+px]||h;
