@@ -312,7 +312,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // a shallow saddle before the Rootwood ridge. These overlapping forms
       // add a continuous landform between existing landmarks, not isolated mounds.
       const northwesternWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -1630, -570, 250, 205, 18
+        worldX, worldZ, -1630, -470, 250, 205, 18
       );
       const upperWoodlandSaddle = ellipticalRadial(
         worldX, worldZ, -1320, -590, 220, 140, -14
