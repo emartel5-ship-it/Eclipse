@@ -108,6 +108,7 @@ export function sampleRiverCurrentAt(samples, worldX, worldZ, {
         directionX: dx / length,
         directionZ: dz / length,
         grade,
+        height: a.height + (b.height - a.height) * t,
         speed: baseSpeed * (1 + Math.min(1.5, grade * gradeScale))
       };
     }
