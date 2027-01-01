@@ -160,10 +160,14 @@ try {
     };
   });
   console.log("World-map toggle state after activation:", JSON.stringify(mapToggleState));
-  await page.waitForFunction(() => {
-    const overlay = document.querySelector(".world-map-overlay");
-    return Boolean(overlay && !overlay.classList.contains("hidden"));
-  }, undefined, { timeout: 5000 });
+  if (mapToggleState.expanded !== "true" ||
+      mapToggleState.overlayClass.includes("hidden")) {
+    throw new Error("The live world-map toggle did not open the overlay: " +
+      JSON.stringify(mapToggleState));
+  }
+  // The click handler renders the map synchronously. Avoid a requestAnimationFrame
+  // poll here: a large first relief/canopy draw can delay RAF even though the
+  // overlay is already open and its canvas is ready for inspection.
   const fullMapState = await page.evaluate(() => {
     const map = document.querySelector(".world-map-canvas");
     const rect = map?.getBoundingClientRect();
