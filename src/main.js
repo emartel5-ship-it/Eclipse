@@ -21,6 +21,7 @@ import { buildHighlandsBridgeSceneObject, createHighlandsBridgeSurfaceSampler } 
 import { buildHighlandsApproachSceneObject, createHighlandsApproachSurfaceSampler } from "./world/terrain/highlands-approach-scene.js";
 import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./world/collisions/camera-collision-objects.js";
 import { attachWorldProgressPreview } from "./world/terrain/world-progress-preview.js";
+import { createWorldMapView } from "./world/terrain/world-map-view.js";
 import { createVeilstagTestRuntime } from "./world/creatures/veilstag-test-runtime.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
@@ -32,6 +33,7 @@ const errorBox = document.querySelector("#error");
 const errorMessage = document.querySelector("#error-message");
 const status = document.querySelector("#status");
 const testMapMode = new URLSearchParams(window.location.search).get("mode") === "test";
+const worldMap = testMapMode ? null : createWorldMapView(document.querySelector("#game"));
 const animatedWaterMaterials = [];
 
 function createFlowingWaterMaterial({
@@ -1940,6 +1942,7 @@ function animate() {
   const worldPosition = testMapMode ? null : sceneToWorldCoordinates(player.position.x, player.position.z);
   if (worldPosition && worldTerrainRuntime) worldTerrainRuntime.update(worldPosition.x, worldPosition.z);
   if (worldPosition && forestVegetationRuntime) forestVegetationRuntime.update(worldPosition.x, worldPosition.z);
+  if (worldPosition && worldMap) worldMap.update(worldPosition.x, worldPosition.z, player.rotation.y);
   renderer.render(scene, camera);
 }
 // Stream real Ancient Forest ecology in terrain-sized chunks around the player.
