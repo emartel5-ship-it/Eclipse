@@ -41,6 +41,11 @@ test("gorge rapids are identified only where the sampled downhill grade supports
   assert.ok(rapids.length > 300 && rapids.length < 550);
   assert.ok(rapids.totalDrop > 90 && rapids.totalDrop < 130);
   assert.ok(data.foamPositions.length > 0);
+  assert.ok(data.rapidsRocks.length >= 2);
+  assert.ok(data.rapidsRocks.every(rock =>
+    Number.isFinite(rock.x) && Number.isFinite(rock.y) &&
+    Number.isFinite(rock.z) && rock.radius > 0
+  ));
   assert.equal(data.foamPositions.length % 12, 0);
   assert.equal(data.foamUvs.length, data.foamPositions.length / 3 * 2);
   assert.equal(data.foamIndices.length, data.foamPositions.length / 3 / 4 * 6);
