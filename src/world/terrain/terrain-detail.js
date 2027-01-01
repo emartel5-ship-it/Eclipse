@@ -300,10 +300,10 @@ const KINGDOM_EASTERN_HIGHLAND_RANGE = Object.freeze([
   [1780, 250], [1850, 520], [1790, 790], [1690, 1050], [1580, 1280]
 ]);
 const SANCTUARY_DUSKWARD_RANGE = Object.freeze([
-  [-1840, -600], [-1640, -390], [-1430, -250], [-1190, -270], [-970, -390]
+  [-1840, -600], [-1640, -390], [-1430, -250], [-1190, -270]
 ]);
 const SANCTUARY_SOUTHERN_PEAK_CHAIN = Object.freeze([
-  [-1480, -1780], [-1220, -1840], [-960, -1810], [-720, -1710], [-500, -1530]
+  [-1100, -1780], [-1220, -1840], [-960, -1810], [-720, -1710], [-500, -1530]
 ]);
 
 
@@ -357,10 +357,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // swale gives the landform a natural drainage direction without making
       // a straight corridor or a road-like strip.
       const centralWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -610, 300, 315, 225, 16.5
+        worldX, worldZ, -610, 300, 315, 225, 12
       );
       const centralWoodlandCrest = ellipticalRadial(
-        worldX, worldZ, -610, 300, 160, 150, 5
+        worldX, worldZ, -610, 300, 160, 150, 4
       );
       const centralWoodlandSwale = ellipticalRadial(
         worldX, worldZ, -430, 500, 260, 165, -2.8
@@ -445,10 +445,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [-650, 250], [-500, 350], [-390, 485], [-285, 650], [-190, 835]
         ]
       );
-      const centralEasternFoothillShoulder = 2.8 * gaussian(
+      const centralEasternFoothillShoulder = 4.5 * gaussian(
         centralEasternFoothillDistance, 190
       );
-      const centralEasternFoothillCrest = 5.2 * gaussian(
+      const centralEasternFoothillCrest = 16.5 * gaussian(
         centralEasternFoothillDistance, 92
       );
       // A shallow offset swale breaks the shoulder and preserves a natural
@@ -484,7 +484,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 260, 60, 14
+        worldX, worldZ, -1000, 390, 260, 60, 18
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -555,7 +555,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 225, 195, 58
+        worldX, worldZ, 850, -1510, 270, 235, 58
       );
       const northwatchCentralCrown = ellipticalRadial(
         worldX, worldZ, 1120, -1510, 225, 300, 72
@@ -800,7 +800,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const cirqueOutletCut = -1.8 * gaussian(cirqueOutletDistance, 19);
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where the broad summit shoulders approach the valley corridor.
-      const glacialValley = -34 * gaussian(
+      const glacialValley = -46 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 105
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
@@ -1079,7 +1079,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // rises and a shallow hollow. These broad forms break up the long
       // heightmap slopes without creating parallel bands or route-like strips.
       const easternFarmlandHummock = ellipticalRadial(
-        worldX, worldZ, 1190, 610, 285, 205, 5.5
+        worldX, worldZ, 1190, 610, 285, 205, 10.5
       );
       const easternFarmlandBench = ellipticalRadial(
         worldX, worldZ, 1510, 390, 245, 175, 2.3
@@ -1091,7 +1091,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // foothill swell rather than a long featureless heightmap slope.
       // Offset hollows interrupt the rise and leave natural drainage lanes.
       const centralEasternFoothillRise = ellipticalRadial(
-        worldX, worldZ, 1030, 930, 315, 205, 3.4
+        worldX, worldZ, 1030, 930, 315, 205, 11.5
       );
       const centralEasternFoothillShoulder = ellipticalRadial(
         worldX, worldZ, 1180, 1040, 230, 155, 1.6
@@ -1128,7 +1128,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, SANCTUARY_OUTER_RIM
       );
       const outerRimShoulder = 2.3 * gaussian(outerRimDistance, 215);
-      const outerRimRidge = 7.5 * gaussian(outerRimDistance, 92);
+      const outerRimRidge = 22 * gaussian(outerRimDistance, 92);
       const southernRimDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_SOUTHERN_RIM
       );
@@ -1158,6 +1158,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The sanctuary sits inside a broad enclosed basin, not merely a set
       // of isolated landmark bumps.
       const innerCalderaBasin = radial(worldX, worldZ, -900, -1080, 470, -18);
+      // A shallow outer apron keeps the far north-west caldera tail below the broken rim.
+      const northwesternOuterLowland = radial(worldX, worldZ, -1600, -1800, 150, -4);
       const innerApproach = -3.8 * gaussian(
         Math.hypot(worldX + 650, worldZ + 1080), 185
       );
@@ -1194,7 +1196,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, SANCTUARY_INNER_NORTH_SHOULDER
       );
       const innerNorthShoulder = 2.1 * gaussian(innerNorthDistance, 145);
-      const innerNorthCrest = 6.4 * gaussian(innerNorthDistance, 66);
+      const innerNorthCrest = 16 * gaussian(innerNorthDistance, 66);
       const northFeederDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_NORTH_BASIN_FEEDER
       );
@@ -1215,7 +1217,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         southernPeakShoulder + southernPeakCrest +
         outerRimShoulder + outerRimRidge +
         southernRimShoulder + southernRimRidge +
-        northwesternRimShoulder + northwesternRimCrest + innerCalderaBasin +
+        northwesternRimShoulder + northwesternRimCrest + northwesternOuterLowland + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
         southernGateSaddle + southernGateCut + easternBasinBench +
         southwestGullyValley + southwestGullyCut + southwestGateApron +
