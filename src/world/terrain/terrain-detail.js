@@ -437,6 +437,30 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const easternRidgeShoulder = 2.2 * gaussian(easternRidgeDistance, 190);
       const easternRidge = 6.2 * gaussian(easternRidgeDistance, 108);
+      // A curved central-to-eastern foothill ties the woodland shoulder into
+      // the existing eastern ridge. Its broad base fills the long transition
+      // without creating a straight raised strip or blocking the river valley.
+      const centralEasternFoothillDistance = distanceToPolyline(
+        worldX, worldZ, [
+          [-650, 250], [-500, 350], [-390, 485], [-285, 650], [-190, 835]
+        ]
+      );
+      const centralEasternFoothillShoulder = 2.8 * gaussian(
+        centralEasternFoothillDistance, 190
+      );
+      const centralEasternFoothillCrest = 5.2 * gaussian(
+        centralEasternFoothillDistance, 92
+      );
+      // A shallow offset swale breaks the shoulder and preserves a natural
+      // low route between the central woodland and the eastern ridge.
+      const centralEasternFoothillSwaleDistance = distanceToPolyline(
+        worldX, worldZ, [
+          [-535, 210], [-425, 315], [-315, 455], [-220, 610], [-135, 785]
+        ]
+      );
+      const centralEasternFoothillSwale = -1.8 * gaussian(
+        centralEasternFoothillSwaleDistance, 48
+      );
       // A low, broken wooded rim gives Ranger's Clearing a natural sense
       // of enclosure without turning the starting area into a flat bowl.
       // The southern opening remains broad so the player can see out toward
@@ -499,7 +523,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         marshFeederCut + marshRiverConfluence +
         westernTributaryValley + westernTributaryBed +
         westernRiverConfluence + easternRidgeShoulder + easternRidge +
-        clearingRimShoulder + clearingRimCrest + clearingFloor +
+        centralEasternFoothillShoulder + centralEasternFoothillCrest +
+        centralEasternFoothillSwale + clearingRimShoulder + clearingRimCrest + clearingFloor +
         clearingEasternRoll + clearingSouthernSwale +
         clearingWesternMeadowRise + clearingMeadowCrossSwale +
         centralWoodlandShoulder + centralWoodlandCrest + centralWoodlandSwale + elderHummock +
