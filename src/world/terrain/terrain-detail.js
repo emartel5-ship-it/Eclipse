@@ -487,7 +487,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 260, 75, 65
+        worldX, worldZ, -1000, 390, 300, 110, 72
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -558,7 +558,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 380, 340, 54
+        worldX, worldZ, 850, -1510, 520, 470, 54
       );
       const northwatchCentralCrown = ellipticalRadial(
         worldX, worldZ, 1120, -1510, 390, 410, 56
@@ -1014,7 +1014,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternHighlandCrest = 28 * gaussian(easternHighlandDistance, 108);
 
       const southernRidgeShoulder = 4.2 * gaussian(southernRidgeDistance, 250);
-      const southernRidge = 12.5 * gaussian(southernRidgeDistance, 150);
+      // Broaden the crest so adjacent five-metre samples do not form a
+      // sharp local ridge spike while preserving the connected mountain chain.
+      const southernRidge = 12.5 * gaussian(southernRidgeDistance, 205);
       // A rounded spur ties Crownkeep's eastern shoulder into the southern
       // ridge, giving the castle hill a continuous landform connection.
       const crownkeepSpurDistance = distanceToPolyline(
