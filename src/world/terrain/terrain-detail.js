@@ -497,30 +497,30 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1660, 145, 125, 58
+        worldX, worldZ, 850, -1510, 130, 108, 68
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 180, 230, 65
+        worldX, worldZ, 1120, -1510, 150, 180, 74
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1380, -1480, 145, 125, 50
+        worldX, worldZ, 1380, -1480, 132, 108, 62
       );
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
       const northwatchWesternSaddle = ellipticalRadial(
-        worldX, worldZ, 980, -1575, 125, 85, -36
+        worldX, worldZ, 980, -1510, 108, 76, -44
       );
       const northwatchEasternSaddle = ellipticalRadial(
-        worldX, worldZ, 1250, -1470, 125, 85, -34
+        worldX, worldZ, 1250, -1470, 108, 76, -42
       );
       const northwatchCrownRidgeDistance = distanceToPolyline(
         worldX, worldZ, [
-          [760, -1710], [850, -1660], [980, -1575],
+          [760, -1515], [850, -1510], [980, -1510],
           [1120, -1510], [1250, -1470], [1380, -1480]
         ]
       );
       const northwatchCrownShoulder = 7.5 * gaussian(
-        northwatchCrownRidgeDistance, 120
+        northwatchCrownRidgeDistance, 105
       );
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
@@ -528,13 +528,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 1150, -1650, 240, 120, 34
       );
       const northwatchCrownRidge = 20 * gaussian(
-        northwatchCrownRidgeDistance, 75
+        northwatchCrownRidgeDistance, 52
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
       // broad troughs separate the crown shoulders and feed the cirque below.
       const northwatchWestGullyDistance = distanceToPolyline(
         worldX, worldZ, [
-          [920, -1500], [975, -1540], [1035, -1595], [1090, -1650]
+          [920, -1400], [975, -1450], [1035, -1510], [1090, -1570]
         ]
       );
       const northwatchWestGully = -14 * gaussian(
