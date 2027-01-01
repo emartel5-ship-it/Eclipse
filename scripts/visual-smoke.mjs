@@ -150,7 +150,7 @@ try {
   }
   await writeFile("artifacts/eclipse-live-world-minimap.png",
     Buffer.from(minimapDataUrl.split(",")[1], "base64"));
-  await page.locator(".world-map-toggle").click();
+  await page.locator(".world-map-toggle").evaluate(button => button.click());
   await page.waitForFunction(() =>
     !document.querySelector(".world-map-overlay")?.classList.contains("hidden"),
     undefined,
