@@ -83,7 +83,10 @@ try {
         terrain.desiredChunks > 0 &&
         terrain.loadedChunks > 0 &&
         terrain.queuedChunks === 0 &&
-        terrain.failedChunks === 0;
+        terrain.failedChunks === 0 &&
+        terrain.distantViewChunks > 0 &&
+        terrain.distantViewQueuedChunks === 0 &&
+        terrain.distantViewFailedChunks === 0;
     }, undefined, { timeout: 90000, polling: 250 });
   } catch (error) {
     const report = {
@@ -119,6 +122,10 @@ try {
     forestRenderedInstances: rangersForest?.renderedInstanceCount ?? 0,
     terrainLoadedChunks: rangersTerrain?.loadedChunks ?? 0,
     distantBuiltChunks: rangersTerrain?.distantBuiltChunks ?? 0,
+    distantViewBuiltChunks: rangersTerrain?.distantViewBuiltChunks ?? 0,
+    distantViewChunks: rangersTerrain?.distantViewChunks ?? 0,
+    distantViewQueuedChunks: rangersTerrain?.distantViewQueuedChunks ?? 0,
+    distantViewFailedChunks: rangersTerrain?.distantViewFailedChunks ?? 0,
     distantFailedChunks: rangersTerrain?.distantFailedChunks ?? 0
   }));
   await page.waitForTimeout(1000);
@@ -210,7 +217,10 @@ try {
       terrain.desiredChunks > 0 &&
       terrain.loadedChunks > 0 &&
       terrain.queuedChunks === 0 &&
-      terrain.failedChunks === 0;
+      terrain.failedChunks === 0 &&
+        terrain.distantViewChunks > 0 &&
+        terrain.distantViewQueuedChunks === 0 &&
+        terrain.distantViewFailedChunks === 0;
   }, undefined, { timeout: 90000, polling: 250 });
   const northwatchCamera = await page.evaluate(() => {
     const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
