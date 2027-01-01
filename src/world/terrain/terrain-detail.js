@@ -312,10 +312,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // a shallow saddle before the Rootwood ridge. These overlapping forms
       // add a continuous landform between existing landmarks, not isolated mounds.
       const northwesternWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -1630, -570, 320, 205, 12.5
+        worldX, worldZ, -1630, -570, 320, 205, 14
       );
       const upperWoodlandSaddle = ellipticalRadial(
-        worldX, worldZ, -1320, -590, 270, 205, -8.0
+        worldX, worldZ, -1320, -590, 270, 205, -14
       );
       const southernWoodlandShelf = radial(worldX, worldZ, -1120, 1190, 430, 4.2);
       // Broad, overlapping woodland hummocks break up the long gentle
@@ -339,6 +339,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // a straight corridor or a road-like strip.
       const centralWoodlandShoulder = ellipticalRadial(
         worldX, worldZ, -610, 300, 315, 225, 16.5
+      );
+      const centralWoodlandCrest = ellipticalRadial(
+        worldX, worldZ, -610, 300, 160, 150, 5
       );
       const centralWoodlandSwale = ellipticalRadial(
         worldX, worldZ, -430, 500, 260, 165, -2.8
@@ -410,7 +413,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, FOREST_RANGERS_CLEARING_RIM
       );
       const clearingRimShoulder = 5.2 * gaussian(clearingRimDistance, 55);
-      const clearingRimCrest = 18.0 * gaussian(clearingRimDistance, 50);
+      const clearingRimCrest = 24.0 * gaussian(clearingRimDistance, 50);
       const clearingFloor = radial(worldX, worldZ, -1120, 520, 190, -3.0);
       // The starting meadow should feel gently rolling underfoot, not like a
       // flat staging pad. These broad, overlapping rises and a shallow swale
@@ -425,7 +428,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 260, 170, 15
+        worldX, worldZ, -1000, 390, 200, 130, 11
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -466,7 +469,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         clearingRimShoulder + clearingRimCrest + clearingFloor +
         clearingEasternRoll + clearingSouthernSwale +
         clearingWesternMeadowRise + clearingMeadowCrossSwale +
-        centralWoodlandShoulder + centralWoodlandSwale + elderHummock +
+        centralWoodlandShoulder + centralWoodlandCrest + centralWoodlandSwale + elderHummock +
         mossfallCut + marshBasin + marshWetlandLowland +
         easternWoodlandShoulder + easternWoodlandCrest +
         westernHollow + westernHollowCut;
@@ -537,16 +540,14 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [1305, -1370], [1285, -1435], [1240, -1505], [1190, -1570]
         ]
       );
-      const northwatchEastGully = -7.5 * gaussian(
-        northwatchEastGullyDistance, 58
+      const northwatchEastGully = -3.5 * gaussian(
+        northwatchEastGullyDistance, 65
       );
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
       // A broad rock bench softens a measured heightfield step on the eastern
       // Northwatch face while leaving the surrounding summit relief intact.
-      const northwatchEastFaceBench = ellipticalRadial(
-        worldX, worldZ, 1390, -1370, 40, 120, 8
-      );
+      const northwatchEastFaceBench = 0;
       // Widen the main massif into a coherent mountain body beneath the ridge.
       const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 18);
       const westernFoothillBench = radial(worldX, worldZ, 430, -1370, 310, 7);
@@ -784,7 +785,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
         northwatchCrownSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge + northwatchCrownRidge +
         northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
-        easternSummitDome + northwatchEastFaceBench + massifShoulder + westernFoothillBench +
+        easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtressShoulder + westernButtress + northernSpurShoulder + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
