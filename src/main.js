@@ -908,25 +908,40 @@ function isInsideSwimmingZone() {
     swimmingZone = null;
     return false;
   }
+
   let strongest = null;
   for (const sampleCurrent of riverCurrentSamplers) {
     const current = sampleCurrent(worldPosition.x, worldPosition.z, {
-      influenceWidth: 5.2,
+      influenceWidth: 7.2,
       baseSpeed: 1.65,
-      gradeScale: 5.5
+      gradeScale: 5.5,
+      waterOffset: 1.25
     });
     if (current && (!strongest || current.influence > strongest.influence)) {
       strongest = current;
     }
   }
-  if (!strongest || strongest.distanceToCenterline > 4.4) {
+  if (!strongest || strongest.waterHalfWidth <= 0 ||
+      strongest.distanceToCenterline > strongest.waterHalfWidth + 0.55) {
     swimmingZone = null;
     return false;
   }
-  // Keep the character's root just below the visible waterline. The river
-  // current is sampled continuously from the nearest authored channel segment.
+
+  // Compare the real local ground against the sampled water surface. The
+  // character only switches to swimming once the water is deep enough to
+  // cover the lower body; shallow margins remain walkable/wadeable.
+  const localGround = surfaceAt(player.position.x, player.position.z);
+  const waterSurface = worldHeightToSceneHeight(strongest.waterHeight);
+  const depth = waterSurface - localGround;
+  if (!Number.isFinite(depth) || depth < 0.72) {
+    swimmingZone = null;
+    return false;
+  }
+
   swimmingZone = {
-    swimY: worldHeightToSceneHeight(strongest.height + 0.62),
+    swimY: waterSurface - 1.08,
+    waterSurface,
+    depth,
     current: strongest
   };
   return true;
@@ -964,8 +979,15 @@ function updateSwimmingState() {
   const shouldSwim = grounded && isInsideSwimmingZone();
   if (shouldSwim === swimmingActive) {
     if (swimmingActive) {
-      player.position.y = swimmingZone.swimY;
-      if (characterModel) characterModel.rotation.x = -0.06;
+      // Ease down through the surface on entry and gently bob toward the
+      // correct immersion depth instead of snapping onto the water plane.
+      player.position.y = THREE.MathUtils.damp(
+        player.position.y,
+        swimmingZone.swimY,
+        5.5,
+        1 / 60
+      );
+      if (characterModel) characterModel.rotation.x = -0.10;
     } else if (characterModel) characterModel.rotation.x = 0;
     return;
   }
@@ -973,9 +995,9 @@ function updateSwimmingState() {
   swimmingActive = shouldSwim;
   if (characterModel) characterModel.rotation.x = swimmingActive ? -0.06 : 0;
   if (swimmingActive) {
-    player.position.y = swimmingZone.swimY;
+    // Preserve the entry height and let the next frames smoothly submerge.
     verticalVelocity = 0;
-    status.textContent = "Swimming · hold W to swim forward";
+    status.textContent = "Entering water · hold W to swim";
   } else {
     if (swimmingAction) {
       const finishedSwimAction = swimmingAction;
