@@ -43,7 +43,7 @@ export const WORLD_REGIONS = Object.freeze([
     name: "The Forgotten Kingdom",
     theme: "overgrown roads, ruined settlements, castle and farmland",
     outline: [
-      [150, 350], [850, 100], [1550, 250], [1950, 800],
+      [150, 350], [850, 100], [1550, 250], [1950, 250], [1950, 800],
       [1850, 1550], [1250, 1900], [500, 1750], [100, 1100]
     ]
   },
