@@ -482,7 +482,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // instead of relying on three isolated summit domes; the broad shoulder
       // ties it into the massif and keeps the profile from reading as a wall.
       const mainSpineShoulder = 24 * gaussian(ridgeDistance, 260);
-      const mainSpine = 46 * gaussian(ridgeDistance, 72);
+      const mainSpine = 46 * gaussian(ridgeDistance, 100);
       // Three broad summit domes create a rounded, irregular alpine skyline.
       // Their wide Gaussian shoulders overlap the main ridge instead of
       // producing isolated spikes or angular low-poly peaks.
@@ -525,7 +525,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
-        worldX, worldZ, 1150, -1650, 240, 80, 34
+        worldX, worldZ, 1150, -1650, 240, 100, 34
       );
       const northwatchCrownRidge = 28 * gaussian(
         northwatchCrownRidgeDistance, 85
@@ -594,10 +594,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternSpur = 13 * gaussian(easternSpurDistance, 74);
       // A broad horseshoe headwall and sheltered hollow add an eroded
       // cirque form to the eastern massif instead of another isolated peak.
-      const easternCirqueRim = 9 * gaussian(
+      const easternCirqueRim = 16 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_CIRQUE_RIM), 82
       );
-      const easternCirqueBowl = radial(worldX, worldZ, 1620, -930, 130, -11);
+      const easternCirqueBowl = radial(worldX, worldZ, 1620, -930, 130, -15);
       // A second, western cirque cuts into the massif above the main glacial
       // trough. Its broken rim and outlet make it a connected headwater basin.
       const westernCirqueRimDistance = distanceToPolyline(
