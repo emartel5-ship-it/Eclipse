@@ -99,7 +99,7 @@ test("Highlands summits have broad rounded shoulders rather than narrow angular 
     assert.ok(peak > shoulder + 5,
       "summit should rise above its broad cross-ridge shoulder");
     assert.ok(Math.abs(nearby - peak) < 2,
-      "small steps across the summit must remain smooth");
+      "small steps across the summit must remain smooth at (" + x + ", " + z + "); peak=" + peak.toFixed(3) + ", nearby=" + nearby.toFixed(3));
   }
 });
 
@@ -210,7 +210,7 @@ test("Highlands eastern cirque has a raised horseshoe rim around a sheltered bow
   const rim = sampleAuthoredTerrainDetail("highlands", 1540, -720);
   const bowl = sampleAuthoredTerrainDetail("highlands", 1620, -930);
   const nearbyRim = sampleAuthoredTerrainDetail("highlands", 1545, -715);
-  assert.ok(rim > bowl + 12);
+  assert.ok(rim > bowl + 12, "rim=" + rim.toFixed(3) + ", bowl=" + bowl.toFixed(3));
   assert.ok(Math.abs(nearbyRim - rim) < 2);
 });
 
