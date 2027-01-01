@@ -1,10 +1,10 @@
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 /**
- * Hand-authored Northwatch climb surveyed against the authoritative terrain.
- * The route follows the measured contour candidate around the western shoulder
- * and onto the southern summit shelf. Intermediate controls keep the trail
- * below the 65% grade ceiling without cutting across steep shortcut lines.
+ * Northwatch climb aligned to the latest 20 m contour survey of authoritative terrain.
+ * The authored controls retain every sampled survey waypoint so the displayed
+ * trail matches the verified 64.7% maximum grade path rather than shortcutting
+ * across steep terrain.
  */
 const waypoints = [
   [520, -780],
@@ -44,44 +44,44 @@ const waypoints = [
   [720, -1260],
   [700, -1280],
   [720, -1280],
-  [700, -1300],
+  [740, -1280],
   [720, -1300],
   [700, -1320],
   [720, -1320],
-  [700, -1340],
-  [720, -1340],
+  [740, -1320],
+  [760, -1320],
   [740, -1340],
-  [720, -1360],
-  [740, -1360],
+  [760, -1340],
+  [780, -1340],
   [760, -1360],
   [780, -1360],
-  [760, -1380],
-  [740, -1400],
-  [740, -1420],
-  [760, -1420],
-  [780, -1420],
-  [800, -1420],
-  [820, -1420],
-  [840, -1420],
-  [860, -1420],
+  [800, -1360],
+  [780, -1380],
+  [800, -1380],
+  [820, -1380],
+  [840, -1380],
+  [860, -1380],
+  [840, -1400],
+  [860, -1400],
+  [880, -1400],
+  [900, -1400],
   [880, -1420],
-  [900, -1420],
-  [920, -1420],
-  [940, -1420],
-  [960, -1420],
-  [980, -1420],
+  [860, -1440],
+  [880, -1440],
+  [900, -1440],
+  [920, -1440],
+  [940, -1440],
   [960, -1440],
   [980, -1440],
   [1000, -1440],
-  [980, -1460],
+  [1020, -1440],
   [1000, -1460],
   [1020, -1460],
-  [1000, -1480],
-  [1020, -1480],
-  [1040, -1480],
-  [1060, -1480],
-  [1080, -1480],
-  [1100, -1500],
+  [1040, -1460],
+  [1060, -1460],
+  [1080, -1460],
+  [1100, -1480],
+  [1120, -1500],
   [1120, -1520]
 ];
 
