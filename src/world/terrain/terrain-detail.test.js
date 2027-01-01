@@ -97,7 +97,7 @@ test("Highlands summits have broad rounded shoulders rather than narrow angular 
     );
     const nearby = sampleAuthoredTerrainDetail("highlands", x + 5, z + 5);
     assert.ok(peak > shoulder + 5,
-      "summit should rise above its broad cross-ridge shoulder");
+      "summit should rise above its broad cross-ridge shoulder; peak="+peak+" shoulder="+shoulder+" nearby="+nearby);
     assert.ok(Math.abs(nearby - peak) < 2.5,
       "small steps across the summit must remain smooth at (" + x + ", " + z + "); peak=" + peak.toFixed(3) + ", nearby=" + nearby.toFixed(3));
   }
@@ -135,7 +135,7 @@ test("Forgotten Kingdom eastern farmland gains broad, irregular rolling relief",
   const liveHollow = sampleFixedTerrainAt(1370, 760);
 
   assert.ok(hummock > hummockFlank + 0.8,
-    "the eastern farmland rise must merge into lower surrounding ground");
+    "the eastern farmland rise must merge into lower surrounding ground; hummock="+hummock+" flank="+hummockFlank);
   assert.ok(bench > 1,
     "a second offset bench should add another broad terrain scale");
   assert.ok(hollow < hummock - 2.3,
@@ -152,7 +152,7 @@ test("Eclipse Sanctuary detail shapes the sanctum shelf and Moonwell hollow", ()
   assert.ok(moonwell < -9);
   // The broad caldera's outer shoulder still has a small negative tail here;
   // it should remain much shallower than the sanctum basin, not exactly zero.
-  assert.ok(outer < 0 && outer > -3);
+  assert.ok(outer < 0 && outer > -3, "outer caldera tail="+outer);
 });
 
 test("real Ancient Forest landforms define secondary ridges and a connected river valley", () => {
@@ -220,7 +220,7 @@ test("real Highlands add a distinct eastern spur and glacial valley", () => {
   const valley = sampleAuthoredTerrainDetail("highlands", 900, -1190);
   const valleyFlank = sampleAuthoredTerrainDetail("highlands", 900, -1000);
   assert.ok(spur > spurFlank + 5);
-  assert.ok(valley < valleyFlank - 4);
+  assert.ok(valley < valleyFlank - 4, "glacial valley="+valley+" flank="+valleyFlank);
 });
 
 test("Highlands western gateway forms a broad foothill apron around the Broken Pass approach", () => {
@@ -352,7 +352,7 @@ test("Sanctuary outer caldera rim widens into a broad natural shoulder", () => {
   const liveShoulder = sampleFixedTerrainAt(-1010, -530);
 
   assert.ok(crest > outerShoulder + 0.5,
-    "the outer caldera rim should rise above its broad outer shoulder");
+    "the outer caldera rim should rise above its broad outer shoulder; crest="+crest+" shoulder="+outerShoulder);
   assert.ok(liveCrest && liveShoulder,
     "the rim and shoulder should belong to the authoritative Sanctuary surface");
 });
@@ -530,7 +530,7 @@ test("Sanctuary inner shoulder and northern feeder add connected basin-scale rel
   const liveCrest = sampleFixedTerrainAt(-950, -805);
   const liveFeeder = sampleFixedTerrainAt(-1050, -1090);
 
-  assert.ok(crest > flank + 2.5);
+  assert.ok(crest > flank + 2.5, "inner crest="+crest+" flank="+flank);
   assert.ok(feeder < feederBank - 0.8);
   assert.ok(liveCrest && liveFeeder);
   assert.equal(liveCrest.regionId, "eclipse-sanctuary");
@@ -544,7 +544,7 @@ test("Ranger's Clearing meadow floor has broad, offset rolling ground contours",
   const liveFlank = sampleFixedTerrainAt(-600, 300);
 
   assert.ok(westernRise > outerFlank + 1,
-    "the meadow rise should blend into a lower, broad cross-slope");
+    "the meadow rise should blend into a lower, broad cross-slope; rise="+westernRise+" flank="+outerFlank);
   assert.ok(crossSwale < westernRise,
     "the shallow swale should sit below the adjacent meadow rise");
   assert.ok(liveRise && liveFlank,
@@ -609,7 +609,7 @@ test("Forgotten Kingdom central-eastern lowlands gain connected foothill relief 
   const liveHollow = sampleFixedTerrainAt(1260, 850);
 
   assert.ok(foothill > outerFlank + 1,
-    "the broad foothill swell should rise gently above its outer flank");
+    "the broad foothill swell should rise gently above its outer flank; foothill="+foothill+" flank="+outerFlank);
   assert.ok(foothill > hollow + 2,
     "the offset hollow should interrupt the foothill rise and preserve a drainage lane");
   assert.ok(Number.isFinite(northernSwale),
@@ -627,7 +627,7 @@ test("Ancient Forest central woodland connects into the eastern ridge through a 
   const liveSwale = sampleFixedTerrainAt(-315, 455);
 
   assert.ok(foothill > flank + 1,
-    "the central-eastern foothill should rise gently above its outer flank");
+    "the central-eastern foothill should rise gently above its outer flank; foothill="+foothill+" flank="+flank);
   assert.ok(swale < foothill,
     "the offset swale should remain lower than the connected foothill");
   assert.ok(liveFoothill && liveSwale,
