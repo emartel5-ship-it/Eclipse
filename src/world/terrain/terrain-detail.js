@@ -551,7 +551,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
       // Widen the main massif into a coherent mountain body beneath the ridge.
-      const massifShoulder = radial(worldX, worldZ, 365, 18);
+      const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 18);
       const westernFoothillBench = radial(worldX, worldZ, 430, -1370, 310, 7);
       // A broad western apron carries the massif down toward the ravine
       // crossing. The lower pass saddle keeps the approach traversable.
