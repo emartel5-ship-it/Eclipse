@@ -10,9 +10,17 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest full-world visual/test run for each branch. Several
+# simultaneous Chromium captures contend for the same hosted runner resources
+# and can make otherwise healthy world screenshots stall.
+concurrency:
+  group: eclipse-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
