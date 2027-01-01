@@ -422,7 +422,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Widen the meeting point where Mossfall's marsh feeder reaches the
       // main river. A soft confluence hollow blends both drainage corridors
       // instead of letting them meet as two narrow, unrelated cuts.
-      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 68, -8);
+      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 100, -16);
       const westernTributaryDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_TRIBUTARY
       );
@@ -448,7 +448,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const centralEasternFoothillShoulder = 4.5 * gaussian(
         centralEasternFoothillDistance, 190
       );
-      const centralEasternFoothillCrest = 16.5 * gaussian(
+      const centralEasternFoothillCrest = 22 * gaussian(
         centralEasternFoothillDistance, 92
       );
       // A shallow offset swale breaks the shoulder and preserves a natural
@@ -484,7 +484,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 260, 60, 18
+        worldX, worldZ, -1000, 390, 300, 75, 30
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -495,7 +495,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Spread the wetland into a broad east-west lowland. The elongated
       // shelf joins the feeder valley while avoiding a circular crater shape.
       const marshWetlandLowland = ellipticalRadial(
-        worldX, worldZ, -360, 760, 250, 145, -2.8
+        worldX, worldZ, -360, 760, 300, 170, -6.2
       );
       // A low wooded spine separates the eastern wetland edge from the
       // Kingdom approach without forming a wall across the travel corridor.
@@ -558,7 +558,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 850, -1510, 270, 235, 58
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 225, 300, 72
+        worldX, worldZ, 1120, -1510, 270, 320, 60
       );
       const northwatchEasternTooth = ellipticalRadial(
         worldX, worldZ, 1380, -1480, 175, 150, 58
@@ -978,7 +978,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const courtyardFanDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_COURTYARD_OUTLET_FAN
       );
-      const courtyardOutletFan = -42 * gaussian(courtyardFanDistance, 62);
+      const courtyardOutletFan = -54 * gaussian(courtyardFanDistance, 80);
       const courtyardOutletFanCut = -1.4 * gaussian(courtyardFanDistance, 18);
       // The old route descends from the village terrace to the courtyard's
       // open western rim through a shallow saddle, not a straight cliff.
@@ -1164,7 +1164,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         Math.hypot(worldX + 650, worldZ + 1080), 185
       );
       const sanctumShelf = radial(worldX, worldZ, -880, -1210, 80, 26);
-      const moonwellHollow = radial(worldX, worldZ, -430, -1050, 145, -17.5);
+      const moonwellHollow = radial(worldX, worldZ, -430, -1050, 165, -24);
       const outerShoulder = radial(worldX, worldZ, -1040, -920, 310, 3.5);
       // A low southern gate interrupts the caldera rim and gives the basin a
       // natural entry saddle. The narrow cut is nested inside a wider pass.
