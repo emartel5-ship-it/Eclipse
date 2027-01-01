@@ -1225,7 +1225,6 @@ addEventListener("keydown", e => {
   } else if (e.code === "KeyE") {
     startGathering();
   }
-  }
   if (e.code === "Space" && modelReady && climbingActive) {
     stopClimbing(true);
     return;
