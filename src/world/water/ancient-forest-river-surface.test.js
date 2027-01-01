@@ -10,6 +10,16 @@ test("Ancient Forest river surface follows the authored channel with finite ribb
   assert.equal(data.uvs.length, data.sampleCount * 4);
   assert.equal(data.indices.length, (data.sampleCount - 1) * 6);
   assert.ok(data.positions.every(Number.isFinite));
+  assert.ok(data.channelBedPositions.length > data.positions.length);
+  assert.ok(data.channelBedPositions.every(Number.isFinite));
+  assert.equal(data.channelBedLaneCount, 5);
+  assert.equal(typeof data.sampleRiverCurrentAt, "function");
+  const current = data.sampleRiverCurrentAt(
+    data.channelSamples[10].x,
+    data.channelSamples[10].z
+  );
+  assert.ok(current);
+  assert.ok(current.speed > 0);
   assert.ok(data.uvs.every(Number.isFinite));
   assert.ok(data.indices.every(index =>
     Number.isInteger(index) && index >= 0 && index < data.positions.length / 3
