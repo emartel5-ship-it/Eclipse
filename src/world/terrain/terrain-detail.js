@@ -491,44 +491,44 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // slightly offset crest and a shallow lee-side notch. The overlapping
       // fields break the broad mesa-like silhouette without introducing
       // sharp ridges or disturbing the southern approach to the summit.
-      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 220, 12);
+      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 220, 6);
       // Break the former single summit dome into a connected, asymmetrical
       // crown: a western horn, a higher central shoulder and an eastern tooth.
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 960, -1625, 130, 120, 60
+        worldX, worldZ, 850, -1660, 145, 125, 58
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 190, 180, 95
+        worldX, worldZ, 1120, -1510, 180, 200, 74
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1340, -1540, 110, 90, 70
+        worldX, worldZ, 1450, -1380, 145, 125, 66
       );
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
       const northwatchWesternSaddle = ellipticalRadial(
-        worldX, worldZ, 1030, -1570, 110, 65, -28
+        worldX, worldZ, 980, -1575, 125, 85, -36
       );
       const northwatchEasternSaddle = ellipticalRadial(
-        worldX, worldZ, 1230, -1530, 110, 65, -24
+        worldX, worldZ, 1280, -1440, 125, 85, -34
       );
       const northwatchCrownRidgeDistance = distanceToPolyline(
         worldX, worldZ, [
-          [900, -1680], [960, -1625], [1030, -1570],
-          [1120, -1510], [1220, -1515], [1340, -1540]
+          [760, -1710], [850, -1660], [980, -1575],
+          [1120, -1510], [1280, -1440], [1450, -1380]
         ]
       );
-      const northwatchCrownShoulder = 8.5 * gaussian(
-        northwatchCrownRidgeDistance, 125
+      const northwatchCrownShoulder = 7.5 * gaussian(
+        northwatchCrownRidgeDistance, 120
       );
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
         worldX, worldZ, 1150, -1650, 240, 100, 34
       );
-      const northwatchCrownRidge = 28 * gaussian(
-        northwatchCrownRidgeDistance, 85
+      const northwatchCrownRidge = 20 * gaussian(
+        northwatchCrownRidgeDistance, 75
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
       // broad troughs separate the crown shoulders and feed the cirque below.
