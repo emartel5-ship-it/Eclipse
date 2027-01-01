@@ -123,9 +123,16 @@ try {
     throw new Error("The live ECLIPSE minimap is missing or too small: " +
       JSON.stringify(minimapState));
   }
-  await page.locator(".world-map-minimap").screenshot({
-    path: "artifacts/eclipse-live-world-minimap.png"
-  });
+  // The minimap is a continuously updated canvas. Ask the canvas for its
+  // own pixels instead of using locator.screenshot(), which can time out
+  // while Playwright waits for an animated canvas element to become stable.
+  const minimapDataUrl = await page.locator(".world-map-minimap")
+    .evaluate(canvas => canvas.toDataURL("image/png"));
+  if (!minimapDataUrl.startsWith("data:image/png;base64,")) {
+    throw new Error("The live minimap did not return a PNG canvas image.");
+  }
+  await writeFile("artifacts/eclipse-live-world-minimap.png",
+    Buffer.from(minimapDataUrl.split(",")[1], "base64"));
   await page.keyboard.press("m");
   await page.waitForFunction(() =>
     !document.querySelector(".world-map-overlay")?.classList.contains("hidden"),
