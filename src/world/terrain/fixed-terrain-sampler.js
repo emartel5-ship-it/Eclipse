@@ -197,10 +197,23 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
     ));
     const edgeBlend = edgeProgress * edgeProgress * edgeProgress *
       (edgeProgress * (edgeProgress * 6 - 15) + 10);
-    const terrainHeight = source
+    // The authored river route continues beyond the final measured
+    // gorge cross-section. Ease the final 10% of the transition back to its
+    // owning regional heightfield so the finite corridor endpoint matches
+    // the terrain sampled immediately downstream instead of ending in a step.
+    const endpointProgress = Math.max(0, Math.min(1,
+      (riverTransition.progress - 0.9) / 0.1
+    ));
+    const endpointBlend = endpointProgress * endpointProgress *
+      endpointProgress * (endpointProgress * (endpointProgress * 6 - 15) + 10);
+    const shoulderHeight = source
       ? riverTransition.terrainHeight * (1 - edgeBlend) +
         source.terrainHeight * edgeBlend
       : riverTransition.terrainHeight;
+    const terrainHeight = source
+      ? shoulderHeight * (1 - endpointBlend) +
+        source.terrainHeight * endpointBlend
+      : shoulderHeight;
 
     return Object.freeze({
       worldX,
