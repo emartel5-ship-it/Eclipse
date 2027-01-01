@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { WORLD_REGIONS, WORLD_LANDMARKS, WORLD_RIVER_POINTS, WORLD_SIZE } from "../terrain/world-layout.js";
 import { sampleFixedWorldSurfaceAt } from "../terrain/fixed-world-surface-sampler.js";
-import { worldToSceneCoordinates, worldHeightToSceneHeight } from "../terrain/prototype-world-transform.js";
+import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight } from "../terrain/prototype-world-transform.js";
 
 const MODEL_URL = "/Meshy_AI_model_20261231_animate.glb";
 const HOME_RADIUS = 185;
@@ -181,14 +181,8 @@ export function createVeilstagWorldRuntime(scene, player) {
   function update(dt) {
     if (!runtime.loaded || !mixer) return;
     const playerScene = player.position;
-    const pWorld = worldToSceneCoordinates(
-      playerScene.x + 0, playerScene.z + 0
-    );
-    // sceneToWorld is an exact inverse offset; keep the conversion explicit here.
-    playerWorld.set(
-      playerScene.x + CLEARING.x - (CLEARING.x - (spawnScene.x - spawn.x)),
-      playerScene.z + CLEARING.z - (CLEARING.z - (spawnScene.z - spawn.z))
-    );
+    const playerWorldPosition = sceneToWorldCoordinates(playerScene.x, playerScene.z);
+    playerWorld.set(playerWorldPosition.x, playerWorldPosition.z);
     const dxPlayer = currentWorld.x - playerWorld.x;
     const dzPlayer = currentWorld.y - playerWorld.y;
     const distanceToPlayer = Math.hypot(dxPlayer, dzPlayer);
