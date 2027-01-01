@@ -728,6 +728,22 @@ test("outer-world edge quadrants use extended native heightmap coverage without 
   }
 });
 
+test("the full 4 km world-fill grid never holds a heightmap edge", () => {
+  const spacing = 32;
+  for (let z = -2000; z <= 2000; z += spacing) {
+    for (let x = -2000; x <= 2000; x += spacing) {
+      const sample = sampleCompleteWorldTerrainAt(x, z);
+      assert.ok(sample && Number.isFinite(sample.terrainHeight),
+        "complete-world terrain must cover " + x + ", " + z);
+      if (!sample.worldFill) continue;
+      assert.equal(sample.sourceCoverage, "native",
+        "world-fill must use native heightmap data at " + x + ", " + z);
+      assert.equal(sample.sourceClampDistance, 0,
+        "world-fill must not hold an edge at " + x + ", " + z);
+    }
+  }
+});
+
 test("complete-world terrain rejects points just outside the authored 4 km bounds", () => {
   for (const [x, z] of [
     [-2000.01, 0], [2000.01, 0], [0, -2000.01], [0, 2000.01]
