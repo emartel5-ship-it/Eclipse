@@ -13,6 +13,7 @@ const routePointDefinitions = [
   { id: "forest-river-approach", x: -600, z: 420 },
   { id: "forest-mid-approach", x: -450, z: 460 },
   { id: "forest-east-approach", x: -300, z: 500 },
+  { id: "forest-bank-bend", x: -250, z: 440 },
   { id: "forest-bridge-approach", x: -200, z: 380 },
   { id: "forest-boundary", x: -103.4, z: 259.5, structure: "river-bridge-abutment" },
   { id: "gap-center", x: 23.3, z: 304.75, transition: true, structure: "river-bridge-deck" },
