@@ -150,12 +150,20 @@ try {
   }
   await writeFile("artifacts/eclipse-live-world-minimap.png",
     Buffer.from(minimapDataUrl.split(",")[1], "base64"));
-  await page.locator(".world-map-toggle").evaluate(button => button.click());
-  await page.waitForFunction(() =>
-    !document.querySelector(".world-map-overlay")?.classList.contains("hidden"),
-    undefined,
-    { timeout: 5000 }
-  );
+  const mapToggleState = await page.locator(".world-map-toggle").evaluate(button => {
+    button.click();
+    const overlay = document.querySelector(".world-map-overlay");
+    return {
+      disabled: button.disabled,
+      expanded: button.getAttribute("aria-expanded"),
+      overlayClass: overlay?.className ?? "missing"
+    };
+  });
+  console.log("World-map toggle state after activation:", JSON.stringify(mapToggleState));
+  await page.waitForFunction(() => {
+    const overlay = document.querySelector(".world-map-overlay");
+    return Boolean(overlay && !overlay.classList.contains("hidden"));
+  }, undefined, { timeout: 5000 });
   const fullMapState = await page.evaluate(() => {
     const map = document.querySelector(".world-map-canvas");
     const rect = map?.getBoundingClientRect();
