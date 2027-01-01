@@ -1,9 +1,9 @@
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 /**
- * Northwatch climb aligned to the latest 20 m contour survey of authoritative terrain.
+ * Northwatch climb aligned to the latest contour survey of authoritative terrain.
  * The authored controls retain every sampled survey waypoint so the displayed
- * trail matches the verified 64.7% maximum grade path rather than shortcutting
+ * trail matches the surveyed sub-65% maximum grade path rather than shortcutting
  * across steep terrain.
  */
 const waypoints = [
@@ -77,11 +77,12 @@ const waypoints = [
   [1020, -1440],
   [1000, -1460],
   [1020, -1460],
-  [1040, -1460],
-  [1060, -1460],
-  [1080, -1460],
-  [1100, -1480],
-  [1120, -1500],
+  [1000, -1480],
+  [1020, -1480],
+  [1040, -1480],
+  [1060, -1480],
+  [1080, -1480],
+  [1100, -1500],
   [1120, -1520]
 ];
 
