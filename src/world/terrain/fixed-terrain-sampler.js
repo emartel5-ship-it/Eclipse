@@ -393,7 +393,16 @@ function clampToHeightmap(regionId, worldX, worldZ) {
     terrain.centerZ - terrain.depth / 2,
     Math.min(terrain.centerZ + terrain.depth / 2, worldZ)
   );
-  return sampleRegionHeight(regionId, x, z);
+  const sample = sampleRegionHeight(regionId, x, z);
+  if (!sample) return null;
+  // Keep the existing elevation unchanged, but expose how far the requested
+  // world point lies beyond this authored source rectangle. This distinguishes
+  // source-backed terrain from an edge-held continuation without inventing
+  // heights or silently treating the two as equivalent coverage.
+  return {
+    ...sample,
+    sourceClampDistance: Math.hypot(worldX - x, worldZ - z)
+  };
 }
 
 function smoothWorldEdgeBlend(value, halfWidth = 120) {
@@ -456,7 +465,11 @@ export function sampleCompleteWorldTerrainAt(worldX, worldZ) {
     baseHeightmapHeight: a.baseHeightmapHeight * (1 - amount) +
       b.baseHeightmapHeight * amount,
     terrainDetailHeight: a.terrainDetailHeight * (1 - amount) +
-      b.terrainDetailHeight * amount
+      b.terrainDetailHeight * amount,
+    sourceClampDistance: Math.max(
+      a.sourceClampDistance ?? 0,
+      b.sourceClampDistance ?? 0
+    )
   });
   const blendAxis = (westSample, eastSample, amount) => {
     if (amount <= 0) return westSample;
@@ -491,6 +504,13 @@ export function sampleCompleteWorldTerrainAt(worldX, worldZ) {
     microreliefHeight,
     transition: null,
     worldFill: true,
+    // "native" means every contributing quadrant source covered the queried
+    // coordinate. "edge-clamped" means at least one source was held at its
+    // authored rectangle boundary; the distance is measured in world metres.
+    sourceCoverage: (blended.sourceClampDistance ?? 0) > 1e-6
+      ? "edge-clamped"
+      : "native",
+    sourceClampDistance: blended.sourceClampDistance ?? 0,
     heightSource: "authored-quadrant-heightmaps+smooth-world-edge-fill"
   });
 }

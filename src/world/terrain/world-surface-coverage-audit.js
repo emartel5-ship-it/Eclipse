@@ -129,6 +129,8 @@ export function auditWorldSurfaceCoverage({
   const missingByOwner = {};
   let unownedMissingSamples = 0;
   let worldFillSamples = 0;
+  let clampedWorldFillSamples = 0;
+  let maximumWorldFillSourceClampDistance = 0;
   const segmentSummaries = riverPoints.slice(0, -1).map((from, segmentIndex) => ({
     segmentIndex,
     from: [...from],
@@ -171,7 +173,17 @@ export function auditWorldSurfaceCoverage({
 
       if (sampleIsValid) {
         valid[index] = 1;
-        if (sample.worldFill) worldFillSamples++;
+        if (sample.worldFill) {
+          worldFillSamples++;
+          const clampDistance = Number.isFinite(sample.sourceClampDistance)
+            ? Math.max(0, sample.sourceClampDistance)
+            : 0;
+          if (clampDistance > 1e-6) clampedWorldFillSamples++;
+          maximumWorldFillSourceClampDistance = Math.max(
+            maximumWorldFillSourceClampDistance,
+            clampDistance
+          );
+        }
         coveredSamples++;
         if (insideActiveRiverCorridor) coveredActiveRiverCorridorSamples++;
         if (ownerId) coveredAuthoredDomainSamples++;
@@ -260,6 +272,11 @@ export function auditWorldSurfaceCoverage({
       : null,
     unownedMissingSamples,
     worldFillSamples,
+    nativeWorldFillSamples: worldFillSamples - clampedWorldFillSamples,
+    clampedWorldFillSamples,
+    maximumWorldFillSourceClampDistance: Number(
+      maximumWorldFillSourceClampDistance.toFixed(3)
+    ),
     missingByOwner: Object.freeze(Object.fromEntries(
       Object.entries(missingByOwner).sort(([a], [b]) => a.localeCompare(b))
     )),

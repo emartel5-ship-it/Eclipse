@@ -71,6 +71,33 @@ test("world surface audit reports river-adjacent missing samples", () => {
   assert.equal(result.nearRiverMissingBySegment[0].unownedMissingSamples, 0);
 });
 
+
+test("world surface audit separates native fill from edge-clamped fill", () => {
+  const result = auditWorldSurfaceCoverage({
+    spacing: 100,
+    riverProximity: 0,
+    riverPoints: [[-2000, -2000], [2000, 2000]],
+    findOwnerAt: () => null,
+    sampleTerrainAt(x) {
+      return {
+        regionId: "world-fill",
+        terrainHeight: 12,
+        worldFill: true,
+        sourceClampDistance: x < 0 ? Math.abs(x) / 10 : 0
+      };
+    }
+  });
+
+  assert.equal(result.worldFillSamples, result.sampleCount);
+  assert.ok(result.nativeWorldFillSamples > 0);
+  assert.ok(result.clampedWorldFillSamples > 0);
+  assert.equal(
+    result.nativeWorldFillSamples + result.clampedWorldFillSamples,
+    result.worldFillSamples
+  );
+  assert.equal(result.maximumWorldFillSourceClampDistance, 200);
+});
+
 test("world surface audit rejects invalid spacing and survey inputs", () => {
   assert.throws(() => auditWorldSurfaceCoverage({ spacing: 15 }),
     /valid spacing/);

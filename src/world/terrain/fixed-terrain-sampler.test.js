@@ -705,6 +705,31 @@ test("the complete 4 km world returns deterministic finite ground on a regular s
   assert.ok(filled > 0, "survey must include the outer-world continuation");
 });
 
+
+test("outer-world fill reports native versus edge-clamped source coverage without changing its height contract", () => {
+  const westernSanctuary = sampleCompleteWorldTerrainAt(-1990, -1000);
+  assert.ok(westernSanctuary?.worldFill);
+  assert.equal(westernSanctuary.sourceCoverage, "edge-clamped");
+  assert.ok(Math.abs(westernSanctuary.sourceClampDistance - 240) < 1e-9,
+    "the Sanctuary source ends at X=-1750, so this query is 240 m beyond it");
+  assert.ok(Math.abs(
+    westernSanctuary.terrainHeight -
+    westernSanctuary.baseHeightmapHeight -
+    westernSanctuary.terrainDetailHeight
+  ) < 1e-9);
+
+  const southernForest = sampleCompleteWorldTerrainAt(-1000, 1990);
+  assert.ok(southernForest?.worldFill);
+  assert.equal(southernForest.sourceCoverage, "edge-clamped");
+  assert.ok(Math.abs(southernForest.sourceClampDistance - 390) < 1e-9,
+    "the Forest source ends at Z=1600, so this query is 390 m beyond it");
+
+  const easternKingdom = sampleCompleteWorldTerrainAt(1000, 1990);
+  assert.ok(easternKingdom?.worldFill);
+  assert.equal(easternKingdom.sourceCoverage, "native");
+  assert.equal(easternKingdom.sourceClampDistance, 0);
+});
+
 test("complete-world terrain rejects points just outside the authored 4 km bounds", () => {
   for (const [x, z] of [
     [-2000.01, 0], [2000.01, 0], [0, -2000.01], [0, 2000.01]
