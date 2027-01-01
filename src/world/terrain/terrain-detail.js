@@ -488,11 +488,53 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // slightly offset crest and a shallow lee-side notch. The overlapping
       // fields break the broad mesa-like silhouette without introducing
       // sharp ridges or disturbing the southern approach to the summit.
-      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 220, 43);
-      const northwatchCrownRidgeDistance = distanceToPolyline(
-        worldX, worldZ, [[1010, -1580], [1070, -1550], [1135, -1495], [1200, -1450]]
+      const northwatchSummitDome = radial(worldX, worldZ, 1120, -1510, 220, 31);
+      // Break the former single summit dome into a connected, asymmetrical
+      // crown: a western horn, a higher central shoulder and an eastern tooth.
+      // The broad bases overlap, while the shallow saddle keeps their skyline
+      // distinct without creating detached spikes.
+      const northwatchWesternHorn = ellipticalRadial(
+        worldX, worldZ, 1035, -1575, 145, 118, 17
       );
-      const northwatchCrownRidge = 5.2 * gaussian(northwatchCrownRidgeDistance, 58);
+      const northwatchCentralCrown = ellipticalRadial(
+        worldX, worldZ, 1145, -1505, 170, 132, 19
+      );
+      const northwatchEasternTooth = ellipticalRadial(
+        worldX, worldZ, 1265, -1445, 138, 112, 15
+      );
+      const northwatchCrownSaddle = ellipticalRadial(
+        worldX, worldZ, 1165, -1555, 190, 82, -7.5
+      );
+      const northwatchCrownRidgeDistance = distanceToPolyline(
+        worldX, worldZ, [
+          [980, -1625], [1035, -1575], [1090, -1535],
+          [1145, -1505], [1205, -1470], [1265, -1445]
+        ]
+      );
+      const northwatchCrownShoulder = 4.8 * gaussian(
+        northwatchCrownRidgeDistance, 96
+      );
+      const northwatchCrownRidge = 10.5 * gaussian(
+        northwatchCrownRidgeDistance, 38
+      );
+      // Erosion has cut two oblique gullies into the summit flanks. Their
+      // broad troughs separate the crown shoulders and feed the cirque below.
+      const northwatchWestGullyDistance = distanceToPolyline(
+        worldX, worldZ, [
+          [920, -1500], [975, -1540], [1035, -1595], [1090, -1650]
+        ]
+      );
+      const northwatchWestGully = -6.2 * gaussian(
+        northwatchWestGullyDistance, 36
+      );
+      const northwatchEastGullyDistance = distanceToPolyline(
+        worldX, worldZ, [
+          [1305, -1370], [1285, -1435], [1240, -1505], [1190, -1570]
+        ]
+      );
+      const northwatchEastGully = -5.4 * gaussian(
+        northwatchEastGullyDistance, 32
+      );
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
       // Widen the main massif into a coherent mountain body beneath the ridge.
@@ -729,9 +771,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFoothillSpineShoulder = 1.8 * gaussian(easternFoothillSpineDistance, 190);
       const easternFoothillSpine = 4.4 * gaussian(easternFoothillSpineDistance, 98);
       return mainSpineShoulder + mainSpine + westernSummitDome + northwatchSummitDome +
-        easternSummitDome + northwatchCrownRidge + northwatchLeeNotch + massifShoulder + westernFoothillBench +
+        northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
+        northwatchCrownSaddle + northwatchCrownShoulder + northwatchCrownRidge +
+        northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
+        easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
-        westernButtressShoulder + westernButtress + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
+        westernButtressShoulder + westernButtress + northernSpurShoulder + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
         westernCirqueBowl + westernCirqueShoulder + westernCirqueOutlet +
         westernCirqueOutletCut + northwatchRunoffTrough + northwatchRunoffIncision +
