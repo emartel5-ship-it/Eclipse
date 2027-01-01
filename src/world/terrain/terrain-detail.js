@@ -591,10 +591,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_EASTERN_SPUR
       );
       const easternSpurShoulder = 2.6 * gaussian(easternSpurDistance, 190);
-      const easternSpur = 13 * gaussian(easternSpurDistance, 74);
+      const easternSpur = 13 * gaussian(easternSpurDistance, 100);
       // A broad horseshoe headwall and sheltered hollow add an eroded
       // cirque form to the eastern massif instead of another isolated peak.
-      const easternCirqueRim = 16 * gaussian(
+      const easternCirqueRim = 24 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_EASTERN_CIRQUE_RIM), 82
       );
       const easternCirqueBowl = radial(worldX, worldZ, 1620, -930, 130, -15);
