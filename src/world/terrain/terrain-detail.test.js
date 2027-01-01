@@ -39,6 +39,16 @@ test("Ancient Forest detail adds gentle rolling relief and a local landmark humm
   assert.ok(Math.abs(far) < 1.2);
 });
 
+test("Highlands main mountain range has a continuous crest and broad shoulder", () => {
+  const crest = sampleAuthoredTerrainDetail("highlands", 1080, -1510);
+  const crossFlank = sampleAuthoredTerrainDetail("highlands", 1080, -1220);
+  const ridgeShoulder = sampleAuthoredTerrainDetail("highlands", 1080, -1330);
+  assert.ok(crest > crossFlank + 20,
+    "the continuous mountain crest should rise clearly above its cross-ridge flank");
+  assert.ok(ridgeShoulder > crossFlank + 5,
+    "the mountain should carry a broad shoulder into the surrounding massif");
+});
+
 test("Highlands western buttress widens into a broad mountain shoulder", () => {
   const crest = sampleAuthoredTerrainDetail("highlands", 500, -1400);
   const outerShoulder = sampleAuthoredTerrainDetail("highlands", 300, -1400);
