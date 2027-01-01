@@ -23,7 +23,7 @@ test("Ancient Forest northern woodland adds a broad shoulder and shallow saddle"
   assert.ok(shoulder > shoulderFlank + 2,
     "the north-west woodland should rise into a broad shoulder; shoulder=" + shoulder.toFixed(3) + ", flank=" + shoulderFlank.toFixed(3));
   assert.ok(saddle < saddleFlank,
-    "the upper woodland saddle should remain lower than its adjacent flank");
+    "the upper woodland saddle should remain lower than its adjacent flank; saddle=" + saddle.toFixed(3) + ", flank=" + saddleFlank.toFixed(3));
   assert.ok(liveShoulder && liveSaddle,
     "both authored landforms should belong to the live Ancient Forest surface");
   assert.ok(liveShoulder.terrainDetailHeight > liveSaddle.terrainDetailHeight + 2,
@@ -193,7 +193,9 @@ test("Highlands northern ridge branch adds a connected secondary alpine crest", 
   const northernFlank = sampleAuthoredTerrainDetail("highlands", 1150, -1840);
   const nearby = sampleAuthoredTerrainDetail("highlands", 1155, -1645);
   assert.ok(crest > northernFlank + 4);
-  assert.ok(Math.abs(nearby - crest) < 2);
+  assert.ok(Math.abs(nearby - crest) < 2,
+    "the secondary alpine crest should be smooth across a 5 m step; crest=" +
+    crest.toFixed(3) + ", nearby=" + nearby.toFixed(3));
 });
 
 test("Highlands eastern buttress carries the ridge into the lower mountain shoulders", () => {
