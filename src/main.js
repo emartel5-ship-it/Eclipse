@@ -36,6 +36,7 @@ const status = document.querySelector("#status");
 const testMapMode = new URLSearchParams(window.location.search).get("mode") === "test";
 const worldMap = testMapMode ? null : createWorldMapView(document.querySelector("#game"));
 const animatedWaterMaterials = [];
+const riverCurrentSamplers = [];
 
 function createFlowingWaterMaterial({
   color,
@@ -187,6 +188,7 @@ worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
 // Render the authored Ancient Forest river as a separate water ribbon. Its
 // centerline and elevation come from the real fixed-world terrain sampler.
 const forestRiverData = buildAncientForestRiverSurfaceData();
+if (!forestRiverData.empty) riverCurrentSamplers.push(forestRiverData.sampleRiverCurrentAt);
 if (!forestRiverData.empty) {
   createRiverbedMesh(forestRiverData, "ECLIPSE Ancient Forest riverbed", 0x514d3f);
   const riverGeometry = new THREE.BufferGeometry();
@@ -233,6 +235,7 @@ if (!forestRiverData.empty) {
 // Complete the upper main-river route through the active mountain gorge.
 // This ribbon uses the same fixed terrain samples as the streamed landscape.
 const highlandsForestRiverData = buildHighlandsForestRiverSurfaceData();
+if (!highlandsForestRiverData.empty) riverCurrentSamplers.push(highlandsForestRiverData.sampleRiverCurrentAt);
 if (!highlandsForestRiverData.empty) {
   createRiverbedMesh(highlandsForestRiverData, "ECLIPSE Highlands gorge riverbed", 0x4b4a43);
   const gorgeRiverGeometry = new THREE.BufferGeometry();
@@ -607,6 +610,7 @@ let miningActive = false;
 let miningAction = null;
 let miningTimer = 0;
 let swimmingActive = false;
+let swimmingZone = null;
 let swimmingAction = null;
 let characterModel = null;
 let climbingActive = false;
@@ -836,8 +840,33 @@ function finishMining() {
 }
 
 function isInsideSwimmingZone() {
-  // No temporary prototype water volumes remain in the authored terrain scene.
-  return false;
+  const worldPosition = sceneToWorldCoordinates(player.position.x, player.position.z);
+  if (!worldPosition || riverCurrentSamplers.length === 0) {
+    swimmingZone = null;
+    return false;
+  }
+  let strongest = null;
+  for (const sampleCurrent of riverCurrentSamplers) {
+    const current = sampleCurrent(worldPosition.x, worldPosition.z, {
+      influenceWidth: 5.2,
+      baseSpeed: 1.65,
+      gradeScale: 5.5
+    });
+    if (current && (!strongest || current.influence > strongest.influence)) {
+      strongest = current;
+    }
+  }
+  if (!strongest || strongest.distanceToCenterline > 4.4) {
+    swimmingZone = null;
+    return false;
+  }
+  // Keep the character's root just below the visible waterline. The river
+  // current is sampled continuously from the nearest authored channel segment.
+  swimmingZone = {
+    swimY: worldHeightToSceneHeight(strongest.height + 0.62),
+    current: strongest
+  };
+  return true;
 }
 
 function syncSwimmingAnimation() {
@@ -1787,6 +1816,13 @@ function updatePlayer(dt) {
     horizontalVelocity.lerp(desiredVelocity, response);
   }
   if (swimmingActive) {
+    // River current adds a continuous downstream drift. Rapids accelerate
+    // naturally because the current field derives speed from local channel grade.
+    const current = swimmingZone?.current;
+    if (current) {
+      horizontalVelocity.x += current.directionX * current.speed * 0.48;
+      horizontalVelocity.z += current.directionZ * current.speed * 0.48;
+    }
     // Underwater movement must not use ground-height collision checks: the
     // character root is below the pool floor's surrounding terrain height.
     // Let the player cross the shoreline instead of trapping them inside
