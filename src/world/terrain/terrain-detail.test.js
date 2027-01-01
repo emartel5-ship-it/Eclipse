@@ -586,3 +586,15 @@ test("Ancient Forest central woodland forms a broad rolling shoulder and offset 
     Number.isFinite(liveSwale.terrainDetailHeight),
     "the live woodland contours should have finite terrain heights");
 });
+
+
+test("secondary world mountain chains add distant horizons beyond the Highlands", () => {
+  const forestRange = sampleAuthoredTerrainDetail("ancient-forest", -1420, -700);
+  const kingdomRange = sampleAuthoredTerrainDetail("forgotten-kingdom", 850, 1650);
+  const sanctuaryRange = sampleAuthoredTerrainDetail("eclipse-sanctuary", -1430, -250);
+  const southernPeaks = sampleAuthoredTerrainDetail("eclipse-sanctuary", -960, -1810);
+  assert.ok(forestRange > 25, "the Ancient Forest should have a substantial distant mountain chain");
+  assert.ok(kingdomRange > 35, "the Forgotten Kingdom should have a readable southern mountain chain");
+  assert.ok(sanctuaryRange > 25, "the Sanctuary should have a second distant skyline");
+  assert.ok(southernPeaks > 25, "the Sanctuary southern border should have a broken peak chain");
+});
