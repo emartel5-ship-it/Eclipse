@@ -64,6 +64,37 @@ function createFlowingWaterMaterial({
   return material;
 }
 
+function createRiverbedMesh(data, name, color) {
+  if (!data?.channelBedPositions?.length || !data.channelBedIndices?.length) return null;
+  const geometry = new THREE.BufferGeometry();
+  const positions = [];
+  for (let i = 0; i < data.channelBedPositions.length; i += 3) {
+    const worldX = data.channelBedPositions[i];
+    const worldY = data.channelBedPositions[i + 1];
+    const worldZ = data.channelBedPositions[i + 2];
+    const scenePoint = worldToSceneCoordinates(worldX, worldZ);
+    positions.push(scenePoint.x, worldHeightToSceneHeight(worldY), scenePoint.z);
+  }
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(data.channelBedUvs, 2));
+  geometry.setIndex(data.channelBedIndices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  const material = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.96,
+    metalness: 0,
+    side: THREE.DoubleSide
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = name;
+  mesh.renderOrder = 1;
+  mesh.receiveShadow = true;
+  mesh.castShadow = false;
+  scene.add(mesh);
+  return mesh;
+}
 
 const scene = new THREE.Scene();
 // ECLIPSE's hybrid fantasy look uses a clear blue-green atmosphere, warm
@@ -157,6 +188,7 @@ worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
 // centerline and elevation come from the real fixed-world terrain sampler.
 const forestRiverData = buildAncientForestRiverSurfaceData();
 if (!forestRiverData.empty) {
+  createRiverbedMesh(forestRiverData, "ECLIPSE Ancient Forest riverbed", 0x514d3f);
   const riverGeometry = new THREE.BufferGeometry();
   const riverPositions = [];
   for (let i = 0; i < forestRiverData.positions.length; i += 3) {
@@ -202,6 +234,7 @@ if (!forestRiverData.empty) {
 // This ribbon uses the same fixed terrain samples as the streamed landscape.
 const highlandsForestRiverData = buildHighlandsForestRiverSurfaceData();
 if (!highlandsForestRiverData.empty) {
+  createRiverbedMesh(highlandsForestRiverData, "ECLIPSE Highlands gorge riverbed", 0x4b4a43);
   const gorgeRiverGeometry = new THREE.BufferGeometry();
   const gorgeRiverPositions = [];
   for (let i = 0; i < highlandsForestRiverData.positions.length; i += 3) {
