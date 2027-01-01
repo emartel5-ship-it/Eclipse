@@ -218,9 +218,11 @@ try {
       throw new Error("Development QA camera hook is unavailable.");
     }
     return setCamera({
-      cameraX: 650,
-      cameraZ: -1000,
-      cameraHeightAboveGround: 600,
+      // Capture the mountain from a grounded player-height approach, looking
+      // across the transverse summit chain instead of down from an aerial QA view.
+      cameraX: 1100,
+      cameraZ: -1320,
+      cameraHeightAboveGround: 2,
       targetX: 1120,
       targetZ: -1510,
       targetHeightAboveGround: 20
