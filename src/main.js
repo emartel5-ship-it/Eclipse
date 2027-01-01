@@ -66,10 +66,12 @@ function createFlowingWaterMaterial({
 
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(testMapMode ? 0x9bb8a4 : 0x9bb8b0);
+// ECLIPSE's hybrid fantasy look uses a clear blue-green atmosphere, warm
+// sunlight and cooler fill light. Keep the test arena's short fog unchanged.
+scene.background = new THREE.Color(testMapMode ? 0x9bb8a4 : 0xa8cbd8);
 scene.fog = testMapMode
   ? new THREE.Fog(0x9bb8a4, 120, 360)
-  : new THREE.Fog(0x9bb8b0, 1750, 4200);
+  : new THREE.Fog(0xa8cbd8, 2050, 4700);
 
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, testMapMode ? 500 : 5000);
 camera.position.set(0, 4.5, 8);
@@ -81,19 +83,25 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.08;
 document.querySelector("#game").prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xdcebe7, 0x526047, 2.0));
-const sun = new THREE.DirectionalLight(0xffe5bd, 2.6);
+scene.add(new THREE.HemisphereLight(0xe8f3f5, 0x536b43, 1.65));
+const sun = new THREE.DirectionalLight(0xffe2b8, 2.85);
 sun.position.set(-24, 38, 16);
 sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(1536, 1536);
 sun.shadow.camera.left = -35;
 sun.shadow.camera.right = 35;
 sun.shadow.camera.top = 35;
 sun.shadow.camera.bottom = -35;
 scene.add(sun);
+
+// A soft cool fill keeps forest shade and mountain faces readable without
+// flattening the warm key light or turning the scene into a grey desert.
+const skyFill = new THREE.DirectionalLight(0xa9c8e7, 0.38);
+skyFill.position.set(28, 22, -30);
+scene.add(skyFill);
 
 // Read-only render diagnostics let CI verify the actual game view's depth range.
 globalThis.__ECLIPSE_RENDER_DIAGNOSTICS__ = () => {
