@@ -145,7 +145,10 @@ export function sampleTerrainSurfaceStyle({
       distanceToPolyline(worldX, worldZ, FOREST_WESTERN_TRIBUTARY_POINTS),
       distanceToPoint(worldX, worldZ, -520, 80)
     );
-    const mossWeight = smoothstep(22, 46, elevation);
+    // Let moss and green groundcover spread through the lower woodland
+    // slopes instead of reserving the moss surface for only the highest
+    // forest shelves. The base floor remains visible in low clearings.
+    const mossWeight = smoothstep(22, 38, elevation);
     const riverWeight = 1 - smoothstep(22, 46, riverDistance);
     const rockWeight = smoothstep(0.68, 0.88, slope);
 
