@@ -102,8 +102,43 @@ try {
     throw error;
   }
 
-  // This is the authoritative visual-review artifact: terrain chunks around
-  // the player must be settled. Forest loading is reported but not a gate.
+  console.log("Waiting for the full distant terrain shell and Ranger's Clearing ecology...");
+  try {
+    await page.waitForFunction(() => {
+      const terrain = globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.();
+      const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
+      return terrain?.distantTerrainComplete === true &&
+        forest?.desiredChunks > 0 &&
+        forest?.activeChunks > 0 &&
+        forest?.pendingChunks === 0 &&
+        forest?.plannedInstanceCount > 0;
+    }, undefined, { timeout: 150000, polling: 250 });
+  } catch (error) {
+    const report = {
+      output,
+      clip,
+      readiness: "world-or-forest-incomplete",
+      error: error.message,
+      rangerTerrain: await page.evaluate(() =>
+        globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null
+      ),
+      rangersForest: await page.evaluate(() =>
+        globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null
+      ),
+      pageErrors,
+      consoleErrors,
+      failedRequests
+    };
+    await writeFile("artifacts/eclipse-browser-diagnostics.json", JSON.stringify(report, null, 2));
+    console.error("The full world or Ranger's Clearing ecology did not settle; saved live diagnostics.");
+    throw error;
+  }
+  const rangersForest = await page.evaluate(() =>
+    globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null
+  );
+  const rangersTerrain = await page.evaluate(() =>
+    globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null
+  );
   await page.waitForTimeout(1000);
   await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
   const saved = await stat(output);
@@ -222,6 +257,8 @@ try {
   const report = {
     output,
     screenshotBytes: saved.size,
+    rangersForest,
+    rangersTerrain,
     northwatchOutput,
     northwatchScreenshotBytes: northwatchSaved.size,
     northwatchPosition,
