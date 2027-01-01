@@ -192,7 +192,8 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
       (Math.abs(riverTransition.lateralOffset) - edgeFadeStart) /
         edgeFadeWidth
     ));
-    const edgeBlend = edgeProgress * edgeProgress * (3 - 2 * edgeProgress);
+    const edgeBlend = edgeProgress * edgeProgress * edgeProgress *
+      (edgeProgress * (edgeProgress * 6 - 15) + 10);
     const terrainHeight = source
       ? riverTransition.terrainHeight * (1 - edgeBlend) +
         source.terrainHeight * edgeBlend
