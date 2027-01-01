@@ -11,6 +11,7 @@ const summary = {
   covered: report.coveredSamples + "/" + report.sampleCount,
   missing: report.missingSamples,
   unownedMissing: report.unownedMissingSamples,
+  worldFillSamples: report.worldFillSamples,
   missingInsideOwnedRegions: Object.values(report.missingByOwner)
     .reduce((sum, count) => sum + count, 0),
   nearRiverMissing: report.nearRiverMissingSamples,
