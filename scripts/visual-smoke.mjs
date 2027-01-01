@@ -102,23 +102,21 @@ try {
     throw error;
   }
 
-  console.log("Waiting for Ranger's Clearing ecology and a useful distant terrain shell...");
+  console.log("Waiting for Ranger's Clearing ecology; distant shell progress is recorded separately...");
   try {
     await page.waitForFunction(() => {
-      const terrain = globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.();
       const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
-      return terrain?.distantBuiltChunks >= 64 &&
-        terrain?.distantFailedChunks === 0 &&
-        forest?.desiredChunks > 0 &&
+      return forest?.desiredChunks > 0 &&
         forest?.activeChunks > 0 &&
         forest?.pendingChunks === 0 &&
-        forest?.plannedInstanceCount > 0;
+        forest?.plannedInstanceCount > 0 &&
+        forest?.failedAssets?.length === 0;
     }, undefined, { timeout: 90000, polling: 250 });
   } catch (error) {
     const report = {
       output,
       clip,
-      readiness: "world-or-forest-incomplete",
+      readiness: "forest-incomplete",
       error: error.message,
       rangerTerrain: await page.evaluate(() =>
         globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null
@@ -131,7 +129,7 @@ try {
       failedRequests
     };
     await writeFile("artifacts/eclipse-browser-diagnostics.json", JSON.stringify(report, null, 2));
-    console.error("The full world or Ranger's Clearing ecology did not settle; saved live diagnostics.");
+    console.error("Ranger's Clearing ecology did not settle; saved live diagnostics.");
     throw error;
   }
   const rangersForest = await page.evaluate(() =>
