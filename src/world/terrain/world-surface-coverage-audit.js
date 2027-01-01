@@ -125,6 +125,10 @@ export function auditWorldSurfaceCoverage({
   const sampleCount = columns * rows;
   const valid = new Uint8Array(sampleCount);
   const nearRiverMissing = new Uint8Array(sampleCount);
+  const clampedWorldFillMask = new Uint8Array(sampleCount);
+  const clampedWorldFillMasksByRegion = Object.fromEntries([
+    "ancient-forest", "highlands", "forgotten-kingdom", "eclipse-sanctuary"
+  ].map(regionId => [regionId, new Uint8Array(sampleCount)]));
   const regionCounts = {};
   const missingByOwner = {};
   let unownedMissingSamples = 0;
@@ -178,7 +182,13 @@ export function auditWorldSurfaceCoverage({
           const clampDistance = Number.isFinite(sample.sourceClampDistance)
             ? Math.max(0, sample.sourceClampDistance)
             : 0;
-          if (clampDistance > 1e-6) clampedWorldFillSamples++;
+          if (clampDistance > 1e-6) {
+            clampedWorldFillSamples++;
+            clampedWorldFillMask[index] = 1;
+            if (clampedWorldFillMasksByRegion[sample.regionId]) {
+              clampedWorldFillMasksByRegion[sample.regionId][index] = 1;
+            }
+          }
           maximumWorldFillSourceClampDistance = Math.max(
             maximumWorldFillSourceClampDistance,
             clampDistance
@@ -224,6 +234,15 @@ export function auditWorldSurfaceCoverage({
   );
   const nearRiverComponents = summarizeComponents(
     nearRiverMissing, columns, rows, spacing
+  );
+  const clampedWorldFillComponents = summarizeComponents(
+    clampedWorldFillMask, columns, rows, spacing
+  );
+  const clampedWorldFillComponentsByRegion = Object.freeze(
+    Object.fromEntries(Object.entries(clampedWorldFillMasksByRegion)
+      .map(([regionId, mask]) => [regionId, summarizeComponents(
+        mask, columns, rows, spacing
+      )]))
   );
   const nearRiverMissingBySegment = segmentSummaries
     .filter(segment => segment.sampleCount > 0)
@@ -274,6 +293,9 @@ export function auditWorldSurfaceCoverage({
     worldFillSamples,
     nativeWorldFillSamples: worldFillSamples - clampedWorldFillSamples,
     clampedWorldFillSamples,
+    clampedWorldFillComponentCount: clampedWorldFillComponents.count,
+    largestClampedWorldFillComponents: clampedWorldFillComponents.largest,
+    clampedWorldFillComponentsByRegion,
     maximumWorldFillSourceClampDistance: Number(
       maximumWorldFillSourceClampDistance.toFixed(3)
     ),
