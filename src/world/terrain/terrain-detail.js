@@ -422,7 +422,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Widen the meeting point where Mossfall's marsh feeder reaches the
       // main river. A soft confluence hollow blends both drainage corridors
       // instead of letting them meet as two narrow, unrelated cuts.
-      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 100, -16);
+      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 112, -34);
       const westernTributaryDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_TRIBUTARY
       );
@@ -445,11 +445,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [-650, 250], [-500, 350], [-390, 485], [-285, 650], [-190, 835]
         ]
       );
-      const centralEasternFoothillShoulder = 4.5 * gaussian(
-        centralEasternFoothillDistance, 190
+      const centralEasternFoothillShoulder = 10.5 * gaussian(
+        centralEasternFoothillDistance, 205
       );
-      const centralEasternFoothillCrest = 22 * gaussian(
-        centralEasternFoothillDistance, 92
+      const centralEasternFoothillCrest = 26 * gaussian(
+        centralEasternFoothillDistance, 105
       );
       // A shallow offset swale breaks the shoulder and preserves a natural
       // low route between the central woodland and the eastern ridge.
@@ -484,7 +484,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 300, 75, 30
+        worldX, worldZ, -1000, 390, 320, 105, 52
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -555,13 +555,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 270, 235, 58
+        worldX, worldZ, 850, -1510, 320, 285, 58
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 270, 320, 60
+        worldX, worldZ, 1120, -1510, 330, 370, 60
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1380, -1480, 175, 150, 58
+        worldX, worldZ, 1380, -1480, 225, 205, 58
       );
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
@@ -978,8 +978,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const courtyardFanDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_COURTYARD_OUTLET_FAN
       );
-      const courtyardOutletFan = -54 * gaussian(courtyardFanDistance, 80);
-      const courtyardOutletFanCut = -1.4 * gaussian(courtyardFanDistance, 18);
+      const courtyardOutletFan = -82 * gaussian(courtyardFanDistance, 92);
+      const courtyardOutletFanCut = -2.0 * gaussian(courtyardFanDistance, 22);
       // The old route descends from the village terrace to the courtyard's
       // open western rim through a shallow saddle, not a straight cliff.
       const courtyardApproachDistance = distanceToPolyline(
@@ -1164,7 +1164,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         Math.hypot(worldX + 650, worldZ + 1080), 185
       );
       const sanctumShelf = radial(worldX, worldZ, -880, -1210, 80, 26);
-      const moonwellHollow = radial(worldX, worldZ, -430, -1050, 165, -24);
+      const moonwellHollow = radial(worldX, worldZ, -430, -1050, 185, -34);
       const outerShoulder = radial(worldX, worldZ, -1040, -920, 310, 3.5);
       // A low southern gate interrupts the caldera rim and gives the basin a
       // natural entry saddle. The narrow cut is nested inside a wider pass.
