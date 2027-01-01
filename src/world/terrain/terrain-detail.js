@@ -478,8 +478,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // structural shoulder. The narrow crest runs the full authored ridge
       // instead of relying on three isolated summit domes; the broad shoulder
       // ties it into the massif and keeps the profile from reading as a wall.
-      const mainSpineShoulder = 18 * gaussian(ridgeDistance, 245);
-      const mainSpine = 34 * gaussian(ridgeDistance, 58);
+      const mainSpineShoulder = 24 * gaussian(ridgeDistance, 260);
+      const mainSpine = 46 * gaussian(ridgeDistance, 48);
       // Three broad summit domes create a rounded, irregular alpine skyline.
       // Their wide Gaussian shoulders overlap the main ridge instead of
       // producing isolated spikes or angular low-poly peaks.
