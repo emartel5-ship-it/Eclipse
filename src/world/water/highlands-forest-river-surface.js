@@ -217,7 +217,9 @@ export function buildHighlandsForestRiverSurfaceData({
     const length = Math.hypot(dx, dz) || 1;
     const normalX = -dz / length;
     const normalZ = dx / length;
-    const halfWidth = width * (0.46 + 0.12 * Math.sin(current.progress * Math.PI));
+    const widthVariation = 0.43 + 0.10 * Math.sin(current.progress * Math.PI) +
+      0.055 * Math.sin(i * 0.19 + 0.8);
+    const halfWidth = width * widthVariation;
     const waterY = current.height + waterOffset;
 
     if (i > 0) {
