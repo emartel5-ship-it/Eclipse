@@ -122,7 +122,7 @@ test("Crownkeep's eastern shoulder connects into the southern ridge", () => {
 
   assert.ok(Number.isFinite(spur));
   assert.ok(spur > flank,
-    "the rounded Crownkeep spur should rise above its adjacent flank");
+    `the rounded Crownkeep spur should rise above its adjacent flank (spur=${spur.toFixed(3)}, flank=${flank.toFixed(3)}, delta=${(spur - flank).toFixed(3)})`);
 });
 
 test("Sunken Courtyard has an asymmetric raised rim around its lower basin", () => {
@@ -138,7 +138,7 @@ test("Sunken Courtyard drains through a lower southern outlet notch", () => {
   const shoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 500, 1390);
 
   assert.ok(outlet < shoulder,
-    "the outlet notch should sit below the adjacent southern shoulder");
+    `the outlet notch should sit below the adjacent southern shoulder (outlet=${outlet.toFixed(3)}, shoulder=${shoulder.toFixed(3)}, delta=${(shoulder - outlet).toFixed(3)})`);
 });
 
 test("Sunken Courtyard outlet continues as a lower foothill swale", () => {
@@ -152,9 +152,9 @@ test("Sunken Courtyard outlet continues as a lower foothill swale", () => {
   const liveUpperBank = sampleFixedTerrainAt(760, 1435);
 
   assert.ok(outlet < shoulder,
-    "the outlet swale should remain below its northern foothill shoulder");
+    `the outlet swale should remain below its northern foothill shoulder (outlet=${outlet.toFixed(3)}, shoulder=${shoulder.toFixed(3)}, delta=${(shoulder - outlet).toFixed(3)})`);
   assert.ok(upperFan < upperBank,
-    "the upper fan should remain below its northern bank");
+    `the upper fan should remain below its northern bank (fan=${upperFan.toFixed(3)}, bank=${upperBank.toFixed(3)}, delta=${(upperBank - upperFan).toFixed(3)})`);
   assert.ok(liveOutlet && liveShoulder && liveUpperFan && liveUpperBank,
     "the outlet swale, fan and comparison banks should belong to the live Kingdom surface");
   assert.ok(liveOutlet.terrainHeight < liveShoulder.terrainHeight,
@@ -314,7 +314,7 @@ test("Mossfall's marsh feeder blends into the main river at a broad confluence",
   const liveRiverBank = sampleFixedTerrainAt(-300, 750);
 
   assert.ok(confluence < feederBank && confluence < riverBank,
-    "the confluence hollow should sit below both adjacent banks");
+    `the confluence hollow should sit below both adjacent banks (confluence=${confluence.toFixed(3)}, feederBank=${feederBank.toFixed(3)}, riverBank=${riverBank.toFixed(3)}, feederDelta=${(feederBank-confluence).toFixed(3)}, riverDelta=${(riverBank-confluence).toFixed(3)})`);
   assert.ok(liveConfluence && liveFeederBank && liveRiverBank,
     "the confluence and both banks should belong to the live Forest surface");
   assert.ok(liveConfluence.terrainHeight < liveFeederBank.terrainHeight &&
