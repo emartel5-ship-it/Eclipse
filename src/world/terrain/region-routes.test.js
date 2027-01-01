@@ -12,9 +12,9 @@ test("Forest to Old Village route has fixed authored control points", () => {
   assert.equal(FOREST_KINGDOM_ROUTE.id, "forest-to-old-village");
   assert.equal(FOREST_KINGDOM_ROUTE.points[0].id, "ranger-clearing");
   assert.equal(FOREST_KINGDOM_ROUTE.points.at(-1).id, "old-village");
-  assert.equal(FOREST_KINGDOM_ROUTE.points.length, 13);
-  assert.equal(FOREST_KINGDOM_ROUTE.points[4].structure, "river-bridge-abutment");
-  assert.equal(FOREST_KINGDOM_ROUTE.points[5].structure, "river-bridge-deck");
+  assert.equal(FOREST_KINGDOM_ROUTE.points.length, 15);
+  assert.equal(FOREST_KINGDOM_ROUTE.points[8].structure, "river-bridge-abutment");
+  assert.equal(FOREST_KINGDOM_ROUTE.points[7].structure, "river-bridge-deck");
   assert.equal(FOREST_KINGDOM_ROUTE.points[6].structure, "river-bridge-abutment");
   assert.ok(Object.isFrozen(FOREST_KINGDOM_ROUTE.points));
 });
