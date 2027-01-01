@@ -312,7 +312,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // a shallow saddle before the Rootwood ridge. These overlapping forms
       // add a continuous landform between existing landmarks, not isolated mounds.
       const northwesternWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -1630, -570, 320, 205, 10.5
+        worldX, worldZ, -1630, -570, 320, 205, 12.5
       );
       const upperWoodlandSaddle = ellipticalRadial(
         worldX, worldZ, -1320, -590, 270, 205, -8.0
@@ -338,7 +338,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // swale gives the landform a natural drainage direction without making
       // a straight corridor or a road-like strip.
       const centralWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -610, 300, 315, 225, 14.5
+        worldX, worldZ, -610, 300, 315, 225, 16.5
       );
       const centralWoodlandSwale = ellipticalRadial(
         worldX, worldZ, -430, 500, 260, 165, -2.8
@@ -425,7 +425,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 260, 170, 4.2
+        worldX, worldZ, -1000, 390, 260, 170, 15
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -517,7 +517,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
-        worldX, worldZ, 1150, -1650, 240, 80, 28
+        worldX, worldZ, 1150, -1650, 240, 80, 34
       );
       const northwatchCrownRidge = 21 * gaussian(
         northwatchCrownRidgeDistance, 38
@@ -537,8 +537,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [1305, -1370], [1285, -1435], [1240, -1505], [1190, -1570]
         ]
       );
-      const northwatchEastGully = -12 * gaussian(
-        northwatchEastGullyDistance, 32
+      const northwatchEastGully = -7.5 * gaussian(
+        northwatchEastGullyDistance, 58
       );
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
