@@ -1,6 +1,6 @@
 import { HIGHLANDS_FOREST_TRANSITION_DESIGN } from "../terrain/region-transitions.js";
 import { sampleFixedTerrainAt } from "../terrain/fixed-terrain-sampler.js";
-import { buildRiverChannelBedData, sampleRiverCurrentAt } from "./river-channel.js";
+import { buildRiverBankData, buildRiverChannelBedData, sampleRiverCurrentAt } from "./river-channel.js";
 
 const DEFAULT_SPACING = 6;
 const DEFAULT_WIDTH = 7.5;
@@ -250,6 +250,7 @@ export function buildHighlandsForestRiverSurfaceData({
     const widthVariation = 0.43 + 0.10 * Math.sin(current.progress * Math.PI) +
       0.055 * Math.sin(i * 0.19 + 0.8);
     const halfWidth = width * widthVariation;
+    current.waterHalfWidth = halfWidth;
     const waterY = current.height + waterOffset;
 
     if (i > 0) {
@@ -276,6 +277,11 @@ export function buildHighlandsForestRiverSurfaceData({
     depth: 2.4,
     sampleTerrainAt: sampleFixedTerrainAt
   });
+  const riverBanks = buildRiverBankData(samples, {
+    width,
+    sampleTerrainAt: sampleFixedTerrainAt,
+    seed: 19
+  });
   return Object.freeze({
     positions: Object.freeze(positions),
     uvs: Object.freeze(uvs),
@@ -285,6 +291,9 @@ export function buildHighlandsForestRiverSurfaceData({
     foamUvs: foam.uvs,
     foamIndices: foam.indices,
     rapidsRocks,
+    bankPositions: riverBanks.positions,
+    bankColors: riverBanks.colors,
+    bankIndices: riverBanks.indices,
     channelBedPositions: channelBed.positions,
     channelBedUvs: channelBed.uvs,
     channelBedIndices: channelBed.indices,
