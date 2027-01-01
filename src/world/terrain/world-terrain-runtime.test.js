@@ -326,12 +326,22 @@ test("the default streamed world uses a consistent 16 m terrain lattice in all f
   ];
 
   for (const sample of biomeSamples) {
-    runtime.update(sample.x, sample.z);
-    const mesh = scene.children.find(child =>
-      child.userData.regionId === sample.regionId &&
-      child.userData.worldDetailLevel === "near"
-    );
-    assert.ok(mesh, sample.regionId + " chunk should be generated");
+    // The runtime intentionally builds at most one near or distant chunk per
+    // update. A biome cell can contain several intersecting region chunks, so
+    // advance the same player position until its owning near chunk is built.
+    // This tests the production pacing contract instead of assuming the
+    // desired region chunk is always first in the deterministic queue.
+    let mesh = null;
+    const initialStats = runtime.update(sample.x, sample.z);
+    const buildAttempts = Math.max(1, initialStats.desiredChunks);
+    for (let attempt = 0; attempt < buildAttempts && !mesh; attempt++) {
+      if (attempt > 0) runtime.update(sample.x, sample.z);
+      mesh = scene.children.find(child =>
+        child.userData.regionId === sample.regionId &&
+        child.userData.worldDetailLevel === "near"
+      );
+    }
+    assert.ok(mesh, sample.regionId + " chunk should be generated within its desired queue");
     assert.equal(mesh.userData.sampleSpacing, 16, sample.regionId);
   }
 
