@@ -1,6 +1,6 @@
 import { WORLD_RIVER_POINTS } from "../terrain/world-layout.js";
 import { sampleFixedTerrainAt } from "../terrain/fixed-terrain-sampler.js";
-import { buildRiverChannelBedData, sampleRiverCurrentAt } from "./river-channel.js";
+import { buildRiverBankData, buildRiverChannelBedData, sampleRiverCurrentAt } from "./river-channel.js";
 
 const DEFAULT_SPACING = 8;
 const DEFAULT_WIDTH = 7.2;
@@ -78,6 +78,7 @@ export function buildAncientForestRiverSurfaceData({
     const widthVariation = 0.78 + 0.13 * Math.sin(i * 0.087) +
       0.06 * Math.sin(i * 0.231 + 1.4);
     const halfWidth = width / 2 * widthVariation;
+    current.waterHalfWidth = halfWidth;
     positions.push(
       current.x + normalX * halfWidth, waterY, current.z + normalZ * halfWidth,
       current.x - normalX * halfWidth, waterY, current.z - normalZ * halfWidth
@@ -96,11 +97,19 @@ export function buildAncientForestRiverSurfaceData({
     depth: 1.65,
     sampleTerrainAt: sampleFixedTerrainAt
   });
+  const riverBanks = buildRiverBankData(samples, {
+    width,
+    sampleTerrainAt: sampleFixedTerrainAt,
+    seed: 7
+  });
 
   return Object.freeze({
     positions: Object.freeze(positions),
     uvs: Object.freeze(uvs),
     indices: Object.freeze(indices),
+    bankPositions: riverBanks.positions,
+    bankColors: riverBanks.colors,
+    bankIndices: riverBanks.indices,
     channelBedPositions: channelBed.positions,
     channelBedUvs: channelBed.uvs,
     channelBedIndices: channelBed.indices,
