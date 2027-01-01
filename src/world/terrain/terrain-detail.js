@@ -315,7 +315,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, -1630, -570, 320, 205, 6.5
       );
       const upperWoodlandSaddle = ellipticalRadial(
-        worldX, worldZ, -1320, -590, 270, 160, -5.5
+        worldX, worldZ, -1320, -590, 270, 160, -2.6
       );
       const southernWoodlandShelf = radial(worldX, worldZ, -1120, 1190, 430, 4.2);
       // Broad, overlapping woodland hummocks break up the long gentle
@@ -338,7 +338,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // swale gives the landform a natural drainage direction without making
       // a straight corridor or a road-like strip.
       const centralWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -610, 300, 315, 225, 8.2
+        worldX, worldZ, -610, 300, 315, 225, 4.6
       );
       const centralWoodlandSwale = ellipticalRadial(
         worldX, worldZ, -430, 500, 260, 165, -1.8
@@ -789,7 +789,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // add landscape-scale variation without creating a straight strip or
       // a raised route-like band.
       const northeasternOuterFieldRise = ellipticalRadial(
-        worldX, worldZ, 1830, 250, 270, 205, 8.5
+        worldX, worldZ, 1830, 250, 270, 205, 5.5
       );
       const easternOuterFieldSwale = ellipticalRadial(
         worldX, worldZ, 1750, 650, 285, 185, -2.0
