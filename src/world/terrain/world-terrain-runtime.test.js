@@ -285,6 +285,14 @@ test("live chunk generation exposes deterministic per-build timing diagnostics",
 
   runtime.update(-1120, 520);
   const afterBuild = runtime.getStats();
+  assert.ok(afterBuild.distantViewChunks > 0,
+    "the current player view should expose a bounded distant-shell readiness window");
+  assert.equal(
+    afterBuild.distantViewBuiltChunks + afterBuild.distantViewQueuedChunks +
+      afterBuild.distantViewFailedChunks,
+    afterBuild.distantViewChunks,
+    "player-view distant-shell accounting must cover every intersecting chunk"
+  );
   assert.equal(afterBuild.chunkBuildCount, 1,
     "one update must build at most one chunk to cap synchronous frame work");
   assert.equal(afterBuild.lastChunkBuildMs, 2);
