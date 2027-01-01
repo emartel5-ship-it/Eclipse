@@ -784,7 +784,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
         northwatchCrownSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge + northwatchCrownRidge +
         northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
-        easternSummitDome + massifShoulder + westernFoothillBench +
+        easternSummitDome + northwatchEastFaceBench + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtressShoulder + westernButtress + northernSpurShoulder + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
