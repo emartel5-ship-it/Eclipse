@@ -15,9 +15,11 @@ const DEFINITIONS = {
   "kingdom-grass": ["kingdom/overgrown-grass", 4.5, 0.96, 0.0],
   "kingdom-damp-earth": ["kingdom/damp-earth", 3.8, 0.90, 0.0],
   "kingdom-ruin-stone": ["kingdom/ancient-paving", 2.4, 0.92, 0.0],
-  "kingdom-weathered-rock": ["highlands/alpine-stone", 2.8, 0.97, 0.0],
+  // Weathered cliff strata are reserved for exposed rock in the Kingdom
+  // and Sanctuary. The Highlands keep their finer, less-banded alpine stone.
+  "kingdom-weathered-rock": ["highlands/weathered-cliff", 4.2, 0.97, 0.0],
   "sanctuary-ground": ["sanctuary/dark-ground", 4.0, 0.95, 0.0],
-  "sanctuary-stone": ["highlands/alpine-stone", 2.5, 0.88, 0.0],
+  "sanctuary-stone": ["highlands/weathered-cliff", 3.6, 0.88, 0.0],
   "moonwell-stone": ["kingdom/ancient-paving", 1.8, 0.84, 0.0],
   "road-gravel": ["shared/packed-road-gravel", 2.2, 0.99, 0.0]
 };
