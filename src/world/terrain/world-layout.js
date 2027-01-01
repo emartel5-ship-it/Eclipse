@@ -24,7 +24,7 @@ export const WORLD_REGIONS = Object.freeze([
     name: "The Ancient Forest",
     theme: "dense old-growth woodland, streams, mossy clearings",
     outline: [
-      [-1950, -250], [-1500, -650], [-850, -720], [-250, -420],
+      [-1950, -250], [-1500, -650], [-1350, -540], [-850, -720], [-250, -420],
       [-100, 250], [150, 350], [100, 1100], [-350, 950], [-900, 1480], [-1650, 1300],
       [-1950, 650]
     ]
