@@ -236,7 +236,14 @@ export async function createWorldTerrainRuntime(scene, {
         !distantBuilt.has(chunk.id) && !distantFailed.has(chunk.id)
       );
       const buildStartedAt = buildTime;
-      if (next) {
+      // Keep a coarse, real terrain shell growing while detailed chunks load.
+      // Building only near chunks first left the rest of the 4 km world empty
+      // for too long, especially when the player moved before the first window
+      // had settled. One distant chunk is interleaved after every three near
+      // chunks; the nearest player chunks still receive priority.
+      const buildDistantThisTick = Boolean(nextDistant &&
+        (!next || chunkBuildCount % 4 === 3));
+      if (next && !buildDistantThisTick) {
         built.add(next.id);
         try {
           const mesh = buildChunk(next, worldX, worldZ);
