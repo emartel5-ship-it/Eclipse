@@ -1,5 +1,5 @@
 import { WORLD_LANDMARKS, WORLD_REGIONS, WORLD_RIVER_POINTS, WORLD_MOUNTAIN_RIDGE, WORLD_ROUTES, WORLD_SIZE } from "./world-layout.js";
-import { sampleWorldElevation } from "./world-map-relief.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 const REGION_COLORS = Object.freeze({
   "ancient-forest": [83,112,67], highlands: [126,133,126],
@@ -12,10 +12,13 @@ function line(ctx,pts,r,color,width,dash=[]){if(!pts.length)return;ctx.beginPath
 let cachedReliefCanvas = null;
 function drawRelief(ctx,rect){
  if (!cachedReliefCanvas) {
- const n=768,c=document.createElement("canvas");c.width=n;c.height=n;const g=c.getContext("2d"),im=g.createImageData(n,n);
- for(let py=0;py<n;py++){const z=-2000+py/(n-1)*4000;for(let px=0;px<n;px++){const x=-2000+px/(n-1)*4000,r=regionAt(x,z),i=(py*n+px)*4;if(!r){im.data[i]=190;im.data[i+1]=194;im.data[i+2]=177;im.data[i+3]=255;continue;}
- const h=sampleWorldElevation(x,z)??24,l=sampleWorldElevation(x-12,z)??h,rr=sampleWorldElevation(x+12,z)??h,no=sampleWorldElevation(x,z-12)??h,s=sampleWorldElevation(x,z+12)??h;
- const shade=Math.max(-.28,Math.min(.28,-(rr-l)/24*.62-(s-no)/24*.42)),norm=Math.max(0,Math.min(1,h/660)),base=REGION_COLORS[r.id]||[110,116,93],tint=r.id==="highlands"?norm*24:norm*9,contour=Math.abs((h%35)-17.5)<1.15,factor=.82+shade+norm*.12;
+ const n=512,c=document.createElement("canvas");c.width=n;c.height=n;const g=c.getContext("2d"),im=g.createImageData(n,n);
+ const heights=new Float32Array(n*n),regionIds=new Array(n*n);let minHeight=Infinity,maxHeight=-Infinity;
+ for(let py=0;py<n;py++){const z=WORLD_SIZE.minZ+py/(n-1)*WORLD_SIZE.depth;for(let px=0;px<n;px++){const x=WORLD_SIZE.minX+px/(n-1)*WORLD_SIZE.width,index=py*n+px,sample=sampleFixedTerrainAt(x,z);if(!sample||!Number.isFinite(sample.terrainHeight))continue;heights[index]=sample.terrainHeight;regionIds[index]=sample.regionId;minHeight=Math.min(minHeight,sample.terrainHeight);maxHeight=Math.max(maxHeight,sample.terrainHeight);}}
+ const heightRange=Math.max(1,maxHeight-minHeight);
+ for(let py=0;py<n;py++){for(let px=0;px<n;px++){const index=py*n+px,i=index*4,regionId=regionIds[index];if(!regionId){im.data[i]=190;im.data[i+1]=194;im.data[i+2]=177;im.data[i+3]=255;continue;}
+ const h=heights[index],left=heights[py*n+Math.max(0,px-1)]||h,right=heights[py*n+Math.min(n-1,px+1)]||h,north=heights[Math.max(0,py-1)*n+px]||h,south=heights[Math.min(n-1,py+1)*n+px]||h;
+ const shade=Math.max(-.32,Math.min(.32,-(right-left)*.012-(south-north)*.009)),norm=Math.max(0,Math.min(1,(h-minHeight)/heightRange)),base=REGION_COLORS[regionId]||[110,116,93],tint=norm*18,contour=Math.abs((h%35)-17.5)<1.15,factor=.86+shade+norm*.12;
  for(let k=0;k<3;k++){let v=base[k]*factor;if(k===0)v+=tint*.65;if(k===1)v+=tint*.8;if(k===2)v+=tint*.35;if(contour)v*=.78;im.data[i+k]=Math.max(0,Math.min(255,v));}im.data[i+3]=255;}}
  g.putImageData(im,0,0);cachedReliefCanvas=c;
  }
@@ -28,9 +31,9 @@ function drawCanopy(ctx,rect){
  for(const [gx,gz,rx,rz] of groves)for(let i=0;i<190;i++){const a=random()*Math.PI*2,d=Math.sqrt(random()),p=projectPoint(gx+Math.cos(a)*d*rx,gz+Math.sin(a)*d*rz,rect),r=1+random()*1.65;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=random()>.5?"rgba(30,65,42,.42)":"rgba(171,177,111,.36)";ctx.fill();ctx.beginPath();ctx.arc(p.x-r*.25,p.y-r*.3,r*.35,0,Math.PI*2);ctx.fillStyle="rgba(214,211,156,.22)";ctx.fill();}
  ctx.restore();
 }
-function drawLandmark(ctx,m,rect){
+function drawLandmark(ctx,m,rect,small=false){
  const p=projectPoint(m.x,m.z,rect),styles={"starting-area":["#f1d48a","✦"],"giant-tree":["#244d35","♣"],waterfall:["#d9f0e8","≈"],wetland:["#759d91","≋"],mountain:["#f0eee4","▲"],"mountain-pass":["#f0e4c5","⌁"],bridge:["#f2dfaa","╫"],ruins:["#ead5a5","▦"],castle:["#f4e6c4","♜"],"ancient-structure":["#e7d5f0","✧"],shrine:["#f4e8c9","◇"],"underground-landmark":["#9ed2d9","◆"]},s=styles[m.type]||["#f1e8cf","•"];
- ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=m.type==="starting-area"?"bold 17px Georgia":"bold 13px Georgia";ctx.lineWidth=3;ctx.strokeStyle="rgba(31,43,35,.8)";ctx.strokeText(s[1],p.x,p.y);ctx.fillStyle=s[0];ctx.fillText(s[1],p.x,p.y);ctx.restore();
+ ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=small?"bold 6px Georgia":m.type==="starting-area"?"bold 17px Georgia":"bold 13px Georgia";ctx.lineWidth=3;ctx.strokeStyle="rgba(31,43,35,.8)";ctx.strokeText(s[1],p.x,p.y);ctx.fillStyle=s[0];ctx.fillText(s[1],p.x,p.y);ctx.restore();
 }
 export function createWorldMapView(container){
  if(!container?.append)throw new Error("World map requires a DOM container.");
@@ -43,13 +46,13 @@ export function createWorldMapView(container){
  let ctx=canvas.getContext("2d");let visible=false,playerWorldPosition=null,lastRenderedPlayerPosition=null,playerHeading=0,lastRenderedHeading=null;
  function render(target=canvas){if(target===canvas&&!visible)return;const b=target.getBoundingClientRect();if(!b.width||!b.height)return;ctx=target.getContext("2d");const dpr=Math.min(window.devicePixelRatio||1,1.5);target.width=Math.round(b.width*dpr);target.height=Math.round(b.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const w=b.width,h=b.height;ctx.clearRect(0,0,w,h);ctx.fillStyle="#d8d0b5";ctx.fillRect(0,0,w,h);
  let grain=9137;for(let i=0;i<1800;i++){grain=(grain*1103515245+12345)&0x7fffffff;ctx.fillStyle=i%2?"rgba(70,65,48,.045)":"rgba(255,255,235,.09)";ctx.fillRect((grain%100000)/100000*w,((grain>>>8)%100000)/100000*h,1.2,1.2);}
- const pad=Math.max(24,Math.min(w,h)*.055),r={x:pad,y:pad,width:w-pad*2,height:h-pad*2};drawRelief(ctx,r);drawCanopy(ctx,r);
- for(let i=0;i<WORLD_MOUNTAIN_RIDGE.length-1;i++){const[aX,aZ]=WORLD_MOUNTAIN_RIDGE[i],[bX,bZ]=WORLD_MOUNTAIN_RIDGE[i+1];for(let j=0;j<=8;j++){const t=j/8,p=projectPoint(aX+(bX-aX)*t,aZ+(bZ-aZ)*t,r),a=Math.atan2(bZ-aZ,bX-aX)+Math.PI/2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+Math.cos(a)*8,p.y+Math.sin(a)*8);ctx.strokeStyle="rgba(46,54,49,.48)";ctx.lineWidth=1;ctx.stroke();}}
- line(ctx,WORLD_RIVER_POINTS,r,"rgba(35,69,64,.48)",8);line(ctx,WORLD_RIVER_POINTS,r,"#78b7c0",4.5);line(ctx,WORLD_RIVER_POINTS,r,"rgba(225,242,220,.7)",1.1);
- const byId=new Map(WORLD_LANDMARKS.map(m=>[m.id,m]));for(const[a,b]of WORLD_ROUTES){const x=byId.get(a),y=byId.get(b);if(x&&y)line(ctx,[[x.x,x.z],[y.x,y.z]],r,"rgba(247,226,177,.92)",1.8,[3,4]);}
- for(const region of WORLD_REGIONS){if(region.underground)continue;ctx.beginPath();region.outline.forEach(([x,z],i)=>{const p=projectPoint(x,z,r);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.strokeStyle="rgba(51,61,48,.8)";ctx.lineWidth=1.5;ctx.stroke();const cx=region.outline.reduce((s,p)=>s+p[0],0)/region.outline.length,cz=region.outline.reduce((s,p)=>s+p[1],0)/region.outline.length,p=projectPoint(cx,cz,r);ctx.font="bold 10px Georgia";ctx.textAlign="center";ctx.fillStyle="rgba(244,235,207,.9)";ctx.strokeStyle="rgba(39,48,39,.65)";ctx.lineWidth=3;ctx.strokeText(region.name.toUpperCase(),p.x,p.y);ctx.fillText(region.name.toUpperCase(),p.x,p.y);}
+ const pad=Math.max(24,Math.min(w,h)*.055),r={x:pad,y:pad,width:w-pad*2,height:h-pad*2},detailScale=target===miniMap?0.42:1;drawRelief(ctx,r);drawCanopy(ctx,r);
+ for(let i=0;i<WORLD_MOUNTAIN_RIDGE.length-1;i++){const[aX,aZ]=WORLD_MOUNTAIN_RIDGE[i],[bX,bZ]=WORLD_MOUNTAIN_RIDGE[i+1];for(let j=0;j<=8;j++){const t=j/8,p=projectPoint(aX+(bX-aX)*t,aZ+(bZ-aZ)*t,r),a=Math.atan2(bZ-aZ,bX-aX)+Math.PI/2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+Math.cos(a)*8*detailScale,p.y+Math.sin(a)*8*detailScale);ctx.strokeStyle="rgba(46,54,49,.48)";ctx.lineWidth=detailScale;ctx.stroke();}}
+ line(ctx,WORLD_RIVER_POINTS,r,"rgba(35,69,64,.48)",8*detailScale);line(ctx,WORLD_RIVER_POINTS,r,"#78b7c0",4.5*detailScale);line(ctx,WORLD_RIVER_POINTS,r,"rgba(225,242,220,.7)",1.1*detailScale);
+ const byId=new Map(WORLD_LANDMARKS.map(m=>[m.id,m]));for(const[a,b]of WORLD_ROUTES){const x=byId.get(a),y=byId.get(b);if(x&&y)line(ctx,[[x.x,x.z],[y.x,y.z]],r,"rgba(247,226,177,.92)",1.8*detailScale,[3,4]);}
+ for(const region of WORLD_REGIONS){if(region.underground)continue;ctx.beginPath();region.outline.forEach(([x,z],i)=>{const p=projectPoint(x,z,r);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.strokeStyle="rgba(51,61,48,.8)";ctx.lineWidth=1.5*detailScale;ctx.stroke();const cx=region.outline.reduce((s,p)=>s+p[0],0)/region.outline.length,cz=region.outline.reduce((s,p)=>s+p[1],0)/region.outline.length,p=projectPoint(cx,cz,r);ctx.font=`bold ${10*detailScale}px Georgia`;ctx.textAlign="center";ctx.fillStyle="rgba(244,235,207,.9)";ctx.strokeStyle="rgba(39,48,39,.65)";ctx.lineWidth=3;ctx.strokeText(region.name.toUpperCase(),p.x,p.y);ctx.fillText(region.name.toUpperCase(),p.x,p.y);}
  for(const e of WORLD_REGIONS.find(x=>x.id==="deep-below").surfaceEntrances){const p=projectPoint(e.x,e.z,r);ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,Math.PI*2);ctx.fillStyle="#75c7d0";ctx.fill();ctx.strokeStyle="#263f40";ctx.lineWidth=1.5;ctx.stroke();}
- for(const m of WORLD_LANDMARKS)drawLandmark(ctx,m,r);
+ for(const m of WORLD_LANDMARKS)drawLandmark(ctx,m,r,target===miniMap);
  if(playerWorldPosition){const p=projectPoint(playerWorldPosition.x,playerWorldPosition.z,r),tip=projectPoint(playerWorldPosition.x+Math.sin(playerHeading)*95,playerWorldPosition.z+Math.cos(playerHeading)*95,r),angle=Math.atan2(tip.y-p.y,tip.x-p.x),size=target===miniMap?7:11;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);ctx.beginPath();ctx.moveTo(size+3,0);ctx.lineTo(-size*.72,-size*.72);ctx.lineTo(-size*.42,0);ctx.lineTo(-size*.72,size*.72);ctx.closePath();ctx.fillStyle="#e6a83e";ctx.fill();ctx.strokeStyle="#fff8df";ctx.lineWidth=2;ctx.stroke();ctx.restore();if(target!==miniMap){ctx.font="bold 10px Georgia";ctx.fillStyle="#29372c";ctx.textAlign="left";ctx.fillText("YOU",p.x+13,p.y+4);}}
  ctx.strokeStyle="rgba(48,57,45,.8)";ctx.lineWidth=1.4;ctx.strokeRect(r.x,r.y,r.width,r.height);ctx.font="bold 10px Georgia";ctx.fillStyle="#354239";ctx.textAlign="left";ctx.fillText("N",r.x+4,r.y-8);ctx.beginPath();ctx.moveTo(r.x+11,r.y+13);ctx.lineTo(r.x+11,r.y+3);ctx.lineTo(r.x+7,r.y+8);ctx.moveTo(r.x+11,r.y+3);ctx.lineTo(r.x+15,r.y+8);ctx.stroke();}
  function setVisible(next){visible=Boolean(next);overlay.classList.toggle("hidden",!visible);toggle.setAttribute("aria-expanded",String(visible));if(visible){render();close.focus();}else toggle.focus();}
