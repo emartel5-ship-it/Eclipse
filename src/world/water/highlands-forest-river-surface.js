@@ -82,6 +82,36 @@ function buildRapidsSections(samples) {
   return Object.freeze(sections);
 }
 
+function buildRapidsRocks(samples, sections, width) {
+  const rocks = [];
+  for (const section of sections) {
+    // Place a small number of deterministic, partially submerged boulders
+    // through the measured whitewater reach. Alternate banks to break the flow.
+    let side = -1;
+    for (let i = section.startIndex + 5; i < section.endIndex - 2; i += 11) {
+      const current = samples[i];
+      const previous = samples[i - 1];
+      const next = samples[i + 1];
+      const dx = next.x - previous.x;
+      const dz = next.z - previous.z;
+      const length = Math.hypot(dx, dz) || 1;
+      const normalX = -dz / length;
+      const normalZ = dx / length;
+      const radius = 0.62 + 0.28 * (0.5 + 0.5 * Math.sin(i * 1.31));
+      const lateral = side * width * (0.18 + 0.035 * Math.sin(i * 0.77));
+      rocks.push(Object.freeze({
+        x: current.x + normalX * lateral,
+        y: current.height + radius * 0.48,
+        z: current.z + normalZ * lateral,
+        radius,
+        rotation: i * 0.73
+      }));
+      side *= -1;
+    }
+  }
+  return Object.freeze(rocks);
+}
+
 function buildRapidsFoam(samples, sections, waterOffset) {
   const positions = [];
   const uvs = [];
@@ -240,6 +270,7 @@ export function buildHighlandsForestRiverSurfaceData({
 
   const rapidsSections = buildRapidsSections(samples);
   const foam = buildRapidsFoam(samples, rapidsSections, waterOffset);
+  const rapidsRocks = buildRapidsRocks(samples, rapidsSections, width);
   const channelBed = buildRiverChannelBedData(samples, {
     width,
     depth: 2.4,
@@ -253,6 +284,7 @@ export function buildHighlandsForestRiverSurfaceData({
     foamPositions: foam.positions,
     foamUvs: foam.uvs,
     foamIndices: foam.indices,
+    rapidsRocks,
     channelBedPositions: channelBed.positions,
     channelBedUvs: channelBed.uvs,
     channelBedIndices: channelBed.indices,
