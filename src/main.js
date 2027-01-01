@@ -139,9 +139,9 @@ worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   // automatically uses 8 m and 16 m lattices in surrounding rings, while the
   // distant shell remains the same authored terrain at 32 m spacing.
   sampleSpacing: 4,
-  radius: 2,
-  // Include biome chunks and unowned-area fill chunks across the 5×5 nearby window.
-  // The runtime also streams the complete authored 4 km distant surface behind it.
+  // A 3×3 detailed window keeps nearby terrain responsive. The interleaved
+  // distant shell covers the rest of the authored 4 km world underneath it.
+  radius: 1,
   maxActiveChunks: 64
 });
 
