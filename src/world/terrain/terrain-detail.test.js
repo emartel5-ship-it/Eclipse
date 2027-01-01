@@ -86,7 +86,7 @@ test("Highlands summits have broad rounded shoulders rather than narrow angular 
   // The ridge trends northeast, so measure the broad shoulder across it
   // rather than along the ridge where the next summit naturally rises.
   const summits = [
-    [650, -1660, -88, 234],
+    [850, -1510, -88, 234],
     [1120, -1510, -88, 234],
     [1510, -1260, -88, 234]
   ];
