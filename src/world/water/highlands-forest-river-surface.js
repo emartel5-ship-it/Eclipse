@@ -82,7 +82,7 @@ function buildRapidsSections(samples) {
   return Object.freeze(sections);
 }
 
-function buildRapidsRocks(samples, sections, width) {
+function buildRapidsRocks(samples, sections, width, waterOffset) {
   const rocks = [];
   for (const section of sections) {
     // Place a small number of deterministic, partially submerged boulders
@@ -101,7 +101,7 @@ function buildRapidsRocks(samples, sections, width) {
       const lateral = side * width * (0.18 + 0.035 * Math.sin(i * 0.77));
       rocks.push(Object.freeze({
         x: current.x + normalX * lateral,
-        y: current.height + radius * 0.48,
+        y: current.height + waterOffset - radius * 0.55,
         z: current.z + normalZ * lateral,
         radius,
         rotation: i * 0.73
@@ -270,7 +270,7 @@ export function buildHighlandsForestRiverSurfaceData({
 
   const rapidsSections = buildRapidsSections(samples);
   const foam = buildRapidsFoam(samples, rapidsSections, waterOffset);
-  const rapidsRocks = buildRapidsRocks(samples, rapidsSections, width);
+  const rapidsRocks = buildRapidsRocks(samples, rapidsSections, width, waterOffset);
   const channelBed = buildRiverChannelBedData(samples, {
     width,
     depth: 2.4,
