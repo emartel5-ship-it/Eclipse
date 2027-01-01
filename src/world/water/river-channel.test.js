@@ -76,9 +76,12 @@ test("riverbanks form two connected, irregular shoreline strips with vertex tone
     Number.isInteger(index) && index >= 0 && index < banks.positions.length / 3
   ));
 
-  const leftInner = banks.positions[0];
-  const rightInner = banks.positions[12];
-  assert.notEqual(leftInner, rightInner);
+  const leftInner = banks.positions.slice(0, 3);
+  const rightInner = banks.positions.slice(12, 15);
+  assert.ok(Math.hypot(
+    leftInner[0] - rightInner[0],
+    leftInner[2] - rightInner[2]
+  ) > 5, "left and right inner bank vertices must be spatially separated");
 });
 
 test("riverbank builder rejects missing terrain sampling", () => {
