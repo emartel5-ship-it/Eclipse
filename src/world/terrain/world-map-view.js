@@ -24,7 +24,7 @@ function drawRelief(ctx,rect){
  for(let k=0;k<3;k++){let v=base[k]*factor;if(k===0)v+=tint*.65;if(k===1)v+=tint*.8;if(k===2)v+=tint*.35;if(contour)v*=.78;im.data[i+k]=Math.max(0,Math.min(255,v));}im.data[i+3]=255;}}
  g.putImageData(im,0,0);cachedReliefCanvas=c;
  }
- ctx.save();ctx.beginPath();for(const r of WORLD_REGIONS){if(r.underground)continue;r.outline.forEach(([x,z],i)=>{const p=projectPoint(x,z,rect);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.closePath();}ctx.clip();ctx.imageSmoothingEnabled=true;const spanX=WORLD_SIZE.width/activeMapView.zoom,spanZ=WORLD_SIZE.depth/activeMapView.zoom,sx=(activeMapView.centerX-spanX/2-WORLD_SIZE.minX)/WORLD_SIZE.width*cachedReliefCanvas.width,sy=(activeMapView.centerZ-spanZ/2-WORLD_SIZE.minZ)/WORLD_SIZE.depth*cachedReliefCanvas.height,sw=spanX/WORLD_SIZE.width*cachedReliefCanvas.width,sh=spanZ/WORLD_SIZE.depth*cachedReliefCanvas.height;ctx.drawImage(cachedReliefCanvas,sx,sy,sw,sh,rect.x,rect.y,rect.width,rect.height);ctx.restore();
+ ctx.save();ctx.imageSmoothingEnabled=true;const spanX=WORLD_SIZE.width/activeMapView.zoom,spanZ=WORLD_SIZE.depth/activeMapView.zoom,sx=(activeMapView.centerX-spanX/2-WORLD_SIZE.minX)/WORLD_SIZE.width*cachedReliefCanvas.width,sy=(activeMapView.centerZ-spanZ/2-WORLD_SIZE.minZ)/WORLD_SIZE.depth*cachedReliefCanvas.height,sw=spanX/WORLD_SIZE.width*cachedReliefCanvas.width,sh=spanZ/WORLD_SIZE.depth*cachedReliefCanvas.height;ctx.drawImage(cachedReliefCanvas,sx,sy,sw,sh,rect.x,rect.y,rect.width,rect.height);ctx.restore();
 }
 function drawCanopy(ctx,rect){
  let seed=734921;const random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296),forest=WORLD_REGIONS.find(r=>r.id==="ancient-forest");
