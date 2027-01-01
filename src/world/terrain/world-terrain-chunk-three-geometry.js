@@ -177,16 +177,11 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "if (terrainBlendHasRoughnessMap) eclipseSecondaryRoughness *= eclipseTriSample(terrainBlendRoughnessMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).g;\n" +
       "roughnessFactor = mix(eclipsePrimaryRoughness, eclipseSecondaryRoughness, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition));"
     );
-    shader.fragmentShader = replaceShaderChunk(
-      shader.fragmentShader,
-      "normal_fragment_maps",
-      "vec3 eclipsePrimaryNormal = vTerrainBlendNormal;\n" +
-      "if (terrainPrimaryHasNormalMap) eclipsePrimaryNormal = eclipseTriNormalSample(terrainPrimaryNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset, terrainPrimaryNormalScale);\n" +
-      "vec3 eclipseSecondaryNormal = vTerrainBlendNormal;\n" +
-      "if (terrainBlendHasNormalMap) eclipseSecondaryNormal = eclipseTriNormalSample(terrainBlendNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset, terrainBlendNormalScale);\n" +
-      "vec3 eclipseObjectNormal = normalize(mix(eclipsePrimaryNormal, eclipseSecondaryNormal, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition)));\n" +
-      "normal = normalize(normalMatrix * eclipseObjectNormal);"
-    );
+    // Keep Three.js' standard view-space geometric normal for now. A
+    // fragment shader has no normalMatrix uniform; custom triplanar normal
+    // blending must transform its sampled basis in the vertex stage first.
+    // Leaving this chunk untouched prevents a shader compile failure that
+    // otherwise blanks the live world while preserving blended albedo/roughness/AO.
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
       "aomap_fragment",
