@@ -102,7 +102,7 @@ jobs:
         run: npm run build
 
       - name: Install Chromium for live-world visual smoke test
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Start the actual game server
         run: |
           npm run dev -- --host 127.0.0.1 > /tmp/eclipse-vite.log 2>&1 &
