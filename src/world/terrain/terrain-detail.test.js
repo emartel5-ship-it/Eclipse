@@ -636,3 +636,22 @@ test("Ancient Forest central woodland connects into the eastern ridge through a 
     Number.isFinite(liveSwale.terrainDetailHeight),
     "the live foothill and swale heights should remain finite");
 });
+
+
+test("Forgotten Kingdom central farmland forms a low cross-saddle between rolling shoulders", () => {
+  const saddle = sampleAuthoredTerrainDetail("forgotten-kingdom", 1070, 710);
+  const shoulder = sampleAuthoredTerrainDetail("forgotten-kingdom", 1080, 600);
+  const outerFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 800, 710);
+  const liveSaddle = sampleFixedTerrainAt(1070, 710);
+  const liveShoulder = sampleFixedTerrainAt(1080, 600);
+
+  assert.ok(saddle < shoulder,
+    "the central farmland saddle should remain below its adjacent shoulder");
+  assert.ok(Number.isFinite(outerFlank),
+    "the outer farmland flank should remain a valid terrain sample");
+  assert.ok(liveSaddle && liveShoulder,
+    "the saddle and shoulder should belong to the authoritative Kingdom surface");
+  assert.ok(Number.isFinite(liveSaddle.terrainDetailHeight) &&
+    Number.isFinite(liveShoulder.terrainDetailHeight),
+    "the live central farmland relief should retain finite heights");
+});
