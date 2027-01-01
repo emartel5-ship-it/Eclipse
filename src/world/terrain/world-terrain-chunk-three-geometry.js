@@ -185,13 +185,13 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
       "normal_fragment_maps",
-      "if (terrainPrimaryHasNormalMap || terrainBlendHasNormalMap) {\\n" +
-      "  vec3 eclipseGeometricNormal = normalize(vTerrainBlendNormal);\\n" +
-      "  vec3 eclipsePrimaryNormal = terrainPrimaryHasNormalMap ? eclipseTriNormalSample(terrainPrimaryNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset, terrainPrimaryNormalScale) : eclipseGeometricNormal;\\n" +
-      "  vec3 eclipseSecondaryNormal = terrainBlendHasNormalMap ? eclipseTriNormalSample(terrainBlendNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset, terrainBlendNormalScale) : eclipseGeometricNormal;\\n" +
-      "  vec3 eclipseObjectNormal = normalize(mix(eclipsePrimaryNormal, eclipseSecondaryNormal, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition)));\\n" +
-      "  normal = normalize(normalMatrix * eclipseObjectNormal);\\n" +
-      "}\\n"
+      "if (terrainPrimaryHasNormalMap || terrainBlendHasNormalMap) {\n" +
+      "  vec3 eclipseGeometricNormal = normalize(vTerrainBlendNormal);\n" +
+      "  vec3 eclipsePrimaryNormal = terrainPrimaryHasNormalMap ? eclipseTriNormalSample(terrainPrimaryNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset, terrainPrimaryNormalScale) : eclipseGeometricNormal;\n" +
+      "  vec3 eclipseSecondaryNormal = terrainBlendHasNormalMap ? eclipseTriNormalSample(terrainBlendNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset, terrainBlendNormalScale) : eclipseGeometricNormal;\n" +
+      "  vec3 eclipseObjectNormal = normalize(mix(eclipsePrimaryNormal, eclipseSecondaryNormal, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition)));\n" +
+      "  normal = normalize(normalMatrix * eclipseObjectNormal);\n" +
+      "}\n"
     );
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
