@@ -497,10 +497,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 145, 125, 60
+        worldX, worldZ, 850, -1510, 170, 145, 55
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 150, 180, 74
+        worldX, worldZ, 1120, -1510, 180, 230, 65
       );
       const northwatchEasternTooth = ellipticalRadial(
         worldX, worldZ, 1380, -1480, 145, 125, 50
@@ -534,11 +534,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // broad troughs separate the crown shoulders and feed the cirque below.
       const northwatchWestGullyDistance = distanceToPolyline(
         worldX, worldZ, [
-          [920, -1500], [975, -1540], [1035, -1595], [1090, -1650]
+          [910, -1485], [950, -1525], [1000, -1570], [1040, -1600]
         ]
       );
       const northwatchWestGully = -14 * gaussian(
-        northwatchWestGullyDistance, 36
+        northwatchWestGullyDistance, 30
       );
       const northwatchEastGullyDistance = distanceToPolyline(
         worldX, worldZ, [
