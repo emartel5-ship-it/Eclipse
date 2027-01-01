@@ -14,7 +14,7 @@ test("terrain detail is deterministic and rejects unknown regions or invalid coo
 
 test("Ancient Forest northern woodland adds a broad shoulder and shallow saddle", () => {
   const shoulder = sampleAuthoredTerrainDetail("ancient-forest", -1630, -470);
-  const shoulderFlank = sampleAuthoredTerrainDetail("ancient-forest", -1800, -300);
+  const shoulderFlank = sampleAuthoredTerrainDetail("ancient-forest", -1700, -250);
   const saddle = sampleAuthoredTerrainDetail("ancient-forest", -1320, -590);
   const saddleFlank = sampleAuthoredTerrainDetail("ancient-forest", -1320, -820);
   const liveShoulder = sampleFixedTerrainAt(-1630, -470);
