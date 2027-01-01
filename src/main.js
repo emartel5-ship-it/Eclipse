@@ -23,6 +23,7 @@ import { syncCameraCollisionObjects, shouldRefreshCameraCollision } from "./worl
 import { attachWorldProgressPreview } from "./world/terrain/world-progress-preview.js";
 import { createWorldMapView } from "./world/terrain/world-map-view.js";
 import { createVeilstagTestRuntime } from "./world/creatures/veilstag-test-runtime.js";
+import { createVeilstagWorldRuntime } from "./world/creatures/veilstag-world-runtime.js";
 
 const MODEL_URL = "./Meshy_AI_Emerald_Ranger_20261215_animate.glb";
 const loading = document.querySelector("#loading");
@@ -532,7 +533,9 @@ let gatheringNode = createGatheringNode(scene);
 const player = new THREE.Group();
 scene.add(player);
 let veilstagTestRuntime = null;
+let veilstagWorldRuntime = null;
 if (testMapMode) veilstagTestRuntime = createVeilstagTestRuntime(scene, player);
+else veilstagWorldRuntime = createVeilstagWorldRuntime(scene, player);
 let mixer = null;
 let actions = {};
 let activeAction = null;
@@ -1933,6 +1936,7 @@ function animate() {
   updateTrainingShots(dt);
   updatePlayer(dt);
   if (veilstagTestRuntime?.update) veilstagTestRuntime.update(dt);
+  if (veilstagWorldRuntime?.update) veilstagWorldRuntime.update(dt);
   updateCamera(dt);
   const waterTime = clock.elapsedTime;
   for (const material of animatedWaterMaterials) {
