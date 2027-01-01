@@ -312,7 +312,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // a shallow saddle before the Rootwood ridge. These overlapping forms
       // add a continuous landform between existing landmarks, not isolated mounds.
       const northwesternWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -1630, -570, 320, 205, 5.0
+        worldX, worldZ, -1630, -570, 320, 205, 6.5
       );
       const upperWoodlandSaddle = ellipticalRadial(
         worldX, worldZ, -1320, -590, 270, 160, -2.6
@@ -338,7 +338,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // swale gives the landform a natural drainage direction without making
       // a straight corridor or a road-like strip.
       const centralWoodlandShoulder = ellipticalRadial(
-        worldX, worldZ, -610, 300, 315, 225, 3.1
+        worldX, worldZ, -610, 300, 315, 225, 4.6
       );
       const centralWoodlandSwale = ellipticalRadial(
         worldX, worldZ, -430, 500, 260, 165, -1.8
@@ -789,7 +789,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // add landscape-scale variation without creating a straight strip or
       // a raised route-like band.
       const northeasternOuterFieldRise = ellipticalRadial(
-        worldX, worldZ, 1830, 250, 270, 205, 3.0
+        worldX, worldZ, 1830, 250, 270, 205, 5.5
       );
       const easternOuterFieldSwale = ellipticalRadial(
         worldX, worldZ, 1750, 650, 285, 185, -2.0
@@ -872,7 +872,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // rises and a shallow hollow. These broad forms break up the long
       // heightmap slopes without creating parallel bands or route-like strips.
       const easternFarmlandHummock = ellipticalRadial(
-        worldX, worldZ, 1190, 610, 285, 205, 3.4
+        worldX, worldZ, 1190, 610, 285, 205, 5.5
       );
       const easternFarmlandBench = ellipticalRadial(
         worldX, worldZ, 1510, 390, 245, 175, 2.3
