@@ -151,9 +151,9 @@ export async function createWorldTerrainRuntime(scene, {
 
   function buildChunk(chunk, playerX, playerZ, detail = true) {
     // The distant shell is sampled from the exact same authored terrain and
-    // biome masks as the foreground streamer, but at 32 m spacing. Near chunks
-    // replace it with the 4 m gameplay surface, so this is real terrain at two
-    // levels of detail—not a flat proxy or a separate map.
+    // biome masks as the foreground streamer, at 32 m spacing. The foreground
+    // uses 4 m detail in the player's chunk, then 8 m and 16 m in the next
+    // rings. All levels share a world-aligned lattice to keep chunk edges joined.
     const chunkSampleSpacing = detail
       ? getWorldTerrainChunkSampleSpacing(chunk, playerX, playerZ, {
         baseSpacing: sampleSpacing,
