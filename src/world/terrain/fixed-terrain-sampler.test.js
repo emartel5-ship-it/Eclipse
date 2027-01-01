@@ -65,7 +65,7 @@ test("Highlands–Forest river gorge supplies continuous authored terrain throug
     assert.ok(sample, "river connector sample must be covered");
     assert.ok(Number.isFinite(sample.terrainHeight));
     assert.equal(sample.transition?.corridorId, "highlands-forest-river");
-    assert.equal(sample.heightSource, "authored-transition-cross-sections");
+    assert.equal(sample.heightSource, "authored-transition-cross-sections+carved-river-channel");
   }
   assert.equal(samples[0].regionId, "highlands");
   assert.equal(samples[4].regionId, "highlands");
