@@ -331,6 +331,26 @@ test("the default streamed world uses a consistent 16 m terrain lattice in all f
 });
 
 
+test("distant terrain shell starts filling before the nearby detail queue is empty", async () => {
+  const scene = new Group();
+  const runtime = await createWorldTerrainRuntime(scene, {
+    sampleSpacing: 16,
+    radius: 1,
+    maxActiveChunks: 64,
+    chunkBuildIntervalMs: 0
+  });
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    runtime.update(-1120, 520);
+  }
+  const stats = runtime.getStats();
+  assert.ok(stats.distantBuiltChunks > 0,
+    "the coarse 4 km shell should begin loading while nearby detail is still queued");
+  assert.ok(stats.queuedChunks > 0,
+    "the test should observe shell loading before all nearby chunks finish");
+  runtime.dispose();
+});
+
 test("live world keeps a coarse authored ground shell beneath the detailed player window", async () => {
   const scene = new Group();
   const runtime = await createWorldTerrainRuntime(scene, {
