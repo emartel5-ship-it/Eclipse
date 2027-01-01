@@ -706,28 +706,26 @@ test("the complete 4 km world returns deterministic finite ground on a regular s
 });
 
 
-test("outer-world fill reports native versus edge-clamped source coverage without changing its height contract", () => {
-  const westernSanctuary = sampleCompleteWorldTerrainAt(-1990, -1000);
-  assert.ok(westernSanctuary?.worldFill);
-  assert.equal(westernSanctuary.sourceCoverage, "edge-clamped");
-  assert.ok(Math.abs(westernSanctuary.sourceClampDistance - 240) < 1e-9,
-    "the Sanctuary source ends at X=-1750, so this query is 240 m beyond it");
-  assert.ok(Math.abs(
-    westernSanctuary.terrainHeight -
-    westernSanctuary.baseHeightmapHeight -
-    westernSanctuary.terrainDetailHeight
-  ) < 1e-9);
+test("outer-world edge quadrants use extended native heightmap coverage without changing the height contract", () => {
+  const edgeSamples = [
+    { name: "western Sanctuary", sample: sampleCompleteWorldTerrainAt(-1990, -1000) },
+    { name: "southern Forest", sample: sampleCompleteWorldTerrainAt(-1000, 1990) },
+    { name: "southern Highlands join", sample: sampleCompleteWorldTerrainAt(1000, -10) },
+    { name: "eastern Kingdom", sample: sampleCompleteWorldTerrainAt(1000, 1990) }
+  ];
 
-  const southernForest = sampleCompleteWorldTerrainAt(-1000, 1990);
-  assert.ok(southernForest?.worldFill);
-  assert.equal(southernForest.sourceCoverage, "edge-clamped");
-  assert.ok(Math.abs(southernForest.sourceClampDistance - 390) < 1e-9,
-    "the Forest source ends at Z=1600, so this query is 390 m beyond it");
-
-  const easternKingdom = sampleCompleteWorldTerrainAt(1000, 1990);
-  assert.ok(easternKingdom?.worldFill);
-  assert.equal(easternKingdom.sourceCoverage, "native");
-  assert.equal(easternKingdom.sourceClampDistance, 0);
+  for (const { name, sample } of edgeSamples) {
+    assert.ok(sample?.worldFill, name + " should be supplied by the complete-world fill");
+    assert.equal(sample.sourceCoverage, "native",
+      name + " must not depend on a held heightmap edge");
+    assert.equal(sample.sourceClampDistance, 0,
+      name + " should be sampled inside its authored source rectangle");
+    assert.ok(Math.abs(
+      sample.terrainHeight -
+      sample.baseHeightmapHeight -
+      sample.terrainDetailHeight
+    ) < 1e-9, name + " should preserve the height component contract");
+  }
 });
 
 test("complete-world terrain rejects points just outside the authored 4 km bounds", () => {
