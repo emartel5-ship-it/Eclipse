@@ -422,7 +422,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Widen the meeting point where Mossfall's marsh feeder reaches the
       // main river. A soft confluence hollow blends both drainage corridors
       // instead of letting them meet as two narrow, unrelated cuts.
-      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 130, -48);
+      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 85, -70);
       const westernTributaryDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_TRIBUTARY
       );
@@ -448,8 +448,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const centralEasternFoothillShoulder = 13.5 * gaussian(
         centralEasternFoothillDistance, 220
       );
-      const centralEasternFoothillCrest = 36 * gaussian(
+      const centralEasternFoothillCrest = 50 * gaussian(
         centralEasternFoothillDistance, 118
+      );
+      const centralEasternFoothillMass = ellipticalRadial(
+        worldX, worldZ, -390, 485, 220, 170, 18
       );
       // A shallow offset swale breaks the shoulder and preserves a natural
       // low route between the central woodland and the eastern ridge.
@@ -524,7 +527,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernTributaryValley + westernTributaryBed +
         westernRiverConfluence + easternRidgeShoulder + easternRidge +
         centralEasternFoothillShoulder + centralEasternFoothillCrest +
-        centralEasternFoothillSwale + clearingRimShoulder + clearingRimCrest + clearingFloor +
+        centralEasternFoothillMass + centralEasternFoothillSwale + clearingRimShoulder + clearingRimCrest + clearingFloor +
         clearingEasternRoll + clearingSouthernSwale +
         clearingWesternMeadowRise + clearingMeadowCrossSwale +
         centralWoodlandShoulder + centralWoodlandCrest + centralWoodlandSwale + elderHummock +
@@ -635,7 +638,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         ]
       );
       const northwatchWestGully = -14 * gaussian(
-        northwatchWestGullyDistance, 30
+        northwatchWestGullyDistance, 45
       );
       const northwatchEastGullyDistance = distanceToPolyline(
         worldX, worldZ, [
@@ -643,7 +646,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         ]
       );
       const northwatchEastGully = -1.5 * gaussian(
-        northwatchEastGullyDistance, 38
+        northwatchEastGullyDistance, 48
       );
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
@@ -811,8 +814,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const hangingValleyDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_NORTHEAST_HANGING_VALLEY
       );
-      const hangingValley = -17 * gaussian(hangingValleyDistance, 82);
-      const hangingValleyCut = -3.0 * gaussian(hangingValleyDistance, 25);
+      const hangingValley = -28 * gaussian(hangingValleyDistance, 92);
+      const hangingValleyCut = -4.2 * gaussian(hangingValleyDistance, 30);
       const hangingValleyWall = 6.2 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHEAST_VALLEY_WALL), 86
       );
