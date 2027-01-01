@@ -497,13 +497,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 205, 180, 78
+        worldX, worldZ, 850, -1510, 190, 165, 58
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 220, 285, 108
+        worldX, worldZ, 1120, -1510, 190, 260, 72
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1380, -1480, 165, 145, 78
+        worldX, worldZ, 1380, -1480, 145, 125, 58
       );
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
@@ -525,9 +525,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
-        worldX, worldZ, 1150, -1650, 265, 165, 48
+        worldX, worldZ, 1150, -1650, 240, 145, 36
       );
-      const northwatchCrownRidge = 30 * gaussian(
+      const northwatchCrownRidge = 22 * gaussian(
         northwatchCrownRidgeDistance, 52
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
@@ -551,7 +551,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
       // Widen the main massif into a coherent mountain body beneath the ridge.
-      const massifShoulder = radial(worldX, worldZ, 1080, -1510, 410, 26);
+      const massifShoulder = radial(worldX, worldZ, 365, 18);
       const westernFoothillBench = radial(worldX, worldZ, 430, -1370, 310, 7);
       // A broad western apron carries the massif down toward the ravine
       // crossing. The lower pass saddle keeps the approach traversable.
