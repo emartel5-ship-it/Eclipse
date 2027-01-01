@@ -72,3 +72,6 @@ p { color: #c1c9bd; line-height: 1.5; }
   .world-map-minimap { top: 108px; right: 14px; width: 132px; height: 132px; }
   .world-map-toggle { top: 64px; right: 14px; }
 }
+
+.world-map-canvas { cursor: grab; touch-action: none; }
+.world-map-canvas.is-panning { cursor: grabbing; }
