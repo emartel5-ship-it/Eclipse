@@ -1802,12 +1802,7 @@ function updatePlayer(dt) {
     miningTimer -= dt;
     if (mixer) mixer.update(dt);
     if (miningTimer <= 0) {
-      if (false && miningAction) {
-        miningTimer = Math.max(1.1, miningAction.getClip().duration);
-        miningAction.reset().play();
-      } else {
-        finishMining();
-      }
+      finishMining();
     }
     return;
   }
