@@ -287,6 +287,25 @@ const SANCTUARY_WESTERN_INNER_BENCH = Object.freeze([
   [-1450, -1050], [-1300, -980], [-1120, -950], [-950, -980]
 ]);
 
+// Long, overlapping mountain shoulders fill the quiet spaces between the
+// major landmarks. Their broad bases form connected ranges, with saddles
+// left open so the world reads as a landscape rather than a wall of peaks.
+const FOREST_MISTWOOD_RANGE = Object.freeze([
+  [-1880, -900], [-1650, -760], [-1420, -700], [-1180, -760], [-930, -900]
+]);
+const KINGDOM_BROKEN_CROWN_RANGE = Object.freeze([
+  [260, 1780], [560, 1690], [850, 1650], [1110, 1700], [1370, 1810], [1660, 1880]
+]);
+const KINGDOM_EASTERN_HIGHLAND_RANGE = Object.freeze([
+  [1780, 250], [1850, 520], [1790, 790], [1690, 1050], [1580, 1280]
+]);
+const SANCTUARY_DUSKWARD_RANGE = Object.freeze([
+  [-1840, -600], [-1640, -390], [-1430, -250], [-1190, -270], [-970, -390]
+]);
+const SANCTUARY_SOUTHERN_PEAK_CHAIN = Object.freeze([
+  [-1480, -1780], [-1220, -1840], [-960, -1810], [-720, -1710], [-500, -1530]
+]);
+
 
 
 /**
@@ -349,6 +368,19 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernSpineDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_SPINE
       );
+      // A distant, broken mountain chain frames the upper woodland horizon.
+      const mistwoodRangeDistance = distanceToPolyline(
+        worldX, worldZ, FOREST_MISTWOOD_RANGE
+      );
+      const mistwoodRangeShoulder = 13 * gaussian(mistwoodRangeDistance, 230);
+      const mistwoodRangeCrest = 34 * gaussian(mistwoodRangeDistance, 118);
+      const mistwoodWesternPeak = ellipticalRadial(
+        worldX, worldZ, -1630, -760, 175, 145, 18
+      );
+      const mistwoodEasternPeak = ellipticalRadial(
+        worldX, worldZ, -1050, -850, 155, 135, 15
+      );
+
       const westernSpineShoulder = 4.2 * gaussian(westernSpineDistance, 220);
       const westernSpine = 13.5 * gaussian(westernSpineDistance, 126);
       const southernRidgeDistance = distanceToPolyline(
@@ -459,6 +491,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwesternWoodlandShoulder + upperWoodlandSaddle +
         southernWoodlandShelf + westernWoodlandHummock + northernWoodlandShoulder +
         westernSouthernBench + clearingEasternShoulder +
+        mistwoodRangeShoulder + mistwoodRangeCrest + mistwoodWesternPeak + mistwoodEasternPeak +
         westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
         northRootwoodShoulder + northRootwoodRidge + riverValley + riverFloodplain +
         riverTerrace + riverbed + southernRiverOutletApron +
@@ -932,6 +965,26 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernRidgeDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_SOUTHERN_RIDGE
       );
+      // The southern border rises into a connected, weathered mountain chain.
+      const brokenCrownDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_BROKEN_CROWN_RANGE
+      );
+      const brokenCrownShoulder = 16 * gaussian(brokenCrownDistance, 245);
+      const brokenCrownCrest = 39 * gaussian(brokenCrownDistance, 128);
+      const brokenCrownWesternPeak = ellipticalRadial(
+        worldX, worldZ, 560, 1690, 185, 145, 20
+      );
+      const brokenCrownEasternPeak = ellipticalRadial(
+        worldX, worldZ, 1390, 1810, 205, 155, 23
+      );
+      // A second broken ridge encloses the eastern fields without blocking
+      // the broad drainage corridor below it.
+      const easternHighlandDistance = distanceToPolyline(
+        worldX, worldZ, KINGDOM_EASTERN_HIGHLAND_RANGE
+      );
+      const easternHighlandShoulder = 11 * gaussian(easternHighlandDistance, 205);
+      const easternHighlandCrest = 28 * gaussian(easternHighlandDistance, 108);
+
       const southernRidgeShoulder = 2.4 * gaussian(southernRidgeDistance, 235);
       const southernRidge = 7.2 * gaussian(southernRidgeDistance, 138);
       // A rounded spur ties Crownkeep's eastern shoulder into the southern
@@ -992,6 +1045,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         crownkeepCrest + sunkenCourtyard + courtyardRim +
         courtyardOutletSwale + courtyardOutletCut + courtyardOutletFan +
         courtyardOutletFanCut + courtyardApproach + villageRise +
+        brokenCrownShoulder + brokenCrownCrest + brokenCrownWesternPeak +
+        brokenCrownEasternPeak + easternHighlandShoulder + easternHighlandCrest +
         southernRidge + crownkeepSpurBroadShoulder + crownkeepSpur + crownkeepSpurShoulder +
         centralWesternRiseShoulder + centralWesternRise +
         northernFarmlandShoulder + northernFarmlandCrest +
@@ -1009,6 +1064,19 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const southernRimDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_SOUTHERN_RIM
       );
+      // Duskward's western skyline and southern peaks form a second horizon
+      // beyond the caldera rim, leaving the central basin open and readable.
+      const duskwardDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_DUSKWARD_RANGE
+      );
+      const duskwardShoulder = 13 * gaussian(duskwardDistance, 225);
+      const duskwardCrest = 32 * gaussian(duskwardDistance, 112);
+      const southernPeakChainDistance = distanceToPolyline(
+        worldX, worldZ, SANCTUARY_SOUTHERN_PEAK_CHAIN
+      );
+      const southernPeakShoulder = 12 * gaussian(southernPeakChainDistance, 220);
+      const southernPeakCrest = 29 * gaussian(southernPeakChainDistance, 112);
+
       const southernRimShoulder = 2.5 * gaussian(southernRimDistance, 225);
       const southernRimRidge = 6.5 * gaussian(southernRimDistance, 110);
       // Continue the caldera's outer wall around its north-western arc.
@@ -1075,7 +1143,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const westernInnerBenchShoulder = 1.6 * gaussian(westernInnerBenchDistance, 175);
       const westernInnerBenchCrest = 3.8 * gaussian(westernInnerBenchDistance, 88);
-      return outerRimShoulder + outerRimRidge +
+      return duskwardShoulder + duskwardCrest +
+        southernPeakShoulder + southernPeakCrest +
+        outerRimShoulder + outerRimRidge +
         southernRimShoulder + southernRimRidge +
         northwesternRimShoulder + northwesternRimCrest + innerCalderaBasin +
         innerApproach + sanctumShelf + moonwellHollow + outerShoulder +
