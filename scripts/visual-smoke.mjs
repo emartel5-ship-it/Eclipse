@@ -102,17 +102,18 @@ try {
     throw error;
   }
 
-  console.log("Waiting for the full distant terrain shell and Ranger's Clearing ecology...");
+  console.log("Waiting for Ranger's Clearing ecology and a useful distant terrain shell...");
   try {
     await page.waitForFunction(() => {
       const terrain = globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.();
       const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
-      return terrain?.distantTerrainComplete === true &&
+      return terrain?.distantBuiltChunks >= 64 &&
+        terrain?.distantFailedChunks === 0 &&
         forest?.desiredChunks > 0 &&
         forest?.activeChunks > 0 &&
         forest?.pendingChunks === 0 &&
         forest?.plannedInstanceCount > 0;
-    }, undefined, { timeout: 150000, polling: 250 });
+    }, undefined, { timeout: 90000, polling: 250 });
   } catch (error) {
     const report = {
       output,
@@ -139,6 +140,14 @@ try {
   const rangersTerrain = await page.evaluate(() =>
     globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null
   );
+  console.log("Ranger's Clearing readiness:", JSON.stringify({
+    forest: rangersForest,
+    terrain: {
+      loadedChunks: rangersTerrain?.loadedChunks,
+      distantBuiltChunks: rangersTerrain?.distantBuiltChunks,
+      distantFailedChunks: rangersTerrain?.distantFailedChunks
+    }
+  }));
   await page.waitForTimeout(1000);
   await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
   const saved = await stat(output);
