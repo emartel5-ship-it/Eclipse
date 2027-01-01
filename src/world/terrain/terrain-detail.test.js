@@ -598,3 +598,22 @@ test("secondary world mountain chains add distant horizons beyond the Highlands"
   assert.ok(sanctuaryRange > 25, "the Sanctuary should have a second distant skyline");
   assert.ok(southernPeaks > 25, "the Sanctuary southern border should have a broken peak chain");
 });
+
+
+test("Forgotten Kingdom central-eastern lowlands gain connected foothill relief and drainage swales", () => {
+  const foothill = sampleAuthoredTerrainDetail("forgotten-kingdom", 1030, 930);
+  const outerFlank = sampleAuthoredTerrainDetail("forgotten-kingdom", 1030, 1250);
+  const hollow = sampleAuthoredTerrainDetail("forgotten-kingdom", 1260, 850);
+  const northernSwale = sampleAuthoredTerrainDetail("forgotten-kingdom", 940, 720);
+  const liveFoothill = sampleFixedTerrainAt(1030, 930);
+  const liveHollow = sampleFixedTerrainAt(1260, 850);
+
+  assert.ok(foothill > outerFlank + 1,
+    "the broad foothill swell should rise gently above its outer flank");
+  assert.ok(foothill > hollow + 2,
+    "the offset hollow should interrupt the foothill rise and preserve a drainage lane");
+  assert.ok(Number.isFinite(northernSwale),
+    "the northern lowland swale should remain a valid terrain sample");
+  assert.ok(liveFoothill && liveHollow,
+    "the new foothill and hollow should belong to the live Kingdom surface");
+});
