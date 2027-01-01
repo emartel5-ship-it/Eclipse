@@ -43,7 +43,8 @@ function createFlowingWaterMaterial({
   opacity,
   flowSpeed,
   rippleAmplitude,
-  verticalFlow = false
+  verticalFlow = false,
+  turbulence = 0.5
 }) {
   const material = new THREE.MeshStandardMaterial({
     color,
@@ -55,12 +56,12 @@ function createFlowingWaterMaterial({
     side: THREE.DoubleSide
   });
   material.onBeforeCompile = shader => {
-    patchFlowingWaterShader(shader, { flowSpeed, rippleAmplitude, verticalFlow });
+    patchFlowingWaterShader(shader, { flowSpeed, rippleAmplitude, verticalFlow, turbulence });
     material.userData.eclipseWaterShader = shader;
   };
   material.customProgramCacheKey = () =>
     "eclipse-flowing-water-" + (verticalFlow ? "vertical" : "surface") +
-    "-" + flowSpeed + "-" + rippleAmplitude;
+    "-" + flowSpeed + "-" + rippleAmplitude + "-" + turbulence;
   animatedWaterMaterials.push(material);
   return material;
 }
@@ -246,7 +247,8 @@ if (!forestRiverData.empty) {
     color: 0x4f9697,
     opacity: 0.82,
     flowSpeed: 1.35,
-    rippleAmplitude: 0.035
+    rippleAmplitude: 0.035,
+    turbulence: 0.28
   });
   const riverMesh = new THREE.Mesh(riverGeometry, riverMaterial);
   riverMesh.name = "ECLIPSE Ancient Forest river surface";
@@ -294,7 +296,8 @@ if (!highlandsForestRiverData.empty) {
     color: 0x4b858f,
     opacity: 0.86,
     flowSpeed: 2.05,
-    rippleAmplitude: 0.025
+    rippleAmplitude: 0.025,
+    turbulence: 0.92
   });
   const gorgeRiverMesh = new THREE.Mesh(gorgeRiverGeometry, gorgeRiverMaterial);
   gorgeRiverMesh.name = "ECLIPSE Highlands–Forest gorge river";
