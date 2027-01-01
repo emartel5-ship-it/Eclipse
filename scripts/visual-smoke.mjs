@@ -185,11 +185,11 @@ try {
   await writeFile("artifacts/eclipse-live-world-map.png",
     await page.screenshot({ clip, timeout: 90000 }));
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() =>
-    document.querySelector(".world-map-overlay")?.classList.contains("hidden"),
-    undefined,
-    { timeout: 5000 }
-  );
+  const mapClosed = await page.locator(".world-map-overlay")
+    .evaluate(overlay => overlay.classList.contains("hidden"));
+  if (!mapClosed) {
+    throw new Error("The Escape key did not close the live world map.");
+  }
 
   // Inspect a real authored mountain location in the same playable scene.
   // The QA-only teleport preserves the normal Ranger's Clearing spawn.
