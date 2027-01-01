@@ -1221,7 +1221,7 @@ addEventListener("keydown", e => {
     fireDeathTestProjectile();
   } else if (e.code === "KeyE") {
     startGathering();
-  } else if (e.code === "KeyM") {
+  } else if (e.code === "KeyN") {
     startMining();
   }
   if (e.code === "Space" && modelReady && climbingActive) {
@@ -1800,8 +1800,8 @@ function updatePlayer(dt) {
     miningTimer -= dt;
     if (mixer) mixer.update(dt);
     if (miningTimer <= 0) {
-      if (keys.has("KeyM") && miningAction) {
-        // Holding M starts another complete mining stroke automatically.
+      if (keys.has("KeyN") && miningAction) {
+        // Holding N starts another complete mining stroke automatically.
         miningTimer = Math.max(1.1, miningAction.getClip().duration);
         miningAction.reset().play();
       } else {
