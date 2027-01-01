@@ -95,7 +95,7 @@ const HIGHLANDS_EASTERN_SPUR = Object.freeze([
   [1880, -850]
 ]);
 const HIGHLANDS_EASTERN_CIRQUE_RIM = Object.freeze([
-  [1380, -920], [1430, -800], [1540, -720], [1670, -700],
+  [1280, -920], [1320, -780], [1540, -720], [1670, -700],
   [1790, -780], [1850, -900]
 ]);
 const HIGHLANDS_EASTERN_BUTTRESS = Object.freeze([
@@ -503,7 +503,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 1120, -1510, 180, 200, 74
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1450, -1380, 145, 125, 66
+        worldX, worldZ, 1380, -1480, 145, 125, 50
       );
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
@@ -511,12 +511,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 980, -1575, 125, 85, -36
       );
       const northwatchEasternSaddle = ellipticalRadial(
-        worldX, worldZ, 1280, -1440, 125, 85, -34
+        worldX, worldZ, 1250, -1470, 125, 85, -34
       );
       const northwatchCrownRidgeDistance = distanceToPolyline(
         worldX, worldZ, [
           [760, -1710], [850, -1660], [980, -1575],
-          [1120, -1510], [1280, -1440], [1450, -1380]
+          [1120, -1510], [1250, -1470], [1380, -1480]
         ]
       );
       const northwatchCrownShoulder = 7.5 * gaussian(
