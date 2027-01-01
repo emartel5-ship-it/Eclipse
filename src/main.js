@@ -91,6 +91,38 @@ function createRapidsRockMeshes(rocks) {
   }
 }
 
+function createRiverBankMesh(data, name) {
+  if (!data?.bankPositions?.length || !data.bankIndices?.length) return null;
+  const geometry = new THREE.BufferGeometry();
+  const positions = [];
+  for (let i = 0; i < data.bankPositions.length; i += 3) {
+    const worldX = data.bankPositions[i];
+    const worldY = data.bankPositions[i + 1];
+    const worldZ = data.bankPositions[i + 2];
+    const scenePoint = worldToSceneCoordinates(worldX, worldZ);
+    positions.push(scenePoint.x, worldHeightToSceneHeight(worldY), scenePoint.z);
+  }
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(data.bankColors, 3));
+  geometry.setIndex(data.bankIndices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 1,
+    metalness: 0,
+    side: THREE.DoubleSide
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = name;
+  mesh.renderOrder = 1;
+  mesh.receiveShadow = true;
+  mesh.castShadow = false;
+  scene.add(mesh);
+  return mesh;
+}
+
 function createRiverbedMesh(data, name, color) {
   if (!data?.channelBedPositions?.length || !data.channelBedIndices?.length) return null;
   const geometry = new THREE.BufferGeometry();
@@ -216,6 +248,7 @@ worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
 const forestRiverData = buildAncientForestRiverSurfaceData();
 if (!forestRiverData.empty) riverCurrentSamplers.push(forestRiverData.sampleRiverCurrentAt);
 if (!forestRiverData.empty) {
+  createRiverBankMesh(forestRiverData, "ECLIPSE Ancient Forest natural riverbanks");
   createRiverbedMesh(forestRiverData, "ECLIPSE Ancient Forest riverbed", 0x514d3f);
   const riverGeometry = new THREE.BufferGeometry();
   const riverPositions = [];
@@ -264,6 +297,7 @@ if (!forestRiverData.empty) {
 const highlandsForestRiverData = buildHighlandsForestRiverSurfaceData();
 if (!highlandsForestRiverData.empty) riverCurrentSamplers.push(highlandsForestRiverData.sampleRiverCurrentAt);
 if (!highlandsForestRiverData.empty) {
+  createRiverBankMesh(highlandsForestRiverData, "ECLIPSE Highlands gorge natural riverbanks");
   createRiverbedMesh(highlandsForestRiverData, "ECLIPSE Highlands gorge riverbed", 0x4b4a43);
   createRapidsRockMeshes(highlandsForestRiverData.rapidsRocks);
   const gorgeRiverGeometry = new THREE.BufferGeometry();
