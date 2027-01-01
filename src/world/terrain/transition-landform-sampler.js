@@ -196,6 +196,40 @@ export function sampleTransitionLandformAt(x, z, definition) {
     terrainHeight += longitudinalEnvelope * (leftShoulder + rightShoulder);
   }
 
+  const riverChannel = definition.riverChannel;
+  if (riverChannel) {
+    const values = [
+      riverChannel.depth,
+      riverChannel.halfWidth,
+      riverChannel.shoulderDepth,
+      riverChannel.shoulderWidth,
+      riverChannel.endFadeProgress
+    ];
+    if (!values.every(Number.isFinite) || riverChannel.depth < 0 ||
+        riverChannel.halfWidth <= 0 || riverChannel.shoulderDepth < 0 ||
+        riverChannel.shoulderWidth <= riverChannel.halfWidth ||
+        riverChannel.endFadeProgress < 0 || riverChannel.endFadeProgress >= 0.5) {
+      return null;
+    }
+
+    // Fade the cut into the existing upstream and downstream channels. The
+    // main trough and its broad shoulder form a rounded, walkable riverbed.
+    const endFade = riverChannel.endFadeProgress > 0
+      ? Math.max(0, Math.min(1,
+          corridor.progress / riverChannel.endFadeProgress,
+          (1 - corridor.progress) / riverChannel.endFadeProgress
+        ))
+      : 1;
+    const longitudinalFade = endFade * endFade * (3 - 2 * endFade);
+    const mainCut = riverChannel.depth * gaussian(
+      lateralOffset, riverChannel.halfWidth
+    );
+    const shoulderCut = riverChannel.shoulderDepth * gaussian(
+      lateralOffset, riverChannel.shoulderWidth
+    );
+    terrainHeight -= longitudinalFade * (mainCut + shoulderCut);
+  }
+
   if (!Number.isFinite(terrainHeight)) return null;
   return Object.freeze({
     worldX: x,
@@ -206,7 +240,7 @@ export function sampleTransitionLandformAt(x, z, definition) {
     progress: corridor.progress,
     lateralOffset,
     corridorHalfWidth: corridor.corridorHalfWidth,
-    heightSource: "authored-transition-cross-sections"
+    heightSource: riverChannel ? "authored-transition-cross-sections+carved-river-channel" : "authored-transition-cross-sections"
   });
 }
 
