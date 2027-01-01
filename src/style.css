@@ -50,3 +50,25 @@ p { color: #c1c9bd; line-height: 1.5; }
 .world-mode-switch a { padding:9px 11px; border:1px solid rgba(226,235,211,.42); border-radius:7px; color:#f2f0df; background:rgba(17,31,26,.82); text-decoration:none; font:800 9px system-ui; letter-spacing:.1em; }
 .world-mode-switch a:hover, .world-mode-switch a:focus-visible { background:#405b48; outline:2px solid #d1e6a9; outline-offset:2px; }
 @media (max-width:600px) { .world-mode-switch { top:64px; left:14px; gap:4px; } .world-mode-switch a { padding:8px 7px; font-size:8px; } }
+
+
+/* Live top-down map: a persistent corner overview plus the full-screen M map. */
+.world-map-minimap {
+  position: absolute;
+  z-index: 4;
+  top: 120px;
+  right: 25px;
+  width: 190px;
+  height: 190px;
+  pointer-events: none;
+  border: 2px solid rgba(232, 225, 194, .82);
+  border-radius: 9px;
+  background: #d8d0b5;
+  box-shadow: 0 5px 22px rgba(0, 0, 0, .42);
+}
+.world-map-toggle { top: 76px; }
+.world-map-panel { width: min(1180px, 100%); height: min(900px, 100%); }
+@media (max-width: 600px) {
+  .world-map-minimap { top: 108px; right: 14px; width: 132px; height: 132px; }
+  .world-map-toggle { top: 64px; right: 14px; }
+}
