@@ -80,6 +80,15 @@ export const HIGHLANDS_FOREST_TRANSITION_DESIGN = Object.freeze({
     rightShoulderAmplitude: 3.4,
     shoulderWidth: 29,
   }),
+  // A shallow, rounded channel is carved directly into the authoritative
+  // transition heightfield. The water surface is then sampled from this bed.
+  riverChannel: Object.freeze({
+    depth: 2.6,
+    halfWidth: 5.2,
+    shoulderDepth: 0.42,
+    shoulderWidth: 9.5,
+    endFadeProgress: 0.035
+  }),
   status: "active",
   stations: Object.freeze([
     Object.freeze({
