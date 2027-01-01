@@ -135,10 +135,9 @@ if (!testMapMode) {
 worldTerrainRuntimePromise = createWorldTerrainRuntime(scene, {
   textureLoader: new THREE.TextureLoader(),
   chunkSize: 256,
-  // A 4 m live lattice resolves the authored ridge, ravine and riverbank
-  // profiles much more faithfully than the earlier 8 m blockout mesh.
-  // Keep the same bounded chunk window; this is a geometry-quality increase,
-  // not a change to world coverage or region ownership.
+  // Keep 4 m detail in the player's current chunk. The terrain runtime
+  // automatically uses 8 m and 16 m lattices in surrounding rings, while the
+  // distant shell remains the same authored terrain at 32 m spacing.
   sampleSpacing: 4,
   radius: 2,
   // Include biome chunks and unowned-area fill chunks across the 5×5 nearby window.
