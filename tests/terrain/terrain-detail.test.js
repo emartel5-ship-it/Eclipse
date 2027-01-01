@@ -158,7 +158,7 @@ test("Sunken Courtyard outlet continues as a lower foothill swale", () => {
   assert.ok(liveOutlet && liveShoulder && liveUpperFan && liveUpperBank,
     "the outlet swale, fan and comparison banks should belong to the live Kingdom surface");
   assert.ok(liveOutlet.terrainHeight < liveShoulder.terrainHeight,
-    "the live terrain should preserve the lower courtyard drainage corridor");
+    "the live terrain should preserve the lower courtyard drainage corridor; outletBase=" + liveOutlet.baseHeightmapHeight.toFixed(3) + ", outletDetail=" + liveOutlet.terrainDetailHeight.toFixed(3) + ", outlet=" + liveOutlet.terrainHeight.toFixed(3) + ", shoulderBase=" + liveShoulder.baseHeightmapHeight.toFixed(3) + ", shoulderDetail=" + liveShoulder.terrainDetailHeight.toFixed(3) + ", shoulder=" + liveShoulder.terrainHeight.toFixed(3));
   assert.ok(liveUpperFan.terrainHeight < liveUpperBank.terrainHeight,
     "the live terrain should preserve the upper foothill drainage corridor");
 });
