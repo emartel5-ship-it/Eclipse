@@ -115,6 +115,48 @@ test("optional gorge bank relief creates rounded shoulders without changing the 
   assert.equal(end.terrainHeight, 80);
 });
 
+test("river channel carves a rounded trough directly into the terrain heightfield", () => {
+  const carved = {
+    ...TEST_LANDFORM,
+    riverChannel: {
+      depth: 2.6,
+      halfWidth: 5.2,
+      shoulderDepth: 0.42,
+      shoulderWidth: 9.5,
+      endFadeProgress: 0.035
+    }
+  };
+  const baselineCenter = sampleTransitionLandformAt(50, 0, TEST_LANDFORM);
+  const carvedCenter = sampleTransitionLandformAt(50, 0, carved);
+  const baselineBank = sampleTransitionLandformAt(50, 5.2, TEST_LANDFORM);
+  const carvedBank = sampleTransitionLandformAt(50, 5.2, carved);
+  const carvedOuterBank = sampleTransitionLandformAt(50, 10, carved);
+
+  assert.ok(baselineCenter.terrainHeight - carvedCenter.terrainHeight > 2.9);
+  assert.ok(baselineBank.terrainHeight - carvedBank.terrainHeight > 1.5);
+  assert.ok(carvedOuterBank.terrainHeight < baselineBank.terrainHeight);
+  assert.equal(carvedCenter.heightSource,
+    "authored-transition-cross-sections+carved-river-channel");
+
+  // The cut fades to zero where the authored river joins the adjoining reach.
+  const start = sampleTransitionLandformAt(0, 0, carved);
+  assert.equal(start.terrainHeight, 100);
+});
+
+test("invalid river channel settings fail safely", () => {
+  const malformed = {
+    ...TEST_LANDFORM,
+    riverChannel: {
+      depth: 2,
+      halfWidth: 5,
+      shoulderDepth: 0.5,
+      shoulderWidth: 4,
+      endFadeProgress: 0.03
+    }
+  };
+  assert.equal(sampleTransitionLandformAt(50, 0, malformed), null);
+});
+
 test("invalid optional bank-relief settings fail safely", () => {
   const malformed = {
     ...TEST_LANDFORM,
