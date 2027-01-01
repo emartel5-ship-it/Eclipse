@@ -198,7 +198,7 @@ try {
     if (typeof teleport !== "function") {
       throw new Error("Development world-landmark QA hook is unavailable.");
     }
-    return teleport({ x: 260, z: -520, yaw: 0, pitch: 0.6 });
+    return teleport({ x: 760, z: -1200, yaw: 0, pitch: 0.6 });
   });
   if (northwatchPosition.regionId !== "highlands") {
     throw new Error("Northwatch QA target did not resolve to Highlands terrain: " +
@@ -220,12 +220,12 @@ try {
     return setCamera({
       // Capture the mountain from a grounded player-height approach, looking
       // across the transverse summit chain instead of down from an aerial QA view.
-      cameraX: 260,
-      cameraZ: -520,
-      cameraHeightAboveGround: 105,
+      cameraX: 760,
+      cameraZ: -1200,
+      cameraHeightAboveGround: 95,
       targetX: 1120,
       targetZ: -1510,
-      targetHeightAboveGround: 135
+      targetHeightAboveGround: 115
     });
   });
   await page.waitForTimeout(1500);
