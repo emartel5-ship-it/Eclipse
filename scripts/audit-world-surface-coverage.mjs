@@ -12,6 +12,8 @@ const summary = {
   missing: report.missingSamples,
   unownedMissing: report.unownedMissingSamples,
   worldFillSamples: report.worldFillSamples,
+  clampedWorldFillSamples: report.clampedWorldFillSamples,
+  clampedWorldFillComponentCount: report.clampedWorldFillComponentCount,
   missingInsideOwnedRegions: Object.values(report.missingByOwner)
     .reduce((sum, count) => sum + count, 0),
   nearRiverMissing: report.nearRiverMissingSamples,
@@ -19,6 +21,12 @@ const summary = {
   nearRiverComponents: report.nearRiverMissingComponents
 };
 console.log("ECLIPSE full-world surface coverage:", JSON.stringify(summary, null, 2));
+console.log("Largest edge-clamped world-fill clusters:", JSON.stringify(
+  report.largestClampedWorldFillComponents, null, 2
+));
+console.log("Edge-clamped world-fill clusters by source biome:", JSON.stringify(
+  report.clampedWorldFillComponentsByRegion, null, 2
+));
 console.log("River-adjacent missing components:", JSON.stringify(
   report.largestNearRiverMissingComponents, null, 2
 ));
