@@ -96,6 +96,11 @@ test("world surface audit separates native fill from edge-clamped fill", () => {
     result.worldFillSamples
   );
   assert.equal(result.maximumWorldFillSourceClampDistance, 200);
+  assert.ok(result.clampedWorldFillComponentCount > 0);
+  assert.ok(result.largestClampedWorldFillComponents.length > 0);
+  assert.equal(result.clampedWorldFillComponentsByRegion["ancient-forest"].count, 1);
+  assert.ok(result.clampedWorldFillComponentsByRegion["ancient-forest"]
+    .largest[0].bounds.minX < 0);
 });
 
 test("world surface audit rejects invalid spacing and survey inputs", () => {
