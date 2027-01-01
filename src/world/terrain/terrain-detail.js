@@ -527,6 +527,45 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchNorthFaceRidge = ellipticalRadial(
         worldX, worldZ, 1150, -1650, 240, 145, 36
       );
+      // A broken, high alpine backbone rises behind the crown. The offset
+      // crest and two short buttresses create a jagged mountain skyline while
+      // their wide shoulders blend into the existing massif.
+      const northwatchBackboneDistance = distanceToPolyline(
+        worldX, worldZ, [
+          [790, -1730], [930, -1770], [1080, -1785],
+          [1240, -1740], [1390, -1660], [1510, -1550]
+        ]
+      );
+      const northwatchBackboneShoulder = 18 * gaussian(
+        northwatchBackboneDistance, 155
+      );
+      const northwatchBackboneCrest = 38 * gaussian(
+        northwatchBackboneDistance, 62
+      );
+      const northwatchWesternButtressDistance = distanceToPolyline(
+        worldX, worldZ, [[900, -1740], [840, -1630], [800, -1515]]
+      );
+      const northwatchWesternButtress = 23 * gaussian(
+        northwatchWesternButtressDistance, 54
+      );
+      const northwatchEasternButtressDistance = distanceToPolyline(
+        worldX, worldZ, [[1390, -1660], [1460, -1550], [1510, -1430]]
+      );
+      const northwatchEasternButtress = 19 * gaussian(
+        northwatchEasternButtressDistance, 48
+      );
+      // Two broad erosion couloirs cut into the front face, separating
+      // buttresses and giving the summit a readable rocky relief at distance.
+      const northwatchFrontCouloirA = -17 * gaussian(
+        distanceToPolyline(worldX, worldZ, [
+          [960, -1450], [990, -1350], [1040, -1260]
+        ]), 34
+      );
+      const northwatchFrontCouloirB = -14 * gaussian(
+        distanceToPolyline(worldX, worldZ, [
+          [1320, -1450], [1350, -1350], [1390, -1260]
+        ]), 31
+      );
       const northwatchCrownRidge = 22 * gaussian(
         northwatchCrownRidgeDistance, 52
       );
@@ -785,7 +824,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFoothillSpine = 4.4 * gaussian(easternFoothillSpineDistance, 98);
       return mainSpineShoulder + mainSpine + westernSummitDome + northwatchSummitDome +
         northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
-        northwatchWesternSaddle + northwatchEasternSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge + northwatchCrownRidge +
+        northwatchWesternSaddle + northwatchEasternSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge +
+        northwatchBackboneShoulder + northwatchBackboneCrest +
+        northwatchWesternButtress + northwatchEasternButtress +
+        northwatchFrontCouloirA + northwatchFrontCouloirB + northwatchCrownRidge +
         northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
         easternSummitDome + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
