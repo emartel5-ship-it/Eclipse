@@ -184,7 +184,7 @@ try {
   }
   await writeFile("artifacts/eclipse-live-world-map.png",
     await page.screenshot({ clip, timeout: 90000 }));
-  await page.keyboard.press("Escape");
+  await page.locator(".world-map-close").evaluate(button => button.click());
   const mapClosed = await page.locator(".world-map-overlay")
     .evaluate(overlay => overlay.classList.contains("hidden"));
   if (!mapClosed) {
