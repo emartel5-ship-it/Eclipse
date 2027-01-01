@@ -108,6 +108,53 @@ try {
   await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
   const saved = await stat(output);
 
+  // Verify the live minimap and the M-key full-screen map in the real game.
+  const minimapState = await page.evaluate(() => {
+    const minimap = document.querySelector(".world-map-minimap");
+    if (!minimap) return null;
+    const rect = minimap.getBoundingClientRect();
+    return {
+      width: minimap.width,
+      height: minimap.height,
+      visible: rect.width > 0 && rect.height > 0
+    };
+  });
+  if (!minimapState?.visible || minimapState.width < 100 || minimapState.height < 100) {
+    throw new Error("The live ECLIPSE minimap is missing or too small: " +
+      JSON.stringify(minimapState));
+  }
+  await page.locator(".world-map-minimap").screenshot({
+    path: "artifacts/eclipse-live-world-minimap.png"
+  });
+  await page.keyboard.press("m");
+  await page.waitForFunction(() =>
+    !document.querySelector(".world-map-overlay")?.classList.contains("hidden"),
+    undefined,
+    { timeout: 5000 }
+  );
+  const fullMapState = await page.evaluate(() => {
+    const map = document.querySelector(".world-map-canvas");
+    const rect = map?.getBoundingClientRect();
+    return {
+      width: map?.width ?? 0,
+      height: map?.height ?? 0,
+      visible: Boolean(rect && rect.width > 400 && rect.height > 400),
+      playerMarker: Boolean(map && map.width > 0 && map.height > 0)
+    };
+  });
+  if (!fullMapState.visible || !fullMapState.playerMarker) {
+    throw new Error("The M-key full-screen world map did not render: " +
+      JSON.stringify(fullMapState));
+  }
+  await writeFile("artifacts/eclipse-live-world-map.png",
+    await page.screenshot({ clip, timeout: 90000 }));
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() =>
+    document.querySelector(".world-map-overlay")?.classList.contains("hidden"),
+    undefined,
+    { timeout: 5000 }
+  );
+
   // Inspect a real authored mountain location in the same playable scene.
   // The QA-only teleport preserves the normal Ranger's Clearing spawn.
   const northwatchPosition = await page.evaluate(() => {
