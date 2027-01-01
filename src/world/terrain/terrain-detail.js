@@ -422,7 +422,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Widen the meeting point where Mossfall's marsh feeder reaches the
       // main river. A soft confluence hollow blends both drainage corridors
       // instead of letting them meet as two narrow, unrelated cuts.
-      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 112, -34);
+      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 130, -48);
       const westernTributaryDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_TRIBUTARY
       );
@@ -445,11 +445,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [-650, 250], [-500, 350], [-390, 485], [-285, 650], [-190, 835]
         ]
       );
-      const centralEasternFoothillShoulder = 10.5 * gaussian(
-        centralEasternFoothillDistance, 205
+      const centralEasternFoothillShoulder = 13.5 * gaussian(
+        centralEasternFoothillDistance, 220
       );
-      const centralEasternFoothillCrest = 26 * gaussian(
-        centralEasternFoothillDistance, 105
+      const centralEasternFoothillCrest = 36 * gaussian(
+        centralEasternFoothillDistance, 118
       );
       // A shallow offset swale breaks the shoulder and preserves a natural
       // low route between the central woodland and the eastern ridge.
@@ -469,7 +469,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, FOREST_RANGERS_CLEARING_RIM
       );
       const clearingRimShoulder = 5.2 * gaussian(clearingRimDistance, 55);
-      const clearingRimCrest = 24.0 * gaussian(clearingRimDistance, 50);
+      const clearingRimCrest = 28.0 * gaussian(clearingRimDistance, 58);
       const clearingFloor = radial(worldX, worldZ, -1120, 520, 190, -3.0);
       // The starting meadow should feel gently rolling underfoot, not like a
       // flat staging pad. These broad, overlapping rises and a shallow swale
@@ -484,7 +484,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 320, 105, 52
+        worldX, worldZ, -1000, 390, 260, 75, 65
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -555,13 +555,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 320, 285, 58
+        worldX, worldZ, 850, -1510, 380, 340, 54
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 330, 370, 60
+        worldX, worldZ, 1120, -1510, 390, 410, 56
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1380, -1480, 225, 205, 58
+        worldX, worldZ, 1380, -1480, 275, 250, 54
       );
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
@@ -624,8 +624,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [1320, -1450], [1350, -1350], [1390, -1260]
         ]), 31
       );
-      const northwatchCrownRidge = 22 * gaussian(
-        northwatchCrownRidgeDistance, 52
+      const northwatchCrownRidge = 14 * gaussian(
+        northwatchCrownRidgeDistance, 72
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
       // broad troughs separate the crown shoulders and feed the cirque below.
@@ -800,8 +800,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const cirqueOutletCut = -1.8 * gaussian(cirqueOutletDistance, 19);
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where the broad summit shoulders approach the valley corridor.
-      const glacialValley = -46 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 105
+      const glacialValley = -58 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 125
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
@@ -811,8 +811,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const hangingValleyDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_NORTHEAST_HANGING_VALLEY
       );
-      const hangingValley = -10.5 * gaussian(hangingValleyDistance, 66);
-      const hangingValleyCut = -2.4 * gaussian(hangingValleyDistance, 21);
+      const hangingValley = -17 * gaussian(hangingValleyDistance, 82);
+      const hangingValleyCut = -3.0 * gaussian(hangingValleyDistance, 25);
       const hangingValleyWall = 6.2 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHEAST_VALLEY_WALL), 86
       );
@@ -1010,8 +1010,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternHighlandShoulder = 11 * gaussian(easternHighlandDistance, 205);
       const easternHighlandCrest = 28 * gaussian(easternHighlandDistance, 108);
 
-      const southernRidgeShoulder = 2.4 * gaussian(southernRidgeDistance, 235);
-      const southernRidge = 7.2 * gaussian(southernRidgeDistance, 138);
+      const southernRidgeShoulder = 4.2 * gaussian(southernRidgeDistance, 250);
+      const southernRidge = 12.5 * gaussian(southernRidgeDistance, 150);
       // A rounded spur ties Crownkeep's eastern shoulder into the southern
       // ridge, giving the castle hill a continuous landform connection.
       const crownkeepSpurDistance = distanceToPolyline(
