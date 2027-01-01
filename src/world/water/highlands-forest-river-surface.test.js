@@ -12,6 +12,10 @@ test("Highlands–Forest gorge river follows the live transition from mountain s
   assert.equal(data.uvs.length, data.sampleCount * 4);
   assert.equal(data.indices.length, (data.sampleCount - 1) * 6);
   assert.ok(data.positions.every(Number.isFinite));
+  assert.ok(data.channelBedPositions.length > data.positions.length);
+  assert.ok(data.channelBedPositions.every(Number.isFinite));
+  assert.equal(data.channelBedLaneCount, 5);
+  assert.equal(typeof data.sampleRiverCurrentAt, "function");
   assert.ok(data.uvs.every(Number.isFinite));
   assert.ok(data.indices.every(index =>
     Number.isInteger(index) && index >= 0 && index < data.positions.length / 3
@@ -41,6 +45,14 @@ test("gorge rapids are identified only where the sampled downhill grade supports
   assert.equal(data.foamUvs.length, data.foamPositions.length / 3 * 2);
   assert.equal(data.foamIndices.length, data.foamPositions.length / 3 / 4 * 6);
   assert.ok(data.foamPositions.every(Number.isFinite));
+  const current = data.sampleRiverCurrentAt(
+    data.channelSamples[10].x,
+    data.channelSamples[10].z
+  );
+  assert.ok(current);
+  assert.ok(current.speed > 0);
+  assert.ok(Number.isFinite(current.directionX));
+  assert.ok(Number.isFinite(current.directionZ));
   assert.ok(data.foamIndices.every(index =>
     Number.isInteger(index) && index >= 0 && index < data.foamPositions.length / 3
   ));
