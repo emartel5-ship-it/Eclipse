@@ -540,7 +540,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchBackboneDistance, 155
       );
       const northwatchBackboneCrest = 38 * gaussian(
-        northwatchBackboneDistance, 62
+        northwatchBackboneDistance, 92
       );
       const northwatchWesternButtressDistance = distanceToPolyline(
         worldX, worldZ, [[900, -1740], [840, -1630], [800, -1515]]
