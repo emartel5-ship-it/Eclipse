@@ -130,11 +130,12 @@ test("river channel carves a rounded trough directly into the terrain heightfiel
   const carvedCenter = sampleTransitionLandformAt(50, 0, carved);
   const baselineBank = sampleTransitionLandformAt(50, 5.2, TEST_LANDFORM);
   const carvedBank = sampleTransitionLandformAt(50, 5.2, carved);
+  const baselineOuterBank = sampleTransitionLandformAt(50, 10, TEST_LANDFORM);
   const carvedOuterBank = sampleTransitionLandformAt(50, 10, carved);
 
   assert.ok(baselineCenter.terrainHeight - carvedCenter.terrainHeight > 2.9);
   assert.ok(baselineBank.terrainHeight - carvedBank.terrainHeight > 1.5);
-  assert.ok(carvedOuterBank.terrainHeight < baselineBank.terrainHeight);
+  assert.ok(baselineOuterBank.terrainHeight - carvedOuterBank.terrainHeight > 0.5);
   assert.equal(carvedCenter.heightSource,
     "authored-transition-cross-sections+carved-river-channel");
 
