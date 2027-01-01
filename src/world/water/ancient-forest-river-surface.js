@@ -75,6 +75,9 @@ export function buildAncientForestRiverSurfaceData({
     const normalZ = dx / length;
     const waterY = current.height + waterOffset;
 
+    const widthVariation = 0.78 + 0.13 * Math.sin(i * 0.087) +
+      0.06 * Math.sin(i * 0.231 + 1.4);
+    const halfWidth = width / 2 * widthVariation;
     positions.push(
       current.x + normalX * halfWidth, waterY, current.z + normalZ * halfWidth,
       current.x - normalX * halfWidth, waterY, current.z - normalZ * halfWidth
