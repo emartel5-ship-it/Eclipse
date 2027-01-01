@@ -21,7 +21,7 @@ test("Ancient Forest northern woodland adds a broad shoulder and shallow saddle"
   const liveSaddle = sampleFixedTerrainAt(-1320, -590);
 
   assert.ok(shoulder > shoulderFlank + 2,
-    "the north-west woodland should rise into a broad shoulder");
+    "the north-west woodland should rise into a broad shoulder; shoulder=" + shoulder.toFixed(3) + ", flank=" + shoulderFlank.toFixed(3));
   assert.ok(saddle < saddleFlank,
     "the upper woodland saddle should remain lower than its adjacent flank");
   assert.ok(liveShoulder && liveSaddle,
@@ -400,7 +400,7 @@ test("Highlands northern spur tapers through a broad outer shoulder on the live 
   const liveShoulder = sampleFixedTerrainAt(1150, -1400);
 
   assert.ok(crest > outerShoulder + 0.5,
-    "the northern spur should taper gradually into its outer shoulder");
+    "the northern spur should taper gradually into its outer shoulder; crest=" + crest.toFixed(3) + ", outer=" + outerShoulder.toFixed(3));
   assert.ok(liveCrest && liveShoulder,
     "the spur and shoulder should belong to the authoritative Highlands surface");
   assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 0.5,
@@ -558,7 +558,7 @@ test("Kingdom north-eastern fields roll through a broad shoulder into a shallow 
   const liveSwale = sampleFixedTerrainAt(1750, 650);
 
   assert.ok(fieldRise > outerFlank + 1,
-    "the outer fields should rise gently above their western flank");
+    "the outer fields should rise gently above their western flank; rise=" + fieldRise.toFixed(3) + ", flank=" + outerFlank.toFixed(3));
   assert.ok(fieldSwale < fieldRise,
     "the eastern field swale should remain below the broad outer shoulder");
   assert.ok(liveRise && liveSwale,
@@ -575,7 +575,7 @@ test("Ancient Forest central woodland forms a broad rolling shoulder and offset 
   const liveSwale = sampleFixedTerrainAt(-430, 500);
 
   assert.ok(shoulder > shoulderFlank + 1,
-    "the central woodland should rise gently above its western flank");
+    "the central woodland should rise gently above its western flank; shoulder=" + shoulder.toFixed(3) + ", flank=" + shoulderFlank.toFixed(3));
   assert.ok(swale < shoulder,
     "the offset woodland swale should sit below the broad shoulder");
   assert.ok(liveShoulder && liveSwale,
