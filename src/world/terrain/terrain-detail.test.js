@@ -617,3 +617,22 @@ test("Forgotten Kingdom central-eastern lowlands gain connected foothill relief 
   assert.ok(liveFoothill && liveHollow,
     "the new foothill and hollow should belong to the live Kingdom surface");
 });
+
+
+test("Ancient Forest central woodland connects into the eastern ridge through a broken foothill and swale", () => {
+  const foothill = sampleAuthoredTerrainDetail("ancient-forest", -390, 485);
+  const flank = sampleAuthoredTerrainDetail("ancient-forest", -650, 485);
+  const swale = sampleAuthoredTerrainDetail("ancient-forest", -315, 455);
+  const liveFoothill = sampleFixedTerrainAt(-390, 485);
+  const liveSwale = sampleFixedTerrainAt(-315, 455);
+
+  assert.ok(foothill > flank + 1,
+    "the central-eastern foothill should rise gently above its outer flank");
+  assert.ok(swale < foothill,
+    "the offset swale should remain lower than the connected foothill");
+  assert.ok(liveFoothill && liveSwale,
+    "both forms should be sampled from the authoritative Ancient Forest surface");
+  assert.ok(Number.isFinite(liveFoothill.terrainDetailHeight) &&
+    Number.isFinite(liveSwale.terrainDetailHeight),
+    "the live foothill and swale heights should remain finite");
+});
