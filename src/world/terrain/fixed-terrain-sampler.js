@@ -184,7 +184,10 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
         worldX,
         worldZ
       );
-    const edgeFadeWidth = 24;
+    // Begin the bank-to-source blend farther inside the shoulder. A
+    // 40 m quintic fade spreads the height difference across the full outer
+    // bank instead of concentrating it into a narrow 24 m strip.
+    const edgeFadeWidth = 40;
     const edgeFadeStart = Math.max(0,
       riverTransition.corridorHalfWidth - edgeFadeWidth
     );
