@@ -309,7 +309,10 @@ test("the default streamed world uses a consistent 16 m terrain lattice in all f
   const scene = new Group();
   const runtime = await createWorldTerrainRuntime(scene, {
     radius: 0,
-    maxActiveChunks: 4,
+    // The runtime's production default is 12 active chunks. Keep this test
+    // on that capacity so a biome's owning surface is not crowded out by
+    // overlapping neighbouring chunks at the same world coordinate.
+    maxActiveChunks: 12,
     // This test advances across four biomes synchronously. Disable the
     // production frame-pacing interval so each explicit update can build
     // its selected chunk; LOD spacing is the behavior under test here.
