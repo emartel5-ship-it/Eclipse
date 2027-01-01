@@ -1,5 +1,6 @@
 import { WORLD_RIVER_POINTS } from "../terrain/world-layout.js";
 import { sampleFixedTerrainAt } from "../terrain/fixed-terrain-sampler.js";
+import { buildRiverChannelBedData, sampleRiverCurrentAt } from "./river-channel.js";
 
 const DEFAULT_SPACING = 8;
 const DEFAULT_WIDTH = 7.2;
@@ -87,10 +88,22 @@ export function buildAncientForestRiverSurfaceData({
     }
   }
 
+  const channelBed = buildRiverChannelBedData(samples, {
+    width,
+    depth: 1.65,
+    sampleTerrainAt: sampleFixedTerrainAt
+  });
+
   return Object.freeze({
     positions: Object.freeze(positions),
     uvs: Object.freeze(uvs),
     indices: Object.freeze(indices),
+    channelBedPositions: channelBed.positions,
+    channelBedUvs: channelBed.uvs,
+    channelBedIndices: channelBed.indices,
+    channelBedLaneCount: channelBed.laneCount,
+    channelSamples: Object.freeze(samples.map(sample => Object.freeze({ ...sample }))),
+    sampleRiverCurrentAt: (x, z, options) => sampleRiverCurrentAt(samples, x, z, options),
     sampleCount: samples.length,
     width,
     empty: false
