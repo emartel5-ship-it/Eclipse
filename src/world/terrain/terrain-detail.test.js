@@ -185,7 +185,7 @@ test("Highlands western buttress carries the massif down toward the foothills", 
   const flank = sampleAuthoredTerrainDetail("highlands", 300, -1400);
   const nearby = sampleAuthoredTerrainDetail("highlands", 505, -1395);
   assert.ok(ridge > flank + 4);
-  assert.ok(Math.abs(nearby - ridge) < 2);
+  assert.ok(Math.abs(nearby - ridge) < 2, `western buttress step: ridge=${ridge}, nearby=${nearby}`);
 });
 
 test("Highlands northern ridge branch adds a connected secondary alpine crest", () => {
@@ -202,8 +202,8 @@ test("Highlands eastern buttress carries the ridge into the lower mountain shoul
   const crest = sampleAuthoredTerrainDetail("highlands", 1450, -700);
   const flank = sampleAuthoredTerrainDetail("highlands", 1200, -700);
   const nearby = sampleAuthoredTerrainDetail("highlands", 1455, -695);
-  assert.ok(crest > flank + 3);
-  assert.ok(Math.abs(nearby - crest) < 2);
+  assert.ok(crest > flank + 3, `eastern buttress crest=${crest}, flank=${flank}`);
+  assert.ok(Math.abs(nearby - crest) < 2, `southern ridge step: crest=${crest}, nearby=${nearby}`);
 });
 
 test("Highlands eastern cirque has a raised horseshoe rim around a sheltered bowl", () => {
@@ -260,7 +260,7 @@ test("Forgotten Kingdom western escarpment broadens into a natural foothill shou
   assert.ok(liveCrest && liveShoulder,
     "the escarpment and foothill should belong to the live Kingdom surface");
   assert.ok(liveCrest.terrainDetailHeight > liveShoulder.terrainDetailHeight + 1.5,
-    "the authoritative surface should retain the broad escarpment shoulder");
+    `the authoritative surface should retain the broad escarpment shoulder; crest=${liveCrest.terrainDetailHeight}, shoulder=${liveShoulder.terrainDetailHeight}`);
   assert.ok(Number.isFinite(foothillToe) && Number.isFinite(outerLowland),
     "the foothill toe and outer lowland should have finite authored relief");
   assert.ok(liveToe && liveLowland &&
@@ -319,7 +319,7 @@ test("Ancient Forest gains a connected western tributary valley and eastern ridg
   const ridge = sampleAuthoredTerrainDetail("ancient-forest", -200, 760);
   const ridgeFlank = sampleAuthoredTerrainDetail("ancient-forest", -200, 500);
   assert.ok(tributary < tributaryBank - 1.5);
-  assert.ok(ridge > ridgeFlank + 2.5);
+  assert.ok(ridge > ridgeFlank + 2.5, `eastern ridge=${ridge}, flank=${ridgeFlank}`);
 });
 
 test("Forgotten Kingdom southern ridge tapers through a broad foothill shoulder", () => {
@@ -629,7 +629,7 @@ test("Ancient Forest central woodland connects into the eastern ridge through a 
   assert.ok(foothill > flank + 1,
     "the central-eastern foothill should rise gently above its outer flank; foothill="+foothill+" flank="+flank);
   assert.ok(swale < foothill,
-    "the offset swale should remain lower than the connected foothill");
+    `the offset swale should remain lower than the connected foothill; swale=${swale}, foothill=${foothill}`);
   assert.ok(liveFoothill && liveSwale,
     "both forms should be sampled from the authoritative Ancient Forest surface");
   assert.ok(Number.isFinite(liveFoothill.terrainDetailHeight) &&
