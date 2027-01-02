@@ -129,7 +129,7 @@ test("Highlands–Forest gorge fades its outer shoulder into regional terrain wi
   assert.equal(inner.transition?.edgeBlend, 0);
   assert.ok(edge.transition?.edgeBlend > 0.999);
   assert.ok(maximumStep < 2,
-    "the gorge shoulder should ease into regional terrain without a lip");
+    `the gorge shoulder should ease into regional terrain without a lip; maximumStep=${maximumStep}`);
 });
 
 test("upstream river valley uses measured 180 m shoulders and tapers before biome ownership changes", () => {
