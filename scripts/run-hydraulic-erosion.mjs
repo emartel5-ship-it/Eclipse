@@ -37,7 +37,7 @@ const CONFIG = Object.freeze({
   thermalTransferRate: 0.12,
   maxThermalTransferPerPass: 0.025,
   maxThermalShiftPerNode: 0.2,
-  output: "public/data/main-world-hydraulic-erosion.json"
+  output: "src/world/terrain/main-world-hydraulic-erosion.json"
 });
 
 const CELLS = CONFIG.gridCells;
