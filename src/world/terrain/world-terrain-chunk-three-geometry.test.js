@@ -29,7 +29,8 @@ function makeMeshData() {
     triangleMaterialIds: ["forest-floor", "forest-floor", "rock"],
     triangleBlendMaterialIds: ["forest-moss", null, "forest-floor"],
     triangleBlendWeights: [0.35, 0, 0.6],
-    vertexBlendWeights: [0.2, 0.35, 0.5, 0, 0, 0, 0.6, 0.6, 0.6]
+    vertexBlendWeights: [0.2, 0.35, 0.5, 0, 0, 0, 0.6, 0.6, 0.6],
+    wetnesses: [0, 0.1, 0.2, 0, 0, 0, 0.4, 0.5, 0.6]
   };
 }
 
@@ -47,6 +48,8 @@ test("Three.js adapter welds shared vertices for continuous terrain normals", ()
   assert.ok(Math.abs(geometry.getAttribute("normal").getY(0) - 0.8) < 1e-6);
   assert.deepEqual(result.blendMaterialIds, ["forest-floor", "forest-moss"]);
   assert.equal(geometry.getAttribute("blendWeight").count, 9);
+  assert.equal(geometry.getAttribute("wetness").count, 9);
+  assert.ok(Math.abs(geometry.getAttribute("wetness").getX(2) - 0.2) < 1e-6);
   assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(0) - 0.2) < 1e-6);
   assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(1) - 0.35) < 1e-6);
   assert.ok(Math.abs(geometry.getAttribute("blendWeight").getX(2) - 0.5) < 1e-6);
@@ -159,6 +162,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   };
   mesh.material[0].onBeforeCompile(shader, {});
   assert.match(shader.vertexShader, /attribute float blendWeight/);
+  assert.match(shader.vertexShader, /attribute float wetness/);
   assert.match(shader.vertexShader, /attribute vec3 color/);
   assert.match(shader.vertexShader, /vTerrainVertexColor = color/);
   assert.match(shader.vertexShader, /vTerrainBlendPosition = position/);
@@ -193,7 +197,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   assert.equal(shader.uniforms.terrainBlendAoIntensity.value, 0.8);
   assert.match(shader.fragmentShader, /eclipseTriNormalSample/);
   assert.match(shader.fragmentShader, /normal = normalize\(normalMatrix \*/);
-  assert.match(shader.fragmentShader, /eclipseReliefWeight/);
+  assert.match(shader.fragmentShader, /eclipseReliefWeight/);\n  assert.match(shader.fragmentShader, /roughnessFactor = mix\\(roughnessFactor, max/);
   assert.match(shader.fragmentShader, /eclipseReliefX/);
   assert.match(shader.fragmentShader, /eclipseBlendedAo/);
   assert.match(mesh.material[0].customProgramCacheKey(), /primary-palette:secondary-albedo:no-primary-roughness:secondary-roughness:primary-normal:secondary-normal:primary-ao:secondary-ao/);
@@ -229,7 +233,7 @@ test("palette-only terrain blends do not depend on UV shader attributes", () => 
 
   blended.onBeforeCompile(shader, {});
   assert.equal(shader.uniforms.terrainBlendHasMap.value, false);
-  assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-triplanar-pbr-procedural-v4:primary-palette:secondary-palette:no-primary-roughness:no-secondary-roughness:no-primary-normal:no-secondary-normal:no-primary-ao:no-secondary-ao");
+  assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-triplanar-pbr-curvature-ramps-wet-snow-v5:primary-palette:secondary-palette:no-primary-roughness:no-secondary-roughness:no-primary-normal:no-secondary-normal:no-primary-ao:no-secondary-ao");
   assert.match(shader.vertexShader, /vTerrainBlendPosition/);
   assert.match(shader.fragmentShader, /eclipseTriSample/);
   assert.match(shader.fragmentShader, /eclipseProceduralGround/);
