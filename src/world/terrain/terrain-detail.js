@@ -613,6 +613,24 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchBackboneCrest = 38 * gaussian(
         northwatchBackboneDistance, 92
       );
+      // Three connected alpine crowns add a broken skyline above the broad
+      // massif. Their shoulders overlap the backbone, while shallow saddles
+      // retain a continuous traversable ridge rather than isolated spikes.
+      const northwatchWesternCrown = ellipticalRadial(
+        worldX, worldZ, 930, -1770, 135, 112, 42
+      );
+      const northwatchCentralCrown = ellipticalRadial(
+        worldX, worldZ, 1080, -1785, 145, 118, 48
+      );
+      const northwatchEasternCrown = ellipticalRadial(
+        worldX, worldZ, 1240, -1740, 138, 116, 40
+      );
+      const northwatchCrownSaddleWest = ellipticalRadial(
+        worldX, worldZ, 1000, -1775, 58, 75, -10
+      );
+      const northwatchCrownSaddleEast = ellipticalRadial(
+        worldX, worldZ, 1160, -1760, 62, 72, -9
+      );
       const northwatchWesternButtressDistance = distanceToPolyline(
         worldX, worldZ, [[900, -1740], [840, -1630], [800, -1515]]
       );
@@ -906,6 +924,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
         northwatchWesternSaddle + northwatchEasternSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge +
         northwatchBackboneShoulder + northwatchBackboneCrest +
+        northwatchWesternCrown + northwatchCentralCrown + northwatchEasternCrown +
+        northwatchCrownSaddleWest + northwatchCrownSaddleEast +
         northwatchWesternButtress + northwatchEasternButtress +
         northwatchFrontCouloirA + northwatchFrontCouloirB + northwatchCrownRidge +
         northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
