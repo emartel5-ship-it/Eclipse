@@ -80,10 +80,10 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       replaceShaderChunk(
         shader.vertexShader,
         "common",
-        "attribute float blendWeight;\nvarying float vTerrainBlendWeight;\nvarying vec3 vTerrainBlendPosition;\nvarying vec3 vTerrainBlendNormal;"
+        "attribute float blendWeight;\nattribute vec3 color;\nvarying vec3 vTerrainVertexColor;\nvarying float vTerrainBlendWeight;\nvarying vec3 vTerrainBlendPosition;\nvarying vec3 vTerrainBlendNormal;"
       ),
       "begin_vertex",
-      "vTerrainBlendWeight = blendWeight;\nvTerrainBlendPosition = position;\nvTerrainBlendNormal = normalize(objectNormal);"
+      "vTerrainVertexColor = color;\nvTerrainBlendWeight = blendWeight;\nvTerrainBlendPosition = position;\nvTerrainBlendNormal = normalize(objectNormal);"
     );
 
     const declarations = [
@@ -165,8 +165,8 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
       "map_fragment",
-      "vec3 eclipsePrimaryRgb = terrainPrimaryHasMap ? eclipseTriSample(terrainPrimaryMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset).rgb * terrainPrimaryColor : terrainPrimaryColor;\n" +
-      "vec3 eclipseSecondaryRgb = terrainBlendHasMap ? eclipseTriSample(terrainBlendMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).rgb * terrainBlendColor : terrainBlendColor;\n" +
+      "vec3 eclipsePrimaryRgb = terrainPrimaryHasMap ? eclipseTriSample(terrainPrimaryMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset).rgb : vec3(1.0);\n" +
+      "vec3 eclipseSecondaryRgb = terrainBlendHasMap ? eclipseTriSample(terrainBlendMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).rgb : vec3(1.0);\n" +
       "float eclipseBlendWeight = eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition);\n" +
       "diffuseColor.rgb = mix(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight) * vTerrainVertexColor;"
     );
