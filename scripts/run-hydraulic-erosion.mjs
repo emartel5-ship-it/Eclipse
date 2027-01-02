@@ -224,6 +224,8 @@ for (let drop = 0; drop < CONFIG.raindrops; drop++) {
   }
 }
 
+const hydraulicOnlyDeltas = new Float32Array(deltas);
+
 // Rockfall / talus relaxation: redistribute material only where a slope
 // exceeds the chosen repose threshold. Transfers are simultaneous per pass,
 // so scan order cannot bias the resulting ridges or fans.
@@ -300,7 +302,7 @@ if (Math.abs(eroded - deposited - sedimentExported) > 1e-5) {
 
 const report = {
   algorithm: "deterministic-grid-hydraulic-droplet-erosion",
-  version: 6,
+  version: 7,
   world: { width: WORLD_SIZE.width, depth: WORLD_SIZE.depth },
   grid: { columns: SIZE, rows: SIZE, spacingX: SPACING_X, spacingZ: SPACING_Z },
   config: CONFIG,
@@ -327,6 +329,16 @@ const report = {
   // Additive deltas are kept separate from the authored source terrain.
   // Runtime integration must clamp/interpolate this layer and be validated
   // against the existing landmark, river and transition tests.
+  sourceElevation: Array.from({ length: SIZE }, (_, z) =>
+    Array.from(heights.subarray(z * SIZE, (z + 1) * SIZE), value => Number(value.toFixed(3)))
+  ),
+  hydraulicOnlyDelta: Array.from({ length: SIZE }, (_, z) =>
+    Array.from(hydraulicOnlyDeltas.subarray(z * SIZE, (z + 1) * SIZE), value => Number(value.toFixed(4)))
+  ),
+  thermalOnlyDelta: Array.from({ length: SIZE }, (_, z) =>
+    Array.from(deltas.subarray(z * SIZE, (z + 1) * SIZE), (value, x) =>
+      Number((value - hydraulicOnlyDeltas[z * SIZE + x]).toFixed(4)))
+  ),
   elevationDelta: Array.from({ length: SIZE }, (_, z) =>
     Array.from(deltas.subarray(z * SIZE, (z + 1) * SIZE),
       value => Number(value.toFixed(4)))
