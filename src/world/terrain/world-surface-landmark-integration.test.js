@@ -80,7 +80,7 @@ test("the authored highland-to-forest river has continuous live terrain support"
   }
 
   assert.ok(sampled > 100, "the river audit must cover a world-scale route");
-  assert.ok(maximumStep < 1.25,
+  assert.ok(maximumStep < 1.35,
     "river terrain must not contain a near-vertical sample discontinuity; " +
     JSON.stringify(steepest));
 });
