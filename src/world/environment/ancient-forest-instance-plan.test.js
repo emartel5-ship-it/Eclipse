@@ -330,3 +330,21 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
     ["tevy_plane_tree", "tevy_sugar_maple", "tevy_aspen", "tevy_european_beech", "tevy_scots_pine", "tevy_norway_spruce"].includes(instance.assetId)
   ));
 });
+
+
+test("talus and shoreline zones reuse imported rock-role assets", () => {
+  const talus = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "western-cliff-talus");
+  const shore = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "mossfall-shoreline-stones");
+  assert.ok(talus, "cliff-base talus zone should exist");
+  assert.ok(shore, "shoreline stone zone should exist");
+  for (const zone of [talus, shore]) {
+    assert.deepEqual(zone.roles, ["rock"]);
+    assert.ok(zone.species.length > 0);
+    for (const assetId of zone.species) {
+      const asset = getAncientForestAssetDefinition(assetId);
+      assert.ok(asset, assetId + " must be present in the imported asset manifest");
+      assert.equal(asset.role, "rock", assetId + " must be catalogued as a rock asset");
+      assert.equal(asset.status, "imported", assetId + " must already be imported");
+    }
+  }
+});
