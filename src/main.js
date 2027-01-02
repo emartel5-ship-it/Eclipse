@@ -2114,7 +2114,7 @@ function animate() {
   const worldPosition = testMapMode ? null : sceneToWorldCoordinates(player.position.x, player.position.z);
   if (worldPosition && worldTerrainRuntime) worldTerrainRuntime.update(worldPosition.x, worldPosition.z);
   if (worldPosition && forestVegetationRuntime) forestVegetationRuntime.update(worldPosition.x, worldPosition.z);
-  if (worldPosition && closeRangeGroundDetail) closeRangeGroundDetail.update(worldPosition.x, worldPosition.z);
+  if (worldPosition && closeRangeGroundDetail) closeRangeGroundDetail.update(worldPosition.x, worldPosition.z, waterTime);
   if (worldPosition && worldAmbientRuntime) {
     const localSurface = sampleFixedWorldSurfaceAt(worldPosition.x, worldPosition.z);
     worldAmbientRuntime.update(worldPosition.x, worldPosition.z, localSurface?.surfaceHeight ?? 0, waterTime);
