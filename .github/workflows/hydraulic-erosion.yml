@@ -28,6 +28,22 @@ jobs:
         run: npm run build
       - name: Run terrain runtime and sampler tests
         run: node --test src/world/terrain/hydraulic-erosion-sampler.test.js src/world/terrain/world-terrain-runtime.test.js
+      - name: Install Chromium for live-world verification
+        run: npx playwright install --with-deps chromium
+      - name: Start the real ECLIPSE game server
+        run: |
+          nohup npm run dev -- --host 127.0.0.1 > /tmp/eclipse-vite.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:5173/ > /dev/null; then
+              echo "ECLIPSE Vite server is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/eclipse-vite.log
+          exit 1
+      - name: Capture and verify the actual playable world
+        run: npm run visual:smoke
       - name: Commit generated main-world erosion layer
         run: |
           git config user.name "github-actions[bot]"
@@ -39,9 +55,11 @@ jobs:
             git commit -m "Add generated main-world hydraulic erosion layer [skip ci]"
             git push
           fi
-      - name: Upload erosion report and elevation layer
+      - name: Upload erosion data and live-world verification
         uses: actions/upload-artifact@v4
         with:
           name: eclipse-main-world-hydraulic-erosion
-          path: src/world/terrain/main-world-hydraulic-erosion.json
+          path: |
+            src/world/terrain/main-world-hydraulic-erosion.json
+            artifacts/**
           if-no-files-found: error
