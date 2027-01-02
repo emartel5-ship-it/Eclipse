@@ -33,6 +33,23 @@ export function createCloseRangeGroundDetail(scene, {
   const grassMaterial = new MeshStandardMaterial({
     color: 0x78945b, roughness: 0.96, metalness: 0
   });
+  grassMaterial.onBeforeCompile = shader => {
+    shader.uniforms.uEclipseGrassWindTime = { value: 0 };
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <common>",
+      "#include <common>\\nuniform float uEclipseGrassWindTime;"
+    );
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\\n" +
+      "float eclipseBladeHeight = max(position.y, 0.0);\\n" +
+      "float eclipseWindWave = sin(uEclipseGrassWindTime * 1.7 + position.x * 8.0 + position.z * 5.0);\\n" +
+      "transformed.x += eclipseWindWave * 0.075 * eclipseBladeHeight;\\n" +
+      "transformed.z += cos(uEclipseGrassWindTime * 1.25 + position.x * 4.0) * 0.035 * eclipseBladeHeight;"
+    );
+    grassMaterial.userData.eclipseGrassShader = shader;
+  };
+  grassMaterial.customProgramCacheKey = () => "eclipse-close-grass-wind-v1";
   const grass = new InstancedMesh(grassGeometry, grassMaterial, maxGrass);
   grass.name = "ECLIPSE close-range grass blades";
   grass.castShadow = false;
@@ -54,7 +71,7 @@ export function createCloseRangeGroundDetail(scene, {
   let activePebbles = 0;
   let disposed = false;
 
-  function update(worldX, worldZ) {
+  function update(worldX, worldZ, timeSeconds = 0) {\n    if (grassMaterial.userData.eclipseGrassShader && Number.isFinite(timeSeconds)) {\n      grassMaterial.userData.eclipseGrassShader.uniforms.uEclipseGrassWindTime.value = timeSeconds;\n    }
     if (disposed || !Number.isFinite(worldX) || !Number.isFinite(worldZ)) return getStats();
     const cellX = Math.floor(worldX / 4);
     const cellZ = Math.floor(worldZ / 4);
