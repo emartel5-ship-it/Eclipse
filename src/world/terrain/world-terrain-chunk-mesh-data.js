@@ -2,6 +2,7 @@ import { triangulateSimplePolygon } from "./polygon-triangulation.js";
 import { intersectConvexPolygons } from "./polygon-intersection.js";
 import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 import { sampleTerrainSurfaceStyle, TERRAIN_SURFACE_PALETTES } from "./terrain-surface-style.js";
+import { sampleTerrainSurfaceGrit } from "./mountain-noise.js";
 
 const EPSILON = 1e-7;
 const DEFAULT_SAMPLE_SPACING = 16;
@@ -286,7 +287,11 @@ export function buildWorldTerrainChunkMeshData(chunk, {
               worldX,
               worldZ
             });
-            triangleVertexColors.push(getStyleColor(vertexStyle) ?? [1, 1, 1]);
+            const paletteColor = getStyleColor(vertexStyle) ?? [1, 1, 1];
+            const grit = sampleTerrainSurfaceGrit(worldX, worldZ, vertexSlope);
+            triangleVertexColors.push(paletteColor.map(channel =>
+              Math.max(0, Math.min(1, channel * grit))
+            ));
             if (!style.blendMaterialId) return 0;
             return projectTerrainStyleOntoMaterialPair(
               vertexStyle,
