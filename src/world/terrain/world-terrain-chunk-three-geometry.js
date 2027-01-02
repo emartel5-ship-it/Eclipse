@@ -212,7 +212,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     );
   };
   material.customProgramCacheKey = () =>
-    "eclipse-terrain-triplanar-pbr-blend-v3:" +
+    "eclipse-terrain-triplanar-pbr-procedural-v4:" +
     (primaryMap ? "primary-albedo" : "primary-palette") + ":" +
     (secondaryMap ? "secondary-albedo" : "secondary-palette") + ":" +
     (primaryRoughnessMap ? "primary-roughness" : "no-primary-roughness") + ":" +
