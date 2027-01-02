@@ -436,7 +436,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, FOREST_EASTERN_RIDGE
       );
       const easternRidgeShoulder = 2.2 * gaussian(easternRidgeDistance, 190);
-      const easternRidge = 14 * gaussian(easternRidgeDistance, 108);
+      const easternRidge = 20 * gaussian(easternRidgeDistance, 120);
       // A curved central-to-eastern foothill ties the woodland shoulder into
       // the existing eastern ridge. Its broad base fills the long transition
       // without creating a straight raised strip or blocking the river valley.
@@ -463,8 +463,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [-535, 210], [-425, 315], [-315, 455], [-220, 610], [-135, 785]
         ]
       );
-      const centralEasternFoothillSwale = -1.8 * gaussian(
-        centralEasternFoothillSwaleDistance, 48
+      const centralEasternFoothillSwale = -6.5 * gaussian(
+        centralEasternFoothillSwaleDistance, 52
       );
       // A broad saddle lowers the outer flank where the central woodland
       // shoulder otherwise overwhelms the foothill connection. It fades well
@@ -552,7 +552,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // instead of relying on three isolated summit domes; the broad shoulder
       // ties it into the massif and keeps the profile from reading as a wall.
       const mainSpineShoulder = 24 * gaussian(ridgeDistance, 260);
-      const mainSpine = 42 * gaussian(ridgeDistance, 150);
+      const mainSpine = 42 * gaussian(ridgeDistance, 190);
       // Three broad summit domes create a rounded, irregular alpine skyline.
       // Their wide Gaussian shoulders overlap the main ridge instead of
       // producing isolated spikes or angular low-poly peaks.
@@ -674,7 +674,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_WESTERN_BUTTRESS
       );
       const westernButtressShoulder = 2.2 * gaussian(westernButtressDistance, 210);
-      const westernButtress = 10 * gaussian(westernButtressDistance, 105);
+      const westernButtress = 10 * gaussian(westernButtressDistance, 150);
       // A second, broad ridge branch runs along the northern face of the
       // massif. Its overlapping rounded field adds a layered alpine skyline
       // rather than leaving the range as three isolated summit bumps.
@@ -689,7 +689,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_EASTERN_BUTTRESS
       );
       const easternButtressShoulder = 2.0 * gaussian(easternButtressDistance, 195);
-      const easternButtress = 8 * gaussian(easternButtressDistance, 112);
+      const easternButtress = 12 * gaussian(easternButtressDistance, 130);
       // A broad outer shoulder ridge parallels the hanging-valley wall. It
       // gives the north-east massif a second connected spine instead of a
       // single wall rising abruptly above the tributary floor.
@@ -813,8 +813,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialValley = -72 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 180
+      const glacialValley = -90 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 205
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
@@ -824,7 +824,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const hangingValleyDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_NORTHEAST_HANGING_VALLEY
       );
-      const hangingValley = -28 * gaussian(hangingValleyDistance, 92);
+      const hangingValley = -40 * gaussian(hangingValleyDistance, 110);
       const hangingValleyCut = -4.2 * gaussian(hangingValleyDistance, 30);
       const hangingValleyWall = 6.2 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHEAST_VALLEY_WALL), 86
@@ -1008,7 +1008,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, KINGDOM_BROKEN_CROWN_RANGE
       );
       const brokenCrownShoulder = 16 * gaussian(brokenCrownDistance, 245);
-      const brokenCrownCrest = 39 * gaussian(brokenCrownDistance, 128);
+      const brokenCrownCrest = 30 * gaussian(brokenCrownDistance, 170);
       const brokenCrownWesternPeak = ellipticalRadial(
         worldX, worldZ, 560, 1690, 185, 145, 20
       );
