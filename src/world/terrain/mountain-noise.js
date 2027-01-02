@@ -33,9 +33,9 @@ function simplex2(x, y) {
     t *= t;
     return t * t * (gradient[0] * px + gradient[1] * py);
   };
-  const gi0 = PERMUTATION[ii + PERMUTATION[jj]];
-  const gi1 = PERMUTATION[ii + i1 + PERMUTATION[jj + j1]];
-  const gi2 = PERMUTATION[ii + 1 + PERMUTATION[jj + 1]];
+  const gi0 = PERMUTATION[(ii + PERMUTATION[jj]) & 255];
+  const gi1 = PERMUTATION[(ii + i1 + PERMUTATION[(jj + j1) & 255]) & 255];
+  const gi2 = PERMUTATION[(ii + 1 + PERMUTATION[(jj + 1) & 255]) & 255];
   return Math.max(-1, Math.min(1, 70 * (
     contribution(x0, y0, gi0) + contribution(x1, y1, gi1) + contribution(x2, y2, gi2)
   )));
