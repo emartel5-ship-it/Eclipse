@@ -333,15 +333,18 @@ try {
     errorVisible: !document.querySelector("#error")?.classList.contains("hidden"),
     status: document.querySelector("#status")?.textContent ?? ""
   }));
-  const populatedCanvasDataUrl = await populatedPage.locator("#game canvas").first()
-    .evaluate(canvas => canvas.toDataURL("image/png"));
-  if (!populatedCanvasDataUrl.startsWith("data:image/png;base64,")) {
-    throw new Error("The normal gameplay scene did not produce a populated-world PNG.");
-  }
+  // Use the browser compositor instead of canvas.toDataURL().
+  // The normal renderer does not preserveDrawingBuffer, so post-frame canvas
+  // readback may legally return black while the live scene is rendering.
   const populatedOutput = "artifacts/eclipse-live-world-populated.png";
-  await writeFile(populatedOutput,
-    Buffer.from(populatedCanvasDataUrl.split(",")[1], "base64"));
+  await populatedPage.locator("#game canvas").first().screenshot({
+    path: populatedOutput,
+    animations: "disabled"
+  });
   const populatedSaved = await stat(populatedOutput);
+  if (populatedSaved.size < 100_000) {
+    throw new Error("Normal gameplay capture is unexpectedly small (" + populatedSaved.size + " bytes).");
+  }
   const populatedErrors = {
     pageErrors: populatedPageErrors,
     consoleErrors: populatedConsoleErrors,
