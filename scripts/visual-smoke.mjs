@@ -290,9 +290,71 @@ try {
   const worldQa = await page.evaluate(() =>
     globalThis.__ECLIPSE_QA_SCENE_DIAGNOSTICS__?.() ?? null
   );
+  // Terrain QA disables population systems. Open a second normal gameplay
+  // session so the workflow also checks the real populated scene.
+  const populatedPage = await browser.newPage({
+    viewport: { width: 1366, height: 768 },
+    deviceScaleFactor: 1
+  });
+  const populatedPageErrors = [];
+  const populatedConsoleErrors = [];
+  const populatedFailedRequests = [];
+  populatedPage.on("pageerror", error => populatedPageErrors.push(error.message));
+  populatedPage.on("console", message => {
+    if (message.type() === "error") populatedConsoleErrors.push(message.text());
+  });
+  populatedPage.on("requestfailed", request => populatedFailedRequests.push({
+    url: request.url(),
+    error: request.failure()?.errorText ?? "unknown"
+  }));
+  await populatedPage.goto("http://127.0.0.1:5173/", {
+    waitUntil: "domcontentloaded",
+    timeout: 30000
+  });
+  await populatedPage.waitForSelector("#hud:not(.hidden)", { timeout: 90000 });
+  await populatedPage.waitForFunction(() => {
+    const forest = globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.();
+    const ground = globalThis.__ECLIPSE_GROUND_DETAIL_DIAGNOSTICS__?.();
+    const poi = globalThis.__ECLIPSE_POI_LAKE_DIAGNOSTICS__?.();
+    const ambient = globalThis.__ECLIPSE_AMBIENT_DIAGNOSTICS__?.();
+    return forest && forest.state !== "unavailable" &&
+      ground && ground.state !== "unavailable" &&
+      poi && poi.state !== "unavailable" &&
+      ambient && ambient.state !== "unavailable";
+  }, undefined, { timeout: 90000, polling: 250 });
+  await populatedPage.waitForTimeout(30000);
+  const populatedDiagnostics = await populatedPage.evaluate(() => ({
+    forest: globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__?.() ?? null,
+    groundDetail: globalThis.__ECLIPSE_GROUND_DETAIL_DIAGNOSTICS__?.() ?? null,
+    poiAndLakes: globalThis.__ECLIPSE_POI_LAKE_DIAGNOSTICS__?.() ?? null,
+    ambient: globalThis.__ECLIPSE_AMBIENT_DIAGNOSTICS__?.() ?? null,
+    terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
+    hudVisible: !document.querySelector("#hud")?.classList.contains("hidden"),
+    errorVisible: !document.querySelector("#error")?.classList.contains("hidden"),
+    status: document.querySelector("#status")?.textContent ?? ""
+  }));
+  const populatedCanvasDataUrl = await populatedPage.locator("#game canvas").first()
+    .evaluate(canvas => canvas.toDataURL("image/png"));
+  if (!populatedCanvasDataUrl.startsWith("data:image/png;base64,")) {
+    throw new Error("The normal gameplay scene did not produce a populated-world PNG.");
+  }
+  const populatedOutput = "artifacts/eclipse-live-world-populated.png";
+  await writeFile(populatedOutput,
+    Buffer.from(populatedCanvasDataUrl.split(",")[1], "base64"));
+  const populatedSaved = await stat(populatedOutput);
+  const populatedErrors = {
+    pageErrors: populatedPageErrors,
+    consoleErrors: populatedConsoleErrors,
+    failedRequests: populatedFailedRequests
+  };
+  await populatedPage.close();
   const report = {
     output,
     screenshotBytes: saved.size,
+    populatedOutput,
+    populatedScreenshotBytes: populatedSaved.size,
+    populatedDiagnostics,
+    populatedErrors,
     rangersForest,
     rangersTerrain,
     northwatchOutput,
@@ -311,7 +373,7 @@ try {
     await writeFile("artifacts/eclipse-webgl-canvas.png",
       Buffer.from(sceneState.canvasDataUrl.split(",")[1], "base64"));
   }
-  console.log("Captured the actual game at Ranger's Clearing and the authored Northwatch approach.");
+  console.log("Captured terrain QA, the authored Northwatch approach, and a separate normal populated gameplay scene.");
   console.log(JSON.stringify(report, null, 2));
 } finally {
   await browser.close();
