@@ -275,7 +275,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
       const west = heightAt(x - 6, z), east = heightAt(x + 6, z);
       const north = heightAt(x, z - 6), south = heightAt(x, z + 6);
       const localSlope = Math.hypot((east - west) / 12, (south - north) / 12);
-      if (role === "canopy" && (y >= 580 || localSlope >= 0.58 || sampleForestClumpMask(x, z, zone.id) < 0.47)) continue;
+      if (role === "canopy" && (y >= 580 || localSlope >= 0.58 || (zone.id !== "ranger-clearing-canopy-ring" && sampleForestClumpMask(x, z, zone.id) < 0.47))) continue;
       if (role === "rock") {
         const outerWest = heightAt(x - 12, z), outerEast = heightAt(x + 12, z);
         const outerNorth = heightAt(x, z - 12), outerSouth = heightAt(x, z + 12);
