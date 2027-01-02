@@ -57,7 +57,7 @@ try {
     width: Math.min(1366, Math.floor(canvasBox.width)),
     height: Math.min(768, Math.floor(canvasBox.height))
   };
-  const initialCanvas = await page.locator("#game canvas").evaluate(canvas => canvas.toDataURL("image/png"));
+  const initialCanvas = await page.locator("#game canvas").first().evaluate(canvas => canvas.toDataURL("image/png"));
   await writeFile("artifacts/eclipse-live-world-initial.png",
     Buffer.from(initialCanvas.split(",")[1], "base64"));
 
