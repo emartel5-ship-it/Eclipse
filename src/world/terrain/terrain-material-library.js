@@ -11,6 +11,10 @@ const DEFINITIONS = {
   "highland-grass": ["highlands/alpine-grass", 5.0, 0.95, 0.0],
   "mountain-meadow": ["highlands/mountain-meadow", 4.5, 0.93, 0.0],
   "high-alpine-stone": ["highlands/alpine-stone", 2.8, 0.90, 0.0],
+  // Snow uses the fine alpine surface maps with a pale vertex/material tint
+  // until a dedicated snow PBR set is added; it is only assigned to high,
+  // relatively flat summit surfaces.
+  "alpine-snow": ["highlands/alpine-stone", 3.4, 0.88, 0.0],
   "highland-cliff": ["highlands/alpine-stone", 5.0, 0.98, 0.0],
   "kingdom-grass": ["kingdom/overgrown-grass", 4.5, 0.96, 0.0],
   "kingdom-damp-earth": ["kingdom/damp-earth", 3.8, 0.90, 0.0],
