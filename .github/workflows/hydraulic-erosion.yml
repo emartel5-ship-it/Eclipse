@@ -27,7 +27,7 @@ jobs:
       - name: Build playable application with generated erosion layer
         run: npm run build
       - name: Run terrain runtime and sampler tests
-        run: node --test src/world/terrain/hydraulic-erosion-sampler.test.js src/world/terrain/world-terrain-runtime.test.js
+        run: npm test
       - name: Install Chromium for live-world verification
         run: npx playwright install --with-deps chromium
       - name: Start the real ECLIPSE game server
