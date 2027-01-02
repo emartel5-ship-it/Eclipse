@@ -813,7 +813,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialValley = -58 * gaussian(
+      const glacialValley = -72 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 180
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
@@ -991,7 +991,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const courtyardFanDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_COURTYARD_OUTLET_FAN
       );
-      const courtyardOutletFan = -52 * gaussian(courtyardFanDistance, 120);
+      const courtyardOutletFan = -82 * gaussian(courtyardFanDistance, 92);
       const courtyardOutletFanCut = -2.0 * gaussian(courtyardFanDistance, 22);
       // The old route descends from the village terrace to the courtyard's
       // open western rim through a shallow saddle, not a straight cliff.
