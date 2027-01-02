@@ -1,0 +1,32 @@
+name: ECLIPSE hydraulic erosion simulation
+
+on:
+  push:
+    branches:
+      - terrain-hydraulic-erosion
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hydraulic-erosion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out ECLIPSE
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run 400,000-raindrop main-world erosion
+        run: npm run terrain:erode
+      - name: Upload erosion report and elevation layer
+        uses: actions/upload-artifact@v4
+        with:
+          name: eclipse-main-world-hydraulic-erosion
+          path: public/data/main-world-hydraulic-erosion.json
+          if-no-files-found: error
