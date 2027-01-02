@@ -35,7 +35,9 @@ function eligibleRockIds(definitions) {
       definition?.role === "rock" &&
       definition.status === "imported" &&
       definition.sourceOnly !== true &&
-      definition.artDirectionReview !== "unreviewed"
+      definition.artDirectionReview !== "unreviewed" &&
+      !definition.path?.includes("/stylized-accent/") &&
+      typeof definition.artStyle !== "string"
     )
     .map(([id]) => id)
     .sort();
