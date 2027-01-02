@@ -27,7 +27,7 @@ try {
   }));
 
   console.log("Opening the actual ECLIPSE game...");
-  await page.goto("http://127.0.0.1:5173/", {
+  await page.goto("http://127.0.0.1:5173/?qa=terrain", {
     waitUntil: "domcontentloaded",
     timeout: 30000
   });
