@@ -817,7 +817,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const glacialDistance = Math.max(0,
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY) - 80
       );
-      const glacialValley = -80 * gaussian(glacialDistance, 300);
+      const glacialValley =
+        -74 * gaussian(glacialDistance, 500) -
+        6 * gaussian(glacialDistance, 100);
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
       const centralValleyBench = 5.5 * gaussian(
