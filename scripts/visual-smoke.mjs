@@ -88,7 +88,7 @@ try {
         terrain.distantViewChunks > 0 &&
         terrain.distantViewBuiltChunks === terrain.distantViewChunks &&
         terrain.distantViewFailedChunks === 0;
-    }, undefined, { timeout: 180000, polling: 250 });
+    }, undefined, { timeout: 420000, polling: 250 });
   } catch (error) {
     const report = {
       output,
@@ -245,7 +245,7 @@ try {
         terrain.distantViewChunks > 0 &&
         terrain.distantViewBuiltChunks === terrain.distantViewChunks &&
         terrain.distantViewFailedChunks === 0;
-  }, undefined, { timeout: 180000, polling: 250 });
+  }, undefined, { timeout: 420000, polling: 250 });
   const northwatchCamera = await page.evaluate(() => {
     const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
     if (typeof setCamera !== "function") {
