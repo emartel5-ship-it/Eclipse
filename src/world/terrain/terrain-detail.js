@@ -372,13 +372,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const mistwoodRangeDistance = distanceToPolyline(
         worldX, worldZ, FOREST_MISTWOOD_RANGE
       );
-      const mistwoodRangeShoulder = 48 * gaussian(mistwoodRangeDistance, 310);
-      const mistwoodRangeCrest = 112 * gaussian(mistwoodRangeDistance, 150);
+      const mistwoodRangeShoulder = 13 * gaussian(mistwoodRangeDistance, 230);
+      const mistwoodRangeCrest = 34 * gaussian(mistwoodRangeDistance, 118);
       const mistwoodWesternPeak = ellipticalRadial(
-        worldX, worldZ, -1630, -760, 205, 170, 62
+        worldX, worldZ, -1630, -760, 175, 145, 18
       );
       const mistwoodEasternPeak = ellipticalRadial(
-        worldX, worldZ, -1050, -850, 185, 155, 54
+        worldX, worldZ, -1050, -850, 155, 135, 15
       );
 
       const westernSpineShoulder = 4.2 * gaussian(westernSpineDistance, 220);
@@ -612,21 +612,6 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const northwatchBackboneCrest = 38 * gaussian(
         northwatchBackboneDistance, 92
-      );
-      // A stronger, narrower high crest breaks the old mesa-like skyline
-      // into a connected sequence of rounded alpine crowns. The 80 m half
-      // width keeps the ridge broad enough to survive distant terrain LOD.
-      const northwatchHighCrest = 82 * gaussian(
-        northwatchBackboneDistance, 82
-      );
-      const northwatchHighShoulder = 34 * gaussian(
-        northwatchBackboneDistance, 185
-      );
-      const northwatchWesternCrown = ellipticalRadial(
-        worldX, worldZ, 930, -1770, 175, 150, 72
-      );
-      const northwatchEasternCrown = ellipticalRadial(
-        worldX, worldZ, 1280, -1735, 190, 155, 68
       );
       const northwatchWesternButtressDistance = distanceToPolyline(
         worldX, worldZ, [[900, -1740], [840, -1630], [800, -1515]]
@@ -916,8 +901,6 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
         northwatchWesternSaddle + northwatchEasternSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge +
         northwatchBackboneShoulder + northwatchBackboneCrest +
-        northwatchHighCrest + northwatchHighShoulder +
-        northwatchWesternCrown + northwatchEasternCrown +
         northwatchWesternButtress + northwatchEasternButtress +
         northwatchFrontCouloirA + northwatchFrontCouloirB + northwatchCrownRidge +
         northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
@@ -1028,21 +1011,21 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const brokenCrownDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_BROKEN_CROWN_RANGE
       );
-      const brokenCrownShoulder = 44 * gaussian(brokenCrownDistance, 300);
-      const brokenCrownCrest = 82 * gaussian(brokenCrownDistance, 185);
+      const brokenCrownShoulder = 16 * gaussian(brokenCrownDistance, 245);
+      const brokenCrownCrest = 30 * gaussian(brokenCrownDistance, 170);
       const brokenCrownWesternPeak = ellipticalRadial(
-        worldX, worldZ, 560, 1690, 220, 170, 52
+        worldX, worldZ, 560, 1690, 185, 145, 20
       );
       const brokenCrownEasternPeak = ellipticalRadial(
-        worldX, worldZ, 1390, 1810, 235, 180, 58
+        worldX, worldZ, 1390, 1810, 205, 155, 23
       );
       // A second broken ridge encloses the eastern fields without blocking
       // the broad drainage corridor below it.
       const easternHighlandDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_EASTERN_HIGHLAND_RANGE
       );
-      const easternHighlandShoulder = 30 * gaussian(easternHighlandDistance, 260);
-      const easternHighlandCrest = 72 * gaussian(easternHighlandDistance, 135);
+      const easternHighlandShoulder = 11 * gaussian(easternHighlandDistance, 205);
+      const easternHighlandCrest = 28 * gaussian(easternHighlandDistance, 108);
 
       const southernRidgeShoulder = 4.2 * gaussian(southernRidgeDistance, 250);
       // Broaden the crest so adjacent five-metre samples do not form a
@@ -1163,8 +1146,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const outerRimDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_OUTER_RIM
       );
-      const outerRimShoulder = 8 * gaussian(outerRimDistance, 260);
-      const outerRimRidge = 52 * gaussian(outerRimDistance, 115);
+      const outerRimShoulder = 2.3 * gaussian(outerRimDistance, 215);
+      const outerRimRidge = 22 * gaussian(outerRimDistance, 92);
       const southernRimDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_SOUTHERN_RIM
       );
@@ -1173,13 +1156,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const duskwardDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_DUSKWARD_RANGE
       );
-      const duskwardShoulder = 38 * gaussian(duskwardDistance, 285);
-      const duskwardCrest = 88 * gaussian(duskwardDistance, 145);
+      const duskwardShoulder = 13 * gaussian(duskwardDistance, 225);
+      const duskwardCrest = 32 * gaussian(duskwardDistance, 112);
       const southernPeakChainDistance = distanceToPolyline(
         worldX, worldZ, SANCTUARY_SOUTHERN_PEAK_CHAIN
       );
-      const southernPeakShoulder = 36 * gaussian(southernPeakChainDistance, 285);
-      const southernPeakCrest = 82 * gaussian(southernPeakChainDistance, 145);
+      const southernPeakShoulder = 12 * gaussian(southernPeakChainDistance, 220);
+      const southernPeakCrest = 29 * gaussian(southernPeakChainDistance, 112);
 
       const southernRimShoulder = 2.5 * gaussian(southernRimDistance, 225);
       const southernRimRidge = 6.5 * gaussian(southernRimDistance, 110);
