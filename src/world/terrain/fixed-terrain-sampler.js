@@ -228,10 +228,11 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
         toRegionId: riverTransition.toRegionId,
         progress: riverTransition.progress,
         lateralOffset: riverTransition.lateralOffset,
-        edgeBlend: source ? edgeBlend : 0
+        edgeBlend: source ? edgeBlend : 0,
+        endpointBlend: source ? endpointBlend : 0
       }),
-      heightSource: source && (edgeBlend > 0 || endpointBlend > 0)
-        ? "authored-transition-cross-sections+regional-endpoint-blend"
+      heightSource: source && edgeBlend > 0
+        ? "authored-transition-cross-sections+regional-edge-blend"
         : riverTransition.heightSource
     });
   }
