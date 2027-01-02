@@ -552,7 +552,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // instead of relying on three isolated summit domes; the broad shoulder
       // ties it into the massif and keeps the profile from reading as a wall.
       const mainSpineShoulder = 24 * gaussian(ridgeDistance, 260);
-      const mainSpine = 42 * gaussian(ridgeDistance, 190);
+      const mainSpine = 42 * gaussian(ridgeDistance, 150);
       // Three broad summit domes create a rounded, irregular alpine skyline.
       // Their wide Gaussian shoulders overlap the main ridge instead of
       // producing isolated spikes or angular low-poly peaks.
@@ -813,8 +813,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialValley = -90 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 205
+      const glacialValley = -120 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 230
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
