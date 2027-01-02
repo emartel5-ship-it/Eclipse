@@ -31,6 +31,10 @@ const CONFIG = Object.freeze({
   seed: 0xEC11_5E,
   maxErosionPerStep: 0.00005,
   maxDepositionPerStep: 0.00005,
+  thermalIterations: 12,
+  talusSlope: 0.75,
+  thermalTransferRate: 0.2,
+  maxThermalTransferPerPass: 0.05,
   output: "public/data/main-world-hydraulic-erosion.json"
 });
 
@@ -219,6 +223,53 @@ for (let drop = 0; drop < CONFIG.raindrops; drop++) {
   }
 }
 
+// Rockfall / talus relaxation: redistribute material only where a slope
+// exceeds the chosen repose threshold. Transfers are simultaneous per pass,
+// so scan order cannot bias the resulting ridges or fans.
+const thermalDelta = new Float64Array(COUNT);
+const neighborOffsets = [
+  [-1, 0, SPACING_X], [1, 0, SPACING_X],
+  [0, -1, SPACING_Z], [0, 1, SPACING_Z],
+  [-1, -1, Math.hypot(SPACING_X, SPACING_Z)],
+  [1, -1, Math.hypot(SPACING_X, SPACING_Z)],
+  [-1, 1, Math.hypot(SPACING_X, SPACING_Z)],
+  [1, 1, Math.hypot(SPACING_X, SPACING_Z)]
+];
+let thermalMoved = 0;
+for (let pass = 0; pass < CONFIG.thermalIterations; pass++) {
+  thermalDelta.fill(0);
+  let passMoved = 0;
+  for (let z = 1; z < CELLS; z++) {
+    for (let x = 1; x < CELLS; x++) {
+      const index = indexOf(x, z);
+      const height = heights[index] + deltas[index];
+      let bestIndex = -1;
+      let bestExcess = 0;
+      for (const [ox, oz, distance] of neighborOffsets) {
+        const nx = x + ox;
+        const nz = z + oz;
+        const neighbor = indexOf(nx, nz);
+        const neighborHeight = heights[neighbor] + deltas[neighbor];
+        const excess = height - neighborHeight - CONFIG.talusSlope * distance;
+        if (excess > bestExcess) {
+          bestExcess = excess;
+          bestIndex = neighbor;
+        }
+      }
+      if (bestIndex < 0) continue;
+      const amount = Math.min(
+        bestExcess * CONFIG.thermalTransferRate,
+        CONFIG.maxThermalTransferPerPass
+      );
+      thermalDelta[index] -= amount;
+      thermalDelta[bestIndex] += amount;
+      passMoved += amount;
+    }
+  }
+  for (let i = 0; i < COUNT; i++) deltas[i] += thermalDelta[i];
+  thermalMoved += passMoved;
+}
+
 let minDelta = Infinity;
 let maxDelta = -Infinity;
 let totalDelta = 0;
@@ -241,7 +292,7 @@ if (Math.abs(eroded - deposited - sedimentExported) > 1e-5) {
 
 const report = {
   algorithm: "deterministic-grid-hydraulic-droplet-erosion",
-  version: 4,
+  version: 5,
   world: { width: WORLD_SIZE.width, depth: WORLD_SIZE.depth },
   grid: { columns: SIZE, rows: SIZE, spacingX: SPACING_X, spacingZ: SPACING_Z },
   config: CONFIG,
@@ -261,7 +312,9 @@ const report = {
     maxAbsoluteDelta: Number(maxAbsDelta.toFixed(4)),
     meanDelta: Number((totalDelta / COUNT).toFixed(6)),
     changedCells,
-    visitedCells: visits.reduce((sum, count) => sum + (count > 0 ? 1 : 0), 0)
+    visitedCells: visits.reduce((sum, count) => sum + (count > 0 ? 1 : 0), 0),
+    thermalMovedHeightUnits: Number(thermalMoved.toFixed(3)),
+    thermalIterations: CONFIG.thermalIterations
   },
   // Additive deltas are kept separate from the authored source terrain.
   // Runtime integration must clamp/interpolate this layer and be validated
