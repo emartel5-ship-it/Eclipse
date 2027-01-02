@@ -195,8 +195,8 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
       (Math.abs(riverTransition.lateralOffset) - edgeFadeStart) /
         edgeFadeWidth
     ));
-    const edgeBlend = edgeProgress * edgeProgress * edgeProgress *
-      (edgeProgress * (edgeProgress * 6 - 15) + 10);
+    const edgeBlend = edgeProgress * edgeProgress *
+      (3 - 2 * edgeProgress);
     // The authored river route continues beyond the final measured
     // gorge cross-section. Ease the final 10% of the transition back to its
     // owning regional heightfield so the finite corridor endpoint matches
