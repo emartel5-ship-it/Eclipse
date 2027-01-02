@@ -27,7 +27,7 @@ jobs:
       - name: Build playable application with generated erosion layer
         run: npm run build
       - name: Run terrain runtime and sampler tests
-        run: node --test src/world/terrain/fixed-world-surface-sampler.test.js src/world/terrain/world-terrain-runtime.test.js
+        run: node --test src/world/terrain/hydraulic-erosion-sampler.test.js src/world/terrain/world-terrain-runtime.test.js
       - name: Commit generated main-world erosion layer
         run: |
           git config user.name "github-actions[bot]"
