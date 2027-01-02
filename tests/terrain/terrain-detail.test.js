@@ -12,7 +12,7 @@ test("Highlands hanging valley is a connected low corridor", () => {
 
   assert.ok(Number.isFinite(center));
   assert.ok(center < southFlank, "valley floor should sit below its southern flank");
-  assert.ok(center < northFlank, "valley floor should sit below its northern flank");
+  assert.ok(center < northFlank, `valley floor should sit below its northern flank; center=${center}, northFlank=${northFlank}`);
 });
 
 test("Highlands hanging valley wall and central bench add broad relief", () => {
