@@ -155,6 +155,10 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "  float d = eclipseHash(cell + vec2(1.0, 1.0));",
       "  return mix(mix(a, b, local.x), mix(c, d, local.x), local.y);",
       "}",
+      "float eclipseGroundHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
+      "float eclipseGroundNoise(vec2 p) { vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); float a=eclipseGroundHash(i); float b=eclipseGroundHash(i+vec2(1.0,0.0)); float c=eclipseGroundHash(i+vec2(0.0,1.0)); float d=eclipseGroundHash(i+vec2(1.0,1.0)); return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }",
+      "float eclipseGroundFbm(vec2 p) { float v=0.0; float a=0.5; for(int i=0;i<4;i++){ v += (eclipseGroundNoise(p)-0.5)*2.0*a; p=p*2.03+vec2(13.1,7.7); a*=0.5; } return v; }",
+      "vec3 eclipseProceduralGround(vec3 p, vec3 n, vec3 base) { float steep=1.0-smoothstep(0.38,0.78,abs(normalize(n).y)); float high=smoothstep(520.0,650.0,p.y); float broad=eclipseGroundFbm(p.xz*0.012); float fine=eclipseGroundFbm(p.xz*0.075); float striation=eclipseGroundNoise(vec2(p.x*0.025+p.y*0.08,p.z*0.025-p.y*0.04)); vec3 earth=mix(vec3(0.84,0.91,0.72),vec3(0.69,0.73,0.58),smoothstep(-0.35,0.35,broad)); earth*=0.97+fine*0.07; vec3 rock=mix(vec3(0.55,0.56,0.52),vec3(0.34,0.35,0.34),striation*0.72); rock*=0.96+fine*0.05; vec3 snow=mix(vec3(0.88,0.91,0.93),vec3(0.98,0.985,0.99),eclipseGroundNoise(p.xz*0.035)); vec3 procedural=mix(earth,rock,steep); procedural=mix(procedural,snow,high*(1.0-steep*0.45)); float influence=0.34; return mix(base,procedural,influence); }",
       "float eclipseNaturalBlendWeight(float weight, vec3 positionValue) {",
       "  float edgeMask = smoothstep(0.04, 0.32, weight) * (1.0 - smoothstep(0.68, 0.96, weight));",
       "  float broadNoise = eclipseValueNoise(positionValue.xz * 0.018) * 0.72 + eclipseValueNoise(positionValue.xz * 0.052) * 0.28;",
@@ -168,7 +172,8 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "vec3 eclipsePrimaryRgb = terrainPrimaryHasMap ? eclipseTriSample(terrainPrimaryMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset).rgb : vec3(1.0);\n" +
       "vec3 eclipseSecondaryRgb = terrainBlendHasMap ? eclipseTriSample(terrainBlendMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).rgb : vec3(1.0);\n" +
       "float eclipseBlendWeight = eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition);\n" +
-      "diffuseColor.rgb = mix(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight) * vTerrainVertexColor;"
+      "vec3 eclipseBaseGround = mix(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight) * vTerrainVertexColor;\n" +
+      "diffuseColor.rgb = eclipseProceduralGround(vTerrainBlendPosition, vTerrainBlendNormal, eclipseBaseGround);"
     );
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
