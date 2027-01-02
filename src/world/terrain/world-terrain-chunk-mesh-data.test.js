@@ -62,6 +62,9 @@ test("world chunk mesh data contains finite sampled geometry and world-space UVs
   assert.equal(mesh.vertexCount, mesh.triangleCount * 3);
   assert.equal(mesh.positions.length, mesh.vertexCount * 3);
   assert.equal(mesh.normals.length, mesh.vertexCount * 3);
+  assert.equal(mesh.colors.length, mesh.vertexCount * 3);
+  assert.ok(mesh.colors.every(value => Number.isFinite(value) && value >= 0 && value <= 1),
+    "terrain vertex colors should be finite linear RGB values");
   assert.ok(mesh.normals.every(Number.isFinite));
   for (let i = 0; i < mesh.normals.length; i += 3) {
     const length = Math.hypot(mesh.normals[i], mesh.normals[i + 1], mesh.normals[i + 2]);
@@ -82,6 +85,7 @@ test("world chunk mesh data contains finite sampled geometry and world-space UVs
   ));
   assert.ok(mesh.coveredArea > 0);
   assert.ok(mesh.positions.every(Number.isFinite));
+  assert.ok(mesh.colors.every(Number.isFinite));
   assert.ok(mesh.uvs.every(Number.isFinite));
   assert.ok(mesh.indices.every(index => index >= 0 && index < mesh.vertexCount));
   assert.ok(mesh.triangleMaterialIds.every(id => typeof id === "string"));
