@@ -18,7 +18,7 @@ test("ordinary surface queries exactly reuse authoritative base terrain", () => 
   assert.equal(surface.surfaceType, "terrain");
   assert.equal(surface.surfaceHeight, base.terrainHeight);
   assert.equal(surface.regionId, base.regionId);
-  assert.equal(surface.heightSource, "authored-heightmap+landform-detail");
+  assert.equal(surface.heightSource, base.heightSource);
 });
 
 test("road centerline overlays base terrain with its authored profile", () => {
