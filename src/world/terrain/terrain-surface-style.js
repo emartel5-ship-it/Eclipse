@@ -8,6 +8,7 @@ const PALETTES = Object.freeze({
   "highland-grass": Object.freeze({ color: Object.freeze([0.34, 0.42, 0.30]), roughness: 0.95 }),
   "mountain-meadow": Object.freeze({ color: Object.freeze([0.43, 0.45, 0.36]), roughness: 0.93 }),
   "high-alpine-stone": Object.freeze({ color: Object.freeze([0.58, 0.59, 0.56]), roughness: 0.9 }),
+  "alpine-snow": Object.freeze({ color: Object.freeze([0.91, 0.94, 0.96]), roughness: 0.88 }),
   "highland-cliff": Object.freeze({ color: Object.freeze([0.36, 0.38, 0.37]), roughness: 0.98 }),
   "kingdom-grass": Object.freeze({ color: Object.freeze([0.43, 0.40, 0.25]), roughness: 0.96 }),
   "kingdom-damp-earth": Object.freeze({ color: Object.freeze([0.29, 0.31, 0.23]), roughness: 0.9 }),
@@ -100,6 +101,7 @@ export function sampleTerrainSurfaceStyle({
 
     case "highlands":
       if (slope >= 0.68) materialId = "highland-cliff";
+      else if (elevation >= 600 && slope < 0.42) materialId = "alpine-snow";
       else if (elevation >= 520) materialId = "high-alpine-stone";
       else if (elevation >= 260) materialId = "mountain-meadow";
       else materialId = "highland-grass";
@@ -193,6 +195,11 @@ export function sampleTerrainSurfaceStyle({
       blendWeight = materialId === "highland-cliff"
         ? 1 - cliffWeight
         : cliffWeight;
+    } else if (elevation >= 580 && elevation < 620 && slope < 0.42) {
+      blendMaterialId = materialId === "alpine-snow" ? "high-alpine-stone" : "alpine-snow";
+      blendWeight = materialId === "alpine-snow"
+        ? 1 - smoothstep(580, 620, elevation)
+        : smoothstep(580, 620, elevation);
     } else if (elevation >= 500 && elevation < 540) {
       blendMaterialId = materialId === "high-alpine-stone"
         ? "mountain-meadow"
