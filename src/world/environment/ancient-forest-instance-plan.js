@@ -283,9 +283,9 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
           localSlope,
           Math.hypot((outerEast - outerWest) / 24, (outerSouth - outerNorth) / 24)
         );
-        if (zone.id === "mossfall-shoreline-stones") {
+        if (zone.id === "mossfall-basin") {
           if (localSlope > 0.28 || y > 360) continue;
-        } else if (zone.id === "western-cliff-talus") {
+        } else if (zone.id === "western-pine-slope") {
           if (localSlope > 0.42 || nearbyCliffSlope < 0.58) continue;
         } else if (localSlope < 0.16 || nearbyCliffSlope < 0.58) continue;
       }
