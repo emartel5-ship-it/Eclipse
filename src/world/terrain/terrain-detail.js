@@ -660,7 +660,9 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
-      const northwatchEasternRidgeShoulder = radial(worldX, worldZ, 1600, -1170, 180, 28);
+      const northwatchEasternRidgeShoulder = ellipticalRadial(
+        worldX, worldZ, 1600, -1170, 200, 120, 28
+      );
       // Widen the main massif into a coherent mountain body beneath the ridge.
       const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 18);
       const westernFoothillBench = radial(worldX, worldZ, 430, -1370, 310, 7);
