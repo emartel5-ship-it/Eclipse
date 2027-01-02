@@ -613,6 +613,21 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchBackboneCrest = 38 * gaussian(
         northwatchBackboneDistance, 92
       );
+      // A stronger, narrower high crest breaks the old mesa-like skyline
+      // into a connected sequence of rounded alpine crowns. The 80 m half
+      // width keeps the ridge broad enough to survive distant terrain LOD.
+      const northwatchHighCrest = 82 * gaussian(
+        northwatchBackboneDistance, 82
+      );
+      const northwatchHighShoulder = 34 * gaussian(
+        northwatchBackboneDistance, 185
+      );
+      const northwatchWesternCrown = ellipticalRadial(
+        worldX, worldZ, 930, -1770, 175, 150, 72
+      );
+      const northwatchEasternCrown = ellipticalRadial(
+        worldX, worldZ, 1280, -1735, 190, 155, 68
+      );
       const northwatchWesternButtressDistance = distanceToPolyline(
         worldX, worldZ, [[900, -1740], [840, -1630], [800, -1515]]
       );
@@ -901,6 +916,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
         northwatchWesternSaddle + northwatchEasternSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge +
         northwatchBackboneShoulder + northwatchBackboneCrest +
+        northwatchHighCrest + northwatchHighShoulder +
+        northwatchWesternCrown + northwatchEasternCrown +
         northwatchWesternButtress + northwatchEasternButtress +
         northwatchFrontCouloirA + northwatchFrontCouloirB + northwatchCrownRidge +
         northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
