@@ -38,6 +38,19 @@ try {
     return canvas && canvas.width >= 640 && canvas.height >= 360;
   }, undefined, { timeout: 15000 });
 
+  const clearingPosition = await page.evaluate(() => {
+    const teleport = globalThis.__ECLIPSE_QA_TELEPORT_TO_WORLD__;
+    if (typeof teleport !== "function") {
+      throw new Error("Development world-landmark QA hook is unavailable.");
+    }
+    return teleport({ x: -1120, z: 520, yaw: 0, pitch: 0.12 });
+  });
+  if (clearingPosition.regionId !== "ancient-forest") {
+    throw new Error("Ranger's Clearing QA target did not resolve to Ancient Forest terrain: " +
+      JSON.stringify(clearingPosition));
+  }
+  console.log("Ranger's Clearing player teleport:", JSON.stringify(clearingPosition));
+
   // Preserve an early diagnostic frame, but do not use it as the visual
   // review artifact: the forest streamer can still be loading after the HUD
   // appears. Save it separately so a timeout remains diagnosable.
@@ -86,7 +99,7 @@ try {
         terrain.queuedChunks === 0 &&
         terrain.failedChunks === 0 &&
         terrain.distantViewChunks > 0 &&
-        terrain.distantViewBuiltChunks >= Math.min(16, terrain.distantViewChunks) &&
+        terrain.distantViewBuiltChunks >= Math.min(48, terrain.distantViewChunks) &&
         terrain.distantViewFailedChunks === 0;
     }, undefined, { timeout: 90000, polling: 250 });
   } catch (error) {
@@ -133,8 +146,8 @@ try {
     const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
     if (typeof setCamera !== "function") throw new Error("Development QA camera hook is unavailable.");
     return setCamera({
-      cameraX: -100, cameraZ: 120, cameraHeightAboveGround: 10,
-      targetX: 500, targetZ: -600, targetHeightAboveGround: 35
+      cameraX: -1450, cameraZ: 250, cameraHeightAboveGround: 180,
+      targetX: -1120, targetZ: 520, targetHeightAboveGround: 25
     });
   });
   console.log("Ranger's Clearing grounded landscape camera:", JSON.stringify(clearingCamera));
@@ -231,7 +244,7 @@ try {
       terrain.queuedChunks === 0 &&
       terrain.failedChunks === 0 &&
         terrain.distantViewChunks > 0 &&
-        terrain.distantViewBuiltChunks >= Math.min(24, terrain.distantViewChunks) &&
+        terrain.distantViewBuiltChunks >= Math.min(48, terrain.distantViewChunks) &&
         terrain.distantViewFailedChunks === 0;
   }, undefined, { timeout: 90000, polling: 250 });
   const northwatchCamera = await page.evaluate(() => {
@@ -242,9 +255,9 @@ try {
     return setCamera({
       // Capture the mountain from a grounded player-height approach, looking
       // across the transverse summit chain instead of down from an aerial QA view.
-      cameraX: 300,
-      cameraZ: -650,
-      cameraHeightAboveGround: 35,
+      cameraX: 400,
+      cameraZ: -1300,
+      cameraHeightAboveGround: 280,
       targetX: 1120,
       targetZ: -1510,
       targetHeightAboveGround: 30
@@ -275,6 +288,8 @@ try {
   const report = {
     output,
     screenshotBytes: saved.size,
+    clearingPosition,
+    clearingCamera,
     rangersForest,
     rangersTerrain,
     northwatchOutput,
