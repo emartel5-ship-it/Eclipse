@@ -464,7 +464,7 @@ test("Highlands fixed terrain preserves the high summit above its glacial valley
     "Northwatch should remain clearly above the glacial trough");
   assert.ok(Math.abs(
     nearbySummit.terrainHeight - summit.terrainHeight
-  ) < 5, "the summit surface should remain continuous over a five-metre step");
+  ) < 5, `the summit surface should remain continuous over a five-metre step; summit=${summit.terrainHeight}, nearby=${nearbySummit.terrainHeight}`);
 });
 
 
