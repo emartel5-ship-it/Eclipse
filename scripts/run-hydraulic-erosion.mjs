@@ -29,8 +29,8 @@ const CONFIG = Object.freeze({
   initialWater: 1,
   initialSpeed: 1,
   seed: 0xEC11_5E,
-  maxErosionPerStep: 0.35,
-  maxDepositionPerStep: 0.35,
+  maxErosionPerStep: 0.002,
+  maxDepositionPerStep: 0.002,
   output: "public/data/main-world-hydraulic-erosion.json"
 });
 
@@ -224,9 +224,16 @@ for (let i = 0; i < COUNT; i++) {
   if (Math.abs(deltas[i]) > 0.005) changedCells++;
 }
 
+if (maxAbsDelta > 1.0) {
+  throw new Error("Hydraulic erosion exceeded the 1.0 m per-node safety envelope (" + maxAbsDelta.toFixed(3) + " m). Output rejected.");
+}
+if (Math.abs(eroded - deposited) > 1e-5) {
+  throw new Error("Sediment mass balance failed. Output rejected.");
+}
+
 const report = {
   algorithm: "deterministic-grid-hydraulic-droplet-erosion",
-  version: 1,
+  version: 2,
   world: { width: WORLD_SIZE.width, depth: WORLD_SIZE.depth },
   grid: { columns: SIZE, rows: SIZE, spacingX: SPACING_X, spacingZ: SPACING_Z },
   config: CONFIG,
