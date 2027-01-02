@@ -394,10 +394,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northRootwoodShoulder = 3.8 * gaussian(northRootwoodDistance, 225);
       const northRootwoodRidge = 11.5 * gaussian(northRootwoodDistance, 112);
       const riverDistance = distanceToPolyline(worldX, worldZ, WORLD_RIVER_POINTS);
-      const riverValley = -5.5 * gaussian(riverDistance, 72);
+      const riverValley = -48 * gaussian(riverDistance, 72);
       // Extend the channel into a broad, low floodplain. A soft inner terrace
       // gives the banks a second scale of relief without creating a hard ledge.
-      const riverFloodplain = -2.8 * gaussian(riverDistance, 165);
+      const riverFloodplain = -10 * gaussian(riverDistance, 165);
       const riverTerrace = 1.2 * gaussian(riverDistance, 92);
       // A narrow, authored channel sits inside the broader floodplain so the
       // river has a real bed rather than being only a wide terrain depression.
@@ -422,7 +422,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Widen the meeting point where Mossfall's marsh feeder reaches the
       // main river. A soft confluence hollow blends both drainage corridors
       // instead of letting them meet as two narrow, unrelated cuts.
-      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 85, -70);
+      const marshRiverConfluence = radial(worldX, worldZ, -360, 690, 85, -20);
       const westernTributaryDistance = distanceToPolyline(
         worldX, worldZ, FOREST_WESTERN_TRIBUTARY
       );
@@ -813,8 +813,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialValley = -86 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 180
+      const glacialValley = -80 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 160
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
