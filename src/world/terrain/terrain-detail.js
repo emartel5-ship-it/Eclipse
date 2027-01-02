@@ -567,7 +567,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 560, 510, 54
+        worldX, worldZ, 850, -1510, 520, 470, 54
       );
       const northwatchCentralCrown = ellipticalRadial(
         worldX, worldZ, 1120, -1510, 390, 410, 56
@@ -610,7 +610,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchBackboneDistance, 155
       );
       const northwatchBackboneCrest = 38 * gaussian(
-        northwatchBackboneDistance, 112
+        northwatchBackboneDistance, 92
       );
       const northwatchWesternButtressDistance = distanceToPolyline(
         worldX, worldZ, [[900, -1740], [840, -1630], [800, -1515]]
@@ -674,7 +674,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_WESTERN_BUTTRESS
       );
       const westernButtressShoulder = 2.2 * gaussian(westernButtressDistance, 210);
-      const westernButtress = 10 * gaussian(westernButtressDistance, 145);
+      const westernButtress = 10 * gaussian(westernButtressDistance, 105);
       // A second, broad ridge branch runs along the northern face of the
       // massif. Its overlapping rounded field adds a layered alpine skyline
       // rather than leaving the range as three isolated summit bumps.
@@ -689,7 +689,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_EASTERN_BUTTRESS
       );
       const easternButtressShoulder = 2.0 * gaussian(easternButtressDistance, 195);
-      const easternButtress = 20 * gaussian(easternButtressDistance, 82);
+      const easternButtress = 8 * gaussian(easternButtressDistance, 112);
       // A broad outer shoulder ridge parallels the hanging-valley wall. It
       // gives the north-east massif a second connected spine instead of a
       // single wall rising abruptly above the tributary floor.
@@ -813,8 +813,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialValley = -88 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 145
+      const glacialValley = -72 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 180
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
@@ -824,7 +824,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const hangingValleyDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_NORTHEAST_HANGING_VALLEY
       );
-      const hangingValley = -42 * gaussian(hangingValleyDistance, 92);
+      const hangingValley = -28 * gaussian(hangingValleyDistance, 92);
       const hangingValleyCut = -4.2 * gaussian(hangingValleyDistance, 30);
       const hangingValleyWall = 6.2 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_NORTHEAST_VALLEY_WALL), 86
