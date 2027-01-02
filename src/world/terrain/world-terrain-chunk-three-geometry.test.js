@@ -163,7 +163,7 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   assert.match(shader.vertexShader, /vTerrainVertexColor = color/);
   assert.match(shader.vertexShader, /vTerrainBlendPosition = position/);
   assert.match(shader.fragmentShader, /terrainBlendColor/);
-  assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix/);
+  assert.match(shader.fragmentShader, /eclipseProceduralGround/);
   assert.match(shader.fragmentShader, /\* vTerrainVertexColor/);
   assert.match(shader.fragmentShader, /eclipseNaturalBlendWeight/);
   assert.match(shader.fragmentShader, /eclipseValueNoise/);
@@ -230,7 +230,7 @@ test("palette-only terrain blends do not depend on UV shader attributes", () => 
   assert.equal(blended.customProgramCacheKey(), "eclipse-terrain-triplanar-pbr-procedural-v4:primary-palette:secondary-palette:no-primary-roughness:no-secondary-roughness:no-primary-normal:no-secondary-normal:no-primary-ao:no-secondary-ao");
   assert.match(shader.vertexShader, /vTerrainBlendPosition/);
   assert.match(shader.fragmentShader, /eclipseTriSample/);
-  assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix\(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight/);
+  assert.match(shader.fragmentShader, /eclipseProceduralGround/);
   assert.match(shader.fragmentShader, /roughnessFactor = mix/);
 
   disposeWorldTerrainChunkMesh(mesh);
@@ -262,7 +262,7 @@ test("roughness-only secondary textures still provide valid terrain UVs", () => 
   mesh.material[0].onBeforeCompile(shader, {});
   assert.match(shader.vertexShader, /vTerrainBlendPosition = position/);
   assert.match(shader.fragmentShader, /terrainBlendRoughnessMap/);
-  assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix\(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight/);
+  assert.match(shader.fragmentShader, /eclipseProceduralGround/);
 
   disposeWorldTerrainChunkMesh(mesh);
   for (const material of materials) material.dispose();
