@@ -204,8 +204,8 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
     const endpointProgress = Math.max(0, Math.min(1,
       (riverTransition.progress - 0.9) / 0.1
     ));
-    const endpointBlend = edgeBlend * endpointProgress * endpointProgress *
-      endpointProgress * (endpointProgress * (endpointProgress * 6 - 15) + 10);
+    const endpointBlend = endpointProgress * endpointProgress * endpointProgress *
+      (endpointProgress * (endpointProgress * 6 - 15) + 10);
     const shoulderHeight = source
       ? riverTransition.terrainHeight * (1 - edgeBlend) +
         source.terrainHeight * edgeBlend
@@ -230,8 +230,8 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
         lateralOffset: riverTransition.lateralOffset,
         edgeBlend: source ? edgeBlend : 0
       }),
-      heightSource: source && edgeBlend > 0
-        ? "authored-transition-cross-sections+regional-edge-blend"
+      heightSource: source && (edgeBlend > 0 || endpointBlend > 0)
+        ? "authored-transition-cross-sections+regional-endpoint-blend"
         : riverTransition.heightSource
     });
   }
