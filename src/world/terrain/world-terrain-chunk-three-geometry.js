@@ -116,6 +116,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "uniform bool terrainBlendHasMap;",
       "uniform bool terrainPrimaryHasRoughnessMap;",
       "uniform bool terrainBlendHasRoughnessMap;",
+      "varying vec3 vTerrainVertexColor;",
       "varying float vTerrainBlendWeight;",
       "varying vec3 vTerrainBlendPosition;",
       "varying vec3 vTerrainBlendNormal;",
@@ -167,7 +168,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "vec3 eclipsePrimaryRgb = terrainPrimaryHasMap ? eclipseTriSample(terrainPrimaryMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset).rgb * terrainPrimaryColor : terrainPrimaryColor;\n" +
       "vec3 eclipseSecondaryRgb = terrainBlendHasMap ? eclipseTriSample(terrainBlendMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).rgb * terrainBlendColor : terrainBlendColor;\n" +
       "float eclipseBlendWeight = eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition);\n" +
-      "diffuseColor.rgb = mix(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight);"
+      "diffuseColor.rgb = mix(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight) * vTerrainVertexColor;"
     );
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
@@ -237,6 +238,9 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       (meshData.normals !== undefined &&
         (!Array.isArray(meshData.normals) ||
           meshData.normals.length !== meshData.positions.length)) ||
+      (meshData.colors !== undefined &&
+        (!Array.isArray(meshData.colors) ||
+          meshData.colors.length !== meshData.positions.length)) ||
       meshData.uvs.length !== meshData.positions.length / 3 * 2 ||
       meshData.indices.length % 3 !== 0 ||
       meshData.triangleMaterialIds.length !== meshData.indices.length / 3 ||
@@ -255,6 +259,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   const sourceVertexCount = meshData.positions.length / 3;
   if (meshData.positions.some(value => !Number.isFinite(value)) ||
       (meshData.normals && meshData.normals.some(value => !Number.isFinite(value))) ||
+      (meshData.colors && meshData.colors.some(value => !Number.isFinite(value) || value < 0 || value > 1)) ||
       meshData.uvs.some(value => !Number.isFinite(value))) {
     throw new Error("Terrain geometry positions and UVs must be finite.");
   }
@@ -271,6 +276,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
 
   const weldedPositions = [];
   const weldedNormals = [];
+  const weldedColors = [];
   const weldedUvs = [];
   const weldedIndices = [];
   const weldedBlendWeights = [];
@@ -318,9 +324,12 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     const nx = meshData.normals?.[p] ?? 0;
     const ny = meshData.normals?.[p + 1] ?? 0;
     const nz = meshData.normals?.[p + 2] ?? 0;
+    const red = meshData.colors?.[p] ?? 1;
+    const green = meshData.colors?.[p + 1] ?? 1;
+    const blue = meshData.colors?.[p + 2] ?? 1;
     // Blend and normal attributes participate in welding so incompatible
     // transitions never average together at shared vertices.
-    const key = [x, y, z, u, v, nx, ny, nz, blendMaterialIndex, blendWeight].join("|");
+    const key = [x, y, z, u, v, nx, ny, nz, red, green, blue, blendMaterialIndex, blendWeight].join("|");
 
     let targetIndex = vertexByKey.get(key);
     if (targetIndex === undefined) {
@@ -328,6 +337,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       vertexByKey.set(key, targetIndex);
       weldedPositions.push(x, y, z);
       if (meshData.normals) weldedNormals.push(nx, ny, nz);
+      if (meshData.colors) weldedColors.push(red, green, blue);
       weldedUvs.push(u, v);
       weldedBlendWeights.push(blendWeight);
     }
@@ -343,6 +353,12 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     geometry.setAttribute(
       "normal",
       new Float32BufferAttribute(weldedNormals, 3)
+    );
+  }
+  if (meshData.colors) {
+    geometry.setAttribute(
+      "color",
+      new Float32BufferAttribute(weldedColors, 3)
     );
   }
   geometry.setAttribute(
