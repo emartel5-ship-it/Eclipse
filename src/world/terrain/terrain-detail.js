@@ -436,7 +436,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, FOREST_EASTERN_RIDGE
       );
       const easternRidgeShoulder = 2.2 * gaussian(easternRidgeDistance, 190);
-      const easternRidge = 28 * gaussian(easternRidgeDistance, 120);
+      const easternRidge = 40 * gaussian(easternRidgeDistance, 120);
       // A curved central-to-eastern foothill ties the woodland shoulder into
       // the existing eastern ridge. Its broad base fills the long transition
       // without creating a straight raised strip or blocking the river valley.
@@ -646,8 +646,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [910, -1485], [950, -1525], [1000, -1570], [1040, -1600]
         ]
       );
-      const northwatchWestGully = -8 * gaussian(
-        northwatchWestGullyDistance, 80
+      const northwatchWestGully = -4 * gaussian(
+        northwatchWestGullyDistance, 110
       );
       const northwatchEastGullyDistance = distanceToPolyline(
         worldX, worldZ, [
@@ -674,7 +674,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_WESTERN_BUTTRESS
       );
       const westernButtressShoulder = 2.2 * gaussian(westernButtressDistance, 210);
-      const westernButtress = 10 * gaussian(westernButtressDistance, 170);
+      const westernButtress = 10 * gaussian(westernButtressDistance, 220);
       // A second, broad ridge branch runs along the northern face of the
       // massif. Its overlapping rounded field adds a layered alpine skyline
       // rather than leaving the range as three isolated summit bumps.
@@ -813,7 +813,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialValley = -84 * gaussian(
+      const glacialValley = -86 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 180
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
