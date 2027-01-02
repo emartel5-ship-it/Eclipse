@@ -111,6 +111,30 @@ export function projectTerrainStyleOntoMaterialPair(style, primaryMaterialId, se
   return Math.max(0, Math.min(1, numerator / denominator));
 }
 
+function isPointOnPolygonBoundary(worldX, worldZ, polygon, epsilon = 1e-5) {
+  const epsilonSquared = epsilon * epsilon;
+  for (let index = 0; index < polygon.length; index++) {
+    const a = polygon[index];
+    const b = polygon[(index + 1) % polygon.length];
+    const dx = b[0] - a[0];
+    const dz = b[1] - a[1];
+    const lengthSquared = dx * dx + dz * dz;
+    const amount = lengthSquared > EPSILON
+      ? Math.max(0, Math.min(1,
+        ((worldX - a[0]) * dx + (worldZ - a[1]) * dz) / lengthSquared
+      ))
+      : 0;
+    const closestX = a[0] + dx * amount;
+    const closestZ = a[1] + dz * amount;
+    const distanceX = worldX - closestX;
+    const distanceZ = worldZ - closestZ;
+    if (distanceX * distanceX + distanceZ * distanceZ <= epsilonSquared) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function validateChunk(chunk, sampleSpacing) {
   if (!chunk || typeof chunk.regionId !== "string" ||
       !Array.isArray(chunk.clipPolygon) || chunk.clipPolygon.length < 3 ||
@@ -288,16 +312,26 @@ export function buildWorldTerrainChunkMeshData(chunk, {
               style.blendMaterialId
             );
           });
-          const verticesMatchOwnership = vertexSamples.every(sample =>
-            sample &&
-            (chunk.worldFill
-              ? sample.worldFill === true
-              : sample.regionId === chunk.regionId) &&
-            Boolean(chunk.transitionOnly) === (
+          const verticesMatchOwnership = vertexSamples.every((sample, vertex) => {
+            if (!sample) return false;
+            const [worldX, worldZ] = triangle[vertex];
+            const boundaryVertex = isPointOnPolygonBoundary(worldX, worldZ, outline);
+            if (chunk.worldFill) return sample.worldFill === true;
+
+            // The triangle centre decides which authored surface owns the
+            // face. A vertex exactly on that face's polygon boundary may be
+            // owned by the neighbouring biome (or fall just outside a
+            // transition corridor), but its height and normal must still come
+            // from the same authoritative world sampler. Rejecting that
+            // shared boundary vertex drops the entire edge triangle and can
+            // leave a narrow crack between otherwise continuous biome meshes.
+            const regionMatches = sample.regionId === chunk.regionId || boundaryVertex;
+            const transitionMatches = Boolean(chunk.transitionOnly) === (
               typeof chunk.transitionCorridorId === "string" &&
               sample.transition?.corridorId === chunk.transitionCorridorId
-            )
-          );
+            );
+            return regionMatches && (transitionMatches || boundaryVertex);
+          });
           if (!verticesMatchOwnership) {
             rejectedOwnershipArea += areaOf(triangle);
             continue;

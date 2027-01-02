@@ -389,3 +389,56 @@ test("world-fill chunk mesh uses the complete-world sampler by default", () => {
   assert.ok(mesh.positions.every(Number.isFinite));
   assert.ok(mesh.normals.every(Number.isFinite));
 });
+
+
+test("Forest–Kingdom shared boundary remains covered by both biome meshes", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const forest = findChunk(plan, "ancient-forest", 8, 10);
+  const kingdom = findChunk(plan, "forgotten-kingdom", 8, 10);
+  assert.ok(forest, "Forest connector chunk should cover the shared boundary");
+  assert.ok(kingdom, "Kingdom connector chunk should cover the shared boundary");
+
+  const forestMesh = buildWorldTerrainChunkMeshData(forest, { sampleSpacing: 8 });
+  const kingdomMesh = buildWorldTerrainChunkMeshData(kingdom, { sampleSpacing: 8 });
+  const collectBoundaryVertices = mesh => {
+    const samples = [];
+    for (let offset = 0; offset < mesh.positions.length; offset += 3) {
+      const x = mesh.positions[offset];
+      const height = mesh.positions[offset + 1];
+      const z = mesh.positions[offset + 2];
+      if (z < 560 || z > 816) continue;
+      const boundaryX = 150 - (z - 350) / 15;
+      if (Math.abs(x - boundaryX) > 1e-4) continue;
+      samples.push({
+        x,
+        z,
+        height,
+        normal: mesh.normals.slice(offset, offset + 3)
+      });
+    }
+    return samples;
+  };
+  const forestBoundary = collectBoundaryVertices(forestMesh);
+  const kingdomBoundary = collectBoundaryVertices(kingdomMesh);
+  assert.ok(forestBoundary.length >= 2,
+    "Forest mesh must reach the authored diagonal ownership boundary");
+  assert.ok(kingdomBoundary.length >= 2,
+    "Kingdom mesh must retain triangles up to the shared boundary");
+
+  let sharedSamples = 0;
+  for (const forestSample of forestBoundary) {
+    const kingdomSample = kingdomBoundary.find(sample =>
+      Math.hypot(sample.x - forestSample.x, sample.z - forestSample.z) <= 1e-4
+    );
+    if (!kingdomSample) continue;
+    assert.ok(Math.abs(forestSample.height - kingdomSample.height) <= 1e-5,
+      "both biome meshes must use the same authoritative shared-edge height");
+    for (let axis = 0; axis < 3; axis++) {
+      assert.ok(Math.abs(forestSample.normal[axis] - kingdomSample.normal[axis]) <= 1e-5,
+        "both biome meshes must use the same world-space shared-edge normal");
+    }
+    sharedSamples++;
+  }
+  assert.ok(sharedSamples >= 2,
+    "adjacent biome meshes should share at least two exact seam vertices");
+});
