@@ -96,7 +96,7 @@ export function createWorldAmbientRuntime(scene,{
     }
     pollenGeometry.attributes.position.needsUpdate=true;
     snowGeometry.attributes.position.needsUpdate=true;
-    group.children.filter(child=>child.name.startsWith("Mesh")).forEach((cloud,i)=>{
+    group.children.filter(child=>child.name==="ECLIPSE drifting mist layer").forEach((cloud,i)=>{
       cloud.position.x+=(Math.sin(timeSeconds*.06+i)*dt*.18);
       cloud.position.z+=Math.cos(timeSeconds*.05+i)*dt*.12;
     });
