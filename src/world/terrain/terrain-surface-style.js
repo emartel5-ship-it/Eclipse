@@ -1,4 +1,5 @@
 import { WORLD_RIVER_POINTS } from "./world-layout.js";
+import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
 
 const PALETTES = Object.freeze({
   "forest-floor": Object.freeze({ color: Object.freeze([0.19, 0.28, 0.16]), roughness: 0.96 }),
@@ -59,6 +60,53 @@ function distanceToPolyline(x, z, points) {
     minimum = Math.min(minimum, Math.hypot(x - closestX, z - closestZ));
   }
   return minimum;
+}
+
+
+// Cache projected river-bed samples so repeated terrain vertices share the
+// same water datum. The water surface is authored 1.25 m above the sampled
+// channel centreline; wetness is restricted to ground immediately above it.
+const riverWaterHeightCache = new Map();
+function sampleRiverShorelineWetness(worldX, worldZ, elevation, slope) {
+  let nearestDistance = Infinity;
+  let nearestX = worldX;
+  let nearestZ = worldZ;
+  for (const segment of getPreparedPolylineSegments(WORLD_RIVER_POINTS)) {
+    const t = segment.lengthSquared === 0 ? 0 : Math.max(0, Math.min(1,
+      ((worldX - segment.ax) * segment.dx + (worldZ - segment.az) * segment.dz) /
+        segment.lengthSquared
+    ));
+    const x = segment.ax + segment.dx * t;
+    const z = segment.az + segment.dz * t;
+    const distance = Math.hypot(worldX - x, worldZ - z);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestX = x;
+      nearestZ = z;
+    }
+  }
+  if (nearestDistance > 16 || slope > 0.72) return 0;
+  const cacheX = Math.round(nearestX / 4);
+  const cacheZ = Math.round(nearestZ / 4);
+  const key = cacheX + ":" + cacheZ;
+  let waterHeight = riverWaterHeightCache.get(key);
+  if (waterHeight === undefined) {
+    const channel = sampleFixedTerrainAt(cacheX * 4, cacheZ * 4);
+    waterHeight = Number.isFinite(channel?.terrainHeight)
+      ? channel.terrainHeight + 1.25
+      : null;
+    if (riverWaterHeightCache.size >= 8192) {
+      riverWaterHeightCache.delete(riverWaterHeightCache.keys().next().value);
+    }
+    riverWaterHeightCache.set(key, waterHeight);
+  }
+  if (!Number.isFinite(waterHeight)) return 0;
+  const heightAboveWater = elevation - waterHeight;
+  const verticalBand = smoothstep(0.04, 0.32, heightAboveWater) *
+    (1 - smoothstep(1.7, 3.1, heightAboveWater));
+  const bankBand = 1 - smoothstep(3.4, 14.5, nearestDistance);
+  return Math.max(0, Math.min(1, verticalBand * bankBand *
+    (1 - smoothstep(0.38, 0.72, slope))));
 }
 
 function distanceToPoint(x, z, pointX, pointZ) {
@@ -330,11 +378,15 @@ export function sampleTerrainSurfaceStyle({
   }
 
   const palette = PALETTES[materialId];
+  const wetness = regionId === "ancient-forest"
+    ? sampleRiverShorelineWetness(worldX, worldZ, elevation, slope)
+    : 0;
   return Object.freeze({
     regionId,
     materialId,
     blendMaterialId,
     blendWeight,
+    wetness,
     color: palette.color,
     roughness: palette.roughness
   });
