@@ -5,12 +5,15 @@ import {
   sampleFixedWorldSurfaceAt,
   sampleFixedWorldSurfaceHeight
 } from "./fixed-world-surface-sampler.js";
-import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+import { sampleFixedTerrainAt, sampleCompleteWorldTerrainAt } from "./fixed-terrain-sampler.js";
+import { applyHydraulicErosion } from "./hydraulic-erosion-sampler.js";
 
 
 test("ordinary surface queries exactly reuse authoritative base terrain", () => {
   const point = { x: -1420, z: 80 };
-  const base = sampleFixedTerrainAt(point.x, point.z);
+  const base = applyHydraulicErosion(
+    sampleCompleteWorldTerrainAt(point.x, point.z)
+  );
   const surface = sampleFixedWorldSurfaceAt(point.x, point.z);
   assert.equal(surface.surfaceType, "terrain");
   assert.equal(surface.surfaceHeight, base.terrainHeight);
@@ -37,7 +40,9 @@ test("ground immediately outside the narrow road is ordinary authored terrain", 
     x: (a.x + b.x) / 2 - dz / length * 6.1,
     z: (a.z + b.z) / 2 + dx / length * 6.1
   };
-  const base = sampleFixedTerrainAt(point.x, point.z);
+  const base = applyHydraulicErosion(
+    sampleCompleteWorldTerrainAt(point.x, point.z)
+  );
   const corridor = getAuthoredRouteCorridorAt(point.x, point.z);
   const surface = sampleFixedWorldSurfaceAt(point.x, point.z);
   assert.equal(corridor.zone, "outside");
@@ -88,9 +93,15 @@ test("outer world fill provides a walkable surface without overriding authored b
   assert.ok(outer);
   assert.equal(outer.surfaceType, "terrain");
   assert.equal(outer.regionId, "forgotten-kingdom");
-  assert.equal(outer.heightSource, "authored-quadrant-heightmaps+smooth-world-edge-fill");
+  const erodedOuter = applyHydraulicErosion(
+    sampleCompleteWorldTerrainAt(1990, 1990)
+  );
+  assert.equal(outer.heightSource, erodedOuter.heightSource);
 
   const biome = sampleFixedWorldSurfaceAt(-1420, 80);
-  assert.equal(biome.heightSource, "authored-heightmap+landform-detail");
+  const erodedBiome = applyHydraulicErosion(
+    sampleCompleteWorldTerrainAt(-1420, 80)
+  );
+  assert.equal(biome.heightSource, erodedBiome.heightSource);
   assert.equal(biome.regionId, "ancient-forest");
 });
