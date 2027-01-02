@@ -143,7 +143,7 @@ export async function createWorldTerrainRuntime(scene, {
   const plan = buildWorldTerrainChunkPlan({ chunkSize });
   const terrainSampleCache = createTerrainSampleCache({
     maxEntries: sampleCacheEntries,
-    sampleAt: sampleCompleteWorldTerrainAt
+    sampleAt: sampleLiveWorldTerrainAt
   });
   let ownsMaterials = !materialSet;
   let ownedMaterialSet = materialSet;
