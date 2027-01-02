@@ -191,20 +191,20 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
       "normal_fragment_maps",
-      "if (terrainPrimaryHasNormalMap || terrainBlendHasNormalMap) {\n" +
-      "  vec3 eclipseGeometricNormal = normalize(vTerrainBlendNormal);\n" +
-      "  vec3 eclipsePrimaryNormal = terrainPrimaryHasNormalMap ? eclipseTriNormalSample(terrainPrimaryNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset, terrainPrimaryNormalScale) : eclipseGeometricNormal;\n" +
-      "  vec3 eclipseSecondaryNormal = terrainBlendHasNormalMap ? eclipseTriNormalSample(terrainBlendNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset, terrainBlendNormalScale) : eclipseGeometricNormal;\n" +
-      "  vec3 eclipseObjectNormal = normalize(mix(eclipsePrimaryNormal, eclipseSecondaryNormal, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition)));\n" +
-      "  vec2 eclipseReliefUv = vTerrainBlendPosition.xz * 0.11;\n" +
-      "  float eclipseReliefCenter = eclipseGroundFbm(eclipseReliefUv);\n" +
-      "  float eclipseReliefX = eclipseGroundFbm(eclipseReliefUv + vec2(0.035, 0.0));\n" +
-      "  float eclipseReliefZ = eclipseGroundFbm(eclipseReliefUv + vec2(0.0, 0.035));\n" +
-      "  float eclipseReliefWeight = mix(0.28, 1.0, 1.0 - smoothstep(0.35, 0.82, abs(eclipseGeometricNormal.y)));\n" +
-      "  eclipseObjectNormal = normalize(eclipseObjectNormal + vec3((eclipseReliefCenter - eclipseReliefX) * 0.16 * eclipseReliefWeight, 0.0, (eclipseReliefCenter - eclipseReliefZ) * 0.16 * eclipseReliefWeight));\n" +
-      "  normal = normalize(normalMatrix * eclipseObjectNormal);\n" +
-      "}\n"
-    );
+      "vec3 eclipseGeometricNormal = normalize(vTerrainBlendNormal);\\n" +
+      "  vec3 eclipseObjectNormal = eclipseGeometricNormal;\\n" +
+      "  if (terrainPrimaryHasNormalMap || terrainBlendHasNormalMap) {\\n" +
+      "    vec3 eclipsePrimaryNormal = terrainPrimaryHasNormalMap ? eclipseTriNormalSample(terrainPrimaryNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset, terrainPrimaryNormalScale) : eclipseGeometricNormal;\\n" +
+      "    vec3 eclipseSecondaryNormal = terrainBlendHasNormalMap ? eclipseTriNormalSample(terrainBlendNormalMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset, terrainBlendNormalScale) : eclipseGeometricNormal;\\n" +
+      "    eclipseObjectNormal = normalize(mix(eclipsePrimaryNormal, eclipseSecondaryNormal, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition)));\\n" +
+      "  }\\n" +
+      "  vec2 eclipseReliefUv = vTerrainBlendPosition.xz * 0.11;\\n" +
+      "  float eclipseReliefCenter = eclipseGroundFbm(eclipseReliefUv);\\n" +
+      "  float eclipseReliefX = eclipseGroundFbm(eclipseReliefUv + vec2(0.035, 0.0));\\n" +
+      "  float eclipseReliefZ = eclipseGroundFbm(eclipseReliefUv + vec2(0.0, 0.035));\\n" +
+      "  float eclipseReliefWeight = mix(0.28, 1.0, 1.0 - smoothstep(0.35, 0.82, abs(eclipseGeometricNormal.y)));\\n" +
+      "  eclipseObjectNormal = normalize(eclipseObjectNormal + vec3((eclipseReliefCenter - eclipseReliefX) * 0.16 * eclipseReliefWeight, 0.0, (eclipseReliefCenter - eclipseReliefZ) * 0.16 * eclipseReliefWeight));\\n" +
+      "  normal = normalize(normalMatrix * eclipseObjectNormal);\\n"    );
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
       "aomap_fragment",
