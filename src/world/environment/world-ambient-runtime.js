@@ -6,6 +6,7 @@ import {
 function makeCloudLayer(material, radius, scale, y) {
   const geometry=new SphereGeometry(radius,12,6);
   const mesh=new Mesh(geometry,material);
+  mesh.name="ECLIPSE drifting mist layer";
   mesh.scale.set(scale,0.055,0.48);
   mesh.position.y=y;
   mesh.castShadow=false; mesh.receiveShadow=false;
