@@ -2,6 +2,10 @@ import { Color, MeshStandardMaterial } from "three";
 import { buildWorldTerrainChunkPlan, WORLD_TERRAIN_CHUNK_SIZE } from "./world-terrain-chunk-plan.js";
 import { buildWorldTerrainChunkMeshData } from "./world-terrain-chunk-mesh-data.js";
 import { sampleCompleteWorldTerrainAt } from "./fixed-terrain-sampler.js";
+import { applyHydraulicErosion } from "./hydraulic-erosion-sampler.js";
+
+const sampleLiveWorldTerrainAt = (worldX, worldZ) =>
+  applyHydraulicErosion(sampleCompleteWorldTerrainAt(worldX, worldZ));
 import {
   createWorldTerrainChunkMesh,
   disposeWorldTerrainChunkMesh
@@ -70,7 +74,7 @@ export function selectWorldTerrainChunks(plan, worldX, worldZ, {
   }
   const column = Math.floor((worldX - plan.worldBounds.minX) / plan.chunkSize);
   const row = Math.floor((worldZ - plan.worldBounds.minZ) / plan.chunkSize);
-  const owner = sampleCompleteWorldTerrainAt(worldX, worldZ);
+  const owner = sampleLiveWorldTerrainAt(worldX, worldZ);
   const ownerRank = chunk => {
     if (!owner) return 2;
     if (owner.transition?.corridorId &&
@@ -139,7 +143,7 @@ export async function createWorldTerrainRuntime(scene, {
   const plan = buildWorldTerrainChunkPlan({ chunkSize });
   const terrainSampleCache = createTerrainSampleCache({
     maxEntries: sampleCacheEntries,
-    sampleAt: sampleCompleteWorldTerrainAt
+    sampleAt: sampleLiveWorldTerrainAt
   });
   let ownsMaterials = !materialSet;
   let ownedMaterialSet = materialSet;

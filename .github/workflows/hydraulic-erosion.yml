@@ -1,0 +1,65 @@
+name: ECLIPSE hydraulic erosion simulation
+
+on:
+  push:
+    branches:
+      - terrain-hydraulic-erosion
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hydraulic-erosion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out ECLIPSE
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run 400,000-raindrop main-world erosion
+        run: npm run terrain:erode
+      - name: Build playable application with generated erosion layer
+        run: npm run build
+      - name: Run terrain runtime and sampler tests
+        run: node --test src/world/terrain/hydraulic-erosion-sampler.test.js src/world/terrain/world-terrain-runtime.test.js
+      - name: Install Chromium for live-world verification
+        run: npx playwright install --with-deps chromium
+      - name: Start the real ECLIPSE game server
+        run: |
+          nohup npm run dev -- --host 127.0.0.1 > /tmp/eclipse-vite.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:5173/ > /dev/null; then
+              echo "ECLIPSE Vite server is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/eclipse-vite.log
+          exit 1
+      - name: Capture and verify the actual playable world
+        run: npm run visual:smoke
+      - name: Commit generated main-world erosion layer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/world/terrain/main-world-hydraulic-erosion.json
+          if git diff --cached --quiet; then
+            echo "Generated erosion layer is unchanged."
+          else
+            git commit -m "Add generated main-world hydraulic erosion layer [skip ci]"
+            git push
+          fi
+      - name: Upload erosion data and live-world verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: eclipse-main-world-hydraulic-erosion
+          path: |
+            src/world/terrain/main-world-hydraulic-erosion.json
+            artifacts/**
+          if-no-files-found: error
