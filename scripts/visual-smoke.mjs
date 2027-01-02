@@ -141,7 +141,15 @@ try {
   });
   console.log("Ranger's Clearing grounded landscape camera:", JSON.stringify(clearingCamera));
   await page.waitForTimeout(500);
-  await writeFile(output, await page.screenshot({ clip, timeout: 30000 }));
+  // Read the live WebGL drawing buffer directly. Full-page Playwright
+  // screenshots can stall while the continuously-rendering terrain scene
+  // waits for a stable frame; toDataURL captures the exact canvas pixels.
+  const clearingCanvasDataUrl = await page.locator("#game canvas").first()
+    .evaluate(canvas => canvas.toDataURL("image/png"));
+  if (!clearingCanvasDataUrl.startsWith("data:image/png;base64,")) {
+    throw new Error("The Ranger's Clearing WebGL canvas did not produce a PNG.");
+  }
+  await writeFile(output, Buffer.from(clearingCanvasDataUrl.split(",")[1], "base64"));
   const saved = await stat(output);
 
   // Verify the live minimap and the M-key full-screen map in the real game.
@@ -254,7 +262,13 @@ try {
   });
   await page.waitForTimeout(1500);
   const northwatchOutput = "artifacts/eclipse-live-world-northwatch-approach.png";
-  await writeFile(northwatchOutput, await page.screenshot({ clip, timeout: 30000 }));
+  const northwatchCanvasDataUrl = await page.locator("#game canvas").first()
+    .evaluate(canvas => canvas.toDataURL("image/png"));
+  if (!northwatchCanvasDataUrl.startsWith("data:image/png;base64,")) {
+    throw new Error("The Northwatch WebGL canvas did not produce a PNG.");
+  }
+  await writeFile(northwatchOutput,
+    Buffer.from(northwatchCanvasDataUrl.split(",")[1], "base64"));
   const northwatchSaved = await stat(northwatchOutput);
 
   const sceneState = await page.evaluate(() => ({
