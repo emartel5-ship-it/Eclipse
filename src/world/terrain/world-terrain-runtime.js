@@ -310,10 +310,12 @@ export async function createWorldTerrainRuntime(scene, {
   }
 
   function getStats() {
-    // Report completion for the coarse terrain shell surrounding the current
-    // player position. Global distant completion is intentionally not required:
-    // the rest of the 4 km world can continue streaming in the background.
-    const viewRadius = 768;
+    // Keep the complete visible landscape shell ready out to 2 km. A 768 m
+    // radius left distant mountain skylines outside the built window, so the
+    // player saw a flat horizon even though the authored mountain terrain
+    // existed farther away. The remaining outer world can stream in the
+    // background beyond this practical view radius.
+    const viewRadius = 2048;
     const viewChunks = lastWorldX === null ? [] : plan.chunks.filter(chunk =>
       distanceToChunkSquared(chunk, lastWorldX, lastWorldZ) <= viewRadius * viewRadius
     );
