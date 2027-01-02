@@ -10,6 +10,7 @@ import { WORLD_SIZE } from "./world/terrain/world-layout.js";
 import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { createAncientForestVegetationRuntime } from "./world/environment/ancient-forest-vegetation-runtime.js";
 import { createCloseRangeGroundDetail } from "./world/environment/close-range-ground-detail.js";
+import { createWorldPoiAndLakeRuntime } from "./world/environment/world-poi-and-lakes.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
 import {
   buildForestKingdomRoadSurfaceData
@@ -2156,6 +2157,21 @@ try {
 }
 globalThis.__ECLIPSE_GROUND_DETAIL_DIAGNOSTICS__ = () =>
   closeRangeGroundDetail?.getStats() ?? Object.freeze({ state: "unavailable" });
+
+let worldPoiAndLakeRuntime = null;
+try {
+  if (!testMapMode && !terrainQaMode) {
+    worldPoiAndLakeRuntime = createWorldPoiAndLakeRuntime(scene, {
+      sampleSurface: sampleFixedWorldSurfaceAt,
+      worldToScene: worldToSceneCoordinates,
+      worldHeightToSceneHeight
+    });
+  }
+} catch (error) {
+  console.error("ECLIPSE terrain POIs and alpine lakes could not initialize:", error);
+}
+globalThis.__ECLIPSE_POI_LAKE_DIAGNOSTICS__ = () =>
+  worldPoiAndLakeRuntime?.getStats() ?? Object.freeze({ state: "unavailable" });
 
 if (!testMapMode) attachWorldProgressPreview();
 if (testMapMode) status.textContent = "MESHY TEST MAP · lightweight scene";
