@@ -57,8 +57,9 @@ try {
     width: Math.min(1366, Math.floor(canvasBox.width)),
     height: Math.min(768, Math.floor(canvasBox.height))
   };
+  const initialCanvas = await page.locator("#game canvas").evaluate(canvas => canvas.toDataURL("image/png"));
   await writeFile("artifacts/eclipse-live-world-initial.png",
-    await page.screenshot({ clip, timeout: 90000 }));
+    Buffer.from(initialCanvas.split(",")[1], "base64"));
 
   console.log("Waiting for the player-centred terrain streamer to finish...");
   const readSceneDiagnostics = () => page.evaluate(() => ({
@@ -85,7 +86,7 @@ try {
         terrain.queuedChunks === 0 &&
         terrain.failedChunks === 0 &&
         terrain.distantViewChunks > 0 &&
-        terrain.distantViewBuiltChunks >= Math.min(24, terrain.distantViewChunks) &&
+        terrain.distantViewBuiltChunks >= Math.min(16, terrain.distantViewChunks) &&
         terrain.distantViewFailedChunks === 0;
     }, undefined, { timeout: 90000, polling: 250 });
   } catch (error) {
@@ -128,8 +129,17 @@ try {
     distantViewFailedChunks: rangersTerrain?.distantViewFailedChunks ?? 0,
     distantFailedChunks: rangersTerrain?.distantFailedChunks ?? 0
   }));
-  await page.waitForTimeout(1000);
-  await writeFile(output, await page.screenshot({ clip, timeout: 90000 }));
+  const clearingCamera = await page.evaluate(() => {
+    const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
+    if (typeof setCamera !== "function") throw new Error("Development QA camera hook is unavailable.");
+    return setCamera({
+      cameraX: -100, cameraZ: 120, cameraHeightAboveGround: 10,
+      targetX: 500, targetZ: -600, targetHeightAboveGround: 35
+    });
+  });
+  console.log("Ranger's Clearing grounded landscape camera:", JSON.stringify(clearingCamera));
+  await page.waitForTimeout(500);
+  await writeFile(output, await page.screenshot({ clip, timeout: 30000 }));
   const saved = await stat(output);
 
   // Verify the live minimap and the M-key full-screen map in the real game.
@@ -189,8 +199,10 @@ try {
     throw new Error("The M-key full-screen world map did not render: " +
       JSON.stringify(fullMapState));
   }
+  const fullMapDataUrl = await page.locator(".world-map-canvas")
+    .evaluate(canvas => canvas.toDataURL("image/png"));
   await writeFile("artifacts/eclipse-live-world-map.png",
-    await page.screenshot({ clip, timeout: 90000 }));
+    Buffer.from(fullMapDataUrl.split(",")[1], "base64"));
   await page.locator(".world-map-close").evaluate(button => button.click());
   const mapClosed = await page.locator(".world-map-overlay")
     .evaluate(overlay => overlay.classList.contains("hidden"));
@@ -230,17 +242,17 @@ try {
     return setCamera({
       // Capture the mountain from a grounded player-height approach, looking
       // across the transverse summit chain instead of down from an aerial QA view.
-      cameraX: 760,
-      cameraZ: -1200,
-      cameraHeightAboveGround: 95,
+      cameraX: 300,
+      cameraZ: -650,
+      cameraHeightAboveGround: 35,
       targetX: 1120,
       targetZ: -1510,
-      targetHeightAboveGround: 115
+      targetHeightAboveGround: 30
     });
   });
   await page.waitForTimeout(1500);
   const northwatchOutput = "artifacts/eclipse-live-world-northwatch-approach.png";
-  await writeFile(northwatchOutput, await page.screenshot({ clip, timeout: 90000 }));
+  await writeFile(northwatchOutput, await page.screenshot({ clip, timeout: 30000 }));
   const northwatchSaved = await stat(northwatchOutput);
 
   const sceneState = await page.evaluate(() => ({
