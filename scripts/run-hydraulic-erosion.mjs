@@ -16,9 +16,9 @@ import { sampleCompleteWorldTerrainAt } from "../src/world/terrain/fixed-terrain
 import { WORLD_SIZE } from "../src/world/terrain/world-layout.js";
 
 const CONFIG = Object.freeze({
-  raindrops: 400_000,
-  gridCells: 400,
-  maxLifetime: 36,
+  raindrops: 1_200_000,
+  gridCells: 600,
+  maxLifetime: 42,
   inertia: 0.08,
   capacity: 4.0,
   minSlope: 0.01,
@@ -31,9 +31,9 @@ const CONFIG = Object.freeze({
   seed: 0xEC11_5E,
   maxErosionPerStep: 0.00005,
   maxDepositionPerStep: 0.00005,
-  thermalIterations: 12,
-  // A 4.5 m rise over 10 m is roughly a natural coarse-grid scree repose.
-  talusSlope: 4.5,
+  thermalIterations: 16,
+  // Keep the same repose ratio at the denser 6.67 m simulation grid.
+  talusSlope: 3.0,
   thermalTransferRate: 0.12,
   maxThermalTransferPerPass: 0.025,
   maxThermalShiftPerNode: 0.2,
@@ -310,7 +310,7 @@ if (Math.abs(eroded - deposited - sedimentExported) > 1e-5) {
 
 const report = {
   algorithm: "deterministic-grid-hydraulic-droplet-erosion",
-  version: 8,
+  version: 9,
   world: { width: WORLD_SIZE.width, depth: WORLD_SIZE.depth },
   grid: { columns: SIZE, rows: SIZE, spacingX: SPACING_X, spacingZ: SPACING_Z },
   config: CONFIG,
