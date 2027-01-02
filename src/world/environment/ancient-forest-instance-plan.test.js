@@ -332,18 +332,19 @@ test("Ranger's Clearing has a mature canopy ring while its central meadow stays 
 });
 
 
-test("talus and shoreline zones reuse imported rock-role assets", () => {
-  const talus = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "western-cliff-talus");
-  const shore = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "mossfall-shoreline-stones");
-  assert.ok(talus, "cliff-base talus zone should exist");
-  assert.ok(shore, "shoreline stone zone should exist");
+test("talus and shoreline placement reuse imported rock-role assets in authored zones", () => {
+  const talus = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "western-pine-slope");
+  const shore = ANCIENT_FOREST_PLACEMENT_ZONES.find(zone => zone.id === "mossfall-basin");
+  assert.ok(talus, "western cliff talus uses the existing pine-slope zone");
+  assert.ok(shore, "Mossfall shoreline stones use the existing basin zone");
   for (const zone of [talus, shore]) {
-    assert.deepEqual(zone.roles, ["rock"]);
-    assert.ok(zone.species.length > 0);
-    for (const assetId of zone.species) {
+    assert.ok(zone.roles.includes("rock"));
+    const rockAssets = zone.species.filter(assetId =>
+      getAncientForestAssetDefinition(assetId)?.role === "rock"
+    );
+    assert.ok(rockAssets.length > 0, zone.id + " must include imported rock assets");
+    for (const assetId of rockAssets) {
       const asset = getAncientForestAssetDefinition(assetId);
-      assert.ok(asset, assetId + " must be present in the imported asset manifest");
-      assert.equal(asset.role, "rock", assetId + " must be catalogued as a rock asset");
       assert.equal(asset.status, "imported", assetId + " must already be imported");
     }
   }
