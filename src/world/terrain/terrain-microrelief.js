@@ -47,8 +47,11 @@ function sampleValueNoise(x, z) {
  * Returns a small deterministic height offset in metres.
  * The maximum absolute contribution is bounded by 1.5 m.
  */
-export function sampleTerrainMicrorelief(worldX, worldZ) {
+export function sampleTerrainMicrorelief(worldX, worldZ, slopeAttenuation = 1) {
   if (!Number.isFinite(worldX) || !Number.isFinite(worldZ)) return 0;
+  const attenuation = Number.isFinite(slopeAttenuation)
+    ? Math.max(0.25, Math.min(1, slopeAttenuation))
+    : 1;
 
   // A mild domain warp prevents the relief from reading as a regular grid.
   const warpX = sampleValueNoise(worldX / 230 + 17.2, worldZ / 230 - 8.4) * 13;
