@@ -370,28 +370,6 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
  * relief field. Because the relief is evaluated in absolute world coordinates,
  * neighbouring streamed chunks and biome seams receive identical heights.
  */
-const authoredSlopeCache = new Map();
-const MAX_AUTHORED_SLOPE_CACHE = 32768;
-function estimateAuthoredSlope(regionId, worldX, worldZ) {
-  const step = 8;
-  const cacheKey = regionId + ":" + Math.round(worldX / step) + ":" + Math.round(worldZ / step);
-  const cached = authoredSlopeCache.get(cacheKey);
-  if (cached !== undefined) return cached;
-  const west = sampleAuthoredRegionTerrainAt(regionId, worldX - step, worldZ);
-  const east = sampleAuthoredRegionTerrainAt(regionId, worldX + step, worldZ);
-  const north = sampleAuthoredRegionTerrainAt(regionId, worldX, worldZ - step);
-  const south = sampleAuthoredRegionTerrainAt(regionId, worldX, worldZ + step);
-  if (!west || !east || !north || !south) return 0.35;
-  const dx = (east.terrainHeight - west.terrainHeight) / (2 * step);
-  const dz = (south.terrainHeight - north.terrainHeight) / (2 * step);
-  const slope = Math.hypot(dx, dz);
-  authoredSlopeCache.set(cacheKey, slope);
-  if (authoredSlopeCache.size > MAX_AUTHORED_SLOPE_CACHE) {
-    authoredSlopeCache.delete(authoredSlopeCache.keys().next().value);
-  }
-  return slope;
-}
-
 export function sampleFixedTerrainAt(worldX, worldZ) {
   const sample = sampleFixedTerrainAtBase(worldX, worldZ);
   if (!sample) return null;
@@ -401,14 +379,8 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   const reliefWeight = sample.transition?.corridorId === "highlands-forest-river"
     ? Math.max(0, Math.min(1, sample.transition.edgeBlend ?? 0))
     : 1;
-  const authoredSlope = sample.regionId === "highlands"
-    ? estimateAuthoredSlope(sample.regionId, worldX, worldZ)
-    : 0.35;
-  const fineDetailAttenuation = 0.25 + 0.75 * Math.max(0, Math.min(1,
-    (authoredSlope - 0.12) / 0.68
-  ));
   const microreliefHeight = sampleTerrainMicrorelief(
-    worldX, worldZ, fineDetailAttenuation
+    worldX, worldZ
   ) * reliefWeight;
   return Object.freeze({
     ...sample,
