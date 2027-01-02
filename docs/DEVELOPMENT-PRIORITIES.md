@@ -420,3 +420,13 @@ Visual sign-off is still outstanding: CI proves numeric coverage, deterministic 
 - No production terrain, runtime, heightmap, biome ownership, road, vegetation, shader, gameplay, or Meshy/test-map source was changed in this batch. The test correction is pending CI verification; it is not yet counted as a passing test.
 - No in-game screenshot was visually inspected. CI did capture and upload the live-game screenshot, but capture completion is not visual sign-off.
 - Resume: inspect CI for `eaec31672bb6aeaba5d4a91d75a7d231ae405af6`; triage the Highlands ridge step and Sanctuary chunk selection without relaxing quality assertions; then design genuinely authored source coverage for the Sanctuary west edge and Forest south edge. Do not fill the measured 240 m and 390 m edge-clamped strips with guessed elevations. Preserve all four biome identities and keep the test map unchanged.
+
+## Complete-world chunk sampler default — 2027-01-02
+
+- Re-inspected branch HEAD `95f3b31991a12ffd848fac3f5b8062d5d95f5bab`, recent camera/streaming QA commits, live terrain chunk builder, authoritative complete-world sampler, chunk-plan tests and CI run #1691.
+- Found an API-contract inconsistency: the live runtime explicitly passes `sampleCompleteWorldTerrainAt`, but `buildWorldTerrainChunkMeshData` defaulted to `sampleFixedTerrainAt`. The builder documentation says world-fill chunks use the complete-world sampler, and its ownership check requires `sample.worldFill === true`; callers relying on the default could therefore produce empty world-fill chunks.
+- Changed the mesh-data builder's default sampler to `sampleCompleteWorldTerrainAt`. Runtime behavior is unchanged because the runtime already passes that sampler explicitly; standalone/default builder calls now follow the complete 4 km surface contract.
+- Added a regression selecting a planned world-fill chunk and verifying default mesh generation emits finite triangles and normals.
+- This is a sampler-consistency fix, not new elevation authoring or visual sign-off. Broad landform/region-transition refinement remains unfinished. No vegetation, shader, road, gameplay, or test-map source was changed.
+- CI at start: run #1691 failed in live browser capture; production build and all 554 automated tests passed. The browser failure is separate from this sampler change.
+- Resume after CI: verify this regression and production build; next inspect cross-biome chunk-edge height/normal agreement and any remaining ownership gaps. No in-game visual inspection was performed in this batch.

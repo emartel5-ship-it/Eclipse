@@ -1,6 +1,6 @@
 import { triangulateSimplePolygon } from "./polygon-triangulation.js";
 import { intersectConvexPolygons } from "./polygon-intersection.js";
-import { sampleFixedTerrainAt } from "./fixed-terrain-sampler.js";
+import { sampleCompleteWorldTerrainAt } from "./fixed-terrain-sampler.js";
 import { sampleTerrainSurfaceStyle, TERRAIN_SURFACE_PALETTES } from "./terrain-surface-style.js";
 
 const EPSILON = 1e-7;
@@ -141,7 +141,7 @@ function validateChunk(chunk, sampleSpacing) {
  */
 export function buildWorldTerrainChunkMeshData(chunk, {
   sampleSpacing = DEFAULT_SAMPLE_SPACING,
-  sampleTerrainAt = sampleFixedTerrainAt
+  sampleTerrainAt = sampleCompleteWorldTerrainAt
 } = {}) {
   validateChunk(chunk, sampleSpacing);
   if (typeof sampleTerrainAt !== "function") {

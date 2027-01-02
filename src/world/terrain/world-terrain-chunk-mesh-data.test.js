@@ -376,3 +376,16 @@ test("Highlands material blend weights vary smoothly across triangle vertices", 
     Number.isFinite(weight) && weight >= 0 && weight <= 1
   ));
 });
+
+test("world-fill chunk mesh uses the complete-world sampler by default", () => {
+  const plan = buildWorldTerrainChunkPlan();
+  const chunk = plan.chunks.find(item => item.worldFill);
+  assert.ok(chunk, "the world plan should include outer-world fill chunks");
+
+  const mesh = buildWorldTerrainChunkMeshData(chunk, { sampleSpacing: 16 });
+  assert.ok(mesh.triangleCount > 0,
+    "default mesh sampling must emit authored outer-world fill triangles");
+  assert.ok(mesh.coveredArea > 0);
+  assert.ok(mesh.positions.every(Number.isFinite));
+  assert.ok(mesh.normals.every(Number.isFinite));
+});
