@@ -157,6 +157,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
   const positions = [];
   const normals = [];
   const colors = [];
+  const wetnesses = [];
   const terrainSampleCache = new Map();
   let terrainSampleRequests = 0;
   const sampleAt = (worldX, worldZ) => {
@@ -270,6 +271,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           // avoids per-vertex material changes, while interpolating its blend
           // weight removes the visible constant-weight triangular patches.
           const triangleVertexColors = [];
+          const triangleVertexWetness = [];
           const triangleVertexBlendWeights = triangle.map(([worldX, worldZ], vertex) => {
             const vertexSample = vertexSamples[vertex];
             if (!vertexSample) return style.blendWeight ?? 0;
@@ -278,6 +280,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
             );
             if (vertexSlope === null) {
               triangleVertexColors.push(getStyleColor(style) ?? [1, 1, 1]);
+              triangleVertexWetness.push(0);
               return style.blendWeight ?? 0;
             }
             const vertexStyle = sampleTerrainSurfaceStyle({
@@ -288,6 +291,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
               worldZ
             });
             const paletteColor = getStyleColor(vertexStyle) ?? [1, 1, 1];
+            triangleVertexWetness.push(vertexStyle?.wetness ?? 0);
             const grit = sampleTerrainSurfaceGrit(worldX, worldZ, vertexSlope);
             triangleVertexColors.push(paletteColor.map(channel =>
               Math.max(0, Math.min(1, channel * grit))
@@ -321,6 +325,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
             positions.push(worldX, sample.terrainHeight, worldZ);
             normals.push(...sampleTerrainNormal(worldX, worldZ, sample, sampleAt));
             colors.push(...triangleVertexColors[vertex]);
+            wetnesses.push(triangleVertexWetness[vertex] ?? 0);
             // UVs remain in world metres; the material contract controls tiling.
             uvs.push(worldX, worldZ);
           }
@@ -353,6 +358,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
     positions: Object.freeze(positions),
     normals: Object.freeze(normals),
     colors: Object.freeze(colors),
+    wetnesses: Object.freeze(wetnesses),
     uvs: Object.freeze(uvs),
     indices: Object.freeze(indices),
     triangleMaterialIds: Object.freeze(triangleMaterialIds),
