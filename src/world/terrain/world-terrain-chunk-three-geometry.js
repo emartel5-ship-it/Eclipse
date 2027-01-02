@@ -80,10 +80,10 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       replaceShaderChunk(
         shader.vertexShader,
         "common",
-        "attribute float blendWeight;\nattribute vec3 color;\nvarying vec3 vTerrainVertexColor;\nvarying float vTerrainBlendWeight;\nvarying vec3 vTerrainBlendPosition;\nvarying vec3 vTerrainBlendNormal;"
+        "attribute float blendWeight;\nattribute float wetness;\nattribute vec3 color;\nvarying vec3 vTerrainVertexColor;\nvarying float vTerrainBlendWeight;\nvarying float vTerrainWetness;\nvarying vec3 vTerrainBlendPosition;\nvarying vec3 vTerrainBlendNormal;"
       ),
       "begin_vertex",
-      "vTerrainVertexColor = color;\nvTerrainBlendWeight = blendWeight;\nvTerrainBlendPosition = position;\nvTerrainBlendNormal = normalize(objectNormal);"
+      "vTerrainVertexColor = color;\nvTerrainBlendWeight = blendWeight;\nvTerrainWetness = wetness;\nvTerrainBlendPosition = position;\nvTerrainBlendNormal = normalize(objectNormal);"
     );
 
     const declarations = [
@@ -118,6 +118,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "uniform bool terrainBlendHasRoughnessMap;",
       "varying vec3 vTerrainVertexColor;",
       "varying float vTerrainBlendWeight;",
+      "varying float vTerrainWetness;",
       "varying vec3 vTerrainBlendPosition;",
       "varying vec3 vTerrainBlendNormal;",
       "vec4 eclipseTriSample(sampler2D tex, vec3 p, vec3 n, vec2 repeatValue, vec2 offsetValue) {",
@@ -158,7 +159,8 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "float eclipseGroundHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
       "float eclipseGroundNoise(vec2 p) { vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); float a=eclipseGroundHash(i); float b=eclipseGroundHash(i+vec2(1.0,0.0)); float c=eclipseGroundHash(i+vec2(0.0,1.0)); float d=eclipseGroundHash(i+vec2(1.0,1.0)); return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }",
       "float eclipseGroundFbm(vec2 p) { float v=0.0; float a=0.5; for(int i=0;i<4;i++){ v += (eclipseGroundNoise(p)-0.5)*2.0*a; p=p*2.03+vec2(13.1,7.7); a*=0.5; } return v; }",
-      "vec3 eclipseProceduralGround(vec3 p, vec3 n, vec3 base) { float steep=1.0-smoothstep(0.38,0.78,abs(normalize(n).y)); float high=smoothstep(520.0,650.0,p.y); float broad=eclipseGroundFbm(p.xz*0.012); float fine=eclipseGroundFbm(p.xz*0.075); float striation=eclipseGroundNoise(vec2(p.x*0.025+p.y*0.08,p.z*0.025-p.y*0.04)); vec3 earth=mix(vec3(0.84,0.91,0.72),vec3(0.69,0.73,0.58),smoothstep(-0.35,0.35,broad)); earth*=0.97+fine*0.07; vec3 rock=mix(vec3(0.55,0.56,0.52),vec3(0.34,0.35,0.34),striation*0.72); rock*=0.96+fine*0.05; vec3 snow=mix(vec3(0.88,0.91,0.93),vec3(0.98,0.985,0.99),eclipseGroundNoise(p.xz*0.035)); vec3 procedural=mix(earth,rock,steep); procedural=mix(procedural,snow,high*(1.0-steep*0.45)); float influence=0.34; return mix(base,procedural,influence); }",
+      "vec3 eclipseRamp4(float t, vec3 a, vec3 b, vec3 c, vec3 d) { float x=clamp(t,0.0,1.0); if(x<0.34) return mix(a,b,smoothstep(0.0,0.34,x)); if(x<0.70) return mix(b,c,smoothstep(0.34,0.70,x)); return mix(c,d,smoothstep(0.70,1.0,x)); }",
+      "vec3 eclipseProceduralGround(vec3 p, vec3 n, vec3 base) { float steep=1.0-smoothstep(0.38,0.78,abs(normalize(n).y)); float high=smoothstep(520.0,650.0,p.y); float broad=clamp(0.5+eclipseGroundFbm(p.xz*0.012)*0.34,0.0,1.0); float fine=eclipseGroundFbm(p.xz*0.075); float striation=eclipseGroundNoise(vec2(p.x*0.025+p.y*0.08,p.z*0.025-p.y*0.04)); vec3 earth=eclipseRamp4(broad,vec3(0.105,0.19,0.105),vec3(0.18,0.29,0.14),vec3(0.34,0.39,0.19),vec3(0.48,0.39,0.19)); earth*=0.96+fine*0.055; vec3 rock=eclipseRamp4(striation,vec3(0.25,0.30,0.34),vec3(0.34,0.38,0.40),vec3(0.48,0.43,0.35),vec3(0.61,0.59,0.53)); rock*=0.97+fine*0.035; vec3 snow=mix(vec3(0.82,0.87,0.91),vec3(0.98,0.99,1.0),eclipseGroundNoise(p.xz*0.035)); vec3 procedural=mix(earth,rock,steep); procedural=mix(procedural,snow,high*(1.0-steep*0.45)); float influence=0.42; return mix(base,procedural,influence); }",
       "float eclipseNaturalBlendWeight(float weight, vec3 positionValue) {",
       "  float edgeMask = smoothstep(0.04, 0.32, weight) * (1.0 - smoothstep(0.68, 0.96, weight));",
       "  float broadNoise = eclipseValueNoise(positionValue.xz * 0.018) * 0.72 + eclipseValueNoise(positionValue.xz * 0.052) * 0.28;",
@@ -173,7 +175,23 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "vec3 eclipseSecondaryRgb = terrainBlendHasMap ? eclipseTriSample(terrainBlendMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).rgb : vec3(1.0);\n" +
       "float eclipseBlendWeight = eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition);\n" +
       "vec3 eclipseBaseGround = mix(eclipsePrimaryRgb, eclipseSecondaryRgb, eclipseBlendWeight) * vTerrainVertexColor;\n" +
-      "diffuseColor.rgb = eclipseProceduralGround(vTerrainBlendPosition, vTerrainBlendNormal, eclipseBaseGround);"
+      "diffuseColor.rgb = eclipseProceduralGround(vTerrainBlendPosition, vTerrainBlendNormal, eclipseBaseGround);\n" +
+      "diffuseColor.rgb *= 1.0 - clamp(vTerrainWetness,0.0,1.0)*0.22;\n" +
+      "vec3 eclipseCurvatureNormal = normalize(vTerrainBlendNormal);\n" +
+      "vec3 eclipsePositionDx = dFdx(vTerrainBlendPosition); vec3 eclipsePositionDy = dFdy(vTerrainBlendPosition);\n" +
+      "vec3 eclipseNormalDx = dFdx(eclipseCurvatureNormal); vec3 eclipseNormalDy = dFdy(eclipseCurvatureNormal);\n" +
+      "float eclipseSignedCurvature = dot(eclipseNormalDx,eclipsePositionDx) + dot(eclipseNormalDy,eclipsePositionDy);\n" +
+      "float eclipseCurvatureStrength = clamp((length(eclipseNormalDx)+length(eclipseNormalDy))*0.55,0.0,1.0);\n" +
+      "float eclipseRidgeHighlight = smoothstep(0.00025,0.0035,eclipseSignedCurvature)*eclipseCurvatureStrength;\n" +
+      "float eclipseCavityShade = smoothstep(0.00025,0.0035,-eclipseSignedCurvature)*eclipseCurvatureStrength;\n" +
+      "diffuseColor.rgb = diffuseColor.rgb*(1.0-eclipseCavityShade*0.12) + vec3(0.045,0.041,0.034)*eclipseRidgeHighlight;\n" +
+      "float eclipseSnowMask = smoothstep(590.0,650.0,vTerrainBlendPosition.y)*(1.0-smoothstep(0.58,0.88,1.0-abs(eclipseCurvatureNormal.y))*0.45);\n" +
+      "vec3 eclipseSunDirection = normalize(vec3(-24.0,38.0,16.0)); vec3 eclipseViewDirection = normalize(cameraPosition-vTerrainBlendPosition);\n" +
+      "vec3 eclipseHalfVector = normalize(eclipseSunDirection+eclipseViewDirection);\n" +
+      "float eclipseSnowSpecular = pow(max(dot(eclipseCurvatureNormal,eclipseHalfVector),0.0),96.0);\n" +
+      "float eclipseSnowGrain = smoothstep(0.78,0.97,eclipseGroundNoise(vTerrainBlendPosition.xz*1.8));\n" +
+      "float eclipseSnowGlint = eclipseSnowMask*eclipseSnowSpecular*eclipseSnowGrain*smoothstep(0.12,0.48,dot(eclipseCurvatureNormal,eclipseSunDirection));\n" +
+      "diffuseColor.rgb += vec3(0.13,0.16,0.19)*eclipseSnowGlint;"
     );
     shader.fragmentShader = replaceShaderChunk(
       shader.fragmentShader,
@@ -182,7 +200,10 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
       "if (terrainPrimaryHasRoughnessMap) eclipsePrimaryRoughness *= eclipseTriSample(terrainPrimaryRoughnessMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainPrimaryRepeat, terrainPrimaryOffset).g;\n" +
       "float eclipseSecondaryRoughness = terrainSecondaryRoughness;\n" +
       "if (terrainBlendHasRoughnessMap) eclipseSecondaryRoughness *= eclipseTriSample(terrainBlendRoughnessMap, vTerrainBlendPosition, vTerrainBlendNormal, terrainBlendRepeat, terrainBlendOffset).g;\n" +
-      "roughnessFactor = mix(eclipsePrimaryRoughness, eclipseSecondaryRoughness, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition));"
+      "roughnessFactor = mix(eclipsePrimaryRoughness, eclipseSecondaryRoughness, eclipseNaturalBlendWeight(vTerrainBlendWeight, vTerrainBlendPosition));\n" +
+      "roughnessFactor = mix(roughnessFactor, max(0.22,roughnessFactor*0.42), clamp(vTerrainWetness,0.0,1.0)*0.88);\n" +
+      "float eclipseSnowRoughnessMask = smoothstep(590.0,650.0,vTerrainBlendPosition.y);\n" +
+      "roughnessFactor = mix(roughnessFactor, min(roughnessFactor,0.34), eclipseSnowRoughnessMask*0.42);"
     );
     // Triplanar normal samples are evaluated in the terrain object's local
     // basis. Transform the blended result once into view space, matching the
@@ -219,7 +240,7 @@ function createTerrainBlendMaterial(primaryMaterial, secondaryMaterial) {
     );
   };
   material.customProgramCacheKey = () =>
-    "eclipse-terrain-triplanar-pbr-procedural-v4:" +
+    "eclipse-terrain-triplanar-pbr-curvature-ramps-wet-snow-v5:" +
     (primaryMap ? "primary-albedo" : "primary-palette") + ":" +
     (secondaryMap ? "secondary-albedo" : "secondary-palette") + ":" +
     (primaryRoughnessMap ? "primary-roughness" : "no-primary-roughness") + ":" +
@@ -253,6 +274,9 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       (meshData.colors !== undefined &&
         (!Array.isArray(meshData.colors) ||
           meshData.colors.length !== meshData.positions.length)) ||
+      (meshData.wetnesses !== undefined &&
+        (!Array.isArray(meshData.wetnesses) ||
+          meshData.wetnesses.length !== meshData.positions.length / 3)) ||
       meshData.uvs.length !== meshData.positions.length / 3 * 2 ||
       meshData.indices.length % 3 !== 0 ||
       meshData.triangleMaterialIds.length !== meshData.indices.length / 3 ||
@@ -272,6 +296,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   if (meshData.positions.some(value => !Number.isFinite(value)) ||
       (meshData.normals && meshData.normals.some(value => !Number.isFinite(value))) ||
       (meshData.colors && meshData.colors.some(value => !Number.isFinite(value) || value < 0 || value > 1)) ||
+      (meshData.wetnesses && meshData.wetnesses.some(value => !Number.isFinite(value) || value < 0 || value > 1)) ||
       meshData.uvs.some(value => !Number.isFinite(value))) {
     throw new Error("Terrain geometry positions and UVs must be finite.");
   }
@@ -292,6 +317,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   const weldedUvs = [];
   const weldedIndices = [];
   const weldedBlendWeights = [];
+  const weldedWetnesses = [];
   const triangleBlendMaterialIds = meshData.triangleBlendMaterialIds ??
     meshData.triangleMaterialIds.map(() => null);
   const triangleBlendWeights = meshData.triangleBlendWeights ??
@@ -339,9 +365,10 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
     const red = meshData.colors?.[p] ?? 1;
     const green = meshData.colors?.[p + 1] ?? 1;
     const blue = meshData.colors?.[p + 2] ?? 1;
+    const wetness = meshData.wetnesses?.[sourceIndex] ?? 0;
     // Blend and normal attributes participate in welding so incompatible
     // transitions never average together at shared vertices.
-    const key = [x, y, z, u, v, nx, ny, nz, red, green, blue, blendMaterialIndex, blendWeight].join("|");
+    const key = [x, y, z, u, v, nx, ny, nz, red, green, blue, blendMaterialIndex, blendWeight, wetness].join("|");
 
     let targetIndex = vertexByKey.get(key);
     if (targetIndex === undefined) {
@@ -352,6 +379,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       weldedColors.push(red, green, blue);
       weldedUvs.push(u, v);
       weldedBlendWeights.push(blendWeight);
+      weldedWetnesses.push(wetness);
     }
     weldedIndices.push(targetIndex);
   }
@@ -383,6 +411,10 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
   geometry.setAttribute(
     "blendWeight",
     new Float32BufferAttribute(weldedBlendWeights, 1)
+  );
+  geometry.setAttribute(
+    "wetness",
+    new Float32BufferAttribute(weldedWetnesses, 1)
   );
   geometry.setIndex(new Uint32BufferAttribute(weldedIndices, 1));
 
