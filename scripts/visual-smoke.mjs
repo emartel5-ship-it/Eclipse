@@ -337,9 +337,13 @@ try {
   // The normal renderer does not preserveDrawingBuffer, so post-frame canvas
   // readback may legally return black while the live scene is rendering.
   const populatedOutput = "artifacts/eclipse-live-world-populated.png";
-  await populatedPage.locator("#game canvas").first().screenshot({
+  // Capture the viewport directly. Element screenshots wait for a continuously
+  // rendered WebGL canvas to become layout-stable, which can time out even
+  // though the game is rendering correctly.
+  await populatedPage.screenshot({
     path: populatedOutput,
-    animations: "disabled"
+    animations: "disabled",
+    timeout: 120000
   });
   const populatedSaved = await stat(populatedOutput);
   if (populatedSaved.size < 100_000) {
