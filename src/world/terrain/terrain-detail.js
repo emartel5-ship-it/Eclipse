@@ -811,7 +811,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const cirqueOutletTrough = -6.5 * gaussian(cirqueOutletDistance, 68);
       const cirqueOutletCut = -1.8 * gaussian(cirqueOutletDistance, 19);
       // Keep the glacial trough visibly lower than the surrounding massif,
-      // even where the broad summit shoulders approach the valley corridor.
+      // even where broad summit shoulders approach it. The wider profile also
+      // avoids an abrupt cross-slope where the authored river follows the trough.
       const glacialValley = -58 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 150
       );
