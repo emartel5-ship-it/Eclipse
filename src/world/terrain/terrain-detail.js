@@ -436,7 +436,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, FOREST_EASTERN_RIDGE
       );
       const easternRidgeShoulder = 2.2 * gaussian(easternRidgeDistance, 190);
-      const easternRidge = 6.2 * gaussian(easternRidgeDistance, 108);
+      const easternRidge = 9 * gaussian(easternRidgeDistance, 75);
       // A curved central-to-eastern foothill ties the woodland shoulder into
       // the existing eastern ridge. Its broad base fills the long transition
       // without creating a straight raised strip or blocking the river valley.
@@ -466,6 +466,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const centralEasternFoothillSwale = -1.8 * gaussian(
         centralEasternFoothillSwaleDistance, 48
       );
+      // A broad saddle lowers the outer flank where the central woodland
+      // shoulder otherwise overwhelms the foothill connection. It fades well
+      // before the crest and keeps the route east open.
+      const centralEasternFoothillOuterSwale = ellipticalRadial(
+        worldX, worldZ, -650, 485, 170, 140, -18
+      );
       // A low, broken wooded rim gives Ranger's Clearing a natural sense
       // of enclosure without turning the starting area into a flat bowl.
       // The southern opening remains broad so the player can see out toward
@@ -489,7 +495,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // woodland: a low rounded rise and a shallow cross-slope swale. Their
       // overlapping footprints avoid straight bands or isolated mound shapes.
       const clearingWesternMeadowRise = ellipticalRadial(
-        worldX, worldZ, -1000, 390, 300, 110, 72
+        worldX, worldZ, -1000, 390, 260, 75, 65
       );
       const clearingMeadowCrossSwale = ellipticalRadial(
         worldX, worldZ, -1180, 360, 220, 120, -2.0
@@ -529,7 +535,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         westernTributaryValley + westernTributaryBed +
         westernRiverConfluence + easternRidgeShoulder + easternRidge +
         centralEasternFoothillShoulder + centralEasternFoothillCrest +
-        centralEasternFoothillMass + centralEasternFoothillSwale + clearingRimShoulder + clearingRimCrest + clearingFloor +
+        centralEasternFoothillMass + centralEasternFoothillSwale +
+        centralEasternFoothillOuterSwale + clearingRimShoulder + clearingRimCrest + clearingFloor +
         clearingEasternRoll + clearingSouthernSwale +
         clearingWesternMeadowRise + clearingMeadowCrossSwale +
         centralWoodlandShoulder + centralWoodlandCrest + centralWoodlandSwale + elderHummock +
@@ -571,7 +578,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
       const northwatchWesternSaddle = ellipticalRadial(
-        worldX, worldZ, 980, -1510, 140, 96, -36
+        worldX, worldZ, 980, -1510, 165, 118, -30
       );
       const northwatchEasternSaddle = ellipticalRadial(
         worldX, worldZ, 1250, -1470, 108, 76, -42
@@ -608,8 +615,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchWesternButtressDistance = distanceToPolyline(
         worldX, worldZ, [[900, -1740], [840, -1630], [800, -1515]]
       );
-      const northwatchWesternButtress = 20 * gaussian(
-        northwatchWesternButtressDistance, 82
+      const northwatchWesternButtress = 16 * gaussian(
+        northwatchWesternButtressDistance, 110
       );
       const northwatchEasternButtressDistance = distanceToPolyline(
         worldX, worldZ, [[1390, -1660], [1460, -1550], [1510, -1430]]
@@ -639,8 +646,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [910, -1485], [950, -1525], [1000, -1570], [1040, -1600]
         ]
       );
-      const northwatchWestGully = -14 * gaussian(
-        northwatchWestGullyDistance, 45
+      const northwatchWestGully = -10 * gaussian(
+        northwatchWestGullyDistance, 58
       );
       const northwatchEastGullyDistance = distanceToPolyline(
         worldX, worldZ, [
@@ -806,7 +813,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where the broad summit shoulders approach the valley corridor.
       const glacialValley = -58 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 125
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 150
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
@@ -963,7 +970,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 1750, 650, 285, 185, -2.0
       );
       const crownkeepCrest = radial(worldX, worldZ, 1510, 1320, 230, 11);
-      const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -12);
+      const sunkenCourtyard = radial(worldX, worldZ, 280, 1280, 165, -18);
       // A broken, asymmetric rim gives the courtyard a natural enclosing
       // landform while leaving its western side open to the approach.
       const courtyardRimDistance = distanceToPolyline(
@@ -983,7 +990,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const courtyardFanDistance = distanceToPolyline(
         worldX, worldZ, KINGDOM_COURTYARD_OUTLET_FAN
       );
-      const courtyardOutletFan = -82 * gaussian(courtyardFanDistance, 92);
+      const courtyardOutletFan = -52 * gaussian(courtyardFanDistance, 120);
       const courtyardOutletFanCut = -2.0 * gaussian(courtyardFanDistance, 22);
       // The old route descends from the village terrace to the courtyard's
       // open western rim through a shallow saddle, not a straight cliff.
