@@ -66,6 +66,6 @@ test("close-range grass material includes a time-driven wind deformation", () =>
   assert.match(shader.vertexShader, /uEclipseGrassWindTime/);
   assert.match(shader.vertexShader, /eclipseWindWave/);
   runtime.update(0, 0, 12.5);
-  assert.equal(shader.uniforms.uEclipseGrassWindTime.value, 0);
+  assert.equal(shader.uniforms.uEclipseGrassWindTime.value, 12.5);
   runtime.dispose();
 });
