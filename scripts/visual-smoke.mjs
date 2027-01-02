@@ -143,15 +143,17 @@ try {
   });
   console.log("Ranger's Clearing grounded landscape camera:", JSON.stringify(clearingCamera));
   await page.waitForTimeout(500);
-  // Read the live WebGL drawing buffer directly. Full-page Playwright
-  // screenshots can stall while the continuously-rendering terrain scene
-  // waits for a stable frame; toDataURL captures the exact canvas pixels.
-  const clearingCanvasDataUrl = await page.locator("#game canvas").first()
-    .evaluate(canvas => canvas.toDataURL("image/png"));
-  if (!clearingCanvasDataUrl.startsWith("data:image/png;base64,")) {
-    throw new Error("The Ranger's Clearing WebGL canvas did not produce a PNG.");
-  }
-  await writeFile(output, Buffer.from(clearingCanvasDataUrl.split(",")[1], "base64"));
+  // Capture through Chromium's compositor. The WebGL renderer does not
+  // preserveDrawingBuffer, so canvas.toDataURL() can save a black frame even
+  // while the game is visibly rendering. A clipped viewport capture preserves
+  // the actual displayed scene without waiting for the canvas element itself
+  // to become layout-stable.
+  await page.screenshot({
+    path: output,
+    clip,
+    animations: "disabled",
+    timeout: 120000
+  });
   const saved = await stat(output);
 
   // Verify the live minimap and the M-key full-screen map in the real game.
@@ -264,13 +266,12 @@ try {
   });
   await page.waitForTimeout(1500);
   const northwatchOutput = "artifacts/eclipse-live-world-northwatch-approach.png";
-  const northwatchCanvasDataUrl = await page.locator("#game canvas").first()
-    .evaluate(canvas => canvas.toDataURL("image/png"));
-  if (!northwatchCanvasDataUrl.startsWith("data:image/png;base64,")) {
-    throw new Error("The Northwatch WebGL canvas did not produce a PNG.");
-  }
-  await writeFile(northwatchOutput,
-    Buffer.from(northwatchCanvasDataUrl.split(",")[1], "base64"));
+  await page.screenshot({
+    path: northwatchOutput,
+    clip,
+    animations: "disabled",
+    timeout: 120000
+  });
   const northwatchSaved = await stat(northwatchOutput);
 
   const sceneState = await page.evaluate(() => ({
