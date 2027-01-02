@@ -535,7 +535,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwesternWoodlandShoulder + upperWoodlandSaddle +
         southernWoodlandShelf + westernWoodlandHummock + northernWoodlandShoulder +
         westernSouthernBench + clearingEasternShoulder +
-        mistwoodRangeShoulder + mistwoodRangeCrest + mistwoodWesternPeak + mistwoodEasternPeak + mistwoodClearingCrown + mistwoodNorthCrown + mistwoodWesternSaddle + mistwoodEasternSaddle +
+        mistwoodRangeShoulder + mistwoodRangeCrest + mistwoodWesternPeak + mistwoodEasternPeak + mistwoodClearingCrown + mistwoodNorthCrown +
         westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
         northRootwoodShoulder + northRootwoodRidge + riverValley + riverFloodplain +
         riverTerrace + riverbed + southernRiverOutletApron +
