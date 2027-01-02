@@ -164,11 +164,15 @@ scene.fog = testMapMode
   ? new THREE.Fog(0x9bb8a4, 120, 360)
   : new THREE.Fog(0xa8cbd8, 2050, 4700);
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, testMapMode ? 500 : 5000);
+// Match the main-world far plane to the fog cutoff; the test map keeps its
+// shorter independent depth range.
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, testMapMode ? 500 : 4700);
 camera.position.set(0, 4.5, 8);
 
 const renderer = new THREE.WebGLRenderer({
-  antialias: true,
+  // Avoid the extra multisample buffer on integrated GPUs. The capped pixel
+  // ratio keeps the native render target manageable without changing geometry.
+  antialias: false,
   powerPreference: "high-performance",
   // Preserve the drawing buffer only in the terrain QA capture mode.
   preserveDrawingBuffer: terrainQaMode
