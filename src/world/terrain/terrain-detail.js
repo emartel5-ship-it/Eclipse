@@ -81,7 +81,7 @@ const FOREST_WESTERN_TRIBUTARY = Object.freeze([
   [-1540, 620], [-1320, 700], [-1110, 820], [-930, 960], [-760, 1120]
 ]);
 const FOREST_EASTERN_RIDGE = Object.freeze([
-  [-80, 430], [-130, 600], [-200, 760], [-260, 900], [-170, 1030]
+  [-120, 650], [-200, 760], [-260, 900], [-170, 1030]
 ]);
 const FOREST_RANGERS_CLEARING_RIM = Object.freeze([
   [-1490, 400], [-1330, 650], [-1120, 740], [-930, 660], [-800, 480]
@@ -436,7 +436,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, FOREST_EASTERN_RIDGE
       );
       const easternRidgeShoulder = 2.2 * gaussian(easternRidgeDistance, 190);
-      const easternRidge = 40 * gaussian(easternRidgeDistance, 120);
+      const easternRidge = 32 * gaussian(easternRidgeDistance, 120);
       // A curved central-to-eastern foothill ties the woodland shoulder into
       // the existing eastern ridge. Its broad base fills the long transition
       // without creating a straight raised strip or blocking the river valley.
@@ -636,8 +636,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [1320, -1450], [1350, -1350], [1390, -1260]
         ]), 31
       );
-      const northwatchCrownRidge = 12 * gaussian(
-        northwatchCrownRidgeDistance, 90
+      const northwatchCrownRidge = 10 * gaussian(
+        northwatchCrownRidgeDistance, 120
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
       // broad troughs separate the crown shoulders and feed the cirque below.
@@ -646,8 +646,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [910, -1485], [950, -1525], [1000, -1570], [1040, -1600]
         ]
       );
-      const northwatchWestGully = -4 * gaussian(
-        northwatchWestGullyDistance, 110
+      const northwatchWestGully = -1.5 * gaussian(
+        northwatchWestGullyDistance, 130
       );
       const northwatchEastGullyDistance = distanceToPolyline(
         worldX, worldZ, [
@@ -674,7 +674,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_WESTERN_BUTTRESS
       );
       const westernButtressShoulder = 2.2 * gaussian(westernButtressDistance, 210);
-      const westernButtress = 10 * gaussian(westernButtressDistance, 220);
+      const westernButtress = 8.5 * gaussian(westernButtressDistance, 220);
       // A second, broad ridge branch runs along the northern face of the
       // massif. Its overlapping rounded field adds a layered alpine skyline
       // rather than leaving the range as three isolated summit bumps.
