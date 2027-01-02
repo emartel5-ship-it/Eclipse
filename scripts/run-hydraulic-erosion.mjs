@@ -29,8 +29,8 @@ const CONFIG = Object.freeze({
   initialWater: 1,
   initialSpeed: 1,
   seed: 0xEC11_5E,
-  maxErosionPerStep: 0.00002,
-  maxDepositionPerStep: 0.00002,
+  maxErosionPerStep: 0.00005,
+  maxDepositionPerStep: 0.00005,
   output: "public/data/main-world-hydraulic-erosion.json"
 });
 
@@ -143,6 +143,7 @@ let completed = 0;
 let escaped = 0;
 let eroded = 0;
 let deposited = 0;
+let sedimentExported = 0;
 for (let drop = 0; drop < CONFIG.raindrops; drop++) {
   let x = random() * CELLS;
   let z = random() * CELLS;
@@ -202,8 +203,15 @@ for (let drop = 0; drop < CONFIG.raindrops; drop++) {
   }
 
   if (sediment > 0) {
-    depositAt(x, z, sediment);
-    deposited += sediment;
+    // A droplet must not dump its entire carried load into one stopping cell.
+    // Allow only a small final settling amount; the remaining suspended load
+    // leaves the simulated tile as sediment export.
+    const finalDeposit = Math.min(sediment, CONFIG.maxDepositionPerStep);
+    if (finalDeposit > 0) {
+      depositAt(x, z, finalDeposit);
+      deposited += finalDeposit;
+    }
+    sedimentExported += sediment - finalDeposit;
   }
   if (moved) completed++;
   if ((drop + 1) % 50_000 === 0) {
@@ -227,13 +235,13 @@ for (let i = 0; i < COUNT; i++) {
 if (maxAbsDelta > 1.0) {
   throw new Error("Hydraulic erosion exceeded the 1.0 m per-node safety envelope (" + maxAbsDelta.toFixed(3) + " m). Output rejected.");
 }
-if (Math.abs(eroded - deposited) > 1e-5) {
+if (Math.abs(eroded - deposited - sedimentExported) > 1e-5) {
   throw new Error("Sediment mass balance failed. Output rejected.");
 }
 
 const report = {
   algorithm: "deterministic-grid-hydraulic-droplet-erosion",
-  version: 3,
+  version: 4,
   world: { width: WORLD_SIZE.width, depth: WORLD_SIZE.depth },
   grid: { columns: SIZE, rows: SIZE, spacingX: SPACING_X, spacingZ: SPACING_Z },
   config: CONFIG,
@@ -244,7 +252,8 @@ const report = {
     escapedRaindrops: escaped,
     maxLifetimeSteps: CONFIG.maxLifetime,
     erodedHeightUnits: Number(eroded.toFixed(3)),
-    depositedHeightUnits: Number(deposited.toFixed(3))
+    depositedHeightUnits: Number(deposited.toFixed(3)),
+    exportedSedimentUnits: Number(sedimentExported.toFixed(3))
   },
   result: {
     minDelta: Number(minDelta.toFixed(4)),
