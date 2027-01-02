@@ -162,7 +162,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(testMapMode ? 0x9bb8a4 : 0xa8cbd8);
 scene.fog = testMapMode
   ? new THREE.Fog(0x9bb8a4, 120, 360)
-  : new THREE.Fog(0xa8cbd8, 2050, 4700);
+  : new THREE.FogExp2(0xa8cbd8, 0.00019);
 
 // Match the main-world far plane to the fog cutoff; the test map keeps its
 // shorter independent depth range.
