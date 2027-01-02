@@ -370,6 +370,18 @@ function sampleFixedTerrainAtBase(worldX, worldZ) {
  * relief field. Because the relief is evaluated in absolute world coordinates,
  * neighbouring streamed chunks and biome seams receive identical heights.
  */
+function estimateAuthoredSlope(regionId, worldX, worldZ) {
+  const step = 8;
+  const west = sampleAuthoredRegionTerrainAt(regionId, worldX - step, worldZ);
+  const east = sampleAuthoredRegionTerrainAt(regionId, worldX + step, worldZ);
+  const north = sampleAuthoredRegionTerrainAt(regionId, worldX, worldZ - step);
+  const south = sampleAuthoredRegionTerrainAt(regionId, worldX, worldZ + step);
+  if (!west || !east || !north || !south) return 0.35;
+  const dx = (east.terrainHeight - west.terrainHeight) / (2 * step);
+  const dz = (south.terrainHeight - north.terrainHeight) / (2 * step);
+  return Math.hypot(dx, dz);
+}
+
 export function sampleFixedTerrainAt(worldX, worldZ) {
   const sample = sampleFixedTerrainAtBase(worldX, worldZ);
   if (!sample) return null;
@@ -379,7 +391,13 @@ export function sampleFixedTerrainAt(worldX, worldZ) {
   const reliefWeight = sample.transition?.corridorId === "highlands-forest-river"
     ? Math.max(0, Math.min(1, sample.transition.edgeBlend ?? 0))
     : 1;
-  const microreliefHeight = sampleTerrainMicrorelief(worldX, worldZ) * reliefWeight;
+  const authoredSlope = estimateAuthoredSlope(sample.regionId, worldX, worldZ);
+  const fineDetailAttenuation = 0.25 + 0.75 * Math.max(0, Math.min(1,
+    (authoredSlope - 0.12) / 0.68
+  ));
+  const microreliefHeight = sampleTerrainMicrorelief(
+    worldX, worldZ, fineDetailAttenuation
+  ) * reliefWeight;
   return Object.freeze({
     ...sample,
     terrainHeight: sample.terrainHeight + microreliefHeight,
