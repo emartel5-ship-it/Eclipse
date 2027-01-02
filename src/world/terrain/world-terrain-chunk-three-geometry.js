@@ -337,7 +337,7 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       vertexByKey.set(key, targetIndex);
       weldedPositions.push(x, y, z);
       if (meshData.normals) weldedNormals.push(nx, ny, nz);
-      if (meshData.colors) weldedColors.push(red, green, blue);
+      weldedColors.push(red, green, blue);
       weldedUvs.push(u, v);
       weldedBlendWeights.push(blendWeight);
     }
@@ -355,12 +355,10 @@ export function createWorldTerrainChunkBufferGeometry(meshData) {
       new Float32BufferAttribute(weldedNormals, 3)
     );
   }
-  if (meshData.colors) {
-    geometry.setAttribute(
-      "color",
-      new Float32BufferAttribute(weldedColors, 3)
-    );
-  }
+  geometry.setAttribute(
+    "color",
+    new Float32BufferAttribute(weldedColors, 3)
+  );
   geometry.setAttribute(
     "uv",
     new Float32BufferAttribute(weldedUvs, 2)
