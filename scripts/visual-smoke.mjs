@@ -86,7 +86,7 @@ try {
         terrain.queuedChunks === 0 &&
         terrain.failedChunks === 0 &&
         terrain.distantViewChunks > 0 &&
-        terrain.distantViewBuiltChunks >= Math.ceil(terrain.distantViewChunks * 0.75) &&
+        terrain.distantViewBuiltChunks === terrain.distantViewChunks &&
         terrain.distantViewFailedChunks === 0;
     }, undefined, { timeout: 180000, polling: 250 });
   } catch (error) {
@@ -133,8 +133,10 @@ try {
     const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
     if (typeof setCamera !== "function") throw new Error("Development QA camera hook is unavailable.");
     return setCamera({
-      cameraX: -100, cameraZ: 120, cameraHeightAboveGround: 10,
-      targetX: 500, targetZ: -600, targetHeightAboveGround: 35
+      // Keep the clearing capture inside the actual Ancient Forest starting
+      // region. The previous camera was over 1 km east of the clearing.
+      cameraX: -1300, cameraZ: 800, cameraHeightAboveGround: 24,
+      targetX: -900, targetZ: 350, targetHeightAboveGround: 22
     });
   });
   console.log("Ranger's Clearing grounded landscape camera:", JSON.stringify(clearingCamera));
@@ -231,7 +233,7 @@ try {
       terrain.queuedChunks === 0 &&
       terrain.failedChunks === 0 &&
         terrain.distantViewChunks > 0 &&
-        terrain.distantViewBuiltChunks >= Math.ceil(terrain.distantViewChunks * 0.75) &&
+        terrain.distantViewBuiltChunks === terrain.distantViewChunks &&
         terrain.distantViewFailedChunks === 0;
   }, undefined, { timeout: 180000, polling: 250 });
   const northwatchCamera = await page.evaluate(() => {
@@ -240,14 +242,14 @@ try {
       throw new Error("Development QA camera hook is unavailable.");
     }
     return setCamera({
-      // Capture the mountain from a grounded player-height approach, looking
-      // across the transverse summit chain instead of down from an aerial QA view.
-      cameraX: 300,
-      cameraZ: -650,
-      cameraHeightAboveGround: 35,
-      targetX: 1120,
-      targetZ: -1510,
-      targetHeightAboveGround: 30
+      // Capture Northwatch from the southern approach, with the camera
+      // looking across the ridge rather than directly up its nearest slope.
+      cameraX: 420,
+      cameraZ: -900,
+      cameraHeightAboveGround: 42,
+      targetX: 1450,
+      targetZ: -1580,
+      targetHeightAboveGround: 24
     });
   });
   await page.waitForTimeout(1500);
