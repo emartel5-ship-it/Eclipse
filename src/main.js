@@ -34,6 +34,7 @@ const errorBox = document.querySelector("#error");
 const errorMessage = document.querySelector("#error-message");
 const status = document.querySelector("#status");
 const testMapMode = new URLSearchParams(window.location.search).get("mode") === "test";
+const terrainQaMode = new URLSearchParams(window.location.search).get("qa") === "terrain";
 const worldMap = testMapMode ? null : createWorldMapView(document.querySelector("#game"));
 const animatedWaterMaterials = [];
 const riverCurrentSamplers = [];
@@ -166,10 +167,15 @@ scene.fog = testMapMode
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, testMapMode ? 500 : 5000);
 camera.position.set(0, 4.5, 8);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: "high-performance",
+  // Preserve the drawing buffer only in the terrain QA capture mode.
+  preserveDrawingBuffer: terrainQaMode
+});
+renderer.setPixelRatio(terrainQaMode ? 1 : Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !terrainQaMode;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1318,7 +1324,7 @@ loader.load(
 function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(terrainQaMode ? 1 : Math.min(devicePixelRatio, 1.5));
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener("resize", resize);
@@ -2110,7 +2116,7 @@ let forestVegetationRuntime = null;
 try {
   // The runtime factory is synchronous; it manages its own asynchronous chunk
   // loads. Do not await it or chain Promise handlers during scene startup.
-  if (!testMapMode) forestVegetationRuntime = createAncientForestVegetationRuntime(scene, {
+  if (!testMapMode && !terrainQaMode) forestVegetationRuntime = createAncientForestVegetationRuntime(scene, {
     chunkSize: 256,
     radius: 1,
     maxActiveChunks: 9,
