@@ -436,7 +436,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, FOREST_EASTERN_RIDGE
       );
       const easternRidgeShoulder = 2.2 * gaussian(easternRidgeDistance, 190);
-      const easternRidge = 20 * gaussian(easternRidgeDistance, 120);
+      const easternRidge = 28 * gaussian(easternRidgeDistance, 120);
       // A curved central-to-eastern foothill ties the woodland shoulder into
       // the existing eastern ridge. Its broad base fills the long transition
       // without creating a straight raised strip or blocking the river valley.
@@ -616,7 +616,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, [[900, -1740], [840, -1630], [800, -1515]]
       );
       const northwatchWesternButtress = 16 * gaussian(
-        northwatchWesternButtressDistance, 110
+        northwatchWesternButtressDistance, 150
       );
       const northwatchEasternButtressDistance = distanceToPolyline(
         worldX, worldZ, [[1390, -1660], [1460, -1550], [1510, -1430]]
@@ -636,8 +636,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [1320, -1450], [1350, -1350], [1390, -1260]
         ]), 31
       );
-      const northwatchCrownRidge = 14 * gaussian(
-        northwatchCrownRidgeDistance, 72
+      const northwatchCrownRidge = 12 * gaussian(
+        northwatchCrownRidgeDistance, 90
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
       // broad troughs separate the crown shoulders and feed the cirque below.
@@ -646,8 +646,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [910, -1485], [950, -1525], [1000, -1570], [1040, -1600]
         ]
       );
-      const northwatchWestGully = -10 * gaussian(
-        northwatchWestGullyDistance, 58
+      const northwatchWestGully = -8 * gaussian(
+        northwatchWestGullyDistance, 80
       );
       const northwatchEastGullyDistance = distanceToPolyline(
         worldX, worldZ, [
@@ -674,7 +674,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_WESTERN_BUTTRESS
       );
       const westernButtressShoulder = 2.2 * gaussian(westernButtressDistance, 210);
-      const westernButtress = 10 * gaussian(westernButtressDistance, 150);
+      const westernButtress = 10 * gaussian(westernButtressDistance, 170);
       // A second, broad ridge branch runs along the northern face of the
       // massif. Its overlapping rounded field adds a layered alpine skyline
       // rather than leaving the range as three isolated summit bumps.
@@ -688,8 +688,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternButtressDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_EASTERN_BUTTRESS
       );
-      const easternButtressShoulder = 2.0 * gaussian(easternButtressDistance, 195);
-      const easternButtress = 8 * gaussian(easternButtressDistance, 112);
+      const easternButtressShoulder = 5.5 * gaussian(easternButtressDistance, 195);
+      const easternButtress = 16 * gaussian(easternButtressDistance, 130);
       // A broad outer shoulder ridge parallels the hanging-valley wall. It
       // gives the north-east massif a second connected spine instead of a
       // single wall rising abruptly above the tributary floor.
@@ -813,7 +813,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialValley = -72 * gaussian(
+      const glacialValley = -84 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 180
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
@@ -956,7 +956,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernEscarpmentToe = 1.8 * gaussian(
         westernEscarpmentDistance, 300
       );
-      const westernEscarpment = 12 * gaussian(
+      const westernEscarpment = 13.5 * gaussian(
         westernEscarpmentDistance, 92
       );
       const easternTerrace = radial(worldX, worldZ, 1660, 920, 260, 4.5);
