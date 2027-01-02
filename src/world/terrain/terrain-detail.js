@@ -619,7 +619,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchBackboneWesternCrown = ellipticalRadial(
         worldX, worldZ, 930, -1770, 135, 112, 42
       );
-      const northwatchBackboneCentralCrown = ellipticalRadial(
+      const northwatchBackboneCentralPeak = ellipticalRadial(
         worldX, worldZ, 1080, -1785, 145, 118, 48
       );
       const northwatchBackboneEasternCrown = ellipticalRadial(
@@ -924,7 +924,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchWesternHorn + northwatchBackboneCentralCrown + northwatchEasternTooth +
         northwatchWesternSaddle + northwatchEasternSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge +
         northwatchBackboneShoulder + northwatchBackboneCrest +
-        northwatchBackboneWesternCrown + northwatchBackboneCentralCrown + northwatchBackboneEasternCrown +
+        northwatchBackboneWesternCrown + northwatchBackboneCentralPeak + northwatchBackboneEasternCrown +
         northwatchCrownSaddleWest + northwatchCrownSaddleEast +
         northwatchWesternButtress + northwatchEasternButtress +
         northwatchFrontCouloirA + northwatchFrontCouloirB + northwatchCrownRidge +
