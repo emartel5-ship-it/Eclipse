@@ -817,6 +817,11 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const glacialValley = -78 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 170
       );
+      // A deeper central trough preserves the glacial basin floor without
+      // steepening the river's outer eastern wall.
+      const glacialBasinDeepening = radial(
+        worldX, worldZ, 900, -1190, 150, -4
+      );
       const highlandsRiverBendNotch = radial(
         worldX, worldZ, 1267.5, -1241.875, 25, -2.5
       );
@@ -918,7 +923,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         southeastEasternShoulder + southeastEasternCrest +
         southeastSouthernShoulder + southeastSouthernCrest +
         easternFoothillFanChannel + easternFoothillFanIncision +
-        easternFoothillFanApron + cirqueOutletTrough + cirqueOutletCut + glacialValley + highlandsRiverBendNotch + centralValleyBench +
+        easternFoothillFanApron + cirqueOutletTrough + cirqueOutletCut + glacialValley + glacialBasinDeepening + highlandsRiverBendNotch + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
         passOutletFan + passTributarySwale + passTributaryCut +
