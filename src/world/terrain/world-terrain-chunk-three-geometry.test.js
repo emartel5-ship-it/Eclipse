@@ -233,6 +233,7 @@ test("palette-only terrain blends do not depend on UV shader attributes", () => 
   assert.match(shader.vertexShader, /vTerrainBlendPosition/);
   assert.match(shader.fragmentShader, /eclipseTriSample/);
   assert.match(shader.fragmentShader, /eclipseProceduralGround/);
+  assert.match(shader.fragmentShader, /eclipseReliefWeight/);
   assert.match(shader.fragmentShader, /roughnessFactor = mix/);
 
   disposeWorldTerrainChunkMesh(mesh);
