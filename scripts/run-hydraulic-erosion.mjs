@@ -29,8 +29,8 @@ const CONFIG = Object.freeze({
   initialWater: 1,
   initialSpeed: 1,
   seed: 0xEC11_5E,
-  maxErosionPerStep: 0.002,
-  maxDepositionPerStep: 0.002,
+  maxErosionPerStep: 0.00002,
+  maxDepositionPerStep: 0.00002,
   output: "public/data/main-world-hydraulic-erosion.json"
 });
 
@@ -233,7 +233,7 @@ if (Math.abs(eroded - deposited) > 1e-5) {
 
 const report = {
   algorithm: "deterministic-grid-hydraulic-droplet-erosion",
-  version: 2,
+  version: 3,
   world: { width: WORLD_SIZE.width, depth: WORLD_SIZE.depth },
   grid: { columns: SIZE, rows: SIZE, spacingX: SPACING_X, spacingZ: SPACING_Z },
   config: CONFIG,
