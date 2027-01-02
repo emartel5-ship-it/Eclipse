@@ -136,7 +136,9 @@ try {
       // Keep the clearing capture inside the actual Ancient Forest starting
       // region. The previous camera was over 1 km east of the clearing.
       cameraX: -1300, cameraZ: 800, cameraHeightAboveGround: 24,
-      targetX: -900, targetZ: 350, targetHeightAboveGround: 22
+      // Aim at the actual distant Mistwood mountain backbone, not the
+      // nearby clearing meadow. This is the skyline the player should see.
+      targetX: -1250, targetZ: -900, targetHeightAboveGround: 35
     });
   });
   console.log("Ranger's Clearing grounded landscape camera:", JSON.stringify(clearingCamera));
