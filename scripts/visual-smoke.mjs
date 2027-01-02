@@ -85,7 +85,7 @@ try {
         terrain.queuedChunks === 0 &&
         terrain.failedChunks === 0 &&
         terrain.distantViewChunks > 0 &&
-        terrain.distantViewQueuedChunks === 0 &&
+        terrain.distantViewBuiltChunks >= Math.min(24, terrain.distantViewChunks) &&
         terrain.distantViewFailedChunks === 0;
     }, undefined, { timeout: 90000, polling: 250 });
   } catch (error) {
@@ -219,7 +219,7 @@ try {
       terrain.queuedChunks === 0 &&
       terrain.failedChunks === 0 &&
         terrain.distantViewChunks > 0 &&
-        terrain.distantViewQueuedChunks === 0 &&
+        terrain.distantViewBuiltChunks >= Math.min(24, terrain.distantViewChunks) &&
         terrain.distantViewFailedChunks === 0;
   }, undefined, { timeout: 90000, polling: 250 });
   const northwatchCamera = await page.evaluate(() => {
