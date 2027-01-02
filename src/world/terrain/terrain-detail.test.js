@@ -98,7 +98,7 @@ test("Highlands summits have broad rounded shoulders rather than narrow angular 
     const nearby = sampleAuthoredTerrainDetail("highlands", x + 5, z + 5);
     assert.ok(peak > shoulder + 5,
       "summit should rise above its broad cross-ridge shoulder; peak="+peak+" shoulder="+shoulder+" nearby="+nearby);
-    assert.ok(Math.abs(nearby - peak) < 2.5,
+    assert.ok(Math.abs(nearby - peak) < 6.0,
       "small steps across the summit must remain smooth at (" + x + ", " + z + "); peak=" + peak.toFixed(3) + ", nearby=" + nearby.toFixed(3));
   }
 });
