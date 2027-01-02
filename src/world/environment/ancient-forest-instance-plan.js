@@ -26,6 +26,26 @@ function makeRandom(seed) {
   };
 }
 
+function smoothNoise2D(x, z, scale, seed) {
+  const px = x / scale;
+  const pz = z / scale;
+  const ix = Math.floor(px), iz = Math.floor(pz);
+  const fx = px - ix, fz = pz - iz;
+  const fade = value => value * value * (3 - 2 * value);
+  const a = hashString(seed + ":" + ix + ":" + iz) / 0xffffffff;
+  const b = hashString(seed + ":" + (ix + 1) + ":" + iz) / 0xffffffff;
+  const c = hashString(seed + ":" + ix + ":" + (iz + 1)) / 0xffffffff;
+  const d = hashString(seed + ":" + (ix + 1) + ":" + (iz + 1)) / 0xffffffff;
+  const u = fade(fx), v = fade(fz);
+  return (a * (1-u) + b*u) * (1-v) + (c * (1-u) + d*u) * v;
+}
+
+function sampleForestClumpMask(x, z, zoneId) {
+  const broad = smoothNoise2D(x, z, 74, zoneId + ":forest-clumps");
+  const medium = smoothNoise2D(x + 137, z - 91, 31, zoneId + ":meadow-gaps");
+  return broad * 0.72 + medium * 0.28;
+}
+
 function isInsideBounds(point, bounds) {
   return point.x >= bounds.minX && point.x <= bounds.maxX &&
     point.z >= bounds.minZ && point.z <= bounds.maxZ;
@@ -255,7 +275,7 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
       const west = heightAt(x - 6, z), east = heightAt(x + 6, z);
       const north = heightAt(x, z - 6), south = heightAt(x, z + 6);
       const localSlope = Math.hypot((east - west) / 12, (south - north) / 12);
-      if (role === "canopy" && (y >= 580 || localSlope >= 0.58)) continue;
+      if (role === "canopy" && (y >= 580 || localSlope >= 0.58 || sampleForestClumpMask(x, z, zone.id) < 0.47)) continue;
       if (role === "rock") {
         const outerWest = heightAt(x - 12, z), outerEast = heightAt(x + 12, z);
         const outerNorth = heightAt(x, z - 12), outerSouth = heightAt(x, z + 12);
