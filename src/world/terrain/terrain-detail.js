@@ -579,10 +579,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
       const northwatchWesternSaddle = ellipticalRadial(
-        worldX, worldZ, 980, -1510, 210, 160, -22
+        worldX, worldZ, 980, -1510, 230, 175, -20
       );
       const northwatchEasternSaddle = ellipticalRadial(
-        worldX, worldZ, 1250, -1470, 108, 76, -42
+        worldX, worldZ, 1250, -1470, 120, 85, -40
       );
       const northwatchCrownRidgeDistance = distanceToPolyline(
         worldX, worldZ, [
@@ -596,7 +596,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
-        worldX, worldZ, 1150, -1650, 240, 145, 36
+        worldX, worldZ, 1150, -1650, 260, 160, 34
       );
       // A broken, high alpine backbone rises behind the crown. The offset
       // crest and two short buttresses create a jagged mountain skyline while
@@ -818,7 +818,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 160
       );
       const highlandsRiverBendNotch = radial(
-        worldX, worldZ, 1267.5, -1241.875, 25, -2.5
+        worldX, worldZ, 1285, -1266.25, 35, -7
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
