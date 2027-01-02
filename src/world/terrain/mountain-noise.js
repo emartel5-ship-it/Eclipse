@@ -76,3 +76,13 @@ export function sampleRidgedMountainSignal(worldX, worldZ) {
   const normalized = Math.max(0, Math.min(1, (ridged * 0.82 + (detail + 1) * 0.09 - 0.28) / 0.62));
   return Math.pow(normalized, 2.5);
 }
+
+
+/** Small deterministic linear-colour variation for grass and exposed rock. */
+export function sampleTerrainSurfaceGrit(worldX, worldZ, slope = 0) {
+  if (![worldX, worldZ, slope].every(Number.isFinite)) return 1;
+  const broad = simplex2(worldX * 0.083 + 41.7, worldZ * 0.083 - 17.3);
+  const fine = simplex2(worldX * 0.19 - 8.2, worldZ * 0.19 + 29.4);
+  const roughnessWeight = 0.65 + 0.35 * Math.max(0, Math.min(1, slope));
+  return 1 + (broad * 0.012 + fine * 0.006) * roughnessWeight;
+}
