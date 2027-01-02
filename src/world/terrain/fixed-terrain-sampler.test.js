@@ -126,7 +126,8 @@ test("Highlands–Forest gorge fades its outer shoulder into regional terrain wi
     center[0] + normal[0] * 120,
     center[1] + normal[1] * 120
   );
-  assert.equal(inner.transition?.edgeBlend, 0);
+  assert.ok(inner.transition?.edgeBlend > 0.45 && inner.transition?.edgeBlend < 0.55,
+    "the wider shoulder fade should be halfway blended at the inner survey point");
   assert.ok(edge.transition?.edgeBlend > 0.999);
   assert.ok(maximumStep < 2,
     `the gorge shoulder should ease into regional terrain without a lip; maximumStep=${maximumStep}`);
@@ -176,7 +177,9 @@ test("upstream river valley uses measured 180 m shoulders and tapers before biom
 
   assert.ok(wideShoulder);
   assert.equal(wideShoulder.transition?.corridorId, "highlands-forest-river");
-  assert.equal(wideShoulder.transition.edgeBlend, 0);
+  assert.ok(wideShoulder.transition.edgeBlend > 0 &&
+    wideShoulder.transition.edgeBlend < 1,
+    "the 48 m outer fade should begin smoothly within the upstream shoulder");
   assert.ok(taperedShoulder);
   assert.equal(taperedShoulder.transition?.corridorId, "highlands-forest-river");
   assert.ok(taperedShoulder.transition.edgeBlend > 0 &&
