@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   hydraulic-erosion:
@@ -24,9 +24,24 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run 400,000-raindrop main-world erosion
         run: npm run terrain:erode
+      - name: Build playable application with generated erosion layer
+        run: npm run build
+      - name: Run terrain runtime and sampler tests
+        run: node --test src/world/terrain/fixed-world-surface-sampler.test.js src/world/terrain/world-terrain-runtime.test.js
+      - name: Commit generated main-world erosion layer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/world/terrain/main-world-hydraulic-erosion.json
+          if git diff --cached --quiet; then
+            echo "Generated erosion layer is unchanged."
+          else
+            git commit -m "Add generated main-world hydraulic erosion layer [skip ci]"
+            git push
+          fi
       - name: Upload erosion report and elevation layer
         uses: actions/upload-artifact@v4
         with:
           name: eclipse-main-world-hydraulic-erosion
-          path: public/data/main-world-hydraulic-erosion.json
+          path: src/world/terrain/main-world-hydraulic-erosion.json
           if-no-files-found: error
