@@ -9,6 +9,7 @@ import { sampleFixedWorldSurfaceAt } from "./world/terrain/fixed-world-surface-s
 import { WORLD_SIZE } from "./world/terrain/world-layout.js";
 import { sceneToWorldCoordinates, worldToSceneCoordinates, worldHeightToSceneHeight, PROTOTYPE_WORLD_ORIGIN } from "./world/terrain/prototype-world-transform.js";
 import { createAncientForestVegetationRuntime } from "./world/environment/ancient-forest-vegetation-runtime.js";
+import { createCloseRangeGroundDetail } from "./world/environment/close-range-ground-detail.js";
 import { createWorldTerrainRuntime } from "./world/terrain/world-terrain-runtime.js";
 import {
   buildForestKingdomRoadSurfaceData
@@ -2111,6 +2112,7 @@ function animate() {
   const worldPosition = testMapMode ? null : sceneToWorldCoordinates(player.position.x, player.position.z);
   if (worldPosition && worldTerrainRuntime) worldTerrainRuntime.update(worldPosition.x, worldPosition.z);
   if (worldPosition && forestVegetationRuntime) forestVegetationRuntime.update(worldPosition.x, worldPosition.z);
+  if (worldPosition && closeRangeGroundDetail) closeRangeGroundDetail.update(worldPosition.x, worldPosition.z);
   if (worldPosition && worldMap) worldMap.update(worldPosition.x, worldPosition.z, player.rotation.y);
   renderer.render(scene, camera);
 }
@@ -2135,6 +2137,25 @@ try {
 }
 globalThis.__ECLIPSE_FOREST_DIAGNOSTICS__ = () =>
   forestVegetationRuntime?.getStats() ?? Object.freeze({ state: "unavailable" });
+
+let closeRangeGroundDetail = null;
+try {
+  if (!testMapMode && !terrainQaMode) {
+    closeRangeGroundDetail = createCloseRangeGroundDetail(scene, {
+      sampleSurface: sampleFixedWorldSurfaceAt,
+      worldToScene: worldToSceneCoordinates,
+      worldHeightToSceneHeight,
+      radius: 40,
+      spacing: 2.5,
+      maxGrass: 720,
+      maxPebbles: 260
+    });
+  }
+} catch (error) {
+  console.error("ECLIPSE close-range ground detail could not initialize:", error);
+}
+globalThis.__ECLIPSE_GROUND_DETAIL_DIAGNOSTICS__ = () =>
+  closeRangeGroundDetail?.getStats() ?? Object.freeze({ state: "unavailable" });
 
 if (!testMapMode) attachWorldProgressPreview();
 if (testMapMode) status.textContent = "MESHY TEST MAP · lightweight scene";
