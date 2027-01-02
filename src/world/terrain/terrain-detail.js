@@ -579,10 +579,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
       const northwatchWesternSaddle = ellipticalRadial(
-        worldX, worldZ, 980, -1510, 250, 190, -18
+        worldX, worldZ, 980, -1510, 230, 175, -20
       );
       const northwatchEasternSaddle = ellipticalRadial(
-        worldX, worldZ, 1250, -1470, 120, 85, -40
+        worldX, worldZ, 1250, -1470, 140, 100, -36
       );
       const northwatchCrownRidgeDistance = distanceToPolyline(
         worldX, worldZ, [
@@ -596,7 +596,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
-        worldX, worldZ, 1150, -1650, 260, 160, 34
+        worldX, worldZ, 1150, -1650, 300, 190, 30
       );
       // A broken, high alpine backbone rises behind the crown. The offset
       // crest and two short buttresses create a jagged mountain skyline while
@@ -660,6 +660,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const northwatchLeeNotch = radial(worldX, worldZ, 1245, -1485, 92, -3.2);
       const easternSummitDome = radial(worldX, worldZ, 1510, -1260, 235, 27);
+      const northwatchEasternRidgeShoulder = radial(worldX, worldZ, 1600, -1170, 180, 28);
       // Widen the main massif into a coherent mountain body beneath the ridge.
       const massifShoulder = radial(worldX, worldZ, 1080, -1510, 365, 18);
       const westernFoothillBench = radial(worldX, worldZ, 430, -1370, 310, 7);
@@ -915,7 +916,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwatchWesternButtress + northwatchEasternButtress +
         northwatchFrontCouloirA + northwatchFrontCouloirB + northwatchCrownRidge +
         northwatchWestGully + northwatchEastGully + northwatchLeeNotch +
-        easternSummitDome + massifShoulder + westernFoothillBench +
+        easternSummitDome + northwatchEasternRidgeShoulder + massifShoulder + westernFoothillBench +
         westernGatewayApron + gatewayFoothillRise + passApproachSaddle +
         westernButtressShoulder + westernButtress + northernSpurShoulder + northernSpur + easternButtressShoulder + easternButtress + northeastShoulderRidge + easternSpurShoulder + easternSpur +
         easternCirqueRim + easternCirqueBowl + westernCirqueRim +
