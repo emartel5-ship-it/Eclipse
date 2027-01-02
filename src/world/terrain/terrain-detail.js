@@ -574,7 +574,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 1120, -1510, 390, 410, 56
       );
       const northwatchEasternTooth = ellipticalRadial(
-        worldX, worldZ, 1380, -1480, 275, 250, 54
+        worldX, worldZ, 1410, -1450, 330, 300, 48
       );
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
@@ -817,9 +817,20 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const glacialValley = -80 * gaussian(
         distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 160
       );
-      const highlandsRiverBendNotch = radial(
-        worldX, worldZ, 1285, -1266.25, 35, -7
-      );
+      const riverRampDx = -70;
+      const riverRampDz = 97.5;
+      const riverRampLengthSquared = riverRampDx * riverRampDx + riverRampDz * riverRampDz;
+      const riverRampProgress = Math.max(0, Math.min(1,
+        ((worldX - 1320) * riverRampDx + (worldZ + 1315) * riverRampDz) /
+          riverRampLengthSquared
+      ));
+      const riverRampCrossDistance = Math.abs(
+        (worldX - 1320) * riverRampDz - (worldZ + 1315) * riverRampDx
+      ) / Math.sqrt(riverRampLengthSquared);
+      const riverRampEase = riverRampProgress * riverRampProgress *
+        (3 - 2 * riverRampProgress);
+      const highlandsRiverGradeRamp = -8 * (1 - riverRampEase) *
+        gaussian(riverRampCrossDistance, 70);
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
       const centralValleyBench = 5.5 * gaussian(
@@ -918,7 +929,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         southeastEasternShoulder + southeastEasternCrest +
         southeastSouthernShoulder + southeastSouthernCrest +
         easternFoothillFanChannel + easternFoothillFanIncision +
-        easternFoothillFanApron + cirqueOutletTrough + cirqueOutletCut + glacialValley + highlandsRiverBendNotch + centralValleyBench +
+        easternFoothillFanApron + cirqueOutletTrough + cirqueOutletCut + glacialValley + highlandsRiverGradeRamp + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
         passOutletFan + passTributarySwale + passTributaryCut +
