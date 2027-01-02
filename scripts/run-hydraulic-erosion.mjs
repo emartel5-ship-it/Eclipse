@@ -35,6 +35,7 @@ const CONFIG = Object.freeze({
   talusSlope: 0.75,
   thermalTransferRate: 0.2,
   maxThermalTransferPerPass: 0.05,
+  maxThermalShiftPerNode: 0.35,
   output: "public/data/main-world-hydraulic-erosion.json"
 });
 
@@ -227,6 +228,8 @@ for (let drop = 0; drop < CONFIG.raindrops; drop++) {
 // exceeds the chosen repose threshold. Transfers are simultaneous per pass,
 // so scan order cannot bias the resulting ridges or fans.
 const thermalDelta = new Float64Array(COUNT);
+const thermalOutgoingTotal = new Float64Array(COUNT);
+const thermalIncomingTotal = new Float64Array(COUNT);
 const neighborOffsets = [
   [-1, 0, SPACING_X], [1, 0, SPACING_X],
   [0, -1, SPACING_Z], [0, 1, SPACING_Z],
@@ -259,10 +262,15 @@ for (let pass = 0; pass < CONFIG.thermalIterations; pass++) {
       if (bestIndex < 0) continue;
       const amount = Math.min(
         bestExcess * CONFIG.thermalTransferRate,
-        CONFIG.maxThermalTransferPerPass
+        CONFIG.maxThermalTransferPerPass,
+        CONFIG.maxThermalShiftPerNode - thermalOutgoingTotal[index],
+        CONFIG.maxThermalShiftPerNode - thermalIncomingTotal[bestIndex]
       );
+      if (amount <= 0) continue;
       thermalDelta[index] -= amount;
       thermalDelta[bestIndex] += amount;
+      thermalOutgoingTotal[index] += amount;
+      thermalIncomingTotal[bestIndex] += amount;
       passMoved += amount;
     }
   }
@@ -292,7 +300,7 @@ if (Math.abs(eroded - deposited - sedimentExported) > 1e-5) {
 
 const report = {
   algorithm: "deterministic-grid-hydraulic-droplet-erosion",
-  version: 5,
+  version: 6,
   world: { width: WORLD_SIZE.width, depth: WORLD_SIZE.depth },
   grid: { columns: SIZE, rows: SIZE, spacingX: SPACING_X, spacingZ: SPACING_Z },
   config: CONFIG,
