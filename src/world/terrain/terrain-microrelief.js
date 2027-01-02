@@ -61,7 +61,7 @@ export function sampleTerrainMicrorelief(worldX, worldZ, slopeAttenuation = 1) {
 
   return (
     sampleValueNoise(x / 128, z / 128) * 0.9 +
-    sampleValueNoise(x / 64 + 31.7, z / 64 - 12.3) * 0.42 +
-    sampleValueNoise(x / 32 - 19.1, z / 32 + 7.6) * 0.18
+    sampleValueNoise(x / 64 + 31.7, z / 64 - 12.3) * 0.42 * attenuation +
+    sampleValueNoise(x / 32 - 19.1, z / 32 + 7.6) * 0.18 * attenuation
   );
 }
