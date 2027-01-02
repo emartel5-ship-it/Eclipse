@@ -372,19 +372,21 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const mistwoodRangeDistance = distanceToPolyline(
         worldX, worldZ, FOREST_MISTWOOD_RANGE
       );
-      const mistwoodRangeShoulder = 52 * gaussian(mistwoodRangeDistance, 320);
-      const mistwoodRangeCrest = 96 * gaussian(mistwoodRangeDistance, 145);
+      const mistwoodRangeShoulder = 13 * gaussian(mistwoodRangeDistance, 230);
+      const mistwoodRangeCrest = 34 * gaussian(mistwoodRangeDistance, 118);
       const mistwoodWesternPeak = ellipticalRadial(
-        worldX, worldZ, -1630, -760, 185, 150, 48
+        worldX, worldZ, -1630, -760, 175, 145, 18
       );
       const mistwoodEasternPeak = ellipticalRadial(
-        worldX, worldZ, -1050, -850, 175, 145, 42
+        worldX, worldZ, -1050, -850, 155, 135, 15
       );
-      const mistwoodWesternSaddle = ellipticalRadial(
-        worldX, worldZ, -1370, -790, 85, 105, -18
+      // A foreground shoulder and a higher northern crown give the clearing
+      // a readable mountain silhouette without lifting the entire saddle.
+      const mistwoodClearingCrown = ellipticalRadial(
+        worldX, worldZ, -1630, -470, 190, 165, 62
       );
-      const mistwoodEasternSaddle = ellipticalRadial(
-        worldX, worldZ, -1210, -810, 78, 96, -14
+      const mistwoodNorthCrown = ellipticalRadial(
+        worldX, worldZ, -1050, -1050, 165, 145, 48
       );
 
       const westernSpineShoulder = 4.2 * gaussian(westernSpineDistance, 220);
@@ -533,7 +535,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwesternWoodlandShoulder + upperWoodlandSaddle +
         southernWoodlandShelf + westernWoodlandHummock + northernWoodlandShoulder +
         westernSouthernBench + clearingEasternShoulder +
-        mistwoodRangeShoulder + mistwoodRangeCrest + mistwoodWesternPeak + mistwoodEasternPeak + mistwoodWesternSaddle + mistwoodEasternSaddle +
+        mistwoodRangeShoulder + mistwoodRangeCrest + mistwoodWesternPeak + mistwoodEasternPeak + mistwoodClearingCrown + mistwoodNorthCrown + mistwoodWesternSaddle + mistwoodEasternSaddle +
         westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
         northRootwoodShoulder + northRootwoodRidge + riverValley + riverFloodplain +
         riverTerrace + riverbed + southernRiverOutletApron +
