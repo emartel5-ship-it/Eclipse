@@ -155,6 +155,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
   const lastRow = Math.ceil(maxZ / sampleSpacing) - 1;
   const positions = [];
   const normals = [];
+  const colors = [];
   const terrainSampleCache = new Map();
   let terrainSampleRequests = 0;
   const sampleAt = (worldX, worldZ) => {
@@ -267,13 +268,17 @@ export function buildWorldTerrainChunkMeshData(chunk, {
           // the triangle centre. Keeping the centre's material pair stable
           // avoids per-vertex material changes, while interpolating its blend
           // weight removes the visible constant-weight triangular patches.
+          const triangleVertexColors = [];
           const triangleVertexBlendWeights = triangle.map(([worldX, worldZ], vertex) => {
             const vertexSample = vertexSamples[vertex];
             if (!vertexSample) return style.blendWeight ?? 0;
             const vertexSlope = sampleSlope(
               worldX, worldZ, Math.min(2, sampleSpacing / 4), vertexSample, sampleAt
             );
-            if (vertexSlope === null) return style.blendWeight ?? 0;
+            if (vertexSlope === null) {
+              triangleVertexColors.push(getStyleColor(style) ?? [1, 1, 1]);
+              return style.blendWeight ?? 0;
+            }
             const vertexStyle = sampleTerrainSurfaceStyle({
               regionId: vertexSample.regionId,
               elevation: vertexSample.terrainHeight,
@@ -281,6 +286,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
               worldX,
               worldZ
             });
+            triangleVertexColors.push(getStyleColor(vertexStyle) ?? [1, 1, 1]);
             if (!style.blendMaterialId) return 0;
             return projectTerrainStyleOntoMaterialPair(
               vertexStyle,
@@ -309,6 +315,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
             const sample = vertexSamples[vertex];
             positions.push(worldX, sample.terrainHeight, worldZ);
             normals.push(...sampleTerrainNormal(worldX, worldZ, sample, sampleAt));
+            colors.push(...triangleVertexColors[vertex]);
             // UVs remain in world metres; the material contract controls tiling.
             uvs.push(worldX, worldZ);
           }
@@ -340,6 +347,7 @@ export function buildWorldTerrainChunkMeshData(chunk, {
     triangleCount: indices.length / 3,
     positions: Object.freeze(positions),
     normals: Object.freeze(normals),
+    colors: Object.freeze(colors),
     uvs: Object.freeze(uvs),
     indices: Object.freeze(indices),
     triangleMaterialIds: Object.freeze(triangleMaterialIds),
