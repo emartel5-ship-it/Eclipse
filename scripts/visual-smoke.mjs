@@ -254,12 +254,12 @@ try {
     return setCamera({
       // Capture Northwatch from the southern approach, with the camera
       // looking across the ridge rather than directly up its nearest slope.
-      cameraX: 420,
-      cameraZ: -900,
-      cameraHeightAboveGround: 42,
-      targetX: 1450,
-      targetZ: -1580,
-      targetHeightAboveGround: 24
+      cameraX: 1850,
+      cameraZ: -800,
+      cameraHeightAboveGround: 35,
+      targetX: 1120,
+      targetZ: -1510,
+      targetHeightAboveGround: 45
     });
   });
   await page.waitForTimeout(1500);
