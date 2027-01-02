@@ -14,6 +14,11 @@ function makeMeshData() {
       1, 0, 0, 1, 0, 1, 0, 0, 1,
       1, 0, 1, 2, 0, 1, 2, 0, 2
     ],
+    colors: [
+      0.2, 0.3, 0.15, 0.25, 0.35, 0.18, 0.3, 0.4, 0.2,
+      0.35, 0.4, 0.22, 0.4, 0.45, 0.25, 0.45, 0.5, 0.3,
+      0.55, 0.56, 0.54, 0.6, 0.61, 0.59, 0.65, 0.66, 0.64
+    ],
     normals: [
       0.6, 0.8, 0, 0.6, 0.8, 0, 0.6, 0.8, 0,
       0.6, 0.8, 0, 0.6, 0.8, 0, 0.6, 0.8, 0,
@@ -36,6 +41,8 @@ test("Three.js adapter welds shared vertices for continuous terrain normals", ()
   assert.equal(geometry.getAttribute("uv").count, 9);
   assert.equal(geometry.getAttribute("uv2").count, 9);
   assert.equal(geometry.getAttribute("normal").count, 9);
+  assert.equal(geometry.getAttribute("color").count, 9);
+  assert.ok(Math.abs(geometry.getAttribute("color").getX(0) - 0.2) < 1e-6);
   assert.ok(Math.abs(geometry.getAttribute("normal").getX(0) - 0.6) < 1e-6);
   assert.ok(Math.abs(geometry.getAttribute("normal").getY(0) - 0.8) < 1e-6);
   assert.deepEqual(result.blendMaterialIds, ["forest-floor", "forest-moss"]);
@@ -152,9 +159,12 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   };
   mesh.material[0].onBeforeCompile(shader, {});
   assert.match(shader.vertexShader, /attribute float blendWeight/);
+  assert.match(shader.vertexShader, /attribute vec3 color/);
+  assert.match(shader.vertexShader, /vTerrainVertexColor = color/);
   assert.match(shader.vertexShader, /vTerrainBlendPosition = position/);
   assert.match(shader.fragmentShader, /terrainBlendColor/);
   assert.match(shader.fragmentShader, /diffuseColor\.rgb = mix/);
+  assert.match(shader.fragmentShader, /\* vTerrainVertexColor/);
   assert.match(shader.fragmentShader, /eclipseNaturalBlendWeight/);
   assert.match(shader.fragmentShader, /eclipseValueNoise/);
   assert.ok(shader.uniforms.terrainBlendColor);
