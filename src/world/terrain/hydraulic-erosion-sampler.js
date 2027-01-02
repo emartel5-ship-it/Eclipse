@@ -1,4 +1,4 @@
-import erosionLayer from "./main-world-hydraulic-erosion.json";
+import erosionLayer from "./main-world-hydraulic-erosion.json" with { type: "json" };
 import { WORLD_SIZE } from "./world-layout.js";
 
 const GRID = erosionLayer.grid;
