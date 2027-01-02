@@ -87,10 +87,10 @@ function sampleBilinear(x, z) {
   const z0 = Math.floor(gz);
   const tx = gx - x0;
   const tz = gz - z0;
-  const a = heights[indexOf(x0, z0)];
-  const b = heights[indexOf(x0 + 1, z0)];
-  const c = heights[indexOf(x0, z0 + 1)];
-  const d = heights[indexOf(x0 + 1, z0 + 1)];
+  const a = heights[indexOf(x0, z0)] + deltas[indexOf(x0, z0)];
+  const b = heights[indexOf(x0 + 1, z0)] + deltas[indexOf(x0 + 1, z0)];
+  const c = heights[indexOf(x0, z0 + 1)] + deltas[indexOf(x0, z0 + 1)];
+  const d = heights[indexOf(x0 + 1, z0 + 1)] + deltas[indexOf(x0 + 1, z0 + 1)];
   return {
     height: (a * (1 - tx) + b * tx) * (1 - tz) +
       (c * (1 - tx) + d * tx) * tz,
