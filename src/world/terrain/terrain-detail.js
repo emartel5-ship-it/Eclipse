@@ -582,7 +582,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, 980, -1510, 230, 175, -20
       );
       const northwatchEasternSaddle = ellipticalRadial(
-        worldX, worldZ, 1250, -1470, 120, 85, -40
+        worldX, worldZ, 1250, -1470, 140, 100, -36
       );
       const northwatchCrownRidgeDistance = distanceToPolyline(
         worldX, worldZ, [
@@ -596,7 +596,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // A long, weathered northern shoulder gives the summit a second
       // skyline tier and keeps the approach from reading as one round dome.
       const northwatchNorthFaceRidge = ellipticalRadial(
-        worldX, worldZ, 1150, -1650, 260, 160, 34
+        worldX, worldZ, 1150, -1650, 300, 190, 30
       );
       // A broken, high alpine backbone rises behind the crown. The offset
       // crest and two short buttresses create a jagged mountain skyline while
