@@ -50,3 +50,22 @@ test("close-range ground detail ignores roads and invalid terrain samples", () =
   assert.equal(stats.totalInstances, 0);
   runtime.dispose();
 });
+
+test("close-range grass material includes a time-driven wind deformation", () => {
+  const scene = new Group();
+  const runtime = createCloseRangeGroundDetail(scene, {
+    sampleSurface: () => ({ surfaceType: "terrain", surfaceHeight: 100 }),
+    worldToScene: (x, z) => ({ x, z }),
+    worldHeightToSceneHeight: height => height,
+    maxGrass: 8,
+    maxPebbles: 4
+  });
+  const grassMaterial = scene.children[0].children[0].material;
+  const shader = { uniforms: {}, vertexShader: "#include <common>\\nvoid main() {\\n#include <begin_vertex>\\n}" };
+  grassMaterial.onBeforeCompile(shader);
+  assert.match(shader.vertexShader, /uEclipseGrassWindTime/);
+  assert.match(shader.vertexShader, /eclipseWindWave/);
+  runtime.update(0, 0, 12.5);
+  assert.equal(shader.uniforms.uEclipseGrassWindTime.value, 0);
+  runtime.dispose();
+});
