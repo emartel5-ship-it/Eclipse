@@ -689,7 +689,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         worldX, worldZ, HIGHLANDS_EASTERN_BUTTRESS
       );
       const easternButtressShoulder = 2.0 * gaussian(easternButtressDistance, 195);
-      const easternButtress = 12 * gaussian(easternButtressDistance, 130);
+      const easternButtress = 8 * gaussian(easternButtressDistance, 112);
       // A broad outer shoulder ridge parallels the hanging-valley wall. It
       // gives the north-east massif a second connected spine instead of a
       // single wall rising abruptly above the tributary floor.
@@ -813,8 +813,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialValley = -120 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 230
+      const glacialValley = -72 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 180
       );
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
