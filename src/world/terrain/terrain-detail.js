@@ -579,7 +579,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
       const northwatchWesternSaddle = ellipticalRadial(
-        worldX, worldZ, 980, -1510, 180, 135, -26
+        worldX, worldZ, 980, -1510, 210, 160, -22
       );
       const northwatchEasternSaddle = ellipticalRadial(
         worldX, worldZ, 1250, -1470, 108, 76, -42
@@ -713,8 +713,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const westernCirqueRimDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_WESTERN_CIRQUE_RIM
       );
-      const westernCirqueRim = 8.2 * gaussian(westernCirqueRimDistance, 78);
-      const westernCirqueBowl = radial(worldX, worldZ, 500, -1250, 145, -28);
+      const westernCirqueRim = 8.2 * gaussian(westernCirqueRimDistance, 90);
+      const westernCirqueBowl = radial(worldX, worldZ, 500, -1250, 165, -28);
       const westernCirqueShoulder = radial(worldX, worldZ, 515, -1510, 205, 5.5);
       const westernCirqueOutletDistance = distanceToPolyline(
         worldX, worldZ, HIGHLANDS_WESTERN_CIRQUE_OUTLET
@@ -814,12 +814,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialDistance = Math.max(0,
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY) - 80
+      const glacialValley = -80 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 160
       );
-      const glacialValley =
-        -74 * gaussian(glacialDistance, 500) -
-        6 * gaussian(glacialDistance, 100);
+      const highlandsRiverBendNotch = radial(
+        worldX, worldZ, 1267.5, -1241.875, 25, -2.5
+      );
       // A broad, stepped shoulder above the trough breaks up the long valley
       // walls and creates natural benches for traversable routes.
       const centralValleyBench = 5.5 * gaussian(
@@ -918,7 +918,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         southeastEasternShoulder + southeastEasternCrest +
         southeastSouthernShoulder + southeastSouthernCrest +
         easternFoothillFanChannel + easternFoothillFanIncision +
-        easternFoothillFanApron + cirqueOutletTrough + cirqueOutletCut + glacialValley + centralValleyBench +
+        easternFoothillFanApron + cirqueOutletTrough + cirqueOutletCut + glacialValley + highlandsRiverBendNotch + centralValleyBench +
         hangingValley + hangingValleyCut + hangingValleyWall +
         valleyConfluence + passOutletTrough + passOutletIncision +
         passOutletFan + passTributarySwale + passTributaryCut +
