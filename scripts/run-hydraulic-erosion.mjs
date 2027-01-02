@@ -32,10 +32,11 @@ const CONFIG = Object.freeze({
   maxErosionPerStep: 0.00005,
   maxDepositionPerStep: 0.00005,
   thermalIterations: 12,
-  talusSlope: 0.75,
-  thermalTransferRate: 0.2,
-  maxThermalTransferPerPass: 0.05,
-  maxThermalShiftPerNode: 0.35,
+  // A 4.5 m rise over 10 m is roughly a natural coarse-grid scree repose.
+  talusSlope: 4.5,
+  thermalTransferRate: 0.12,
+  maxThermalTransferPerPass: 0.025,
+  maxThermalShiftPerNode: 0.2,
   output: "public/data/main-world-hydraulic-erosion.json"
 });
 
@@ -226,9 +227,10 @@ for (let drop = 0; drop < CONFIG.raindrops; drop++) {
 
 const hydraulicOnlyDeltas = new Float32Array(deltas);
 
-// Rockfall / talus relaxation: redistribute material only where a slope
-// exceeds the chosen repose threshold. Transfers are simultaneous per pass,
-// so scan order cannot bias the resulting ridges or fans.
+// Rockfall / talus relaxation. Use a coarse-grid repose angle and
+// distribute each source node's movement across every qualifying downslope
+// neighbour. This avoids the directional contour bands caused by selecting
+// only one steepest neighbour. All transfers are simultaneous per pass.
 const thermalDelta = new Float64Array(COUNT);
 const thermalOutgoingTotal = new Float64Array(COUNT);
 const thermalIncomingTotal = new Float64Array(COUNT);
@@ -248,32 +250,38 @@ for (let pass = 0; pass < CONFIG.thermalIterations; pass++) {
     for (let x = 1; x < CELLS; x++) {
       const index = indexOf(x, z);
       const height = heights[index] + deltas[index];
-      let bestIndex = -1;
-      let bestExcess = 0;
+      const candidates = [];
+      let totalExcess = 0;
       for (const [ox, oz, distance] of neighborOffsets) {
-        const nx = x + ox;
-        const nz = z + oz;
-        const neighbor = indexOf(nx, nz);
+        const neighbor = indexOf(x + ox, z + oz);
         const neighborHeight = heights[neighbor] + deltas[neighbor];
         const excess = height - neighborHeight - CONFIG.talusSlope * distance;
-        if (excess > bestExcess) {
-          bestExcess = excess;
-          bestIndex = neighbor;
+        if (excess > 0) {
+          candidates.push([neighbor, excess]);
+          totalExcess += excess;
         }
       }
-      if (bestIndex < 0) continue;
-      const amount = Math.min(
-        bestExcess * CONFIG.thermalTransferRate,
+      if (!candidates.length) continue;
+      const availableOut = Math.min(
         CONFIG.maxThermalTransferPerPass,
-        CONFIG.maxThermalShiftPerNode - thermalOutgoingTotal[index],
-        CONFIG.maxThermalShiftPerNode - thermalIncomingTotal[bestIndex]
+        CONFIG.maxThermalShiftPerNode - thermalOutgoingTotal[index]
       );
-      if (amount <= 0) continue;
-      thermalDelta[index] -= amount;
-      thermalDelta[bestIndex] += amount;
-      thermalOutgoingTotal[index] += amount;
-      thermalIncomingTotal[bestIndex] += amount;
-      passMoved += amount;
+      const requested = Math.min(totalExcess * CONFIG.thermalTransferRate, availableOut);
+      if (requested <= 0) continue;
+
+      let movedFromNode = 0;
+      for (const [neighbor, excess] of candidates) {
+        const proportionalShare = requested * (excess / totalExcess);
+        const availableIn = CONFIG.maxThermalShiftPerNode - thermalIncomingTotal[neighbor];
+        const amount = Math.min(proportionalShare, availableIn);
+        if (amount <= 0) continue;
+        thermalDelta[index] -= amount;
+        thermalDelta[neighbor] += amount;
+        thermalIncomingTotal[neighbor] += amount;
+        movedFromNode += amount;
+      }
+      thermalOutgoingTotal[index] += movedFromNode;
+      passMoved += movedFromNode;
     }
   }
   for (let i = 0; i < COUNT; i++) deltas[i] += thermalDelta[i];
@@ -302,7 +310,7 @@ if (Math.abs(eroded - deposited - sedimentExported) > 1e-5) {
 
 const report = {
   algorithm: "deterministic-grid-hydraulic-droplet-erosion",
-  version: 7,
+  version: 8,
   world: { width: WORLD_SIZE.width, depth: WORLD_SIZE.depth },
   grid: { columns: SIZE, rows: SIZE, spacingX: SPACING_X, spacingZ: SPACING_Z },
   config: CONFIG,
