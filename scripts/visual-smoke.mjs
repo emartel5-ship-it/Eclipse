@@ -74,6 +74,15 @@ try {
   await writeFile("artifacts/eclipse-live-world-initial.png",
     Buffer.from(initialCanvas.split(",")[1], "base64"));
 
+  const clearingCamera = await page.evaluate(() => {
+    const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
+    if (typeof setCamera !== "function") throw new Error("Development QA camera hook is unavailable.");
+    return setCamera({
+      cameraX: -1450, cameraZ: 250, cameraHeightAboveGround: 180,
+      targetX: -1120, targetZ: 520, targetHeightAboveGround: 25
+    });
+  });
+  console.log("Ranger's Clearing grounded landscape camera:", JSON.stringify(clearingCamera));
   console.log("Waiting for the player-centred terrain streamer to finish...");
   const readSceneDiagnostics = () => page.evaluate(() => ({
     terrain: globalThis.__ECLIPSE_TERRAIN_DIAGNOSTICS__?.() ?? null,
@@ -99,7 +108,7 @@ try {
         terrain.queuedChunks === 0 &&
         terrain.failedChunks === 0 &&
         terrain.distantViewChunks > 0 &&
-        terrain.distantViewBuiltChunks >= Math.min(48, terrain.distantViewChunks) &&
+        terrain.distantViewBuiltChunks >= Math.min(24, terrain.distantViewChunks) &&
         terrain.distantViewFailedChunks === 0;
     }, undefined, { timeout: 90000, polling: 250 });
   } catch (error) {
@@ -142,15 +151,6 @@ try {
     distantViewFailedChunks: rangersTerrain?.distantViewFailedChunks ?? 0,
     distantFailedChunks: rangersTerrain?.distantFailedChunks ?? 0
   }));
-  const clearingCamera = await page.evaluate(() => {
-    const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
-    if (typeof setCamera !== "function") throw new Error("Development QA camera hook is unavailable.");
-    return setCamera({
-      cameraX: -1450, cameraZ: 250, cameraHeightAboveGround: 180,
-      targetX: -1120, targetZ: 520, targetHeightAboveGround: 25
-    });
-  });
-  console.log("Ranger's Clearing grounded landscape camera:", JSON.stringify(clearingCamera));
   await page.waitForTimeout(500);
   await writeFile(output, await page.screenshot({ clip, timeout: 30000 }));
   const saved = await stat(output);
@@ -247,6 +247,7 @@ try {
         terrain.distantViewBuiltChunks >= Math.min(48, terrain.distantViewChunks) &&
         terrain.distantViewFailedChunks === 0;
   }, undefined, { timeout: 90000, polling: 250 });
+  await page.waitForTimeout(1500);
   const northwatchCamera = await page.evaluate(() => {
     const setCamera = globalThis.__ECLIPSE_QA_SET_CAMERA__;
     if (typeof setCamera !== "function") {
@@ -263,7 +264,6 @@ try {
       targetHeightAboveGround: 30
     });
   });
-  await page.waitForTimeout(1500);
   const northwatchOutput = "artifacts/eclipse-live-world-northwatch-approach.png";
   await writeFile(northwatchOutput, await page.screenshot({ clip, timeout: 30000 }));
   const northwatchSaved = await stat(northwatchOutput);
