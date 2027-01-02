@@ -568,10 +568,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // The broad bases overlap, while the shallow saddle keeps their skyline
       // distinct without creating detached spikes.
       const northwatchWesternHorn = ellipticalRadial(
-        worldX, worldZ, 850, -1510, 520, 470, 54
+        worldX, worldZ, 850, -1510, 540, 490, 50
       );
       const northwatchCentralCrown = ellipticalRadial(
-        worldX, worldZ, 1120, -1510, 390, 410, 56
+        worldX, worldZ, 1120, -1510, 430, 450, 52
       );
       const northwatchEasternTooth = ellipticalRadial(
         worldX, worldZ, 1380, -1480, 275, 250, 54
@@ -579,7 +579,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Deep, broad saddles separate the three weathered summit shoulders.
       // They remain rounded so the skyline is broken without becoming spiky.
       const northwatchWesternSaddle = ellipticalRadial(
-        worldX, worldZ, 980, -1510, 210, 160, -22
+        worldX, worldZ, 980, -1510, 240, 180, -18
       );
       const northwatchEasternSaddle = ellipticalRadial(
         worldX, worldZ, 1250, -1470, 108, 76, -42
@@ -637,7 +637,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
           [1320, -1450], [1350, -1350], [1390, -1260]
         ]), 31
       );
-      const northwatchCrownRidge = 10 * gaussian(
+      const northwatchCrownRidge = 8 * gaussian(
         northwatchCrownRidgeDistance, 120
       );
       // Erosion has cut two oblique gullies into the summit flanks. Their
@@ -814,8 +814,8 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Keep the glacial trough visibly lower than the surrounding massif,
       // even where broad summit shoulders approach it. The wider profile also
       // avoids an abrupt cross-slope where the authored river follows the trough.
-      const glacialValley = -80 * gaussian(
-        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 160
+      const glacialValley = -72 * gaussian(
+        distanceToPolyline(worldX, worldZ, HIGHLANDS_GLACIAL_VALLEY), 190
       );
       const highlandsRiverBendNotch = radial(
         worldX, worldZ, 1267.5, -1241.875, 25, -2.5
