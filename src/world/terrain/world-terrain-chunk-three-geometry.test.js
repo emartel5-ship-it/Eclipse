@@ -167,6 +167,8 @@ test("terrain chunk mesh creates real per-pair shader blends and remains detache
   assert.match(shader.fragmentShader, /\* vTerrainVertexColor/);
   assert.match(shader.fragmentShader, /eclipseNaturalBlendWeight/);
   assert.match(shader.fragmentShader, /eclipseValueNoise/);
+  assert.match(shader.fragmentShader, /eclipseProceduralGround/);
+  assert.match(shader.fragmentShader, /eclipseGroundFbm/);
   assert.ok(shader.uniforms.terrainBlendColor);
   assert.equal(shader.uniforms.terrainBlendHasMap.value, true);
   assert.equal(shader.uniforms.terrainBlendRepeat.value, mossTexture.repeat);
