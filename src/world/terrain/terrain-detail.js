@@ -570,7 +570,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const northwatchWesternHorn = ellipticalRadial(
         worldX, worldZ, 850, -1510, 540, 490, 50
       );
-      const northwatchCentralCrown = ellipticalRadial(
+      const northwatchBackboneCentralCrown = ellipticalRadial(
         worldX, worldZ, 1120, -1510, 430, 450, 52
       );
       const northwatchEasternTooth = ellipticalRadial(
@@ -616,13 +616,13 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // Three connected alpine crowns add a broken skyline above the broad
       // massif. Their shoulders overlap the backbone, while shallow saddles
       // retain a continuous traversable ridge rather than isolated spikes.
-      const northwatchWesternCrown = ellipticalRadial(
+      const northwatchBackboneWesternCrown = ellipticalRadial(
         worldX, worldZ, 930, -1770, 135, 112, 42
       );
-      const northwatchCentralCrown = ellipticalRadial(
+      const northwatchBackboneCentralCrown = ellipticalRadial(
         worldX, worldZ, 1080, -1785, 145, 118, 48
       );
-      const northwatchEasternCrown = ellipticalRadial(
+      const northwatchBackboneEasternCrown = ellipticalRadial(
         worldX, worldZ, 1240, -1740, 138, 116, 40
       );
       const northwatchCrownSaddleWest = ellipticalRadial(
@@ -921,10 +921,10 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const easternFoothillSpineShoulder = 1.8 * gaussian(easternFoothillSpineDistance, 190);
       const easternFoothillSpine = 4.4 * gaussian(easternFoothillSpineDistance, 98);
       return mainSpineShoulder + mainSpine + westernSummitDome + northwatchSummitDome +
-        northwatchWesternHorn + northwatchCentralCrown + northwatchEasternTooth +
+        northwatchWesternHorn + northwatchBackboneCentralCrown + northwatchEasternTooth +
         northwatchWesternSaddle + northwatchEasternSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge +
         northwatchBackboneShoulder + northwatchBackboneCrest +
-        northwatchWesternCrown + northwatchCentralCrown + northwatchEasternCrown +
+        northwatchBackboneWesternCrown + northwatchBackboneCentralCrown + northwatchBackboneEasternCrown +
         northwatchCrownSaddleWest + northwatchCrownSaddleEast +
         northwatchWesternButtress + northwatchEasternButtress +
         northwatchFrontCouloirA + northwatchFrontCouloirB + northwatchCrownRidge +
