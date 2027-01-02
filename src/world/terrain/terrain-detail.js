@@ -1,4 +1,5 @@
 import { WORLD_MOUNTAIN_RIDGE, WORLD_RIVER_POINTS } from "./world-layout.js";
+import { sampleRidgedMountainSignal } from "./mountain-noise.js";
 
 function gaussian(distance, radius) {
   const scaled = distance / radius;
@@ -561,6 +562,12 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       // instead of relying on three isolated summit domes; the broad shoulder
       // ties it into the massif and keeps the profile from reading as a wall.
       const mainSpineShoulder = 24 * gaussian(ridgeDistance, 260);
+      // Five-octave simplex fBm and ridged multifractal detail break the
+      // long rounded crest into weathered horns and narrow alpine ribs. The
+      // distance envelope confines this relief to the authored mountain spine;
+      // the normalized power redistribution keeps the valley floor unchanged.
+      const jaggedRidgeRelief = 34 * gaussian(ridgeDistance, 285) *
+        sampleRidgedMountainSignal(worldX, worldZ);
       const mainSpine = 42 * gaussian(ridgeDistance, 150);
       // Three broad summit domes create a rounded, irregular alpine skyline.
       // Their wide Gaussian shoulders overlap the main ridge instead of
@@ -928,7 +935,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       );
       const easternFoothillSpineShoulder = 1.8 * gaussian(easternFoothillSpineDistance, 190);
       const easternFoothillSpine = 4.4 * gaussian(easternFoothillSpineDistance, 98);
-      return mainSpineShoulder + mainSpine + westernSummitDome + northwatchSummitDome +
+      return jaggedRidgeRelief + mainSpineShoulder + mainSpine + westernSummitDome + northwatchSummitDome +
         northwatchWesternHorn + northwatchBackboneCentralCrown + northwatchEasternTooth +
         northwatchWesternSaddle + northwatchEasternSaddle + northwatchCrownShoulder + northwatchNorthFaceRidge +
         northwatchBackboneShoulder + northwatchBackboneCrest +
