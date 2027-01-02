@@ -372,13 +372,19 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
       const mistwoodRangeDistance = distanceToPolyline(
         worldX, worldZ, FOREST_MISTWOOD_RANGE
       );
-      const mistwoodRangeShoulder = 13 * gaussian(mistwoodRangeDistance, 230);
-      const mistwoodRangeCrest = 34 * gaussian(mistwoodRangeDistance, 118);
+      const mistwoodRangeShoulder = 52 * gaussian(mistwoodRangeDistance, 320);
+      const mistwoodRangeCrest = 96 * gaussian(mistwoodRangeDistance, 145);
       const mistwoodWesternPeak = ellipticalRadial(
-        worldX, worldZ, -1630, -760, 175, 145, 18
+        worldX, worldZ, -1630, -760, 185, 150, 48
       );
       const mistwoodEasternPeak = ellipticalRadial(
-        worldX, worldZ, -1050, -850, 155, 135, 15
+        worldX, worldZ, -1050, -850, 175, 145, 42
+      );
+      const mistwoodWesternSaddle = ellipticalRadial(
+        worldX, worldZ, -1370, -790, 85, 105, -18
+      );
+      const mistwoodEasternSaddle = ellipticalRadial(
+        worldX, worldZ, -1210, -810, 78, 96, -14
       );
 
       const westernSpineShoulder = 4.2 * gaussian(westernSpineDistance, 220);
@@ -527,7 +533,7 @@ export function sampleAuthoredTerrainDetail(regionId, worldX, worldZ) {
         northwesternWoodlandShoulder + upperWoodlandSaddle +
         southernWoodlandShelf + westernWoodlandHummock + northernWoodlandShoulder +
         westernSouthernBench + clearingEasternShoulder +
-        mistwoodRangeShoulder + mistwoodRangeCrest + mistwoodWesternPeak + mistwoodEasternPeak +
+        mistwoodRangeShoulder + mistwoodRangeCrest + mistwoodWesternPeak + mistwoodEasternPeak + mistwoodWesternSaddle + mistwoodEasternSaddle +
         westernSpineShoulder + westernSpine + southernRidgeShoulder + southernRidge +
         northRootwoodShoulder + northRootwoodRidge + riverValley + riverFloodplain +
         riverTerrace + riverbed + southernRiverOutletApron +
