@@ -1,4 +1,4 @@
-import { sampleFixedTerrainHeight } from "../terrain/fixed-terrain-sampler.js";
+import { sampleFixedTerrainAt } from "../terrain/fixed-terrain-sampler.js";
 import { getAncientForestAssetDefinition } from "./ancient-forest-asset-manifest.js";
 import {
   ANCIENT_FOREST_HERO_SITES,
@@ -242,10 +242,30 @@ function buildZoneInstances(zone, maxSpeciesPerZone, allowUnreviewedCandidates) 
     const x = zone.center[0] + Math.cos(angle) * radius;
     const z = zone.center[1] + Math.sin(angle) * radius;
     if (!isAncientForestWorldPoint(x, z) || !isClearOfHeroSites(x, z)) continue;
-    const y = sampleFixedTerrainHeight(x, z);
+    const terrainSample = sampleFixedTerrainAt(x, z);
+    const y = terrainSample?.terrainHeight;
     if (!Number.isFinite(y)) continue;
+    const slopeAt = (sampleX, sampleZ) => {
+      const sample = sampleFixedTerrainAt(sampleX, sampleZ);
+      return sample ? sample.terrainHeight : y;
+    };
+    const west = slopeAt(x - 6, z), east = slopeAt(x + 6, z);
+    const north = slopeAt(x, z - 6), south = slopeAt(x, z + 6);
+    const localSlope = Math.hypot((east - west) / 12, (south - north) / 12);
+    const nearbyCliffSlope = Math.max(
+      localSlope,
+      Math.hypot((slopeAt(x - 12, z) - slopeAt(x - 6, z)) / 6, 0),
+      Math.hypot((slopeAt(x + 12, z) - slopeAt(x + 6, z)) / 6, 0),
+      Math.hypot((slopeAt(x, z - 12) - slopeAt(x, z - 6)) / 6, 0),
+      Math.hypot((slopeAt(x, z + 12) - slopeAt(x, z + 6)) / 6, 0)
+    );
     const assetId = chooseAsset();
     const role = getAncientForestAssetDefinition(assetId)?.role ?? "understory";
+    // Keep mature canopy below the alpine snow band and off exposed slopes.
+    // Rock props are reserved for the foot of nearby steep terrain rather
+    // than being sprinkled uniformly across meadows and valley floors.
+    if (role === "canopy" && (y >= 580 || localSlope >= 0.58)) continue;
+    if (role === "rock" && (localSlope < 0.16 || nearbyCliffSlope < 0.58)) continue;
     const requiredSpacing = getAncientForestRoleSpacing(role, zone.minSpacing, zone.roleSpacingOverrides);
     if (hasSpacingConflict(x, z, requiredSpacing)) continue;
 
