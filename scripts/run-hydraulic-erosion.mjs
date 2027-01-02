@@ -353,8 +353,25 @@ const report = {
   )
 };
 
+// Keep the runtime asset compact: diagnostic source and per-process layers
+// stay in the CI report, while the game needs only the reviewed final delta.
+const runtimeLayer = {
+  algorithm: report.algorithm,
+  version: report.version,
+  world: report.world,
+  grid: report.grid,
+  result: report.result,
+  elevationDelta: report.elevationDelta
+};
 const outputPath = resolve(CONFIG.output);
 await mkdir(dirname(outputPath), { recursive: true });
-await writeFile(outputPath, JSON.stringify(report));
-console.log(`Erosion layer written to ${CONFIG.output}`);
-console.log(JSON.stringify({ ...report, elevationDelta: "[401 x 401 delta grid omitted from console]" }, null, 2));
+await writeFile(outputPath, JSON.stringify(runtimeLayer));
+console.log(`Runtime erosion layer written to ${CONFIG.output}`);
+console.log(JSON.stringify({
+  algorithm: runtimeLayer.algorithm,
+  version: runtimeLayer.version,
+  world: runtimeLayer.world,
+  grid: runtimeLayer.grid,
+  result: runtimeLayer.result,
+  output: CONFIG.output
+}, null, 2));
